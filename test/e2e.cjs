@@ -368,6 +368,16 @@ async function estadisticas(b, url, dir) {
   if (!ics.includes('BEGIN:VCALENDAR\r\n') || !ics.includes('RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR') || !/DTSTART:\d{8}T073000\r\n/.test(ics) || !ics.includes('BEGIN:VALARM')) errs.push('el .ics descargado no es el esperado');
   const g = JSON.parse(await p.evaluate(() => localStorage.getItem('rango.v1')));
   if (!g.recordatorio || g.recordatorio.hora !== '07:30' || g.recordatorio.laborables !== true) errs.push('no se guarda la preferencia del recordatorio');
+  // Un solo botón principal; interruptor y meta conservan el foco con Espacio.
+  const prim = await p.locator('.estad .btn.primary:visible').count();
+  if (prim > 1) errs.push('estadísticas: ' + prim + ' botones principales');
+  await p.focus('[data-act=sonido]');
+  const sn0 = await p.getAttribute('[data-act=sonido]', 'aria-checked');
+  await p.keyboard.press('Space');
+  const sn1 = await p.getAttribute('[data-act=sonido]', 'aria-checked');
+  if (sn0 === sn1 || await p.evaluate(() => document.activeElement.dataset.act) !== 'sonido') errs.push('sonidos: Espacio no alterna o pierde el foco');
+  await p.focus('[data-act=meta][data-m="80"]'); await p.keyboard.press('Space');
+  if (await p.evaluate(() => document.activeElement.dataset.act + document.activeElement.dataset.m) !== 'meta80' || await p.locator('[data-act=meta][aria-pressed=true]').count() !== 1) errs.push('meta: Espacio pierde el foco o no deja un solo activo');
   if (dir) await p.screenshot({path: `${dir}/estadisticas-movil.png`, fullPage: true});
   await p.click('[data-act=weakd][data-d=calculo]'); await p.waitForSelector('.lesson');
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));

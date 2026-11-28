@@ -1223,6 +1223,34 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (limpiarEscalares({...DEF(), sonido: false}).sonido !== false) errs.push('limpiarEscalares cambia sonido = false');
 }
 
+// Estadísticas: un solo botón principal, interruptor de sonidos y meta con un solo botón activo.
+{
+  const {ses} = await import(pathToFileURL(path.join(root, 'src/ui.js')).href);
+  const st = T.getState(), antes = {ex: st.stats.ex, sonido: st.sonido, meta: st.meta}, copiaAntes = ses.copia;
+  const pr = h => (h.match(/class="btn primary"/g) || []).length;
+  const vista = () => { T.openStats(); return app.innerHTML; };
+  st.stats.ex = {}; ses.copia = null;
+  let h = vista();
+  if (pr(h) !== 0) errs.push('estadísticas sin puntos débiles: no debe haber botón principal (' + pr(h) + ')');
+  const id = Object.keys(antes.ex)[0] || [...(await import(pathToFileURL(path.join(root, 'src/content.js')).href)).EXBYID.keys()][0];
+  st.stats.ex = {[id]: {n: 2, f: 2, u: 0}};
+  h = vista();
+  if (pr(h) !== 1 || !/class="btn primary" data-act="weak"/.test(h)) errs.push('estadísticas con puntos débiles: el único principal debe ser «Practicar»');
+  ses.copia = {resumen: {fecha: '2026-01-01', xp: 1, lecciones: 1}};
+  h = vista();
+  if (pr(h) !== 1 || !/class="btn primary" data-act="impok"/.test(h)) errs.push('estadísticas con copia: el único principal debe ser «Sustituir»');
+  ses.copia = null;
+  for (const v of [true, false]) {
+    st.sonido = v; h = vista();
+    if (!new RegExp('class="switch" role="switch" data-act="sonido" aria-checked="' + v + '"').test(h)) errs.push('sonidos: el interruptor no refleja S.sonido = ' + v);
+  }
+  for (const m of [20, 40, 80]) {
+    st.meta = m; h = vista();
+    if ((h.match(/data-act="meta"[^>]*aria-pressed="true"/g) || []).length !== 1 || !new RegExp('data-m="' + m + '" aria-pressed="true"').test(h) || /data-act="meta"[^>]*primary/.test(h)) errs.push('meta: debe haber exactamente un botón activo (' + m + ')');
+  }
+  st.stats.ex = antes.ex; st.sonido = antes.sonido; st.meta = antes.meta; ses.copia = copiaAntes; T.goHome();
+}
+
 // Destrezas en estadísticas y recordatorio .ics.
 {
   const {destrezasStats, flojos, icsRecordatorio, DESTREZAS} = await import(pathToFileURL(path.join(root, 'src/views/stats.js')).href);

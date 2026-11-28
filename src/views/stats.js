@@ -68,7 +68,7 @@ function cuentaHTML(){
   if(!cuentaActiva())return '';
   const s=sesion();
   if(!s)return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaNota} <button class="link" data-act="privacidad">${t.privTitulo}</button></p>
-  <div class="row cuenta"><input type="email" id="cuenta-email" autocomplete="email" inputmode="email" aria-label="${t.cuentaEmail}" placeholder="${t.cuentaEmail}"><button class="btn primary" data-act="cuentaenviar">${t.cuentaEnviar}</button></div>`;
+  <div class="row cuenta"><input type="email" id="cuenta-email" autocomplete="email" inputmode="email" aria-label="${t.cuentaEmail}" placeholder="${t.cuentaEmail}"><button class="btn line" data-act="cuentaenviar">${t.cuentaEnviar}</button></div>`;
   const h=estadoCuenta.ultima?estadoCuenta.ultima.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):null;
   return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaConectado(esc(s.user.email))} ${estadoCuenta.error?t.cuentaError:h?t.cuentaSincronizado(h):t.cuentaPendiente}</p>
   <div class="row cuenta"><button class="btn line" data-act="cuentacerrar">${t.cuentaCerrar}</button><button class="btn ghost" data-act="cuentaborrar">${ses.borrarArm?t.cuentaBorrarConfirma:t.cuentaBorrar}</button></div>`;
@@ -83,7 +83,7 @@ export function statsHTML(){
   const todos=flojos(Infinity),fl=todos.slice(0,5),total=todos.length,sr=srsResumen();
   const lecDe=ex=>FLAT.find(l=>l.id===ex.lesson);
   const debiles=fl.length?`<ul class="weak">${fl.map(ex=>`<li><span>${tx(ex.q.length>90?ex.q.slice(0,88)+'…':ex.q)}</span><small>${esc(lecDe(ex).title)} · ${t.fallado(S.stats.ex[ex.id].f)}</small></li>`).join('')}</ul>
-    <button class="btn primary" data-act="weak">${t.practicar(Math.min(total,SRS_MAX))}</button>`
+    <button class="btn ${ses.copia?'line':'primary'}" data-act="weak">${t.practicar(Math.min(total,SRS_MAX))}</button>`
     :`<p class="note">${t.sinDebiles}</p>`;
   const dz=destrezasStats(S.stats.ex,EXBYID);
   const destrezas=dz.some(o=>o.n)?`<h2 class="sub">${t.destrezasTitulo}</h2><ul class="st-rutas destrezas">${dz.map(o=>{
@@ -97,8 +97,8 @@ export function statsHTML(){
   <div class="qwrap"><h1 class="q">${t.tuProgreso}</h1>
   <dl class="simk"><div><dt>${t.xp}</dt><dd>${S.xp}</dd></div><div><dt>${t.rachaM}</dt><dd>${t.dias(streakNow())}</dd></div>
   <div><dt>${t.aciertoPrimera}</dt><dd>${n?fmt((n-f)/n*100,0)+' %':'—'}</dd></div><div><dt>${t.tiempoEstudio}</dt><dd>${t.tiempo(S.stats.min||0)}</dd></div></dl>
-  <h2 class="sub">${t.metaDiaria}</h2><div class="meta-opc" role="group" aria-label="${t.metaDiaria}">${META_OPC.map(m=>`<button class="btn ${S.meta===m?'primary':'line'}" data-act="meta" data-m="${m}" aria-pressed="${S.meta===m}">${t.metaXP(m)}</button>`).join('')}</div>
-  <h2 class="sub">${t.sonidos}</h2><p class="note">${t.sonidosNota}</p><button class="btn ${S.sonido!==false?'primary':'line'}" data-act="sonido" aria-pressed="${S.sonido!==false}">${t.sonidosBtn}</button>
+  <h2 class="sub">${t.metaDiaria}</h2><div class="meta-opc" role="group" aria-label="${t.metaDiaria}">${META_OPC.map(m=>`<button type="button" class="btn line" data-act="meta" data-m="${m}" aria-pressed="${S.meta===m}">${t.metaXP(m)}</button>`).join('')}</div>
+  <h2 class="sub">${t.sonidos}</h2><p class="note">${t.sonidosNota}</p><button type="button" class="switch" role="switch" data-act="sonido" aria-checked="${S.sonido!==false}"><span>${t.sonidosBtn}</span><span class="switch-track" aria-hidden="true"></span></button>
   <p class="note">${t.protectores(S.protector,PROTECTOR_MAX)}</p>
   <ul class="st-rutas">${rutas}</ul>
   <p class="note">${(g=>t.guiasLeidasT(g.leidas,g.total))(guiasLeidas())}</p>
