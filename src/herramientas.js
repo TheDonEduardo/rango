@@ -1,5 +1,5 @@
 // Herramientas formativas con las cifras que mete el usuario (nunca datos de valores reales):
-// calculadora de tamaño de posición (Técnico) y curva de pago de opciones al vencimiento (Opciones).
+// calculadora de tamaño de posición (Técnico), curva de pago de opciones al vencimiento (Opciones) y calculadora de DCF (Fundamental).
 // Solo cálculo y saneado del estado: sin DOM ni textos, para que lo usen las vistas, el estado y el test.
 
 const num=v=>typeof v==='number'&&Number.isFinite(v);
@@ -95,4 +95,57 @@ export function pagoEstrategia(est,p){
   if(v===0)poner(ult);else if(pend!==0&&v*pend<0)poner(ult-v/pend);
   eq.sort((a,b)=>a-b);
   return {ok:true,f:g,bps,perdidaMax:Math.max(0,-min),gananciaMax:Math.max(0,max),equilibrios:eq,alPrecio:g(p.precio)};
+}
+
+// ---------- DCF y margen de seguridad ----------
+// Límites de los controles [mín, máx, paso]. Importes en millones (acciones, deuda neta y flujo), tasas en %.
+export const DCF_LIM={precio:[1,300,0.5],acciones:[5,500,5],deuda:[-500,2000,25],fcf:[5,500,5],anos:[3,15,1],ge:[-20,40,0.5],r:[5,18,0.5],gp:[0,5,0.5]};
+export const DCF_MODOS=['directo','inverso'];
+export const DCF_DEF=()=>({modo:'directo',precio:16,acciones:50,deuda:200,fcf:50,anos:5,ge:10,r:9,gp:3});
+export const dcfLimpio=c=>{
+  const d=DCF_DEF(),o={modo:DCF_MODOS.includes((c||{}).modo)?c.modo:d.modo};
+  for(const k of Object.keys(DCF_LIM)){
+    const v=(c||{})[k];
+    if(!num(v)){o[k]=d[k];continue}
+    const [mi,ma]=DCF_LIM[k];o[k]=Math.min(ma,Math.max(mi,v));
+  }
+  o.anos=Math.round(o.anos);
+  return o;
+};
+// Valor presente de los flujos de los años 1 a n y del valor terminal de Gordon; ge, r y gp en % (r > gp).
+// Bucle explícito: no hay indeterminación cuando ge = r.
+function dcfEV(fcf,n,ge,r,gp){
+  const g=1+ge/100,k=1+r/100;let vpExp=0,f=fcf,d=1;
+  for(let t=1;t<=n;t++){f*=g;d*=k;vpExp+=f/d}
+  const vpVT=f*(1+gp/100)/((r-gp)/100)/d;
+  return {vpExp,vpVT,ev:vpExp+vpVT};
+}
+const valido=p=>!(p.fcf>0&&p.acciones>0&&p.precio>0)?'DATOS':!(p.gp<p.r)?'GP_GE_R':null;
+const estrecho=p=>p.r-p.gp<2-1e-9;
+// Modo directo: valor por acción y margen de seguridad = (valor − precio) ÷ valor. Con la deuda neta por encima del valor de empresa,
+// el valor por acción es 0 (el accionista no pierde más de lo invertido) y el margen no aplica (null).
+// Sensibilidad: valor por acción con la tasa un punto más baja y más alta (null si la tasa no supera el crecimiento perpetuo).
+// Devuelve {ok:false, motivo:'DATOS'|'GP_GE_R'}.
+export function dcfValor(p){
+  const m=valido(p);if(m)return {ok:false,motivo:m};
+  const e=dcfEV(p.fcf,p.anos,p.ge,p.r,p.gp),equity=Math.max(0,e.ev-p.deuda),valor=equity/p.acciones;
+  const sens=d=>p.r+d>p.gp?Math.max(0,dcfEV(p.fcf,p.anos,p.ge,p.r+d,p.gp).ev-p.deuda)/p.acciones:null;
+  return {ok:true,...e,pesoVT:e.vpVT/e.ev*100,equity,valor,suelo:e.ev-p.deuda<=0,ms:valor>0?(valor-p.precio)/valor*100:null,
+    cap:p.precio*p.acciones,evMkt:p.precio*p.acciones+p.deuda,estrecho:estrecho(p),sensBaja:sens(-1),sensAlta:sens(1)};
+}
+// Modo inverso: crecimiento anual del flujo (%) de los años 1 a n con el que el valor de empresa iguala al de mercado
+// (precio × acciones + deuda neta), por bisección en [−50 %, +100 %] (el valor crece con el crecimiento). 60 pasos fijos.
+// Devuelve {ok:false, motivo:'DATOS'|'GP_GE_R'|'EV_MKT_NO_POS'|'FUERA_RANGO_BAJO'|'FUERA_RANGO_ALTO'}.
+export const DCF_GE_MIN=-50,DCF_GE_MAX=100;
+export function dcfInverso(p){
+  const m=valido(p);if(m)return {ok:false,motivo:m};
+  const evMkt=p.precio*p.acciones+p.deuda,cap=p.precio*p.acciones;
+  if(!(evMkt>0))return {ok:false,motivo:'EV_MKT_NO_POS',evMkt};
+  const f=g=>dcfEV(p.fcf,p.anos,g,p.r,p.gp).ev;
+  if(f(DCF_GE_MIN)>evMkt)return {ok:false,motivo:'FUERA_RANGO_BAJO',evMkt};
+  if(f(DCF_GE_MAX)<evMkt)return {ok:false,motivo:'FUERA_RANGO_ALTO',evMkt};
+  let lo=DCF_GE_MIN,hi=DCF_GE_MAX;
+  for(let i=0;i<60&&hi-lo>1e-7;i++){const mid=(lo+hi)/2;if(f(mid)<evMkt)lo=mid;else hi=mid}
+  const ge=(lo+hi)/2,e=dcfEV(p.fcf,p.anos,ge,p.r,p.gp);
+  return {ok:true,ge,evMkt,cap,...e,pesoVT:e.vpVT/e.ev*100,fcfEv:p.fcf/evMkt*100,fcfCap:p.fcf/cap*100,estrecho:estrecho(p)};
 }

@@ -17,7 +17,8 @@ import {lessonHTML,resultHTML,failHTML,veredictoTxt} from './views/lesson.js';
 import {simHTML,simInfo,simValid,simSave,simHist,simulate,SIM_PLACE} from './views/sim.js';
 import {tamanoHTML,tamanoOutHTML,tamanoCtrl} from './views/tamano.js';
 import {pagoHTML,pagoOutHTML,pagoCtrl} from './views/pago.js';
-import {tamanoPosicion,pagoEstrategia,pagoCambiar} from './herramientas.js';
+import {dcfHTML,dcfOutHTML,dcfCtrl} from './views/dcf.js';
+import {tamanoPosicion,pagoEstrategia,pagoCambiar,dcfValor,dcfInverso} from './herramientas.js';
 import {calcHTML,calcOutHTML,histOutHTML,historia,CALC_CTRL,aportaciones} from './views/calc.js';
 import {legalHTML,privacidadHTML,LEGAL_V} from './views/legal.js';
 import {statsHTML,statRecord,STATS_L,flojos,icsRecordatorio} from './views/stats.js';
@@ -37,7 +38,7 @@ const MERCADO_L={id:'mercado',title:t.mercadoTitulo,kind:'mercado'};
 const TEST_L={id:'test',title:t.testNivel,kind:'test'};
 const TEST_PASS=10;
 
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML};
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML};
 function render(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
@@ -228,12 +229,14 @@ const ACCIONES={
   next,
   retry(){startRun(ses.run.L)},
   quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
-  home(){const deSim=['sim','calc','tamano','pago','stats','guia','glosario','itinerarios'].includes(ses.view);ses.simDraft=null;ses.view='home';ses.goCur=!deSim;render()},
+  home(){const deSim=['sim','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios'].includes(ses.view);ses.simDraft=null;ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;ir('sim')},
   calc(){ir('calc')},
   tamano(){ir('tamano')},
   pago(){ir('pago')},
-  // − / + de un control de las herramientas (tamaño y curva de pago).
+  dcf(){ir('dcf')},
+  dcfmodo(b){if(ses.view!=='dcf'||!['directo','inverso'].includes(b.dataset.modo))return;S.dcf.modo=b.dataset.modo;save();render();const c=$app.querySelector(`[data-modo=${b.dataset.modo}]`);if(c)c.focus({preventScroll:true})},
+  // − / + de un control de las herramientas (tamaño, curva de pago y DCF).
   ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],S[b.dataset.ns][c[0]]+(+b.dataset.d)*c[4]);save();$app.querySelector(`#ctl-${b.dataset.ns}-${c[0]}`).focus({preventScroll:true})}},
   stats(){ir('stats')},
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
@@ -337,8 +340,8 @@ $app.addEventListener('click',e=>{
   if(accionEjercicio(a,b))return;
   if(ACCIONES[a])ACCIONES[a](b);
 });
-// Calculadora de tamaño y curva de pago: cada control actualiza su cifra y los resultados sin redibujar (no se pierde el foco).
-const HERR={tamano:{ctrl:tamanoCtrl,out:tamanoOutHTML,id:'tamOut'},pago:{ctrl:pagoCtrl,out:pagoOutHTML,id:'pagoOut'}};
+// Calculadora de tamaño, curva de pago y DCF: cada control actualiza su cifra y los resultados sin redibujar (no se pierde el foco).
+const HERR={tamano:{ctrl:tamanoCtrl,out:tamanoOutHTML,id:'tamOut'},pago:{ctrl:pagoCtrl,out:pagoOutHTML,id:'pagoOut'},dcf:{ctrl:dcfCtrl,out:dcfOutHTML,id:'dcfOut'}};
 function herrSet(ns,k,v){
   const c=HERR[ns].ctrl().find(x=>x[0]===k);if(!c)return;
   v=Math.round((Math.min(c[3],Math.max(c[2],v))-c[2])/c[4])*c[4]+c[2];v=Math.round(Math.min(c[3],v)*1e6)/1e6;
@@ -455,7 +458,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
 
 // API mínima para tests (test/smoke.mjs)
 export const api={icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,CASOS,SEMANA,MERCADO,PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
-  openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
+  openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
   openStats:()=>{ses.view='stats';render()},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
   acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),retoHoy,ordenFijo,fusionar,configurar,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},

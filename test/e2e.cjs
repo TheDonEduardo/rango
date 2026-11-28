@@ -4,7 +4,7 @@
 //   node test/e2e.cjs --todas              todas las lecciones, solo en móvil claro
 //   node test/e2e.cjs --lecciones r2,bb2   esas lecciones en 4 modos
 //   --capturas DIR                         guarda capturas de cada ejercicio (móvil)
-//   --herramientas                         solo las herramientas (tamaño de posición y curva de pago)
+//   --herramientas                         solo las herramientas (tamaño de posición, curva de pago y DCF)
 //   --sin-axe                              omite la auditoría de accesibilidad
 // Requiere playwright (y axe-core para la auditoría). En CI se instalan sin tocar package.json.
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -139,6 +139,9 @@ async function auditar(b, url) {
     ['simulador aportaciones', {...base, track: 'pasiva', calc: {cmp: true}}, async p => { await p.click('[data-act=calc]'); }],
     ['calculadora de tamaño', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=tamano]'); }],
     ['calculadora de tamaño con ATR y aviso', {...base, track: 'tecnico', tamano: {usarAtr: true, tope: 5}}, async p => { await p.click('[data-act=tamano]'); }],
+    ['calculadora de DCF', {...base, track: 'fundamental'}, async p => { await p.click('[data-act=dcf]'); }],
+    ['calculadora de DCF inverso', {...base, track: 'fundamental', dcf: {modo: 'inverso'}}, async p => { await p.click('[data-act=dcf]'); }],
+    ['calculadora de DCF con aviso', {...base, track: 'fundamental', dcf: {modo: 'directo', deuda: 2000, fcf: 5, precio: 4, r: 5, gp: 4}}, async p => { await p.click('[data-act=dcf]'); }],
     ['curva de pago', {...base, track: 'derivados'}, async p => { await p.click('[data-act=pago]'); }],
     ['curva de pago iron condor', {...base, track: 'derivados', pago: {est: 'condor', k1: 85, k2: 90, k3: 110, k4: 115, p1: 2, precio: 100}}, async p => { await p.click('[data-act=pago]'); }],
     ['estadísticas', {...base, track: 'tecnico'}, async p => { if (await p.locator('[data-act=stats]').count()) await p.click('[data-act=stats]'); }],
@@ -305,6 +308,36 @@ async function herramientas(b, url, dir) {
     await abrir('tecnico', 'tamano');
     if (sd && tag.startsWith('m')) await p.screenshot({path: `${sd}/tamano-${tag}.png`, fullPage: true});
     await p.click('.btn.primary'); await p.waitForSelector('.home');
+    // Calculadora de DCF
+    await abrir('fundamental', 'dcf');
+    if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(tag + ': DCF: debería haber un único botón principal');
+    const big = () => p.locator('#dcfOut .dc-big').innerText();
+    const msd = () => p.locator('#dcfOut .dc-sub').innerText();
+    if (!(await big()).includes('19,11 €') || !(await msd()).includes('+16,3 %')) errs.push(`${tag}: DCF directo inicial: ${await big()} / ${await msd()}`);
+    if (await p.getAttribute('[data-modo=directo]', 'aria-pressed') !== 'true' || await p.getAttribute('[data-modo=inverso]', 'aria-pressed') !== 'false') errs.push(tag + ': DCF: el modo activo no está marcado');
+    if (sd && tag.startsWith('m')) await p.screenshot({path: `${sd}/dcf-directo-${tag}.png`, fullPage: true});
+    await p.click('[data-act=ctlstep][data-k=r][data-d="-1"]');   // tasa 8,5 %: el valor sube
+    const v1 = await big();
+    if (v1 === '19,11 € por acción' || !(await p.locator('#out-dcf-r').innerText()).includes('8,5')) errs.push(`${tag}: DCF: bajar la tasa no cambia el valor (${v1})`);
+    await p.focus('#ctl-dcf-ge'); await p.keyboard.press('ArrowLeft');
+    if (await big() === v1) errs.push(tag + ': DCF: la flecha del teclado no mueve el crecimiento');
+    await p.evaluate(() => { const i = document.getElementById('ctl-dcf-precio'); i.value = 300; i.dispatchEvent(new Event('input', {bubbles: true})); });
+    if (!(await msd()).includes('−')) errs.push(`${tag}: DCF: un precio muy alto no da margen negativo (${await msd()})`);
+    if (!(await p.locator('#dcfOut .dc-dn').count())) errs.push(tag + ': DCF: el margen negativo no usa --down-ink');
+    await p.click('[data-modo=inverso]');
+    if (await p.locator('#ctl-dcf-ge').count() || await p.getAttribute('[data-modo=inverso]', 'aria-pressed') !== 'true') errs.push(tag + ': DCF: el modo inverso debería quitar el crecimiento explícito');
+    if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(tag + ': DCF inverso: debería haber un único botón principal');
+    const i1 = await big();
+    if (!i1.includes('anual')) errs.push(`${tag}: DCF inverso no muestra el crecimiento implícito (${i1})`);
+    await p.evaluate(() => { const i = document.getElementById('ctl-dcf-precio'); i.value = 20; i.dispatchEvent(new Event('input', {bubbles: true})); });
+    if (await big() === i1) errs.push(tag + ': DCF inverso: el precio no cambia el crecimiento implícito');
+    await p.reload(); await p.waitForSelector('.home'); await p.click('[data-act=dcf]');
+    if (await p.getAttribute('[data-modo=inverso]', 'aria-pressed') !== 'true') errs.push(tag + ': la calculadora de DCF no recuerda el modo al recargar');
+    await abrir('fundamental', 'dcf', {dcf: {modo: 'inverso'}});
+    if (sd && tag.startsWith('m')) await p.screenshot({path: `${sd}/dcf-inverso-${tag}.png`, fullPage: true});
+    await p.evaluate(() => { const i = document.getElementById('ctl-dcf-gp'); i.value = 5; i.dispatchEvent(new Event('input', {bubbles: true})); const r = document.getElementById('ctl-dcf-r'); r.value = 5; r.dispatchEvent(new Event('input', {bubbles: true})); });
+    if (!(await p.locator('#dcfOut').innerText()).includes('tiene que ser menor')) errs.push(tag + ': DCF: no avisa de g ≥ r');
+    if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push(tag + ': la calculadora de DCF desborda horizontalmente');
     // Curva de pago
     await abrir('derivados', 'pago');
     if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(tag + ': pago: debería haber un único botón principal');
@@ -448,7 +481,7 @@ async function cargaFallida(b, url) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Guía (teclado y dedo):'); fallos += await guiaNavegacion(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Teoría (XP, «Ver teoría», fila de «Hoy»):'); fallos += await teoria(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Estadísticas (destrezas y recordatorio):'); fallos += await estadisticas(b, url, dir); }
-  if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición y curva de pago):'); fallos += await herramientas(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición, curva de pago y DCF):'); fallos += await herramientas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Carga y fallo de carga:'); fallos += await cargaFallida(b, url); }

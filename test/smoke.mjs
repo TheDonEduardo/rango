@@ -773,6 +773,35 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   const pl = H.pagoLimpio({est: '<b>', precio: 1e9, k1: 'x', p1: -3});
   if (pl.est !== 'callc' || pl.precio !== 300 || pl.k1 !== 100 || pl.p1 !== 0) errs.push('pagoLimpio no sanea: ' + JSON.stringify(pl));
   if (H.pagoCambiar({precio: 120}, 'collar').precio !== 120 || H.pagoCambiar({precio: 120}, 'x').est !== 'callc') errs.push('pagoCambiar');
+  // Calculadora de DCF: valores calculados con python3 sin redondeos intermedios.
+  const aprox = (a, b) => Math.abs(a - b) < 1e-4;
+  const B = {precio: 16, acciones: 50, deuda: 200, fcf: 50, anos: 5, ge: 10, r: 9, gp: 3};
+  const d1 = H.dcfValor(B);
+  if (!d1.ok || !aprox(d1.vpExp, 256.965483) || !aprox(d1.vpVT, 898.435522) || !aprox(d1.ev, 1155.401006) || !aprox(d1.valor, 19.108020) || !aprox(d1.ms, 16.2655) || !aprox(d1.pesoVT, 77.7596) || d1.suelo || d1.estrecho) errs.push('dcfValor caso 1: ' + JSON.stringify(d1));
+  if (!aprox(d1.sensBaja, 23.864105) || !aprox(d1.sensAlta, 15.714286)) errs.push('dcfValor sensibilidad: ' + d1.sensBaja + ' / ' + d1.sensAlta);
+  const i1 = H.dcfInverso(B);
+  if (!i1.ok || !aprox(i1.ge, 6.555931) || !aprox(i1.pesoVT, 76.6323) || !aprox(i1.fcfEv, 5) || !aprox(i1.fcfCap, 6.25) || !aprox(i1.ev, 1000) || !aprox(i1.evMkt, 1000)) errs.push('dcfInverso caso 2: ' + JSON.stringify(i1));
+  // Ida y vuelta: el crecimiento implícito devuelve el precio (valor = precio, margen 0).
+  for (const b of [B, {...B, precio: 30, acciones: 20, deuda: -100, fcf: 20, anos: 4, r: 10, gp: 2}, {...B, precio: 10, acciones: 50, deuda: 0, anos: 9}]) {
+    const i = H.dcfInverso(b), v = i.ok && H.dcfValor({...b, ge: i.ge});
+    if (!i.ok || Math.abs(v.valor - b.precio) > 1e-3 || Math.abs(v.ms) > 0.01) errs.push('dcf ida y vuelta: ' + JSON.stringify([b, i, v]));
+  }
+  if (!aprox(H.dcfInverso({...B, precio: 10, acciones: 50, deuda: 0}).ge, -8.931049)) errs.push('dcfInverso con crecimiento implícito negativo');
+  const d3 = H.dcfValor({precio: 25, acciones: 40, deuda: 100, fcf: 50, anos: 5, ge: 8, r: 8, gp: 3});   // ge = r: cada flujo vale 50
+  if (!aprox(d3.vpExp, 250) || !aprox(d3.vpVT, 1030) || !aprox(d3.valor, 29.5) || !aprox(d3.ms, 15.254237)) errs.push('dcfValor ge = r: ' + JSON.stringify(d3));
+  const d4 = H.dcfValor({precio: 30, acciones: 20, deuda: -100, fcf: 20, anos: 4, ge: 5, r: 10, gp: 2});   // caja neta, precio sobre el valor
+  if (!aprox(d4.ev, 283.015825) || !aprox(d4.valor, 19.150791) || !aprox(d4.ms, -56.651493) || d4.suelo) errs.push('dcfValor caja neta: ' + JSON.stringify(d4));
+  const d5 = H.dcfValor({precio: 4, acciones: 50, deuda: 400, fcf: 15, anos: 5, ge: 2, r: 10, gp: 2});   // deuda neta sobre el valor de empresa: suelo en 0
+  if (!aprox(d5.ev, 191.25) || d5.valor !== 0 || d5.equity !== 0 || d5.ms !== null || !d5.suelo) errs.push('dcfValor suelo en 0: ' + JSON.stringify(d5));
+  const d4s = H.dcfValor({...B, r: 5, gp: 5.0}), d4t = H.dcfValor({...B, r: 5, gp: 4});
+  if (d4s.ok || d4s.motivo !== 'GP_GE_R' || !d4t.ok || d4t.sensBaja !== null || !d4t.estrecho) errs.push('dcf: crecimiento perpetuo igual o cerca de la tasa');
+  for (const gp of [6, 7]) for (const f of [H.dcfValor, H.dcfInverso]) { const x = f({...B, r: 6, gp}); if (x.ok || x.motivo !== 'GP_GE_R') errs.push('dcf: gp ≥ r debe fallar'); }
+  if (H.dcfValor({...B, fcf: 0}).motivo !== 'DATOS' || H.dcfInverso({...B, precio: 0}).motivo !== 'DATOS') errs.push('dcf: datos no positivos');
+  if (H.dcfInverso({precio: 5, acciones: 20, deuda: -120, fcf: 50, anos: 5, r: 10, gp: 3}).motivo !== 'EV_MKT_NO_POS') errs.push('dcfInverso: valor de empresa de mercado no positivo');
+  const alto = H.dcfInverso({precio: 200, acciones: 50, deuda: 0, fcf: 10, anos: 5, r: 10, gp: 3}), bajo = H.dcfInverso({precio: 1, acciones: 50, deuda: 0, fcf: 100, anos: 5, r: 10, gp: 3});
+  if (alto.motivo !== 'FUERA_RANGO_ALTO' || bajo.motivo !== 'FUERA_RANGO_BAJO') errs.push('dcfInverso sin solución: ' + alto.motivo + ' / ' + bajo.motivo);
+  const dl = H.dcfLimpio({modo: '<b>', precio: 1e9, acciones: 'x', deuda: -1e9, fcf: NaN, anos: 7.4, ge: 99, r: 0, gp: -2});
+  if (dl.modo !== 'directo' || dl.precio !== 300 || dl.acciones !== 50 || dl.deuda !== -500 || dl.fcf !== 50 || dl.anos !== 7 || dl.ge !== 40 || dl.r !== 5 || dl.gp !== 0 || H.dcfLimpio({modo: 'inverso'}).modo !== 'inverso') errs.push('dcfLimpio no sanea: ' + JSON.stringify(dl));
   // Vistas: sin NaN, con su h1, su gráfico accesible y sin inyección por el estado.
   const stH = T.getState();
   T.openTamano();
@@ -791,11 +820,29 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   if (!app.innerHTML.includes('tiene que ser menor') || app.innerHTML.includes('pg-curva')) errs.push('la curva de pago no avisa de ejercicios desordenados');
   stH.pago = {est: '"><b id="inyectado">x</b>', p1: '"><i id="inyectado2">'}; T.openPago();
   if (app.innerHTML.includes('id="inyectado') || T.getState().pago.est !== 'callc') errs.push('la curva de pago pinta valores del estado sin limpiar');
-  stH.tamano = H.tamanoLimpio(null); stH.pago = H.pagoLimpio(null);
+  for (const modo of ['directo', 'inverso']) {
+    stH.dcf = H.dcfLimpio({modo}); T.openDcf();
+    if (!app.innerHTML.includes('¿Qué valor sale y qué descuenta el precio?') || !app.innerHTML.includes('role="img"') || !app.innerHTML.includes('no recomendación') || /NaN|undefined|Infinity/.test(app.innerHTML)
+      || app.innerHTML.includes('id="ctl-dcf-ge"') === (modo === 'inverso') || !app.innerHTML.includes('aria-pressed="true"')) errs.push('la calculadora de DCF no se dibuja bien: ' + modo);
+  }
+  stH.dcf = H.dcfLimpio({modo: 'directo'}); T.openDcf();
+  if (!app.innerHTML.includes('19,11 €') || !app.innerHTML.includes('+16,3 %') || !app.innerHTML.includes('23,86 €') || !app.innerHTML.includes('15,71 €')) errs.push('la calculadora de DCF no muestra el caso de referencia');
+  stH.dcf.r = 5; stH.dcf.gp = 5; T.openDcf();
+  if (!app.innerHTML.includes('tiene que ser menor que la tasa') || app.innerHTML.includes('<svg class="svg calcsvg"')) errs.push('la calculadora de DCF no avisa de g ≥ r');
+  stH.dcf = H.dcfLimpio({modo: 'directo', precio: 4, acciones: 50, deuda: 400, fcf: 15, anos: 5, ge: 2, r: 10, gp: 2}); T.openDcf();
+  if (!app.innerHTML.includes('0,00 €') || !app.innerHTML.includes('Sin valor residual') || /NaN|Infinity/.test(app.innerHTML)) errs.push('la calculadora de DCF no avisa del suelo en 0');
+  stH.dcf = {modo: '"><b id="inyectado">x</b>', precio: '"><i id="inyectado2">'}; T.openDcf();
+  if (app.innerHTML.includes('id="inyectado') || T.getState().dcf.modo !== 'directo' || T.getState().dcf.precio !== 16) errs.push('la calculadora de DCF pinta valores del estado sin limpiar');
+  stH.dcf = H.dcfLimpio({modo: 'inverso'}); T.openDcf(); T.act('dcfmodo', {modo: 'directo'});
+  if (T.getState().dcf.modo !== 'directo') errs.push('dcfmodo no cambia de modo');
+  stH.tamano = H.tamanoLimpio(null); stH.pago = H.pagoLimpio(null); stH.dcf = H.dcfLimpio(null);
   // Acceso desde el inicio: Técnico (en la tarjeta de la Operación de la semana, sin botón principal nuevo) y Opciones.
   T.goHome(); T.setTrack('tecnico');
   const hT = T.homeHTML();
   if (!hT.includes('data-act="tamano"') || hT.includes('class="btn primary" data-act="tamano"')) errs.push('Técnico no ofrece la calculadora de tamaño (o la ofrece como botón principal)');
+  T.setTrack('fundamental');
+  const hF = T.homeHTML();
+  if (!hF.includes('data-act="dcf"') || hF.includes('class="btn primary" data-act="dcf"')) errs.push('Fundamental no ofrece la calculadora de DCF (o la ofrece como botón principal)');
   T.setTrack('derivados');
   const hD = T.homeHTML();
   if (!hD.includes('data-act="pago"') || hD.includes('class="btn primary" data-act="pago"')) errs.push('Opciones no ofrece la curva de pago');

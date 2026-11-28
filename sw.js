@@ -38,6 +38,7 @@ const PRECACHE = [
   'src/views/ctrl.js',
   'src/views/tamano.js',
   'src/views/pago.js',
+  'src/views/dcf.js',
   'src/herramientas.js',
   'src/views/glosario.js',
   'src/views/itinerarios.js',
