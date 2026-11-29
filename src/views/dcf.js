@@ -32,6 +32,13 @@ function dcfChart(r,p,directo){
   }
   return s+'</svg>';
 }
+export function dcfResumen(){
+  const p=S.dcf,directo=p.modo==='directo',r=directo?dcfValor(p):dcfInverso(p);
+  if(!r.ok)return '';
+  if(!directo)return t.dcfResumenInv(fmt(r.ge,1));
+  const ms=r.ms===null?t.dcfSinValor:`${r.ms>=0?'+':'−'}${fmt(Math.abs(r.ms),1)} % ${r.ms>=0?t.dcfMargen:t.dcfMargenNeg}`;
+  return t.dcfResumen(fmt(r.valor,2)+' €',ms);
+}
 export function dcfOutHTML(){
   const p=S.dcf,directo=p.modo==='directo',r=directo?dcfValor(p):dcfInverso(p);
   if(!r.ok){
@@ -57,9 +64,10 @@ export function dcfHTML(){
   const modos=DCF_MODOS.map(m=>`<button type="button" data-act="dcfmodo" data-modo="${m}" aria-pressed="${S.dcf.modo===m}">${t.dcfModos[m]}</button>`).join('');
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.dcfTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.dcfPregunta}</h1>
+  <p class="resumen" id="dcfRes" aria-live="polite">${dcfResumen()}</p>
   <div class="calc"><div class="segm" role="group" aria-label="${t.dcfModoGrupo}">${modos}</div>
   ${dcfCtrl().map(c=>ctrlHTML('dcf',S.dcf,c)).join('')}</div>
-  <div id="dcfOut" aria-live="polite">${dcfOutHTML()}</div>
+  <div id="dcfOut">${dcfOutHTML()}</div>
   <p class="src">${t.dcfNota}</p></div>
   <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
 }

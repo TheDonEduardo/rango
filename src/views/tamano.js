@@ -27,6 +27,10 @@ function tamChart(r,p){
   ${lin('tm-obj',yo)}${lin('tm-ent',ye)}${lin('tm-stop',ys)}
   ${tx('tm-tup',+yo-5,`${t.tamObj} ${eur(r.objetivo)}`,rr(R))}${tx('tm-tink',+ye-5,`${t.tamEntrada} ${eur(p.entrada)}`,'')}${tx('tm-tdn',+ys+13,`${t.tamStop} ${eur(r.stop)}`,'−1 R')}</svg>`;
 }
+export function tamanoResumen(){
+  const r=tamanoPosicion(S.tamano);
+  return r.ok?t.tamResumen(fmt(r.acciones,0),eur0(r.importe),eur0(r.riesgoReal)):'';
+}
 export function tamanoOutHTML(){
   const p=S.tamano,r=tamanoPosicion(p);
   if(!r.ok)return `<p class="aviso-h" role="alert">${r.motivo==='cero'?t.tamStopCero:t.tamStopMal}</p>`;
@@ -41,8 +45,9 @@ export function tamanoHTML(){
   const chk=`<label class="ccheck" for="chk-tamano-usarAtr"><input type="checkbox" id="chk-tamano-usarAtr" data-chk="tamano:usarAtr"${S.tamano.usarAtr?' checked':''}> ${t.tamUsarAtr}</label>`;
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.tamTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.tamPregunta}</h1>
+  <p class="resumen" id="tamRes" aria-live="polite">${tamanoResumen()}</p>
   <div class="calc">${tamanoCtrl().map(c=>ctrlHTML('tamano',S.tamano,c)+(c[0]==='tope'?chk:'')).join('')}</div>
-  <div id="tamOut" aria-live="polite">${tamanoOutHTML()}</div>
+  <div id="tamOut">${tamanoOutHTML()}</div>
   <p class="src">${t.tamNota}</p></div>
   <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
 }

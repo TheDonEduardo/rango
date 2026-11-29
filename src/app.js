@@ -15,11 +15,11 @@ import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
 import {homeHTML} from './views/home.js';
 import {lessonHTML,resultHTML,failHTML,veredictoTxt} from './views/lesson.js';
 import {simHTML,simInfo,simValid,simSave,simHist,simulate,SIM_PLACE} from './views/sim.js';
-import {tamanoHTML,tamanoOutHTML,tamanoCtrl} from './views/tamano.js';
-import {pagoHTML,pagoOutHTML,pagoCtrl} from './views/pago.js';
-import {dcfHTML,dcfOutHTML,dcfCtrl} from './views/dcf.js';
+import {tamanoHTML,tamanoOutHTML,tamanoCtrl,tamanoResumen} from './views/tamano.js';
+import {pagoHTML,pagoOutHTML,pagoCtrl,pagoResumen} from './views/pago.js';
+import {dcfHTML,dcfOutHTML,dcfCtrl,dcfResumen} from './views/dcf.js';
 import {tamanoPosicion,pagoEstrategia,pagoCambiar,dcfValor,dcfInverso} from './herramientas.js';
-import {calcHTML,calcOutHTML,histOutHTML,historia,CALC_CTRL,aportaciones} from './views/calc.js';
+import {calcHTML,calcOutHTML,calcResumen,histOutHTML,historia,CALC_CTRL,aportaciones} from './views/calc.js';
 import {legalHTML,privacidadHTML,LEGAL_V} from './views/legal.js';
 import {statsHTML,statRecord,STATS_L,flojos,icsRecordatorio} from './views/stats.js';
 import {guiaHTML,abrirGuia,guiaPendiente,guiaVista} from './views/guia.js';
@@ -341,7 +341,7 @@ $app.addEventListener('click',e=>{
   if(ACCIONES[a])ACCIONES[a](b);
 });
 // Calculadora de tamaño, curva de pago y DCF: cada control actualiza su cifra y los resultados sin redibujar (no se pierde el foco).
-const HERR={tamano:{ctrl:tamanoCtrl,out:tamanoOutHTML,id:'tamOut'},pago:{ctrl:pagoCtrl,out:pagoOutHTML,id:'pagoOut'},dcf:{ctrl:dcfCtrl,out:dcfOutHTML,id:'dcfOut'}};
+const HERR={tamano:{ctrl:tamanoCtrl,out:tamanoOutHTML,res:tamanoResumen,id:'tamOut'},pago:{ctrl:pagoCtrl,out:pagoOutHTML,res:pagoResumen,id:'pagoOut'},dcf:{ctrl:dcfCtrl,out:dcfOutHTML,res:dcfResumen,id:'dcfOut'}};
 function herrSet(ns,k,v){
   const c=HERR[ns].ctrl().find(x=>x[0]===k);if(!c)return;
   v=Math.round((Math.min(c[3],Math.max(c[2],v))-c[2])/c[4])*c[4]+c[2];v=Math.round(Math.min(c[3],v)*1e6)/1e6;
@@ -350,6 +350,7 @@ function herrSet(ns,k,v){
   if(inp){inp.value=v;inp.setAttribute('aria-valuetext',c[5](v))}
   if(out)out.textContent=c[5](v);
   $app.querySelector('#'+HERR[ns].id).innerHTML=HERR[ns].out();
+  $app.querySelector('#'+HERR[ns].id.replace('Out','Res')).textContent=HERR[ns].res();
 }
 const COPIA_MAX=5*1024*1024;  // una copia de seguridad real pesa unos KB: más de 5 MB no es de Rango
 $app.addEventListener('change',e=>{
@@ -374,6 +375,7 @@ $app.addEventListener('input',e=>{
     S.calc[k]=+e.target.value;  // se guarda al soltar (evento change)
     const c=CALC_CTRL.find(x=>x[0]===k);$app.querySelector('#out-'+k).textContent=c[5](S.calc[k]);
     if(k==='peso'){$app.querySelector('#histOut').innerHTML=histOutHTML();return}
+    $app.querySelector('#calcRes').textContent=calcResumen();
     $app.querySelector('#calcOut').innerHTML=calcOutHTML();return;
   }
   const d=e.target.dataset||{};

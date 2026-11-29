@@ -205,6 +205,10 @@ if (!T.homeHTML().includes('data-act="legal"')) errs.push('falta el enlace al av
 if (!T.homeHTML().includes('Rango')) errs.push('home no renderiza');
 // Test de nivel: se ofrece a un usuario nuevo y sus preguntas existen (dos por unidad obligatoria de Básico).
 if (!T.homeHTML().includes('data-act="objetivo"') || T.homeHTML().includes('data-act="test"')) errs.push('un usuario nuevo no elige primero su objetivo');
+{ const h0 = T.homeHTML();
+  if (!/class="btn primary rec" data-act="objetivo" data-track="basico"/.test(h0) || !h0.includes('Recomendado si empiezas') || h0.indexOf('data-track="basico"') > h0.indexOf('data-track="personal"')) errs.push('«Empezar desde cero» no va primero como opción recomendada');
+  if (h0.includes('class="chip fire"') || h0.includes('class="chip xp"')) errs.push('la cabecera muestra racha y XP a un usuario nuevo con ambas a 0'); }
+if (/animoFallo:\[[^\]]*después/i.test(fs.readFileSync(path.join(root, 'src/textos.js'), 'utf8'))) errs.push('un ánimo al fallar contradice que se muestre la respuesta');
 T.getState().objetivo = 'basico';
 if (!T.homeHTML().includes('data-act="test"')) errs.push('no se ofrece el test de nivel a un usuario nuevo');
 const lecDe = id => id.slice(0, id.lastIndexOf('-'));
@@ -1204,15 +1208,15 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (!hh.includes('Guarda tu progreso') || !hh.includes('data-act="exportar">Descargar copia') || !hh.includes('Ahora no')) errs.push('el aviso de copia no tiene sus textos y botones');
   if (hh.includes('Crear cuenta')) errs.push('el aviso de copia ofrece crear cuenta con las cuentas desactivadas');
   if (respaldoPendiente(true)) errs.push('aviso de copia con sesión de cuenta');
-  // Un solo botón principal: con algo en «Hoy» que ya lo lleva (reto pendiente), el aviso usa `line`; sin nada en «Hoy», `primary`.
+  // Un solo botón principal: «Continuar» en «Hoy» (hay progreso); el aviso de copia, debajo de «Hoy», siempre es secundario.
   { const xp = st.xp, reto = st.reto, hechas = st.done; st.reto = null;
-    // Lecciones de la primera unidad de Básico más una de otra ruta: la lección actual sigue en esa unidad, así que «Hoy» no añade «Continuar».
     const u0 = T.FLAT.find(l => l.kind === 'lesson'), otra = T.FLAT.find(l => l.kind === 'lesson' && l.unit.track === 'personal');
     st.done = Object.fromEntries([...T.FLAT.filter(l => l.kind === 'lesson' && l.unit === u0.unit), otra].map(l => [l.id, {acc: 1}]));
     st.xp = 0; st.srs = {}; const solo = T.homeHTML();
-    if (!/class="btn primary" data-act="exportar"/.test(solo)) errs.push('el aviso de copia no es el botón principal cuando «Hoy» no lo es');
+    if (!/class="btn ghost" data-act="exportar"/.test(solo) || (solo.match(/class="btn primary"/g) || []).length !== 1 || !/class="btn primary" data-act="open"/.test(solo)) errs.push('el aviso de copia no es secundario o «Continuar» no es el único botón principal');
+    if (solo.indexOf('class="hoy"') > solo.indexOf('class="respaldo-fila"')) errs.push('el aviso de copia no va debajo de «Hoy»');
     st.xp = 50; const con = T.homeHTML();
-    if (!con.includes('data-act="reto"') || !/class="btn line" data-act="exportar"/.test(con) || (con.match(/class="btn primary"/g) || []).length !== 1) errs.push('con el reto pendiente, el inicio no tiene exactamente un botón principal');
+    if (!con.includes('data-act="reto"') || !/class="btn line" data-act="reto"/.test(con) || (con.match(/class="btn primary"/g) || []).length !== 1 || !/class="hoy-row cont"[\s\S]*class="btn primary" data-act="open"/.test(con)) errs.push('con el reto pendiente, el inicio no tiene «Continuar» como único botón principal');
     st.xp = xp; st.reto = reto; st.done = hechas; }
   T.act('norespaldo');
   if (st.respaldo.oculto !== addDays(0) || respaldoPendiente(false) || aviso()) errs.push('«Ahora no» no oculta el aviso');

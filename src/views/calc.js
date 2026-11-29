@@ -56,6 +56,10 @@ function calcChart(r,r2){
   s+=`<text x="${pl}" y="${H-6}">${t.anoN(0)}</text><text x="${(W-pr).toFixed(1)}" y="${H-6}" text-anchor="end">${t.anoN(n)}</text>`;
   return s+'</svg>';
 }
+export function calcResumen(){
+  const r=aportaciones(efectivos(S.calc));
+  return t.calcResumen(fmt(r.final,0)+' €',fmt(r.aportado,0)+' €');
+}
 export function calcOutHTML(){
   const p=efectivos(S.calc),r=aportaciones(p),gan=r.final-r.aportado,com=r.sinComision-r.final;
   const r2=p.cmp?aportaciones(Object.assign({},p,{ter:p.ter2})):null;
@@ -102,6 +106,7 @@ export function calcHTML(){
   S.calc=calcLimpio(S.calc);
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.calcTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.calcPregunta}</h1>
+  <p class="resumen" id="calcRes" aria-live="polite">${calcResumen()}</p>
   <div class="calc">${CALC_CTRL.filter(c=>!['ter2','caida','anoCaida','peso'].includes(c[0])).map(ccHTML).join('')}
   <label class="ccheck" for="calc-cmp"><input type="checkbox" id="calc-cmp" data-calc="cmp"${S.calc.cmp?' checked':''}> ${t.comparar}</label>
   ${S.calc.cmp?ccHTML(CALC_CTRL.find(c=>c[0]==='ter2')):''}

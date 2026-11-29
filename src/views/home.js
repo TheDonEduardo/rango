@@ -16,13 +16,15 @@ const DEV=typeof location!=='undefined'&&/[?&]dev\b/.test(location.search||'');
 
 export function homeHTML(){
   const st=statuses(),sk=streakNow(),dx=dayXpNow();
-  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats"><span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp" aria-label="${t.xpTotal(S.xp)}">${ico('bolt')}<b>${S.xp}</b></span><button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button></div></header><div class="home"><div class="lado">`;
+  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp" aria-label="${t.xpTotal(S.xp)}">${ico('bolt')}<b>${S.xp}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button></div></header><div class="home"><div class="lado">`;
   h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${S.track===r.id}">${r.title}</button>`).join('')}</nav>`;
   const TF=FLAT.filter(l=>trackOf(l.unit)===S.track);
   // Orden fijo: como mucho un aviso (objetivo, ruta cerrada, test o prueba de nivel), después «Hoy» y la herramienta de la ruta.
   // En escritorio, «lado» queda fijo a la izquierda y «camino» (las unidades) a la derecha; en móvil van seguidos.
   const hoy=hoyHTML(st,TF,dx);  // se dibuja antes que el aviso: este sabe si «Hoy» ya lleva el botón principal
-  h+=avisoHTML(TF,/class="btn primary"/.test(hoy))+hoy+herramientaHTML()+'</div><div class="camino">';
+  const hoyPrim=/class="btn primary"/.test(hoy),aviso=avisoHTML(TF,hoyPrim);
+  // El aviso de copia va debajo de «Hoy» y solo sale si no hay otro aviso de los de empezar.
+  h+=aviso+hoy+(aviso?'':respaldoHTML())+herramientaHTML()+'</div><div class="camino">';
   UNITS.filter(u=>trackOf(u)===S.track).forEach(u=>{
     if(!u.lessons){
       h+=`<section class="unit soon"><div class="ban"><div><div class="u">${t.unidadN(u.n)}</div><h2>${u.title}</h2><p>${u.blurb}</p></div><span class="cnt">${t.proximamente}</span></div></section>`;
@@ -54,22 +56,29 @@ export function homeHTML(){
 
 // Decisiones de quien empieza: solo la primera que aplique, para no apilar tarjetas.
 function avisoHTML(TF,hoyPrimary){
-  if(!S.objetivo&&!Object.keys(S.done).length)return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc">${['basico','personal','pasiva','fundamental','tecnico','derivados','cripto'].map(r=>`<button class="btn line" data-act="objetivo" data-track="${r}"><b>${t.objetivos[r][0]}</b><span>${t.objetivos[r][1]}</span></button>`).join('')}</div><div class="row"><button class="btn ghost" data-act="itinerarios">${t.itinVer}</button><button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;
+  if(!S.objetivo&&!Object.keys(S.done).length){
+    const O=['basico','personal','pasiva','fundamental','tecnico','derivados','cripto'],opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}"><b>${t.objetivos[r][0]}</b><span>${t.objetivos[r][1]}</span></button>`;
+    return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn primary rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><div class="obj-opc compacto">${O.slice(1).map(opc).join('')}</div><div class="row"><button class="btn ghost" data-act="itinerarios">${t.itinVer}</button><button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;
+  }
   if(!libre(S.track)&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn line" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
-  if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn primary" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.desdeCero}</button></div></section>`;
+  if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.desdeCero}</button></div></section>`;
   // Prueba de nivel de las rutas avanzadas: para quien aún no ha hecho ninguna lección de la ruta.
-  if(S.track!=='basico'&&!S.pruebas[S.track]&&!TF.some(l=>S.done[l.id]))return `<section class="test" aria-label="${t.pruebaNivel}"><div><b>${t.nivelPregunta}</b><span>${t.nivelExplica}</span></div><div class="row"><button class="btn primary" data-act="nivel" data-track="${esc(S.track)}">${t.hacerPrueba}</button><button class="btn ghost" data-act="nonivel" data-track="${esc(S.track)}">${t.desdeCero}</button></div></section>`;
-  // El más discreto: guardar el progreso (solo si no hay cuenta ni copia reciente).
-  if(respaldoPendiente(!!sesion()))return `<section class="test respaldo" aria-label="${t.respaldoTitulo}"><div><b>${t.respaldoTitulo}</b><span>${t.respaldoExplica}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="exportar">${t.copiaGuardar}</button>${cuentaActiva()?`<button class="btn line" data-act="stats">${t.crearCuenta}</button>`:''}<button class="btn ghost" data-act="norespaldo">${t.ahoraNo}</button></div></section>`;
+  if(S.track!=='basico'&&!S.pruebas[S.track]&&!TF.some(l=>S.done[l.id]))return `<section class="test" aria-label="${t.pruebaNivel}"><div><b>${t.nivelPregunta}</b><span>${t.nivelExplica}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="nivel" data-track="${esc(S.track)}">${t.hacerPrueba}</button><button class="btn ghost" data-act="nonivel" data-track="${esc(S.track)}">${t.desdeCero}</button></div></section>`;
   return '';
+}
+
+// Guardar el progreso (solo si no hay cuenta ni copia reciente): una fila compacta y secundaria bajo «Hoy».
+function respaldoHTML(){
+  if(!respaldoPendiente(!!sesion()))return '';
+  return `<section class="respaldo-fila" aria-label="${t.respaldoTitulo}"><span>${t.respaldoBreve}</span><div class="acc"><button class="btn ghost" data-act="exportar">${t.copiaGuardar}</button>${cuentaActiva()?`<button class="btn ghost" data-act="stats">${t.crearCuenta}</button>`:''}<button class="btn ghost" data-act="norespaldo">${t.ahoraNo}</button></div></section>`;
 }
 
 // «Hoy»: meta diaria, siguiente lección y repaso en una sola tarjeta. Sin nada que hacer ni XP, no sale.
 function hoyHTML(st,TF,dx){
   const due=srsDue().length;
-  // La siguiente lección, si ya has empezado la ruta y no está a la vista (fuera de la primera unidad).
-  const cur=TF.find(l=>st[l.id]==='current'),primera=UNITS.find(u=>trackOf(u)===S.track);
-  const sigue=cur&&cur.unit!==primera&&advancedOpenFor(S.track);
+  // La lección (o el examen) que toca en la ruta, siempre que haya progreso: es la acción principal del inicio.
+  const cur=TF.find(l=>st[l.id]==='current');
+  const sigue=cur&&advancedOpenFor(S.track)&&(S.xp>0||Object.keys(S.done).length>0);
   const reto=retoHoy(),hecho=retoHecho();
   const iti=itinActual();
   if(!S.xp&&!due&&!sigue&&!iti)return '';

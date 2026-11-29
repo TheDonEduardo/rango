@@ -36,6 +36,12 @@ function pagoChart(r,p){
   r.equilibrios.filter(e=>e>=lo&&e<=hi).forEach(e=>{s+=`<circle class="pg-eq" cx="${f1(x(e))}" cy="${f1(y0)}" r="4"/>`});
   return s+'</svg>';
 }
+export function pagoResumen(){
+  const p=S.pago,r=pagoEstrategia(p.est,p);
+  if(!r.ok)return '';
+  const eq=r.equilibrios.length?r.equilibrios.map(e=>fmt(e,dec(e))+' $').join(t.yEq):t.ninguno;
+  return t.pagoResumen(r.perdidaMax===Infinity?t.ilimitada.toLowerCase():usd(r.perdidaMax),r.gananciaMax===Infinity?t.ilimitada.toLowerCase():usd(r.gananciaMax),eq,r.equilibrios.length);
+}
 export function pagoOutHTML(){
   const p=S.pago,r=pagoEstrategia(p.est,p);
   if(!r.ok)return `<p class="aviso-h" role="alert">${r.motivo==='debito'?t.pagoDebito:t.pagoOrden[p.est]}</p>`;
@@ -48,10 +54,11 @@ export function pagoHTML(){
   S.pago=pagoLimpio(S.pago);
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.pagoTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.pagoPregunta}</h1>
+  <p class="resumen" id="pagoRes" aria-live="polite">${pagoResumen()}</p>
   <div class="calc"><div class="cs"><label class="sl-h" for="pago-est"><span>${t.pagoEstrategia}</span></label><select id="pago-est" class="sel" data-pagoest="1">${PAGO_EST.map(e=>`<option value="${e}"${S.pago.est===e?' selected':''}>${t.pagoEst[e]}</option>`).join('')}</select></div>
   <p class="src pg-desc" id="pagoDesc">${t.pagoDesc[S.pago.est]}</p>
   ${pagoCtrl().map(c=>ctrlHTML('pago',S.pago,c)).join('')}</div>
-  <div id="pagoOut" aria-live="polite">${pagoOutHTML()}</div>
+  <div id="pagoOut">${pagoOutHTML()}</div>
   <p class="src">${t.pagoNota}</p></div>
   <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
 }
