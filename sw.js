@@ -36,6 +36,7 @@ const PRECACHE = [
   'src/exercises/zona.js',
   'src/views/calc.js',
   'src/views/ctrl.js',
+  'src/views/calculadoras.js',
   'src/views/tamano.js',
   'src/views/pago.js',
   'src/views/dcf.js',

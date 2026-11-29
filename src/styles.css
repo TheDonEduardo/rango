@@ -377,6 +377,7 @@ ul.itin-l{list-style:'✓  '}
 .fb .teoria{display:block;margin:0 0 12px;font-weight:600}
 .teoria.previa{display:block;margin:12px auto 0;font-size:14px}
 .ban .leida{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font-size:13px;font-weight:600;opacity:.9;vertical-align:middle}.ban .leida .ico{width:14px;height:14px}
+.guia .gnota{margin:0 0 8px;font-size:14px}
 .guia .gleida{margin:0 0 10px;font-weight:600;color:var(--up-ink)}
 .ban .btn.unfold{color:inherit;border-color:currentColor}
 
@@ -511,3 +512,7 @@ ul.itin-l{list-style:'✓  '}
 .calcsvg .dc-vt{fill:var(--ink-2)}
 .calcsvg .dc-mu{fill:var(--up)} .calcsvg .dc-md{fill:var(--down)} .calcsvg .dc-mn{fill:var(--ink-2)}
 .svg text.dc-t{fill:var(--ink);font-size:12px;font-weight:600}
+
+/* Herramientas: listas de calculadoras en filas (sin tarjetas por calculadora) */
+.herr h2{margin:0;font:700 17px/1.2 var(--font-display)}
+.herr .hoy-row:first-of-type{margin-top:0;padding-top:0;border-top:0}

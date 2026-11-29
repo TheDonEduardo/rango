@@ -73,7 +73,7 @@ export function simCardHTML(extra=''){
   const mio=S.sim[SEMANA.semana];
   let h=`<section class="sim" aria-label="${t.simTitulo}"><b>${t.simTitulo}</b>`;
   if(mio){const r=simulate(mio.plan,SEMANA.despues);h+=`<div class="simrow"><span>${t.simHecha(esc(SEMANA.nombre))}<b class="${r.r>0?'up':r.r<0?'dn':''}">${r.estado==='sin entrada'?t.sinEntrada:fR(r.r)}</b></span><button class="btn ghost" data-act="sim">${t.verResultado}</button></div>`}
-  else h+=`<div class="simrow"><span>${t.practica(esc(SEMANA.nombre),esc(SEMANA.ticker),fechaES(SEMANA.hasta))}</span><button class="btn line" data-act="sim">${t.empezar}</button></div>`;
+  else h+=`<div class="simrow"><span>${t.practica(esc(SEMANA.nombre),esc(SEMANA.ticker),fechaES(SEMANA.hasta))}</span><button class="btn line" data-act="sim">${t.empezarOperacion}</button></div>`;
   return h+simHistHTML(false)+extra+'</section>';
 }
 export function simHTML(){
@@ -102,5 +102,5 @@ export function simResHTML(){
   <figure class="chart">${candlesSVG(sp,{mode:'plan',vals:plan,fijo:true,place:SIM_PLACE})}</figure>
   <p class="intro">${txt}</p>
   <p class="src">${t.resNota(P.despues.length,fechaES(P.hasta),esc(P.fuente))}</p>${simHistHTML(true)}</div>
-  <div><button class="btn primary" data-act="home">${t.continuar}</button></div></div>`;
+  <div><button class="btn primary" data-act="home">${t.volverInicio}</button></div></div>`;
 }

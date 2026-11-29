@@ -53,14 +53,14 @@ function testResultHTML(r){
   return `<div class="res"><div class="res-main"><div class="res-top">${glyph('done',r.score/r.total,84,108)}<div><h1>${t.testCompletado}</h1><p>${t.aciertos(r.score,r.total)}</p></div></div>
   ${r.dominadas.length?`<div class="note"><b>${t.yaDominas}</b><ul class="dom">${r.dominadas.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>`:''}
   <p class="note">${nota}</p></div>
-  <div class="stack"><button class="btn primary" data-act="home">${t.continuar}</button><button class="btn line" data-act="compartir">${t.compartir}</button></div></div>`;
+  <div class="stack"><button class="btn primary" data-act="home">${t.volverInicio}</button><button class="btn line" data-act="compartir">${t.compartir}</button></div></div>`;
 }
 function nivelResultHTML(r){
   const n=r.superadas.length,nota=n===r.total?t.nivelTodo:n?t.nivelParcial(n):t.nivelNada;
   return `<div class="res"><div class="res-main"><div class="res-top">${glyph('done',n/r.total,84,108)}<div><h1>${t.pruebaHecha}</h1><p>${t.nivelSuperadas(n,r.total)}</p></div></div>
   ${n?`<div class="note"><b>${t.yaDominas}</b><ul class="dom">${r.superadas.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>`:''}
   <p class="note">${nota}</p></div>
-  <div class="stack"><button class="btn primary" data-act="home">${t.continuar}</button><button class="btn line" data-act="compartir">${t.compartir}</button></div></div>`;
+  <div class="stack"><button class="btn primary" data-act="home">${t.volverInicio}</button><button class="btn line" data-act="compartir">${t.compartir}</button></div></div>`;
 }
 export function resultHTML(){
   const r=ses.lastRes,sk=streakNow();
@@ -71,10 +71,10 @@ export function resultHTML(){
   <p class="note">${r.dominada?`<b>${t.dominadaNota}</b> `:r.kind==='review'?`${t.examenNota} `:''}${r.kind==='mercado'?t.notaMercado(esc(MERCADO.fuente),esc(MERCADO.fecha)):r.kind==='reto'?t.notaReto(r.acc===1):r.kind==='weak'?t.notaDebiles:r.srs?t.notaRepaso:t.notaVela(r.acc)}</p></div>
   <div class="stack">${sigHTML(r)}<button class="btn line" data-act="compartir">${t.compartir}</button>${r.sig?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:''}</div></div>`;
 }
-// Botón principal del resultado: la siguiente lección (o el examen) si la hay y está abierta; si no, «Continuar» al inicio
+// Botón principal del resultado: la siguiente lección (o el examen) si la hay y está abierta; si no, «Volver al inicio»
 // (con siguiente, el inicio pasa a «Volver al inicio», secundario).
 function sigHTML(r){
-  if(!r.sig)return `<button class="btn primary" data-act="home">${t.continuar}</button>`;
+  if(!r.sig)return `<button class="btn primary" data-act="home">${t.volverInicio}</button>`;
   return `<button class="btn primary" data-act="siguiente" data-id="${esc(r.sig.id)}">${r.sig.examen?t.sigExamen:t.sigLeccion}</button>`;
 }
 export function failHTML(){

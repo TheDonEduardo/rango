@@ -4,7 +4,7 @@ import {icoX} from '../icons.js';
 import {S} from '../state.js';
 import {t} from '../textos.js';
 import {TAM_LIM,tamanoLimpio,tamanoPosicion} from '../herramientas.js';
-import {ctrlHTML} from './ctrl.js';
+import {ctrlHTML,volverAct} from './ctrl.js';
 
 const eur=v=>fmt(v,2)+' €',eur0=v=>fmt(v,0)+' €',pct=(d)=>v=>fmt(v,d)+' %';
 const rr=v=>fmt(v,v%1?1:0)+' R';
@@ -43,11 +43,11 @@ export function tamanoOutHTML(){
 export function tamanoHTML(){
   S.tamano=tamanoLimpio(S.tamano);
   const chk=`<label class="ccheck" for="chk-tamano-usarAtr"><input type="checkbox" id="chk-tamano-usarAtr" data-chk="tamano:usarAtr"${S.tamano.usarAtr?' checked':''}> ${t.tamUsarAtr}</label>`;
-  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.tamTitulo}</p></div>
+  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="${volverAct().act}" aria-label="${volverAct().x}">${icoX}</button><p class="kind">${t.tamTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.tamPregunta}</h1>
   <p class="resumen" id="tamRes" aria-live="polite">${tamanoResumen()}</p>
   <div class="calc">${tamanoCtrl().map(c=>ctrlHTML('tamano',S.tamano,c)+(c[0]==='tope'?chk:'')).join('')}</div>
   <div id="tamOut">${tamanoOutHTML()}</div>
   <p class="src">${t.tamNota}</p></div>
-  <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
+  <div><button class="btn primary" data-act="${volverAct().act}">${volverAct().b}</button></div></div>`;
 }

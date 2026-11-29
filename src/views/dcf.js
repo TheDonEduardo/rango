@@ -5,7 +5,7 @@ import {icoX} from '../icons.js';
 import {S} from '../state.js';
 import {t} from '../textos.js';
 import {DCF_LIM,DCF_MODOS,dcfLimpio,dcfValor,dcfInverso} from '../herramientas.js';
-import {ctrlHTML} from './ctrl.js';
+import {ctrlHTML,volverAct} from './ctrl.js';
 
 const eur=v=>fmt(v,2)+' €',pct=d=>v=>fmt(v,d)+' %',mill=v=>fmt(v,1)+' M€';
 // Controles visibles: en el modo inverso el crecimiento explícito es el resultado, no un control.
@@ -62,12 +62,12 @@ export function dcfOutHTML(){
 export function dcfHTML(){
   S.dcf=dcfLimpio(S.dcf);
   const modos=DCF_MODOS.map(m=>`<button type="button" data-act="dcfmodo" data-modo="${m}" aria-pressed="${S.dcf.modo===m}">${t.dcfModos[m]}</button>`).join('');
-  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.dcfTitulo}</p></div>
+  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="${volverAct().act}" aria-label="${volverAct().x}">${icoX}</button><p class="kind">${t.dcfTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.dcfPregunta}</h1>
   <p class="resumen" id="dcfRes" aria-live="polite">${dcfResumen()}</p>
   <div class="calc"><div class="segm" role="group" aria-label="${t.dcfModoGrupo}">${modos}</div>
   ${dcfCtrl().map(c=>ctrlHTML('dcf',S.dcf,c)).join('')}</div>
   <div id="dcfOut">${dcfOutHTML()}</div>
   <p class="src">${t.dcfNota}</p></div>
-  <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
+  <div><button class="btn primary" data-act="${volverAct().act}">${volverAct().b}</button></div></div>`;
 }

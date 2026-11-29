@@ -1,6 +1,10 @@
 // Control de las herramientas formativas (tamaño de posición y curva de pago): deslizador con botones − / +.
 import {esc} from '../util.js';
 import {t} from '../textos.js';
+import {ses} from '../ui.js';
+
+// «Volver» de una calculadora: a Herramientas si se abrió desde allí; si no, al inicio.
+export const volverAct=()=>ses.herrDesde?{act:'herrvolver',x:t.volverHerr,b:t.volverHerr}:{act:'home',x:t.volverInicio,b:t.volver};
 
 // def = [clave, etiqueta, mín, máx, paso, formato]; ns = nombre de la vista (y del estado: S.tamano, S.pago).
 export const ctrlHTML=(ns,estado,[k,l,mi,ma,st,f])=>{

@@ -4,7 +4,7 @@ import {icoX} from '../icons.js';
 import {S} from '../state.js';
 import {t} from '../textos.js';
 import {PAGO_EST,PAGO_CAMPOS,PAGO_LIM,pagoLimpio,pagoEstrategia} from '../herramientas.js';
-import {ctrlHTML} from './ctrl.js';
+import {ctrlHTML,volverAct} from './ctrl.js';
 
 const dec=v=>Number.isInteger(Math.round(v*100)/100)?0:2;
 const usd=v=>fmt(v,dec(v))+' $',precio=v=>fmt(v,0)+' $',prima=v=>fmt(v,2)+' $';
@@ -52,7 +52,7 @@ export function pagoOutHTML(){
 }
 export function pagoHTML(){
   S.pago=pagoLimpio(S.pago);
-  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.pagoTitulo}</p></div>
+  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="${volverAct().act}" aria-label="${volverAct().x}">${icoX}</button><p class="kind">${t.pagoTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.pagoPregunta}</h1>
   <p class="resumen" id="pagoRes" aria-live="polite">${pagoResumen()}</p>
   <div class="calc"><div class="cs"><label class="sl-h" for="pago-est"><span>${t.pagoEstrategia}</span></label><select id="pago-est" class="sel" data-pagoest="1">${PAGO_EST.map(e=>`<option value="${e}"${S.pago.est===e?' selected':''}>${t.pagoEst[e]}</option>`).join('')}</select></div>
@@ -60,5 +60,5 @@ export function pagoHTML(){
   ${pagoCtrl().map(c=>ctrlHTML('pago',S.pago,c)).join('')}</div>
   <div id="pagoOut">${pagoOutHTML()}</div>
   <p class="src">${t.pagoNota}</p></div>
-  <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
+  <div><button class="btn primary" data-act="${volverAct().act}">${volverAct().b}</button></div></div>`;
 }

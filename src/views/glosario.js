@@ -9,7 +9,7 @@ const sinTildes=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 export function listaGlosario(filtro=''){
   const f=sinTildes(filtro.trim());
   const items=orden().filter(({g})=>!f||sinTildes([g.termino,...(g.alias||[]),g.d].join(' ')).includes(f));
-  return items.length?`<dl class="glist">${items.map(({g})=>`<div><dt>${esc(g.termino)}</dt><dd>${esc(g.d)}</dd></div>`).join('')}</dl>`:`<p class="note">${t.glosarioNada}</p>`;
+  return items.length?`<dl class="glist">${items.map(({g})=>`<div><dt>${esc(g.termino)}</dt><dd>${esc(g.d)}</dd></div>`).join('')}</dl>`:`<p class="note">${t.glosarioNada(esc(filtro.trim()))}</p>`;
 }
 export function glosarioHTML(){
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="glosvolver" aria-label="${t.volver}">${icoX}</button><p class="kind">${t.glosario}</p></div>

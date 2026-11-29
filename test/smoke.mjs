@@ -442,7 +442,7 @@ if (fs.existsSync(semPath)) {
   // Pasar por todas las tarjetas: +10 XP, meta diaria y racha; la marca sale en la unidad
   T.act('guia', {id: U.id}); for (let i = 1; i < n; i++) { if (st.xp !== 100) errs.push('la teoría da XP antes de llegar a la última tarjeta'); T.act('guianext'); }
   if (st.xp !== 110 || st.dayXp !== 10 || !st.leidas[U.id] || !st.last) errs.push(`leer la guía entera no suma 10 XP (xp ${st.xp}, dayXp ${st.dayXp})`);
-  if (!app.innerHTML.includes('Teoría leída')) errs.push('la última tarjeta no avisa de los XP de la teoría');
+  if (!app.innerHTML.includes('Guía leída')) errs.push('la última tarjeta no avisa de los XP de la teoría');
   T.act('guiafin');
   if (!T.homeHTML().includes('class="leida"')) errs.push('la unidad con la teoría leída no lleva su marca');
   // Una sola vez: volver a leerla (o ir y venir) no suma
@@ -474,7 +474,7 @@ if (fs.existsSync(semPath)) {
   // Fila de «Hoy»: con la guía de la unidad actual sin leer y con XP; sin ella cuando está leída
   T.goHome(); st.done = {}; st.track = 'basico'; st.xp = 100; st.leidas = {}; st.all = false;
   const cur = T.FLAT.find(l => l.unit.track === 'basico'), uc = cur.unit;
-  if (!T.homeHTML().includes('data-act="guiahoy"') || !T.homeHTML().includes('Teoría de ' + uc.title)) errs.push('«Hoy» no recuerda la teoría de la unidad actual');
+  if (!T.homeHTML().includes('data-act="guiahoy"') || !T.homeHTML().includes('Guía de ' + uc.title)) errs.push('«Hoy» no recuerda la teoría de la unidad actual');
   st.leidas[uc.id] = '2026-01-01';
   if (T.homeHTML().includes('data-act="guiahoy"')) errs.push('«Hoy» recuerda una teoría ya leída');
   st.leidas = {}; st.xp = 0;
@@ -542,7 +542,7 @@ if (fs.existsSync(semPath)) {
     try { const m = T.migrar({v, xp: 3}); if (m.v !== 3 || m.xp !== 3) errs.push('migrar: v corrupto ' + String(v) + ' no se normaliza'); }
     catch (e) { errs.push('migrar lanza con v = ' + String(v) + ': ' + e.message); } }
   st.meta = 80; if (!T.homeHTML().includes('/ 80 XP')) errs.push('la meta diaria elegida no se usa en el inicio');
-  T.openStats(); if (!app.innerHTML.includes('data-act="meta"') || !app.innerHTML.includes('Protectores de racha')) errs.push('las estadísticas no permiten elegir la meta ni muestran los protectores'); T.goHome();
+  T.openStats(); if (!app.innerHTML.includes('data-act="meta"') || !app.innerHTML.includes('Protectores:')) errs.push('las estadísticas no permiten elegir la meta ni muestran los protectores'); T.goHome();
   const done = st.done; st.done = {}; st.objetivo = null;
   if (!T.homeHTML().includes('data-act="objetivo"')) errs.push('un usuario nuevo no elige objetivo');
   st.done = done;
@@ -818,7 +818,7 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   if (app.innerHTML.includes('id="inyectado"') || T.getState().tamano.capital !== 20000) errs.push('la calculadora pinta valores del estado sin limpiar');
   for (const est of H.PAGO_EST) {
     stH.pago = H.pagoPreset(est); T.openPago();
-    if (!app.innerHTML.includes('¿Cuánto ganas o pierdes al vencimiento?') || !app.innerHTML.includes('pg-curva') || !app.innerHTML.includes('no recomendación') || /NaN|undefined|nominal/.test(app.innerHTML)) errs.push('la curva de pago no se dibuja bien: ' + est);
+    if (!app.innerHTML.includes('¿Cuánto ganas o pierdes al vencimiento?') || !app.innerHTML.includes('pg-curva') || !app.innerHTML.includes('no una recomendación') || /NaN|undefined|nominal/.test(app.innerHTML)) errs.push('la curva de pago no se dibuja bien: ' + est);
   }
   stH.pago = H.pagoPreset('spread'); stH.pago.k1 = 120; T.openPago();
   if (!app.innerHTML.includes('tiene que ser menor') || app.innerHTML.includes('pg-curva')) errs.push('la curva de pago no avisa de ejercicios desordenados');
@@ -826,7 +826,7 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   if (app.innerHTML.includes('id="inyectado') || T.getState().pago.est !== 'callc') errs.push('la curva de pago pinta valores del estado sin limpiar');
   for (const modo of ['directo', 'inverso']) {
     stH.dcf = H.dcfLimpio({modo}); T.openDcf();
-    if (!app.innerHTML.includes('¿Qué valor sale y qué descuenta el precio?') || !app.innerHTML.includes('role="img"') || !app.innerHTML.includes('no recomendación') || /NaN|undefined|Infinity/.test(app.innerHTML)
+    if (!app.innerHTML.includes('¿Qué valor sale y qué descuenta el precio?') || !app.innerHTML.includes('role="img"') || !app.innerHTML.includes('no una recomendación') || /NaN|undefined|Infinity/.test(app.innerHTML)
       || app.innerHTML.includes('id="ctl-dcf-ge"') === (modo === 'inverso') || !app.innerHTML.includes('aria-pressed="true"')) errs.push('la calculadora de DCF no se dibuja bien: ' + modo);
   }
   stH.dcf = H.dcfLimpio({modo: 'directo'}); T.openDcf();
@@ -852,6 +852,113 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   if (!hD.includes('data-act="pago"') || hD.includes('class="btn primary" data-act="pago"')) errs.push('Opciones no ofrece la curva de pago');
   T.setTrack('pasiva');
 }
+// Herramientas: calculadoras rápidas (motor RAPIDAS). Valores de referencia calculados aparte con python3, sin redondeos intermedios.
+{
+  const H = await import(pathToFileURL(path.join(root, 'src/herramientas.js')).href), {t: TX} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
+  const ap = (a, b, tol = 1e-4) => Math.abs(a - b) < tol;
+  const fila = (r, k) => r.filas.find(f => f.k === k).v;
+  const C = (id, e) => H.rapidaCalc(id, {...H.rapidaDef(id), ...e});
+  if (H.RAPIDAS_IDS.join() !== 'meta,aportar,anualizar,caida,real,prestamo,esperanza') errs.push('RAPIDAS: ids inesperados ' + H.RAPIDAS_IDS);
+  // Préstamo: 150.000 € al 3 % a 25 años (sistema francés, tipo mensual = TIN ÷ 12).
+  const pr = C('prestamo', {capital: 150000, tin: 3, anos: 25});
+  if (!ap(fila(pr, 'cuota'), 711.316971) || !ap(fila(pr, 'intereses'), 63395.091236) || !ap(fila(pr, 'total'), 213395.091236)) errs.push('prestamo: ' + JSON.stringify(pr));
+  const pr0 = C('prestamo', {capital: 12000, tin: 0, anos: 5});
+  if (fila(pr0, 'cuota') !== 200 || fila(pr0, 'intereses') !== 0) errs.push('prestamo con TIN 0: ' + JSON.stringify(pr0));
+  // Meta: 10.000 € + 300 €/mes al 5 % hasta 100.000 € = 180 meses justos (179,665 meses exactos).
+  const me = C('meta', {inicial: 10000, mensual: 300, rent: 5, meta: 100000});
+  if (fila(me, 'tiempo') !== 180 || !ap(fila(me, 'aportado'), 64000) || !ap(fila(me, 'rendimiento'), 36236.660178, 1e-3) || !ap(fila(me, 'duplicar'), 14.206699) || !ap(fila(me, 'regla72'), 14.4)) errs.push('meta: ' + JSON.stringify(me));
+  // Ida y vuelta: la aportación que da «aportar» lleva a «meta» al mismo plazo (con y sin rentabilidad, con y sin capital).
+  for (const [meta, anos, inicial, rent] of [[100000, 15, 5000, 5], [250000, 30, 0, 7], [50000, 10, 0, 0], [80000, 20, 20000, 0], [300000, 25, 1000, 12.5]]) {
+    const a = C('aportar', {meta, anos, inicial, rent}), cuota = fila(a, 'cuota'), back = C('meta', {inicial, mensual: cuota, rent, meta});
+    if (!(cuota > 0) || fila(back, 'tiempo') !== anos * 12 || !ap(fila(a, 'final'), meta, 1e-3)) errs.push('aportar y meta no son coherentes: ' + JSON.stringify([meta, anos, inicial, rent, cuota, fila(back, 'tiempo')]));
+  }
+  if (!ap(fila(C('aportar', {meta: 100000, anos: 15, inicial: 5000, rent: 5}), 'cuota'), 338.357392, 1e-5)) errs.push('aportar: valor de referencia');
+  // Casos límite de meta y aportar.
+  const m0 = C('meta', {inicial: 0, mensual: 500, rent: 0, meta: 100000});
+  if (fila(m0, 'tiempo') !== 200 || fila(m0, 'duplicar') !== null || fila(m0, 'regla72') !== null) errs.push('meta con rentabilidad 0: ' + JSON.stringify(m0));
+  const mYa = C('meta', {inicial: 100000, mensual: 0, rent: 5, meta: 100000});
+  if (mYa.aviso !== 'ya' || fila(mYa, 'tiempo') !== 0) errs.push('meta ya alcanzada: ' + JSON.stringify(mYa));
+  for (const e of [{inicial: 0, mensual: 0, rent: 0}, {inicial: 0, mensual: 0, rent: 5}, {inicial: 0, mensual: 50, rent: 0, meta: 1000000}]) {
+    const x = C('meta', e);
+    if (x.aviso !== 'nunca' || fila(x, 'tiempo') !== null) errs.push('meta sin aportación o a más de 100 años debe dar «nunca»: ' + JSON.stringify([e, x]));
+  }
+  const m1 = C('meta', {inicial: 10000, mensual: 0, rent: 5, meta: 20000}), n1 = Math.ceil(Math.log(2) / Math.log(1.05) * 12 - 1e-7);   // sin aportar: solo crece el capital
+  if (fila(m1, 'tiempo') !== n1) errs.push('meta sin aportación: ' + fila(m1, 'tiempo') + ' ≠ ' + n1);
+  const aCub = C('aportar', {meta: 10000, anos: 20, inicial: 50000, rent: 5});
+  if (aCub.aviso !== 'cubierta' || fila(aCub, 'cuota') !== 0) errs.push('aportar con el capital ya cubierto: ' + JSON.stringify(aCub));
+  // Anualizar, caída, real, esperanza.
+  const an = C('anualizar', {inicial: 1000, final: 2000, anos: 10});
+  if (!ap(fila(an, 'acumulada'), 100) || !ap(fila(an, 'anualizada'), 7.177346) || !ap(fila(an, 'dividir'), 10) || !ap(fila(an, 'error'), 2.822654)) errs.push('anualizar: ' + JSON.stringify(an));
+  if (!ap(fila(C('anualizar', {inicial: 2000, final: 1000, anos: 10}), 'anualizada'), -6.696701)) errs.push('anualizar con pérdida');
+  const ca = C('caida', {caida: 50, peso: 40});
+  if (!ap(fila(ca, 'subeActivo'), 100) || !ap(fila(ca, 'perdidaCartera'), 20) || !ap(fila(ca, 'subeCartera'), 25)) errs.push('caida: ' + JSON.stringify(ca));
+  const re = C('real', {importe: 10000, anos: 20, inflacion: 2, nominal: 4});
+  if (!ap(fila(re, 'hoy'), 6729.713331, 1e-3) || !ap(fila(re, 'nominalFin'), 21911.231430, 1e-3) || !ap(fila(re, 'realFin'), 14745.630626, 1e-3) || !ap(fila(re, 'realAnual'), 1.960784) || !ap(fila(re, 'aprox'), 2)) errs.push('real: ' + JSON.stringify(re));
+  const es = C('esperanza', {acierto: 40, ganancia: 2, seguidas: 8});
+  if (!ap(fila(es, 'esperanza'), 0.2) || !ap(fila(es, 'minimo'), 33.333333) || !ap(fila(es, 'racha'), 1.679616)) errs.push('esperanza: ' + JSON.stringify(es));
+  // Nunca NaN ni Infinity: se recorren los extremos de todos los controles (esquinas) de cada calculadora.
+  for (const id of H.RAPIDAS_IDS) {
+    const cs = H.RAPIDAS[id].ctrl;
+    for (let m = 0; m < 2 ** cs.length; m++) {
+      const e = Object.fromEntries(cs.map(([k, mi, ma], i) => [k, m >> i & 1 ? ma : mi])), r = H.rapidaCalc(id, e);
+      if (!r.ok || r.filas.some(f => f.v !== null && !Number.isFinite(f.v) || f.v === null && !r.aviso && !['duplicar', 'regla72'].includes(f.k))) errs.push(`${id}: valor no finito en ${JSON.stringify(e)}: ${JSON.stringify(r)}`);
+    }
+  }
+  // Saneado: números dentro de los límites y nada de marcado ni claves peligrosas.
+  const lim = H.rapidaLimpia('prestamo', {capital: 1e12, tin: -5, anos: '"><b id="inyectado">x</b>', extra: 1});
+  if (lim.capital !== 500000 || lim.tin !== 0 || lim.anos !== 25 || 'extra' in lim) errs.push('rapidaLimpia no sanea: ' + JSON.stringify(lim));
+  if (H.rapidaLimpia('__proto__', {}) !== null || H.rapidaLimpia('constructor', {}) !== null) errs.push('rapidaLimpia acepta ids que no son calculadoras');
+  const sl = H.rapidasLimpias(JSON.parse('{"__proto__":{"x":1},"meta":"x","caida":{"caida":999,"peso":"a"}}'));
+  if (sl.meta.meta !== 100000 || sl.caida.caida !== 90 || sl.caida.peso !== 40 || Object.keys(sl).length !== 7 || H.rapidasLimpias([1]).meta.rent !== 5 || H.rapidasLimpias(null).prestamo.tin !== 3) errs.push('rapidasLimpias: ' + JSON.stringify(sl));
+  // Estado: campo nuevo con valor por defecto, saneado al cargar (sin migración).
+  const stR = T.getState();
+  if (!stR.rapidas || Object.keys(stR.rapidas).length !== 7) errs.push('el estado no lleva S.rapidas');
+  // Vistas: Herramientas y cada calculadora, con su h1, resumen aria-live y sin NaN.
+  const vistaOk = (id, extra) => /NaN|undefined|Infinity/.test(app.innerHTML) || !app.innerHTML.includes('<h1 class="q">') || extra;
+  const all0 = stR.all, sk0 = stR.skipBasics, done0 = stR.done;
+  stR.all = false; stR.skipBasics = false; stR.done = {};
+  T.openHerramientas();
+  let h = app.innerHTML;
+  if (!h.includes('<h1 class="q">Herramientas</h1>') || H.RAPIDAS_IDS.some(id => !h.includes(`data-act="rapida" data-id="${id}"`)) || /btn primary/.test(h) || /NaN|undefined/.test(h)) errs.push('Herramientas no se dibuja bien');
+  if (/data-act="(tamano|dcf|pago|calc)"/.test(h) || !h.includes('se abren con las rutas avanzadas')) errs.push('Herramientas ofrece las calculadoras de las rutas con la ruta avanzada cerrada');
+  stR.skipBasics = true; T.openHerramientas(); h = app.innerHTML;
+  if (['tamano', 'dcf', 'pago', 'calc'].some(a => !h.includes(`data-act="${a}"`)) || h.includes('se abren con las rutas avanzadas')) errs.push('Herramientas no ofrece las calculadoras de las rutas con la ruta avanzada abierta');
+  stR.all = all0; stR.skipBasics = sk0; stR.done = done0;
+  for (const id of H.RAPIDAS_IDS) {
+    T.openRapida(id); h = app.innerHTML;
+    if (vistaOk(id, !h.includes(`<h1 class="q">${TX.rapidas[id].titulo}</h1>`) || !h.includes('id="rapRes" aria-live="polite"') || !h.includes('aria-valuetext=') || !h.includes('id="rapOut"') || h.includes('id="inyectado"'))) errs.push('la calculadora rápida no se dibuja bien: ' + id);
+  }
+  // Textos: cada calculadora lleva todo lo que usa el motor (etiquetas de cada control y de cada fila).
+  for (const id of H.RAPIDAS_IDS) {
+    const x = TX.rapidas[id], r = H.rapidaCalc(id, null);
+    if (!x.titulo || !x.desc || !x.nota || !x.resumen || H.RAPIDAS[id].ctrl.some(([k]) => !x.ctrl[k]) || r.filas.some(f => !x.filas[f.k])) errs.push('t.rapidas.' + id + ' incompleto');
+  }
+  stR.rapidas.prestamo = {capital: '"><b id="inyectado">x</b>', tin: 99, anos: 'x'}; T.openRapida('prestamo');
+  if (app.innerHTML.includes('id="inyectado"') || T.getState().rapidas.prestamo.tin !== 12 || T.getState().rapidas.prestamo.anos !== 25) errs.push('la calculadora rápida pinta valores del estado sin limpiar');
+  // Valores de referencia en pantalla.
+  stR.rapidas.prestamo = H.rapidaLimpia('prestamo', {capital: 150000, tin: 3, anos: 25}); T.openRapida('prestamo');
+  if (!app.innerHTML.includes('711,32 €') || !app.innerHTML.includes('63.395 €') || !app.innerHTML.includes('no es la TAE')) errs.push('el préstamo no muestra el caso de referencia');
+  T.openRapida('esperanza');
+  if (!app.innerHTML.includes('+0,20 R') || !app.innerHTML.includes('33,3 %') || !app.innerHTML.includes('1,7 %')) errs.push('la esperanza no muestra el caso de referencia');
+  T.openRapida('meta');
+  if (!app.innerHTML.includes('15 años') || !app.innerHTML.includes('64.000 €')) errs.push('la meta no muestra el caso de referencia');
+  stR.rapidas = H.rapidasLimpias(null);
+  // «Volver»: a Herramientas si se abrió desde allí; al inicio si se abrió desde el inicio.
+  T.goHome(); T.act('herramientas'); T.act('rapida', {id: 'meta'});
+  if (T.getView() !== 'rapida' || !app.innerHTML.includes('data-act="herrvolver"')) errs.push('una calculadora abierta desde Herramientas no vuelve a Herramientas');
+  T.act('herrvolver');
+  if (T.getView() !== 'herramientas') errs.push('«Volver» de una calculadora no regresa a Herramientas');
+  T.act('home');
+  if (T.getView() !== 'home') errs.push('«Volver» de Herramientas no regresa al inicio');
+  T.act('rapida', {id: 'zzz'});
+  if (T.getView() !== 'home') errs.push('rapida acepta un id que no existe');
+  T.openRapida('meta'); T.act('herrvolver');
+  if (T.getView() !== 'home') errs.push('una calculadora sin origen en Herramientas debe volver al inicio');
+  // Enlace en el pie del inicio.
+  if (!T.homeHTML().includes('<button class="link" data-act="herramientas">Herramientas</button>')) errs.push('el pie del inicio no enlaza a Herramientas');
+  T.goHome();
+}
+
 T.goHome(); T.setTrack('tecnico');
 
 // 5) Test de nivel: todo bien abre las rutas y marca Básico; solo una unidad bien marca solo esa unidad.
@@ -1163,7 +1270,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Repaso del día y reto: «Continuar» al inicio.
   st.done = {[L0.id]: {acc: 1}}; st.srs = {}; T.startReto();
   g = 0; while (g++ < 5 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
-  if (T.getView() === 'result' && (!T.resultHTML().includes('data-act="home">Continuar') || T.resultHTML().includes('data-act="siguiente"'))) errs.push('el reto no termina con «Continuar» al inicio');
+  if (T.getView() === 'result' && (!T.resultHTML().includes('data-act="home">Volver al inicio') || T.resultHTML().includes('data-act="siguiente"'))) errs.push('el reto no termina con «Volver al inicio»');
   Object.assign(st, {done: guarda.done, itin: guarda.itin, all: guarda.all, skipBasics: guarda.skip, track: guarda.track, guias: guarda.guias, xp: guarda.xp, objetivo: guarda.objetivo});
   T.act('home');
 }

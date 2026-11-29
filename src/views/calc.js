@@ -4,6 +4,7 @@ import {icoX} from '../icons.js';
 import {S} from '../state.js';
 import {t} from '../textos.js';
 import {HISTORICO} from '../content.js';
+import {volverAct} from './ctrl.js';
 
 // Cálculo mensual: rentabilidad neta = rentabilidad − comisión; la aportación se hace a final de cada mes.
 // caida (opcional): la cartera cae un caida % al final del año anoCaida (si cae dentro del plazo).
@@ -104,7 +105,7 @@ export function histOutHTML(){
 const ccHTML=([k,l,mi,ma,st,f])=>`<label class="cc" for="calc-${k}"><span>${l}</span><output id="out-${k}">${f(S.calc[k])}</output><input type="range" id="calc-${k}" data-calc="${k}" min="${mi}" max="${ma}" step="${st}" value="${S.calc[k]}"></label>`;
 export function calcHTML(){
   S.calc=calcLimpio(S.calc);
-  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.calcTitulo}</p></div>
+  return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="${volverAct().act}" aria-label="${volverAct().x}">${icoX}</button><p class="kind">${t.calcTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.calcPregunta}</h1>
   <p class="resumen" id="calcRes" aria-live="polite">${calcResumen()}</p>
   <div class="calc">${CALC_CTRL.filter(c=>!['ter2','caida','anoCaida','peso'].includes(c[0])).map(ccHTML).join('')}
@@ -117,5 +118,5 @@ export function calcHTML(){
   ${HISTORICO?`<h2 class="calch">${t.histTitulo}</h2><div class="calc"><label class="ccheck" for="calc-hist"><input type="checkbox" id="calc-hist" data-calc="hist"${S.calc.hist?' checked':''}> ${t.histActivar(HISTORICO.anos[0],HISTORICO.anos[HISTORICO.anos.length-1])}</label>
   ${S.calc.hist&&HISTORICO.eur?`<label class="ccheck" for="calc-eur"><input type="checkbox" id="calc-eur" data-calc="eur"${S.calc.eur?' checked':''}> ${t.histEur(HISTORICO.eur.anos[0],HISTORICO.eur.anos[HISTORICO.eur.anos.length-1])}</label>`:''}
   ${S.calc.hist?ccHTML(CALC_CTRL.find(c=>c[0]==='peso')):''}</div><div id="histOut">${histOutHTML()}</div>`:''}</div>
-  <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
+  <div><button class="btn primary" data-act="${volverAct().act}">${volverAct().b}</button></div></div>`;
 }

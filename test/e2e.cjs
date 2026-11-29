@@ -103,7 +103,7 @@ async function recorrer(b, url, ids, modos, dir) {
           const sid = await sig.getAttribute('data-id');
           await sig.click();
           if (!(await p.locator('.lesson, .guia').count())) errs.push(`${id}: «Siguiente lección» (${sid}) no abre nada`);
-        } else if (!(await p.locator('.res [data-act=home].primary').count())) errs.push(id + ': el resultado no ofrece ni siguiente ni «Continuar»');
+        } else if (!(await p.locator('.res [data-act=home].primary').count())) errs.push(id + ': el resultado no ofrece ni siguiente ni «Volver al inicio»');
       }
     }
     console.log(`  ${tag}: ${errs.length ? errs.join('\n    ') : 'bien'}`);
@@ -139,6 +139,10 @@ async function auditar(b, url) {
     ['simulador aportaciones', {...base, track: 'pasiva', calc: {cmp: true}}, async p => { await p.click('[data-act=calc]'); }],
     ['calculadora de tamaño', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=tamano]'); }],
     ['calculadora de tamaño con ATR y aviso', {...base, track: 'tecnico', tamano: {usarAtr: true, tope: 5}}, async p => { await p.click('[data-act=tamano]'); }],
+    ['herramientas', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); }],
+    ['herramientas con rutas cerradas', {legal: 99, track: 'basico', done: {}, srs: {}, placement: {skipped: true}, objetivo: 'basico'}, async p => { await p.click('[data-act=herramientas]'); }],
+    ['calculadora rápida', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=meta]'); }],
+    ['calculadora rápida con aviso', {...base, track: 'tecnico', rapidas: {aportar: {meta: 5000, inicial: 200000}}}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=aportar]'); }],
     ['calculadora de DCF', {...base, track: 'fundamental'}, async p => { await p.click('[data-act=dcf]'); }],
     ['calculadora de DCF inverso', {...base, track: 'fundamental', dcf: {modo: 'inverso'}}, async p => { await p.click('[data-act=dcf]'); }],
     ['calculadora de DCF con aviso', {...base, track: 'fundamental', dcf: {modo: 'directo', deuda: 2000, fcf: 5, precio: 4, r: 5, gp: 4}}, async p => { await p.click('[data-act=dcf]'); }],
@@ -361,6 +365,35 @@ async function herramientas(b, url, dir) {
     await p.selectOption('#pago-est', 'callc'); await p.waitForSelector('#pagoOut .simk');
     if (sd && tag.startsWith('m')) await p.screenshot({path: `${sd}/pago-call-${tag}.png`, fullPage: true});
     await p.click('.btn.primary'); await p.waitForSelector('.home');
+    // Herramientas y calculadoras rápidas: se abre desde el pie, se mueve un control y cambia el resumen; «Volver» regresa a Herramientas.
+    await abrir('tecnico', 'herramientas');
+    if (!(await p.locator('h1').innerText()).includes('Herramientas') || await p.locator('[data-act=rapida]').count() !== 7) errs.push(tag + ': Herramientas no lista las 7 calculadoras rápidas');
+    if (await p.locator('.btn.primary:visible').count() !== 0) errs.push(tag + ': Herramientas no debería tener botón principal');
+    if (await p.locator('[data-act=tamano]').count() !== 1 || await p.locator('[data-act=calc]').count() !== 1) errs.push(tag + ': Herramientas no ofrece las calculadoras de las rutas con las rutas abiertas');
+    if (sd && tag.startsWith('m')) await p.screenshot({path: `${sd}/herramientas-${tag}.png`, fullPage: true});
+    if (sd && tag.startsWith('d')) await p.screenshot({path: `${sd}/herramientas-${tag}.png`});
+    if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push(tag + ': Herramientas desborda horizontalmente');
+    await p.click('[data-act=rapida][data-id=prestamo]'); await p.waitForSelector('#rapOut');
+    if (!(await p.locator('h1').innerText()).includes('Cuota de un préstamo')) errs.push(tag + ': la calculadora rápida no tiene su h1');
+    if (await p.getAttribute('#rapRes', 'aria-live') !== 'polite') errs.push(tag + ': el resumen de la calculadora rápida no es aria-live');
+    const rs0 = await p.locator('#rapRes').innerText();   // 150.000 € al 3 % a 25 años: 711,32 €
+    if (!rs0.includes('711,32 €')) errs.push(`${tag}: préstamo inicial: ${rs0}`);
+    await p.click('[data-act=ctlstep][data-k=tin][data-d="1"]');   // TIN 3,1 %
+    const rs1 = await p.locator('#rapRes').innerText();
+    if (rs1 === rs0 || !(await p.locator('#out-rapida-tin').innerText()).includes('3,1') || !(await p.locator('#rapOut').innerText()).includes('Cuota mensual')) errs.push(`${tag}: el botón + no cambia el resumen (${rs1})`);
+    await p.focus('#ctl-rapida-anos'); await p.keyboard.press('ArrowRight');
+    if (await p.locator('#rapRes').innerText() === rs1 || !(await p.getAttribute('#ctl-rapida-anos', 'aria-valuetext')).includes('26')) errs.push(tag + ': la flecha del teclado no mueve el plazo');
+    await p.evaluate(() => { const i = document.getElementById('ctl-rapida-capital'); i.value = 300000; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); });
+    if (!(await p.locator('#out-rapida-capital').innerText()).includes('300.000')) errs.push(tag + ': el deslizador no actualiza el valor del capital');
+    if (/NaN|undefined|Infinity/.test(await p.locator('#app').innerText())) errs.push(tag + ': la calculadora rápida muestra NaN');
+    if (sd) await p.screenshot({path: `${sd}/rapida-${tag}.png`, fullPage: tag.startsWith('m')});
+    await p.reload(); await p.waitForSelector('.home'); await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=prestamo]');
+    if (!(await p.locator('#out-rapida-capital').innerText()).includes('300.000')) errs.push(tag + ': la calculadora rápida no recuerda sus valores al recargar');
+    await p.click('.btn.primary'); await p.waitForSelector('[data-act=rapida][data-id=meta]');
+    if (!(await p.locator('h1').innerText()).includes('Herramientas')) errs.push(tag + ': «Volver» de una calculadora rápida no regresa a Herramientas');
+    await p.click('[data-act=tamano]'); await p.waitForSelector('#tamOut'); await p.click('.btn.primary'); await p.waitForSelector('[data-act=rapida][data-id=meta]');
+    await p.click('.btn.line[data-act=home]'); await p.waitForSelector('.home');
+    await p.evaluate(() => localStorage.clear());
     // Desbordamiento horizontal
     await abrir('derivados', 'pago');
     if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push(tag + ': la curva de pago desborda horizontalmente');
