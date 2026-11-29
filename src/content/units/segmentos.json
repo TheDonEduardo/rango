@@ -1,0 +1,363 @@
+{
+  "n": 45,
+  "id": "segmentos",
+  "track": "fundamental",
+  "title": "Leer una empresa por segmentos",
+  "blurb": "Mix de ingresos, margen y beneficio de cada segmento, qué segmento mueve el crecimiento y el efecto mix en el margen.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Segmentos, mix y margen",
+      "texto": "Un grupo con varios negocios publica ingresos y beneficio operativo de cada segmento. El mix de ingresos es el porcentaje que aporta cada uno; el margen del segmento es su beneficio operativo entre sus ingresos.",
+      "ejemplo": "Software: ingresos 600 y beneficio operativo 180 M€, margen 30 %. Hardware: 300 y 30, 10 %. Servicios: 100 y 10, 10 %. Total: 1.000 y 220; el mix de Software es el 60 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Peso en beneficio",
+      "texto": "El peso en beneficio no coincide con el peso en ingresos: es el beneficio operativo del segmento entre el total. Si pesa más en beneficio que en ingresos, su margen supera al del grupo; si pesa menos, es inferior.",
+      "ejemplo": "Software: 180 ÷ 220 = 81,8 % del beneficio con un 60 % de los ingresos. Hardware: 30 ÷ 220 = 13,6 % con un 30 %.",
+      "figura": {
+        "type": "barras",
+        "unidad": " %",
+        "h": 320,
+        "ancho": 110,
+        "alt": "Dos barras: el porcentaje de los ingresos (Software 60, Hardware 30, Servicios 10) y el porcentaje del beneficio operativo (Software 81,8, Hardware 13,6, Servicios 4,5).",
+        "barras": [
+          {
+            "texto": "Ingresos",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 60,
+                "texto": "Software 60",
+                "tono": "sel"
+              },
+              {
+                "valor": 30,
+                "texto": "Hardware 30",
+                "tono": "acc"
+              },
+              {
+                "valor": 10,
+                "texto": "10",
+                "tono": "dn"
+              }
+            ]
+          },
+          {
+            "texto": "Beneficio",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 81.8,
+                "texto": "Software 81,8",
+                "tono": "sel"
+              },
+              {
+                "valor": 13.6,
+                "texto": "Hardware 13,6",
+                "tono": "acc"
+              },
+              {
+                "valor": 4.5,
+                "texto": "4,5",
+                "tono": "dn"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Qué segmento mueve el crecimiento",
+      "texto": "La contribución de un segmento al crecimiento son sus euros de variación entre los ingresos totales anteriores, en puntos. La suma de contribuciones da el crecimiento total (ingresos nuevos ÷ anteriores − 1).",
+      "ejemplo": "De 900 a 1.000 M€: +11,1 %. Software, de 480 a 600: 120 ÷ 900 = 13,3 puntos. Hardware, de 320 a 300: −2,2. Servicios no cambia."
+    },
+    {
+      "id": "g4",
+      "titulo": "Efecto mix y costes sin asignar",
+      "texto": "Margen del grupo = suma de mix × margen de cada segmento. Si pesa más el de mayor margen, el del grupo sube sin que ninguno mejore: efecto mix. Los costes centrales sin asignar se restan de la suma de segmentos.",
+      "ejemplo": "A, 30 %; B, 10 %. A al 60 %: 22 %; al 70 %: 24 %. Segmentos 220 − 30 sin asignar = 190 M€."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "sq1",
+      "title": "Dónde se gana el dinero",
+      "ex": [
+        {
+          "id": "sq1-1",
+          "t": "num",
+          "q": "Un grupo informa por segmentos: Software, ingresos de 600 M€ y beneficio operativo de 180 M€; Hardware, 300 y 30; Servicios, 100 y 10. ¿Qué margen operativo tiene el segmento Software, en %?",
+          "unit": "%",
+          "a": 30,
+          "why": "180 ÷ 600 = 0,30: un 30 %. Hardware y Servicios tienen un 10 %.",
+          "table": {
+            "cols": [
+              "Segmento",
+              "Ingresos (M€)",
+              "Beneficio operativo (M€)"
+            ],
+            "rows": [
+              [
+                "Software",
+                "600",
+                "180"
+              ],
+              [
+                "Hardware",
+                "300",
+                "30"
+              ],
+              [
+                "Servicios",
+                "100",
+                "10"
+              ]
+            ],
+            "note": "Grupo ficticio."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "sq1-2",
+          "t": "num",
+          "q": "Un grupo informa por segmentos (ingresos y beneficio operativo en M€): Software 600 y 180, Hardware 300 y 30, Servicios 100 y 10. ¿Qué porcentaje del beneficio operativo total aporta Software? Redondea a 1 decimal.",
+          "unit": "%",
+          "a": 81.8,
+          "why": "El total es 180 + 30 + 10 = 220 M€. 180 ÷ 220 = 0,818: un 81,8 % del beneficio con un 60 % de los ingresos.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Segmento",
+              "Ingresos (M€)",
+              "Beneficio operativo (M€)"
+            ],
+            "rows": [
+              [
+                "Software",
+                "600",
+                "180"
+              ],
+              [
+                "Hardware",
+                "300",
+                "30"
+              ],
+              [
+                "Servicios",
+                "100",
+                "10"
+              ]
+            ],
+            "note": "Grupo ficticio."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "sq1-3",
+          "t": "choice",
+          "q": "Un segmento aporta el 30 % de los ingresos de un grupo y el 14 % de su beneficio operativo. ¿Qué indica?",
+          "opts": [
+            "Que el segmento está perdiendo dinero este año",
+            "Que el segmento crece más despacio que los demás",
+            "Que su margen es inferior al del grupo",
+            "Que su margen es superior al del grupo"
+          ],
+          "a": 2,
+          "why": "Aporta menos beneficio (14 %) que ingresos (30 %): deja menos beneficio por euro vendido que la media del grupo.",
+          "guia": "g2",
+          "porque": [
+            "Aporta un 14 % del beneficio: es positivo. Gana dinero, aunque menos que su peso en ingresos.",
+            "Los pesos de un año no dicen nada del crecimiento: harían falta los ingresos de dos años.",
+            null,
+            "Si aportara más beneficio que ingresos, su margen sería mayor; aquí aporta menos (14 % frente a 30 %)."
+          ]
+        },
+        {
+          "id": "sq1-4",
+          "t": "match",
+          "q": "Empareja cada término del análisis por segmentos con su descripción.",
+          "pairs": [
+            [
+              "Segmento",
+              "Negocio del grupo del que se informa por separado"
+            ],
+            [
+              "Mix de ingresos",
+              "Porcentaje de los ingresos totales que aporta cada segmento"
+            ],
+            [
+              "Margen del segmento",
+              "Beneficio operativo del segmento entre sus ingresos"
+            ]
+          ],
+          "why": "El segmento es el negocio, el mix dice cuánto pesa en las ventas y el margen cuánto beneficio deja por euro vendido.",
+          "guia": "g1"
+        },
+        {
+          "id": "sq1-5",
+          "t": "choice",
+          "q": "Una empresa publica los ingresos de cada segmento. ¿Qué dato necesitas además para saber qué segmento gana más dinero?",
+          "opts": [
+            "El número de empleados de cada segmento",
+            "El beneficio operativo de cada segmento",
+            "El precio de la acción de la empresa",
+            "Los ingresos del año anterior de cada segmento"
+          ],
+          "a": 1,
+          "why": "Los ingresos dicen cuánto vende cada segmento; el beneficio operativo, cuánto le queda. Con los dos se calcula el margen.",
+          "guia": "g1",
+          "porque": [
+            "El número de empleados no mide la rentabilidad: un segmento con pocos empleados puede ganar más.",
+            null,
+            "El precio de la acción es del grupo entero y no se reparte por segmentos.",
+            "Los ingresos de otro año dan el crecimiento, no cuánto beneficio deja cada segmento."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "sq2",
+      "title": "Crecimiento y efecto mix",
+      "ex": [
+        {
+          "id": "sq2-1",
+          "t": "num",
+          "q": "Los ingresos de un grupo pasan de 900 M€ (Software 480, Hardware 320, Servicios 100) a 1.000 M€ (Software 600, Hardware 300, Servicios 100). ¿Cuánto crecen los ingresos totales, en %? Redondea a 1 decimal.",
+          "unit": "%",
+          "a": 11.1,
+          "why": "1.000 ÷ 900 − 1 = 0,111: un 11,1 %.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Segmento",
+              "Año anterior (M€)",
+              "Este año (M€)"
+            ],
+            "rows": [
+              [
+                "Software",
+                "480",
+                "600"
+              ],
+              [
+                "Hardware",
+                "320",
+                "300"
+              ],
+              [
+                "Servicios",
+                "100",
+                "100"
+              ]
+            ],
+            "note": "Ingresos de un grupo ficticio."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "sq2-2",
+          "t": "num",
+          "q": "Los ingresos de un grupo pasan de 900 M€ (Software 480, Hardware 320, Servicios 100) a 1.000 M€ (Software 600, Hardware 300, Servicios 100). ¿Cuántos puntos de crecimiento total aporta Software? Redondea a 1 decimal.",
+          "unit": "",
+          "a": 13.3,
+          "why": "(600 − 480) ÷ 900 = 120 ÷ 900 = 13,3 puntos. Hardware resta 2,2 (−20 ÷ 900) y Servicios no cambia: 13,3 − 2,2 = 11,1.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Segmento",
+              "Año anterior (M€)",
+              "Este año (M€)"
+            ],
+            "rows": [
+              [
+                "Software",
+                "480",
+                "600"
+              ],
+              [
+                "Hardware",
+                "320",
+                "300"
+              ],
+              [
+                "Servicios",
+                "100",
+                "100"
+              ]
+            ],
+            "note": "Ingresos de un grupo ficticio."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "sq2-3",
+          "t": "choice",
+          "q": "El margen operativo de un grupo pasa del 22 % al 24 % aunque el margen de cada uno de sus segmentos no ha cambiado. ¿Cuál es la explicación más probable?",
+          "opts": [
+            "Cada segmento ha recortado sus costes este año",
+            "El grupo ha pagado menos impuestos este año",
+            "Los ingresos pesan menos en el segmento de mayor margen",
+            "Los ingresos pesan más en el segmento de mayor margen"
+          ],
+          "a": 3,
+          "why": "Es el efecto mix: si el segmento de más margen pesa más en las ventas, el margen del grupo sube aunque ningún segmento mejore.",
+          "guia": "g4",
+          "porque": [
+            "Si cada segmento hubiera recortado costes, su margen habría subido; aquí no ha cambiado.",
+            "El margen operativo se calcula antes de impuestos, así que no depende de ellos.",
+            "Eso bajaría el margen del grupo: pesaría más el segmento que deja menos beneficio por euro vendido.",
+            null
+          ]
+        },
+        {
+          "id": "sq2-4",
+          "t": "slide",
+          "q": "Un grupo tiene dos segmentos: A, con un margen operativo del 30 %, y B, con el 10 %. ¿Qué porcentaje de los ingresos debe aportar A para que el margen operativo del grupo sea del 24 %?",
+          "label": "Peso de A en los ingresos",
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "start": 30,
+          "a": 70,
+          "unit": "%",
+          "why": "Margen = x × 30 % + (1 − x) × 10 %. Con x = 70 %: 0,7 × 30 + 0,3 × 10 = 21 + 3 = 24 %.",
+          "show": [
+            {
+              "label": "Margen operativo del grupo",
+              "k": 0.2,
+              "b": 10,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "sq2-5",
+          "t": "choice",
+          "q": "Los segmentos de un grupo suman 220 M€ de beneficio operativo, pero el grupo declara 190 M€. ¿Qué explica la diferencia sin que haya un error?",
+          "opts": [
+            "Los ingresos de los segmentos se cuentan dos veces",
+            "30 M€ de costes centrales sin asignar a segmentos",
+            "Impuestos de 30 M€ restados del beneficio operativo",
+            "Un efecto mix de 30 M€ entre los segmentos"
+          ],
+          "a": 1,
+          "why": "220 − 30 = 190: los costes centrales no se reparten entre segmentos y se restan del total.",
+          "guia": "g4",
+          "porque": [
+            "Sería un error de las cuentas, y la pregunta pide una explicación sin error.",
+            null,
+            "El beneficio operativo se calcula antes de impuestos, así que no se restan de él.",
+            "El efecto mix cambia el margen del grupo entre años, no resta euros al sumar los segmentos."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

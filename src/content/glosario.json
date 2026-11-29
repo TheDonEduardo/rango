@@ -2072,5 +2072,51 @@
  {
   "termino": "ataque de repetición",
   "d": "Tras una bifurcación, copiar en una cadena una transacción firmada para la otra."
+ },
+ {
+  "termino": "solapamiento",
+  "d": "Parte que tienen en común dos fondos: la suma, empresa a empresa, del menor de sus dos pesos."
+ },
+ {
+  "termino": "segmento",
+  "alias": [
+   "segmentos"
+  ],
+  "d": "Negocio de un grupo del que informa por separado, con sus propios ingresos y su beneficio operativo."
+ },
+ {
+  "termino": "efecto mix",
+  "d": "Cambio del margen de un grupo porque pesa más o menos un segmento con distinto margen, aunque ningún segmento haya cambiado el suyo."
+ },
+ {
+  "termino": "estocástico",
+  "d": "Indicador que mide dónde cierra el precio dentro del rango de las últimas sesiones, de 0 (mínimo) a 100 (máximo)."
+ },
+ {
+  "termino": "sobrecompra",
+  "d": "Lectura de un indicador, como un estocástico sobre 80, que indica cierre cerca del máximo reciente. No es una señal de venta por sí sola."
+ },
+ {
+  "termino": "sobreventa",
+  "d": "Lectura de un indicador, como un estocástico bajo 20, que indica cierre cerca del mínimo reciente. No es una señal de compra por sí sola."
+ },
+ {
+  "termino": "delta neutral",
+  "alias": [
+   "neutral en delta"
+  ],
+  "d": "Posición cuya delta total es cero: el movimiento pequeño del precio de la acción apenas cambia su valor."
+ },
+ {
+  "termino": "cobertura de delta",
+  "d": "Comprar o vender acciones para compensar la delta de las opciones y dejar la delta total en cero. Hay que reajustarla al moverse el precio."
+ },
+ {
+  "termino": "libro de órdenes",
+  "d": "Lista de las ofertas de compra y de venta de un mercado, con su precio y su cantidad."
+ },
+ {
+  "termino": "deslizamiento",
+  "d": "Diferencia entre el precio medio al que se ejecuta una orden y el mejor precio que se veía, por consumir varias ofertas del libro."
  }
 ]

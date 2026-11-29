@@ -1,0 +1,257 @@
+{
+  "n": 32,
+  "id": "solapamiento",
+  "track": "pasiva",
+  "title": "Fondos que se repiten",
+  "blurb": "Cuánto se solapan dos fondos, qué peso tiene de verdad cada empresa en tu cartera y cuándo un fondo nuevo no diversifica.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Solapamiento entre dos fondos",
+      "texto": "Cada empresa de un fondo es una posición y su peso es el porcentaje que ocupa. El solapamiento de dos fondos es la suma, empresa a empresa, del menor de sus dos pesos.",
+      "ejemplo": "Alfa pesa 8 % en A y 6 % en B; Beta, 6 % y 7 %; Gamma y Delta, solo en uno. Solapamiento: 6 + 6 + 0 + 0 = 12 puntos."
+    },
+    {
+      "id": "g2",
+      "titulo": "Peso real de una empresa",
+      "texto": "El peso real de una empresa en tu cartera suma, fondo a fondo, la parte de la cartera que ocupa cada fondo por el peso de la empresa en él.",
+      "ejemplo": "60 % en A y 40 % en B; Alfa pesa 8 % en A y 6 % en B: 0,6 × 8 + 0,4 × 6 = 7,2 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Mismo índice, otra etiqueta",
+      "texto": "Dos fondos del mismo índice se solapan casi por completo y no diversifican. Un fondo mundial ya incluye a los de una región: añadirlo concentra. Usa el mismo método.",
+      "ejemplo": "70 % en un fondo mundial con 60 % en EE. UU. y 30 % en uno de EE. UU.: 0,7 × 60 + 0,3 × 100 = 72 %.",
+      "figura": {
+        "type": "barras",
+        "unidad": " %",
+        "h": 220,
+        "ancho": 90,
+        "alt": "Peso de EE. UU.: 60 % en el fondo mundial, 100 % en el fondo de EE. UU. y 72 % en una cartera con un 70 % en el mundial y un 30 % en el de EE. UU.",
+        "barras": [
+          {
+            "texto": "Mundial",
+            "valor": 60,
+            "tono": "sel"
+          },
+          {
+            "texto": "Solo EE. UU.",
+            "valor": 100,
+            "tono": "acc"
+          },
+          {
+            "texto": "Tu cartera 70/30",
+            "valor": 72,
+            "tono": "dn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g4",
+      "titulo": "Antes de añadir un fondo",
+      "texto": "Anota lo que tienes, mira las mayores posiciones y calcula solapamiento y peso real. Añade un fondo solo si cubre algo nuevo (otra clase de activo o región); si se repite, simplifica. Cada fondo extra suma costes.",
+      "ejemplo": "Un fondo que solapa un 90 % y cuesta 0,15 puntos más de TER: en 10.000 €, 15 € al año por casi lo mismo."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "sy1",
+      "title": "Medir el solapamiento",
+      "ex": [
+        {
+          "id": "sy1-1",
+          "t": "num",
+          "q": "Dos fondos tienen estas posiciones, en % de cada fondo: Alfa 8 y 6, Beta 6 y 7, Gamma 5 y 0, Delta 0 y 4. El solapamiento es la suma, empresa a empresa, del menor de sus dos pesos. ¿Cuánto solapan en estas cuatro posiciones, en %?",
+          "unit": "%",
+          "a": 12,
+          "why": "Se toma el menor peso de cada empresa: 6 + 6 + 0 + 0 = 12 puntos. Gamma y Delta están solo en un fondo y no suman.",
+          "table": {
+            "cols": [
+              "Empresa",
+              "Fondo A",
+              "Fondo B"
+            ],
+            "rows": [
+              [
+                "Alfa",
+                "8 %",
+                "6 %"
+              ],
+              [
+                "Beta",
+                "6 %",
+                "7 %"
+              ],
+              [
+                "Gamma",
+                "5 %",
+                "0 %"
+              ],
+              [
+                "Delta",
+                "0 %",
+                "4 %"
+              ]
+            ],
+            "note": "Peso de cada empresa en cada fondo. Cifras ficticias."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "sy1-2",
+          "t": "choice",
+          "q": "¿Qué mide el solapamiento entre dos fondos?",
+          "opts": [
+            "La diferencia entre la rentabilidad de los dos fondos en un año",
+            "El número de empresas que uno tiene y el otro no tiene",
+            "La suma, empresa a empresa, del menor de sus dos pesos",
+            "La suma de todos los pesos de las empresas del fondo mayor"
+          ],
+          "a": 2,
+          "why": "Es lo que tienen en común: de cada empresa se cuenta el menor de sus dos pesos, porque es la parte que ambos fondos poseen a la vez.",
+          "guia": "g1",
+          "porque": [
+            "La rentabilidad de cada fondo no dice qué empresas comparten: mide resultados, no composición.",
+            "Contar empresas ignora cuánto pesa cada una: dos fondos pueden compartir muchas empresas con pesos pequeños.",
+            null,
+            "Esa suma da el 100 % del fondo mayor, así que no distingue qué parte comparten los dos fondos."
+          ]
+        },
+        {
+          "id": "sy1-3",
+          "t": "match",
+          "q": "Empareja cada término de los fondos con su descripción.",
+          "pairs": [
+            [
+              "Posición",
+              "Una empresa que el fondo tiene en cartera"
+            ],
+            [
+              "Peso",
+              "Porcentaje del fondo que ocupa una empresa"
+            ],
+            [
+              "Solapamiento",
+              "Suma, empresa a empresa, del menor de sus dos pesos"
+            ]
+          ],
+          "why": "La posición es la empresa, el peso es cuánto ocupa en el fondo y el solapamiento suma lo que dos fondos tienen en común.",
+          "guia": "g1"
+        },
+        {
+          "id": "sy1-4",
+          "t": "num",
+          "q": "Tienes un 60 % de la cartera en el fondo A y un 40 % en el B. Alfa pesa un 8 % en A y un 6 % en B. ¿Qué peso tiene Alfa en el conjunto de tu cartera, en %?",
+          "unit": "%",
+          "a": 7.2,
+          "why": "0,6 × 8 + 0,4 × 6 = 4,8 + 2,4 = 7,2 %. Cada fondo aporta la parte de la cartera que tiene por el peso de Alfa en él.",
+          "tol": 0.05,
+          "guia": "g2"
+        },
+        {
+          "id": "sy1-5",
+          "t": "slide",
+          "q": "Tu cartera son dos fondos. Alfa pesa un 8 % en el fondo A y un 6 % en el B. Quieres que Alfa no pase del 7 % de la cartera. ¿Qué porcentaje de la cartera puedes poner, como máximo, en el fondo A?",
+          "label": "Parte de la cartera en el fondo A",
+          "min": 0,
+          "max": 100,
+          "step": 10,
+          "start": 90,
+          "a": 50,
+          "unit": "%",
+          "why": "Con x % en A: 8x + 6(100 − x) = 600 + 2x. Para llegar a 700 hace falta x = 50: 0,5 × 8 + 0,5 × 6 = 7 %.",
+          "show": [
+            {
+              "label": "Peso de Alfa en tu cartera",
+              "k": 0.02,
+              "b": 6,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "sy2",
+      "title": "Cuándo un fondo no añade nada",
+      "ex": [
+        {
+          "id": "sy2-1",
+          "t": "choice",
+          "q": "Compras un fondo mundial y, aparte, otro de otra gestora que sigue el mismo índice mundial. ¿Qué has conseguido en diversificación?",
+          "opts": [
+            "El doble de empresas distintas, porque son dos fondos distintos",
+            "Casi nada nuevo: las mismas empresas con pesos casi iguales",
+            "Menos riesgo de mercado, porque el dinero se reparte en dos",
+            "Protección frente a una caída del índice que ambos siguen"
+          ],
+          "a": 1,
+          "why": "Dos fondos del mismo índice se solapan casi al 100 %: tienes las mismas empresas dos veces, sin diversificación nueva.",
+          "guia": "g3",
+          "porque": [
+            "Los dos fondos tienen las mismas empresas, así que no aparece ninguna empresa distinta.",
+            null,
+            "El riesgo de mercado es el del índice: repartir entre dos fondos que lo siguen no lo reduce.",
+            "Si el índice cae, ambos fondos caen casi igual: tener dos no protege."
+          ]
+        },
+        {
+          "id": "sy2-2",
+          "t": "num",
+          "q": "Tu cartera: un 70 % en un fondo mundial que tiene un 60 % en EE. UU. y un 30 % en un fondo que solo invierte en EE. UU. ¿Qué porcentaje de la cartera está en EE. UU.?",
+          "unit": "%",
+          "a": 72,
+          "why": "0,7 × 60 + 0,3 × 100 = 42 + 30 = 72 %. El fondo de EE. UU. añade concentración a lo que el mundial ya incluye.",
+          "guia": "g3"
+        },
+        {
+          "id": "sy2-3",
+          "t": "order",
+          "q": "Ordena los pasos para decidir si añades un fondo a tu cartera.",
+          "items": [
+            "Anotar los fondos que tienes y su parte de la cartera",
+            "Mirar las mayores posiciones de cada fondo",
+            "Calcular el peso real de cada empresa y el solapamiento",
+            "Añadirlo solo si cubre algo nuevo; si no, simplificar"
+          ],
+          "why": "Primero hay que saber qué tienes y qué contiene, luego medir lo que se repite y solo entonces decidir.",
+          "guia": "g4"
+        },
+        {
+          "id": "sy2-4",
+          "t": "num",
+          "q": "Un fondo nuevo solapa un 90 % con el que ya tienes y su TER es 0,15 puntos mayor. Con 10.000 € en él, ¿cuántos euros al año pagas de más?",
+          "unit": "€",
+          "a": 15,
+          "why": "10.000 × 0,15 % = 15 € al año por casi las mismas empresas.",
+          "guia": "g4"
+        },
+        {
+          "id": "sy2-5",
+          "t": "choice",
+          "q": "Tu cartera es un único fondo mundial de acciones. ¿Cuál de estos fondos añadiría más diversificación real?",
+          "opts": [
+            "Otro fondo mundial de acciones de una gestora distinta",
+            "Un fondo del S&P 500, cuyas empresas ya están en el mundial",
+            "Un fondo de las mayores empresas del mundo, ya presentes en él",
+            "Un fondo de bonos públicos, que no repite empresas"
+          ],
+          "a": 3,
+          "why": "Los bonos públicos no comparten las empresas del fondo mundial: el solapamiento es casi nulo. Los otros tres repiten acciones que ya tienes.",
+          "guia": "g4",
+          "porque": [
+            "Sigue casi el mismo conjunto de acciones: el solapamiento sería muy alto.",
+            "El mundial ya incluye esas empresas con peso grande: solapamiento alto y poca novedad.",
+            "Las mayores empresas ya forman buena parte del fondo mundial: apenas añadirías algo distinto.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

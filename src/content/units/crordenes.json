@@ -1,0 +1,241 @@
+{
+  "n": 20,
+  "id": "crordenes",
+  "track": "cripto",
+  "title": "Órdenes y deslizamiento",
+  "blurb": "El libro de órdenes, la horquilla, qué paga una orden a mercado frente a una limitada y el coste real de entrar y salir.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "El libro de órdenes",
+      "texto": "El libro de órdenes lista las ofertas de compra y de venta con su cantidad. La horquilla es la distancia entre la mejor oferta de venta y la mejor de compra. Una orden a mercado se ejecuta al momento al mejor precio disponible.",
+      "ejemplo": "Mejor compra 19,98 € y mejor venta 20,02 €: horquilla de 0,04 €, un 0,2 % del precio."
+    },
+    {
+      "id": "g2",
+      "titulo": "Deslizamiento",
+      "texto": "Si compras más de lo que hay al mejor precio, la orden a mercado sigue con ofertas más caras. Deslizamiento = precio medio pagado − mejor precio; crece con la cantidad y con pocas ofertas.",
+      "ejemplo": "Ventas: 500 a 20,02 €, 500 a 20,10 €, 1.000 a 20,30 €. Compras 1.000: (500 × 20,02 + 500 × 20,10) ÷ 1.000 = 20,06 €; 0,04 € más.",
+      "figura": {
+        "type": "barras",
+        "unidad": "uds.",
+        "h": 240,
+        "ancho": 80,
+        "alt": "Libro de ventas: 500 unidades a 20,02 €, 500 a 20,10 € y 1.000 a 20,30 €. Una compra de 1.000 unidades consume las dos primeras.",
+        "barras": [
+          {
+            "texto": "20,02 €",
+            "valor": 500,
+            "tono": "acc"
+          },
+          {
+            "texto": "20,10 €",
+            "valor": 500,
+            "tono": "acc"
+          },
+          {
+            "texto": "20,30 €",
+            "valor": 1000,
+            "tono": "sel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Limitada, maker y taker",
+      "texto": "Una orden limitada fija el precio máximo de compra (o mínimo de venta) y espera en el libro: puede no ejecutarse. Muchas plataformas cobran menos a quien añade ofertas (maker) que a quien las ejecuta (taker).",
+      "ejemplo": "En 10.000 €: taker al 0,40 %, 40 €; maker al 0,20 %, 20 €. Una limitada de compra a 19,90 € con mínimo del día de 19,95 € no se ejecuta."
+    },
+    {
+      "id": "g4",
+      "titulo": "Coste de entrar y salir",
+      "texto": "Entrar y salir a mercado cuesta la horquilla (completa en la ida y vuelta), el deslizamiento y dos comisiones. Una limitada maker no paga horquilla ni deslizamiento y paga menos comisión, pero puede no ejecutarse.",
+      "ejemplo": "10.000 € a mercado: 0,40 % × 2 + 0,20 % = 1,0 %, 100 €. Entrada a mercado (0,40 % de comisión y 0,20 % de deslizamiento) y salida maker (0,20 %): 0,8 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "yk1",
+      "title": "El libro y el deslizamiento",
+      "ex": [
+        {
+          "id": "yk1-1",
+          "t": "num",
+          "q": "En el libro de órdenes de un token, la mejor oferta de compra es de 19,98 € y la mejor de venta, de 20,02 €. ¿Cuántos euros vale la horquilla?",
+          "unit": "€",
+          "a": 0.04,
+          "why": "20,02 − 19,98 = 0,04 €, un 0,2 % del precio.",
+          "guia": "g1"
+        },
+        {
+          "id": "yk1-2",
+          "t": "choice",
+          "q": "¿Qué es el deslizamiento al comprar a mercado?",
+          "opts": [
+            "La comisión que cobra la plataforma por ejecutar la orden",
+            "La distancia entre la mejor oferta de compra y la de venta",
+            "Lo que se aleja el precio medio pagado del mejor precio",
+            "La bajada del precio del token durante el día"
+          ],
+          "a": 2,
+          "why": "Si la cantidad supera la que hay al mejor precio, la orden consume ofertas más caras y el precio medio sube respecto al mejor.",
+          "guia": "g2",
+          "porque": [
+            "Esa comisión es un coste aparte; el deslizamiento surge de ejecutar contra varias ofertas del libro.",
+            "Eso es la horquilla, que existe aunque compres una cantidad pequeña.",
+            null,
+            "El deslizamiento se mide dentro de una sola orden, no por lo que se mueva el precio en el día."
+          ]
+        },
+        {
+          "id": "yk1-3",
+          "t": "num",
+          "q": "Libro de ventas de un token: 500 unidades a 20,02 €, 500 a 20,10 € y 1.000 a 20,30 €. Compras 1.000 unidades a mercado. ¿Qué precio medio pagas por unidad, en euros?",
+          "unit": "€",
+          "a": 20.06,
+          "why": "(500 × 20,02 + 500 × 20,10) ÷ 1.000 = (10.010 + 10.050) ÷ 1.000 = 20,06 €. Son 0,04 € más que el mejor precio.",
+          "table": {
+            "cols": [
+              "Precio de venta",
+              "Cantidad"
+            ],
+            "rows": [
+              [
+                "20,02 €",
+                "500"
+              ],
+              [
+                "20,10 €",
+                "500"
+              ],
+              [
+                "20,30 €",
+                "1.000"
+              ]
+            ],
+            "note": "Libro de ventas de un token ficticio, en unidades del token."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "yk1-4",
+          "t": "match",
+          "q": "Empareja cada término del libro de órdenes con su descripción.",
+          "pairs": [
+            [
+              "Libro de órdenes",
+              "Lista de ofertas de compra y de venta con su cantidad"
+            ],
+            [
+              "Horquilla",
+              "Diferencia entre la mejor oferta de venta y la mejor de compra"
+            ],
+            [
+              "Orden a mercado",
+              "Orden que se ejecuta al momento al mejor precio disponible"
+            ]
+          ],
+          "why": "El libro reúne las ofertas, la horquilla es la distancia entre las mejores y la orden a mercado las consume al instante.",
+          "guia": "g1"
+        },
+        {
+          "id": "yk1-5",
+          "t": "choice",
+          "q": "¿En cuál de estas situaciones es mayor el deslizamiento de una orden a mercado?",
+          "opts": [
+            "Comprar poca cantidad de un token con muchas ofertas al mismo precio",
+            "Poner una orden limitada de compra por debajo del precio actual",
+            "Comprar mucha cantidad de un token con pocas ofertas en el libro",
+            "Comprar importes pequeños cada semana de un token muy líquido"
+          ],
+          "a": 2,
+          "why": "Con pocas ofertas y mucha cantidad, la orden recorre varios precios del libro y el precio medio se aleja del mejor.",
+          "guia": "g2",
+          "porque": [
+            "Con muchas ofertas al mismo precio, la orden se ejecuta casi entera al mejor precio.",
+            "Una limitada fija tu precio máximo, así que no puede ejecutarse a un precio peor.",
+            null,
+            "Con importes pequeños y mucha liquidez, la orden cabe en las mejores ofertas del libro."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "yk2",
+      "title": "Limitadas y coste total",
+      "ex": [
+        {
+          "id": "yk2-1",
+          "t": "num",
+          "q": "Compras 10.000 € de un token. La comisión es del 0,40 % con orden a mercado (taker) y del 0,20 % si tu orden limitada espera en el libro y la ejecutan (maker). ¿Cuántos euros ahorras con la limitada?",
+          "unit": "€",
+          "a": 20,
+          "why": "0,40 % de 10.000 = 40 € y 0,20 % = 20 €: ahorras 20 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "yk2-2",
+          "t": "choice",
+          "q": "Pones una orden limitada de compra a 19,90 € y el precio más bajo del día es 19,95 €. ¿Qué ha pasado con tu orden?",
+          "opts": [
+            "Se ha ejecutado a 19,95 €, el mínimo del día",
+            "No se ha ejecutado: nadie vendió a 19,90 € o menos",
+            "Se ha ejecutado a 19,90 €, el precio que pusiste",
+            "Se ha ejecutado a un precio intermedio por deslizamiento"
+          ],
+          "a": 1,
+          "why": "Una limitada solo se ejecuta a tu precio o mejor, y el precio nunca bajó hasta 19,90 €: la orden sigue esperando.",
+          "guia": "g3",
+          "porque": [
+            "Pagaría 19,95 €, por encima de tu límite de 19,90 €, y una limitada no se ejecuta a peor precio.",
+            null,
+            "Para ejecutarse a 19,90 € alguien tendría que vender a ese precio, y el mínimo fue 19,95 €.",
+            "El deslizamiento es propio de órdenes a mercado; una limitada no se ejecuta fuera de su límite."
+          ]
+        },
+        {
+          "id": "yk2-3",
+          "t": "num",
+          "q": "Compras y vendes 10.000 € de un token con órdenes a mercado. Comisión del 0,40 % en cada operación y horquilla del 0,20 % del precio, que cuesta completa en la ida y vuelta. ¿Cuántos euros cuesta el ciclo?",
+          "unit": "€",
+          "a": 100,
+          "why": "Comisiones: 0,40 % × 2 = 0,80 %. Horquilla: 0,20 %. Total 1,0 % de 10.000 = 100 €.",
+          "guia": "g4"
+        },
+        {
+          "id": "yk2-4",
+          "t": "choice",
+          "q": "¿Qué costes suma entrar y salir de una posición con órdenes a mercado?",
+          "opts": [
+            "Solo las dos comisiones, porque la horquilla no es un coste",
+            "Solo la horquilla, porque las comisiones las absorbe la plataforma",
+            "La comisión de entrada y la de salida solo si hay ganancia",
+            "Horquilla, deslizamiento y la comisión de cada operación"
+          ],
+          "a": 3,
+          "why": "Se paga la horquilla, el deslizamiento si la cantidad es grande y una comisión en cada una de las dos operaciones.",
+          "guia": "g4",
+          "porque": [
+            "La horquilla sí es un coste: compras en la oferta de venta y vendes en la de compra.",
+            "Las comisiones las pagas tú en cada operación; no las absorbe nadie.",
+            "Las comisiones se cobran en cada operación, haya ganancia o pérdida.",
+            null
+          ]
+        },
+        {
+          "id": "yk2-5",
+          "t": "num",
+          "q": "Entras con una orden a mercado (comisión del 0,40 % y deslizamiento del 0,20 %) y sales con una limitada ejecutada como maker (comisión del 0,20 %, sin deslizamiento ni horquilla). Sin más costes que esos, ¿qué porcentaje del importe cuesta el ciclo?",
+          "unit": "%",
+          "a": 0.8,
+          "why": "0,40 + 0,20 + 0,20 = 0,8 % del importe.",
+          "tol": 0.01,
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "n": 5,
+  "id": "reforma",
+  "track": "personal",
+  "title": "Reformar la vivienda",
+  "blurb": "Presupuesto con imprevistos, comparar ofertas, cómo pagarla sin tocar el colchón y qué reformas se pagan solas.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Presupuesto con imprevisto",
+      "texto": "Presupuesto total = partidas + imprevisto. Una partida es cada trabajo con su precio. Reserva un imprevisto orientativo del 10 % al 20 % sobre las partidas, más en viviendas antiguas: al abrir suelos y paredes aparecen problemas que no se veían.",
+      "ejemplo": "Partidas de 12.000 € con un 15 % de imprevisto: 12.000 + 1.800 = 13.800 €.",
+      "figura": {
+        "type": "barras",
+        "unidad": " €",
+        "h": 240,
+        "ancho": 110,
+        "alt": "Dos barras: las partidas, 12.000 €, y el gasto posible con un 15 % de imprevisto, 13.800 €, de los que 1.800 son imprevisto.",
+        "barras": [
+          {
+            "texto": "Partidas",
+            "segmentos": [
+              {
+                "valor": 12000,
+                "texto": "Partidas 12.000",
+                "tono": "sel"
+              }
+            ]
+          },
+          {
+            "texto": "Con imprevisto",
+            "segmentos": [
+              {
+                "valor": 12000,
+                "texto": "Partidas 12.000",
+                "tono": "sel"
+              },
+              {
+                "valor": 1800,
+                "texto": "Imprevisto 1.800",
+                "tono": "acc"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Comparar ofertas y pagar por fases",
+      "texto": "Compara partidas, no solo totales: la oferta más barata puede dejar fuera licencias, escombros o materiales. Suma lo que falta a cada una antes de elegir. Paga por fases, según el avance, y no casi todo por adelantado.",
+      "ejemplo": "A: 11.000 € sin licencia (600 €) ni escombros (400 €) = 12.000 €. B: 11.800 € con todo. B sale 200 € más barata."
+    },
+    {
+      "id": "g3",
+      "titulo": "Cómo pagarla",
+      "texto": "Con ahorro libre (sobre el colchón) no pagas intereses; no uses el colchón. Si financias, coste = cuota × meses − importe, y tus cuotas juntas no deberían pasar del 35 % de tus ingresos netos.",
+      "ejemplo": "10.000 € en 48 cuotas de 226 €: 10.848 € pagados, 848 € de coste. Con 2.800 € netos, tope 980 €; con 400 € ya pagados, caben 580 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Qué se paga sola",
+      "texto": "Una reforma de ahorro energético se recupera: años = coste ÷ ahorro anual; compáralo con su vida útil. Las reformas de gusto (cocina, acabados) no devuelven un ahorro anual y se pagan con lo que decidas gastar.",
+      "ejemplo": "Ventanas de 4.800 € que ahorran 320 € al año: 4.800 ÷ 320 = 15 años. Un aislamiento de 8.000 € que ahorra 500 €: 16 años."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "pj1",
+      "title": "Presupuestar la obra",
+      "ex": [
+        {
+          "id": "pj1-1",
+          "t": "slide",
+          "q": "Las partidas de una reforma suman 12.000 € y dispones de 14.400 € en total. ¿Qué porcentaje máximo de imprevisto puedes reservar sobre las partidas?",
+          "label": "Imprevisto",
+          "min": 0,
+          "max": 30,
+          "step": 5,
+          "start": 5,
+          "a": 20,
+          "unit": "%",
+          "why": "12.000 × 1,20 = 14.400 €: un 20 % de imprevisto es lo máximo que cabe, dentro del 10-20 % orientativo.",
+          "show": [
+            {
+              "label": "Total con imprevisto",
+              "k": 120,
+              "b": 12000,
+              "unit": "€",
+              "dec": 0
+            }
+          ],
+          "guia": "g1"
+        },
+        {
+          "id": "pj1-2",
+          "t": "choice",
+          "q": "¿Para qué sirve la partida de imprevistos de una reforma?",
+          "opts": [
+            "Para cubrir problemas ocultos al abrir suelos o paredes",
+            "Para pagar el IVA, que no aparece en ningún presupuesto",
+            "Para comprar muebles y electrodomésticos nuevos",
+            "Para que el contratista pueda subir su precio cuando quiera"
+          ],
+          "a": 0,
+          "why": "Tuberías, humedades o instalaciones en mal estado solo se ven al abrir: el imprevisto evita pararse por falta de dinero.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "El IVA se indica en el presupuesto, incluido o aparte, y se conoce de antemano.",
+            "Muebles y electrodomésticos son otra compra que se decide y presupuesta aparte, no un imprevisto.",
+            "El imprevisto lo reservas tú para problemas reales; no da permiso para subir precios."
+          ]
+        },
+        {
+          "id": "pj1-3",
+          "t": "num",
+          "q": "El presupuesto A cuesta 11.000 € y no incluye la licencia (600 €) ni la retirada de escombros (400 €). El B cuesta 11.800 € con todo incluido. ¿Cuántos euros más barato es B que A una vez sumado lo que falta a A?",
+          "unit": "€",
+          "a": 200,
+          "why": "A real: 11.000 + 600 + 400 = 12.000 €. B cuesta 11.800 €, así que es 200 € más barato.",
+          "guia": "g2"
+        },
+        {
+          "id": "pj1-4",
+          "t": "match",
+          "q": "Empareja cada término de un presupuesto con su descripción.",
+          "pairs": [
+            [
+              "Partida",
+              "Cada trabajo de la obra con su precio"
+            ],
+            [
+              "Imprevisto",
+              "Reserva del 10 % al 20 % para problemas ocultos"
+            ],
+            [
+              "Presupuesto total",
+              "Suma de las partidas más el imprevisto"
+            ]
+          ],
+          "why": "Las partidas se suman, se reserva un imprevisto sobre ellas y el resultado es el presupuesto total.",
+          "guia": "g1"
+        },
+        {
+          "id": "pj1-5",
+          "t": "choice",
+          "q": "El constructor pide el 60 % del importe al empezar la obra. ¿Qué es más prudente?",
+          "opts": [
+            "Aceptar: un pago grande al inicio asegura que acabe la obra",
+            "Un anticipo pequeño y el resto por fases, según el avance",
+            "Pagar el 100 % al empezar si el presupuesto es el más barato",
+            "No pagar nada hasta recibir la factura final, sea cual sea el plazo"
+          ],
+          "a": 1,
+          "why": "Pagar por fases según el avance protege a las dos partes: tú no adelantas el dinero de obra sin hacer y él no financia toda la reforma.",
+          "guia": "g2",
+          "porque": [
+            "Un pago grande por adelantado te deja sin margen si la obra se retrasa o se abandona.",
+            null,
+            "Que sea la oferta más barata no reduce el riesgo de pagar todo antes de ver el trabajo.",
+            "Pagar por fases protege a las dos partes; esperar a la factura final obliga al contratista a financiar toda la obra."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "pj2",
+      "title": "Pagarla y recuperarla",
+      "ex": [
+        {
+          "id": "pj2-1",
+          "t": "num",
+          "q": "Una reforma de 10.000 € se paga con un préstamo a 48 meses con una cuota de 226 € al mes. ¿Cuántos euros de coste total tiene el préstamo (cuotas pagadas menos importe)?",
+          "unit": "€",
+          "a": 848,
+          "why": "226 × 48 = 10.848 €; 10.848 − 10.000 = 848 € de coste.",
+          "guia": "g3"
+        },
+        {
+          "id": "pj2-2",
+          "t": "choice",
+          "q": "Tienes 9.000 € de colchón y 6.000 € de ahorro libre. Una reforma cuesta 5.000 €. ¿Cómo conviene pagarla?",
+          "opts": [
+            "Con el colchón, y reponerlo poco a poco",
+            "Con un préstamo, para conservar todo el ahorro",
+            "Con el ahorro libre, sin tocar el colchón",
+            "Mitad con el colchón y mitad con un préstamo"
+          ],
+          "a": 2,
+          "why": "El ahorro libre cubre los 5.000 € sin intereses y el colchón queda intacto para imprevistos.",
+          "guia": "g3",
+          "porque": [
+            "El colchón cubre imprevistos reales; si lo gastas, un apuro te dejaría sin reserva mientras lo repones.",
+            "Con ahorro libre suficiente, el préstamo solo añade intereses que no necesitas pagar.",
+            null,
+            "Mezclar mantiene los dos problemas: gastas colchón y pagas intereses sin necesidad."
+          ]
+        },
+        {
+          "id": "pj2-3",
+          "t": "num",
+          "q": "Ingresas 2.800 € netos al mes y ya pagas 400 € de cuotas de deudas. Con el límite del 35 % de tus ingresos netos para todas las cuotas, ¿cuántos euros de cuota nueva caben como máximo?",
+          "unit": "€",
+          "a": 580,
+          "why": "35 % de 2.800 = 980 €; 980 − 400 = 580 € al mes.",
+          "guia": "g3"
+        },
+        {
+          "id": "pj2-4",
+          "t": "num",
+          "q": "Cambiar las ventanas cuesta 4.800 € y reduce la factura de energía en 320 € al año. ¿Cuántos años tarda en pagarse con ese ahorro?",
+          "unit": "",
+          "a": 15,
+          "why": "4.800 ÷ 320 = 15 años.",
+          "guia": "g4"
+        },
+        {
+          "id": "pj2-5",
+          "t": "choice",
+          "q": "Dos reformas cuestan 8.000 € cada una: una cocina nueva y un aislamiento que ahorra 500 € al año en calefacción. ¿Cuál puedes esperar que se pague sola con el tiempo?",
+          "opts": [
+            "La cocina, porque una cocina nueva sube el valor de la vivienda",
+            "Las dos por igual, porque cuestan lo mismo",
+            "Ninguna: una reforma no se recupera de ninguna manera",
+            "El aislamiento, porque su ahorro anual devuelve el coste"
+          ],
+          "a": 3,
+          "why": "8.000 ÷ 500 = 16 años de ahorro para recuperar el aislamiento; la cocina es un gasto de uso sin ahorro anual medible.",
+          "guia": "g4",
+          "porque": [
+            "Puede subir algo el precio de venta, pero no genera un ahorro anual que devuelva su coste mientras vives en ella.",
+            "El mismo coste no implica el mismo retorno: solo una produce un ahorro anual.",
+            "El aislamiento genera un ahorro que sí puede recuperar su coste con los años.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

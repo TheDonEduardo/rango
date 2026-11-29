@@ -1,0 +1,235 @@
+{
+  "n": 27,
+  "id": "opdeltaneutral",
+  "track": "derivados",
+  "title": "Cobertura de delta",
+  "blurb": "Dejar la delta de una posición en cero con acciones, qué queda sin cubrir, cuándo reajustar con la gamma y cuánto cuesta.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Dejar la delta en cero",
+      "texto": "La delta de posición es la delta de la opción × 100 × contratos, en acciones equivalentes. Una posición es delta neutral cuando su delta total es cero. La cobertura de delta compra o vende acciones, en cantidad igual a la delta total pero de signo contrario.",
+      "ejemplo": "10 puts compradas con delta −0,40: −0,40 × 100 × 10 = −400. Comprando 400 acciones, la delta total queda en 0."
+    },
+    {
+      "id": "g2",
+      "titulo": "Qué queda sin cubrir",
+      "texto": "Con delta cero te cubres de los movimientos pequeños del precio, no del resto. La theta sigue restando valor a las opciones compradas cada día y la vega sigue expuesta a la volatilidad implícita. No es una cobertura total.",
+      "ejemplo": "Theta de −0,05 € por acción y día en 10 contratos de 100 acciones: −0,05 × 100 × 10 = −50 € al día con el precio quieto."
+    },
+    {
+      "id": "g3",
+      "titulo": "La gamma obliga a reajustar",
+      "texto": "La gamma hace que la delta cambie al moverse el precio: nueva delta ≈ delta + gamma × movimiento. Por eso se reajusta: calcular la delta total, comprar o vender acciones hasta dejarla en cero, esperar y repetir.",
+      "ejemplo": "10 puts con delta −0,40 y gamma 0,05. Sube 2 $: delta −0,30, es decir −300. Con 400 acciones, la delta total es +100: vende 100.",
+      "figura": {
+        "type": "curvas",
+        "h": 200,
+        "x": [
+          94,
+          96,
+          98,
+          100,
+          102
+        ],
+        "alt": "La delta de una put sube de −0,70 con la acción a 94 $ hasta −0,30 a 102 $; a 100 $ vale −0,40 y a 102 $, −0,30.",
+        "series": [
+          {
+            "data": [-0.7,-0.6,-0.5,-0.4,-0.3],
+            "texto": "Delta",
+            "tono": "sel"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 3,
+            "y": -0.4,
+            "texto": "Hoy −0,40",
+            "lado": "i"
+          },
+          {
+            "i": 4,
+            "y": -0.3,
+            "texto": "+2 $: −0,30",
+            "lado": "i"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g4",
+      "titulo": "Costes del reajuste",
+      "texto": "Cada reajuste cuesta comisión y horquilla: coste = acciones negociadas × coste por acción. Reajustar más a menudo sigue mejor la delta, pero cuesta más. Un hueco de precio entre dos sesiones no se puede cubrir por mucho que reajustes.",
+      "ejemplo": "20 reajustes de 100 acciones con 0,03 € de coste por acción: 20 × 100 × 0,03 = 60 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "op57",
+      "title": "Neutralizar la delta",
+      "ex": [
+        {
+          "id": "op57-1",
+          "t": "num",
+          "q": "Tienes 10 puts compradas con delta −0,40 cada una, y cada contrato cubre 100 acciones. ¿Cuántas acciones debes comprar para dejar la delta total en 0?",
+          "unit": "",
+          "a": 400,
+          "why": "Delta de la posición: −0,40 × 100 × 10 = −400. Comprar 400 acciones suma +400 y la delta total queda en 0.",
+          "guia": "g1"
+        },
+        {
+          "id": "op57-2",
+          "t": "num",
+          "q": "Has vendido 6 calls, cada una con delta 0,50 y 100 acciones por contrato. ¿Cuántas acciones debes comprar para dejar la delta total en 0?",
+          "unit": "",
+          "a": 300,
+          "why": "Al vender, la delta se invierte: −0,50 × 100 × 6 = −300. Comprando 300 acciones la delta total queda en 0.",
+          "guia": "g1"
+        },
+        {
+          "id": "op57-3",
+          "t": "choice",
+          "q": "Una posición con opciones compradas está delta neutral y la acción se queda quieta varios días. ¿Qué ocurre con su valor?",
+          "opts": [
+            "Se mantiene, porque la delta total es cero",
+            "Baja por la theta, que las acciones no cubren",
+            "Sube, porque la delta neutral gana con la quietud",
+            "Sube un poco cada día por el valor temporal"
+          ],
+          "a": 1,
+          "why": "Con delta cero no te afectan los movimientos pequeños del precio, pero la theta sigue restando valor a las opciones compradas.",
+          "guia": "g2",
+          "porque": [
+            "Con delta cero se cubre el movimiento pequeño del precio, pero no el paso del tiempo, que resta valor a las opciones compradas.",
+            null,
+            "Las opciones compradas pierden valor temporal cada día: la quietud juega en contra, no a favor.",
+            "El valor temporal de una opción comprada se reduce con los días, no aumenta."
+          ]
+        },
+        {
+          "id": "op57-4",
+          "t": "match",
+          "q": "Empareja cada término de la cobertura de delta con su descripción.",
+          "pairs": [
+            [
+              "Delta de posición",
+              "Delta de la opción × 100 × contratos, en acciones equivalentes"
+            ],
+            [
+              "Delta neutral",
+              "Posición cuya delta total es cero"
+            ],
+            [
+              "Cobertura de delta",
+              "Comprar o vender acciones para compensar la delta de las opciones"
+            ]
+          ],
+          "why": "Se calcula la delta de la posición, se compensa con acciones y el resultado es una posición delta neutral.",
+          "guia": "g1"
+        },
+        {
+          "id": "op57-5",
+          "t": "slide",
+          "q": "Tienes 8 puts compradas con delta −0,35 cada una y 100 acciones por contrato. ¿Cuántas acciones compras para dejar la delta total en 0?",
+          "label": "Acciones compradas",
+          "min": 0,
+          "max": 600,
+          "step": 40,
+          "start": 80,
+          "a": 280,
+          "unit": "",
+          "why": "Delta de las puts: −0,35 × 100 × 8 = −280. Con 280 acciones compradas, la delta total es −280 + 280 = 0.",
+          "show": [
+            {
+              "label": "Delta total (acciones equivalentes)",
+              "k": 1,
+              "b": -280,
+              "unit": "",
+              "dec": 0
+            }
+          ],
+          "guia": "g1"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "op58",
+      "title": "Reajustar y costes",
+      "ex": [
+        {
+          "id": "op58-1",
+          "t": "num",
+          "q": "Tienes 10 puts compradas con delta −0,40 y gamma 0,05 por cada dólar de subida, y 400 acciones compradas (delta total 0). El precio sube 2 $ y puedes suponer que la delta cambia en línea recta. ¿Cuántas acciones debes vender para volver a delta 0?",
+          "unit": "",
+          "a": 100,
+          "why": "Nueva delta de cada put: −0,40 + 0,05 × 2 = −0,30, es decir −300 en total. Con 400 acciones la delta total es +100: hay que vender 100.",
+          "guia": "g3"
+        },
+        {
+          "id": "op58-2",
+          "t": "choice",
+          "q": "Una posición está delta neutral. ¿Por qué hay que reajustarla cuando se mueve el precio de la acción?",
+          "opts": [
+            "Porque la delta cambia con el precio (gamma)",
+            "Porque la theta sube cuando el precio se mueve",
+            "Porque las acciones pierden valor con el tiempo",
+            "Porque la prima de las opciones se vuelve cero"
+          ],
+          "a": 0,
+          "why": "La gamma modifica la delta de las opciones al moverse el precio, y la cobertura con acciones deja de compensarla.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "La theta depende sobre todo del tiempo que queda, no del movimiento del precio: no obliga a reajustar.",
+            "Las acciones no pierden valor por el paso del tiempo; ese efecto es propio de las opciones.",
+            "La prima no se vuelve cero por moverse el precio; lo que cambia es la delta de la opción."
+          ]
+        },
+        {
+          "id": "op58-3",
+          "t": "order",
+          "q": "Ordena el ciclo de una cobertura de delta.",
+          "items": [
+            "Calcular la delta total de la posición",
+            "Comprar o vender acciones hasta dejarla en cero",
+            "Esperar a que el precio se mueva",
+            "Recalcular la delta y reajustar"
+          ],
+          "why": "Se mide, se compensa, se espera el movimiento y se vuelve a medir: el ciclo se repite mientras dure la posición.",
+          "guia": "g3"
+        },
+        {
+          "id": "op58-4",
+          "t": "choice",
+          "q": "Reajustar la cobertura de delta a diario cuesta más en comisiones y horquilla que hacerlo cada semana. ¿Qué se obtiene a cambio?",
+          "opts": [
+            "Eliminar la theta de las opciones compradas",
+            "Quedar protegido ante un hueco grande de precio",
+            "Seguir la delta de cerca, con menos desvío acumulado",
+            "Anular el riesgo de que cambie la volatilidad implícita"
+          ],
+          "a": 2,
+          "why": "Cuanto más a menudo reajustas, menos se aleja la delta total de cero entre reajustes, a cambio de más costes.",
+          "guia": "g4",
+          "porque": [
+            "La theta sigue ahí aunque reajustes más a menudo: es el coste del tiempo de las opciones compradas.",
+            "Un hueco ocurre entre dos sesiones, antes de poder reajustar, por muy a menudo que se haga.",
+            null,
+            "La vega depende de la volatilidad implícita, que reajustar con acciones no cubre."
+          ]
+        },
+        {
+          "id": "op58-5",
+          "t": "num",
+          "q": "Reajustas la cobertura 20 veces, cada vez con 100 acciones, y cada acción negociada te cuesta 0,03 € entre comisión y horquilla. ¿Cuántos euros cuestan los reajustes?",
+          "unit": "€",
+          "a": 60,
+          "why": "20 × 100 × 0,03 = 60 €.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

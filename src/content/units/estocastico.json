@@ -1,0 +1,284 @@
+{
+  "n": 40,
+  "id": "estocastico",
+  "track": "tecnico",
+  "title": "Estocástico",
+  "blurb": "Dónde cierra el precio dentro de su rango, sobrecompra y sobreventa, el cruce con %D y cómo usarlo solo a favor de la tendencia.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Dónde cierra en su rango",
+      "texto": "El estocástico mide dónde cierra el precio dentro del rango de las últimas N sesiones (14 es lo habitual): %K = (cierre − mínimo) ÷ (máximo − mínimo) × 100. Vale 100 si cierra en el máximo y 0 si cierra en el mínimo.",
+      "ejemplo": "Mínimo de 14 sesiones 40 €, máximo 50 € y cierre 47 €: (47 − 40) ÷ (50 − 40) = 70 %.",
+      "figura": {
+        "type": "velas",
+        "h": 230,
+        "alt": "Seis velas con un máximo del periodo de 50 € y un mínimo de 40 €; la última cierra en 47 €.",
+        "data": [
+          [42,44,41,43],
+          [43,46,42.5,45],
+          [45,48,44,47],
+          [47,50,46,49],
+          [49,49.5,44,45],
+          [45,47.5,40,47]
+        ],
+        "lineas": [
+          {
+            "y": 50,
+            "texto": "Máximo 50",
+            "tono": "dn"
+          },
+          {
+            "y": 40,
+            "texto": "Mínimo 40",
+            "tono": "sel"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 5,
+            "y": 47,
+            "texto": "Cierre 47"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Sobrecompra y sobreventa",
+      "texto": "Sobre 80 se habla de sobrecompra (cierra cerca del máximo) y bajo 20, de sobreventa (cerca del mínimo); 50 es la mitad del rango. Son umbrales orientativos: describen dónde cierra, no dan señal, y en tendencia fuerte la zona alta puede durar semanas.",
+      "ejemplo": "Una acción sube de 50 a 54 € con el %K sobre 80 durante seis sesiones: vender solo por eso era salir pronto."
+    },
+    {
+      "id": "g3",
+      "titulo": "El cruce con %D",
+      "texto": "El %D es la media de los tres últimos %K. Si el %K cruza por encima del %D desde la zona baja, el empuje bajista se agota; al revés en la alta. Es un aviso, no una orden: pide confirmación del precio.",
+      "ejemplo": "%K de las tres últimas sesiones: 10, 14 y 21. %D = (10 + 14 + 21) ÷ 3 = 15; el %K de 21 queda por encima."
+    },
+    {
+      "id": "g4",
+      "titulo": "A favor de la tendencia",
+      "texto": "En tendencia alcista, salir de la sobreventa tras un retroceso avisa para buscar entrada: 0,10 € sobre el máximo de la vela de señal y stop 0,10 € bajo su mínimo. En bajista no es compra. Acciones = riesgo ÷ riesgo por acción, hacia abajo.",
+      "ejemplo": "Máximo 52,00 €, mínimo 49,80 €: entrada 52,10 €, stop 49,70 €, riesgo 2,40 €. Con 100 €: 41,7, o sea 41 acciones."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "rn1",
+      "title": "Calcular el estocástico",
+      "ex": [
+        {
+          "id": "rn1-1",
+          "t": "num",
+          "q": "En las últimas 14 sesiones el mínimo fue 40,00 € y el máximo 50,00 €. Hoy la acción cierra a 47,00 €. ¿Cuánto vale el %K del estocástico de 14 sesiones?",
+          "unit": "%",
+          "a": 70,
+          "why": "(47 − 40) ÷ (50 − 40) × 100 = 70: el cierre está al 70 % del rango.",
+          "guia": "g1"
+        },
+        {
+          "id": "rn1-2",
+          "t": "num",
+          "q": "En las últimas 14 sesiones el mínimo fue 30,00 € y el máximo 40,00 €. ¿A qué precio debe cerrar hoy la acción para que el %K del estocástico de 14 sesiones sea 80?",
+          "unit": "€",
+          "a": 38,
+          "why": "%K = (cierre − 30) ÷ (40 − 30) × 100 = 80 → cierre = 30 + 0,8 × 10 = 38,00 €.",
+          "guia": "g1"
+        },
+        {
+          "id": "rn1-3",
+          "t": "choice",
+          "q": "Una acción en tendencia alcista fuerte lleva seis sesiones con el %K sobre 80. ¿Qué significa?",
+          "opts": [
+            "Que el precio caerá en las próximas sesiones y conviene vender",
+            "Que cierra cerca del máximo de su rango y puede seguir así",
+            "Que el volumen ha caído un 90 % respecto a su media",
+            "Que hay que vender al día siguiente sin esperar más"
+          ],
+          "a": 1,
+          "why": "Un %K alto solo dice que el cierre está cerca del máximo del rango; en una tendencia fuerte puede mantenerse durante semanas.",
+          "guia": "g2",
+          "porque": [
+            "El estocástico mide dónde cierra el precio en su rango, no predice la dirección de las próximas sesiones.",
+            null,
+            "No mide volumen: solo compara el cierre con el máximo y el mínimo del periodo.",
+            "Una lectura alta no es una orden de venta: en tendencia fuerte puede mantenerse durante semanas."
+          ]
+        },
+        {
+          "id": "rn1-4",
+          "t": "tap",
+          "q": "Estocástico de 5 sesiones, calculable desde la quinta vela: toca la vela en la que el %K es más bajo.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [40.0,41.0,39.6,40.8],
+              [40.8,42.0,40.5,41.8],
+              [41.8,43.0,41.5,42.8],
+              [42.8,44.0,42.5,43.7],
+              [43.7,44.6,43.2,44.4],
+              [44.4,45.2,44.0,45.0],
+              [45.0,45.4,43.8,44.0],
+              [44.0,44.3,42.9,43.0],
+              [43.0,43.6,42.2,42.3],
+              [42.3,43.9,42.0,43.6]
+            ],
+            "h": 250,
+            "alt": "Diez velas diarias de una acción"
+          },
+          "a": 8,
+          "why": "En la vela 9 el cierre (42,30 €) está casi en el mínimo de las últimas cinco sesiones (42,20 €; máximo 45,40 €): (42,30 − 42,20) ÷ (45,40 − 42,20) × 100 = 3,1. En la vela 8 es 17,2.",
+          "guia": "g1"
+        },
+        {
+          "id": "rn1-5",
+          "t": "match",
+          "q": "Empareja cada lectura del estocástico con su significado.",
+          "pairs": [
+            [
+              "%K de 85",
+              "Sobrecompra: el cierre está cerca del máximo del rango"
+            ],
+            [
+              "%K de 10",
+              "Sobreventa: el cierre está cerca del mínimo del rango"
+            ],
+            [
+              "%K de 50",
+              "Zona media: el cierre está a mitad del rango"
+            ]
+          ],
+          "why": "Por encima de 80 se habla de sobrecompra, por debajo de 20 de sobreventa y 50 es la mitad del rango.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "rn2",
+      "title": "Usarlo a favor de la tendencia",
+      "ex": [
+        {
+          "id": "rn2-1",
+          "t": "num",
+          "q": "El %K del estocástico en las tres últimas sesiones ha sido 24, 33 y 45. El %D es la media de esos tres valores. ¿Cuánto vale el %D?",
+          "unit": "%",
+          "a": 34,
+          "why": "(24 + 33 + 45) ÷ 3 = 102 ÷ 3 = 34. El %K de hoy (45) está por encima del %D (34).",
+          "guia": "g3"
+        },
+        {
+          "id": "rn2-2",
+          "t": "choice",
+          "q": "Una acción en tendencia alcista retrocede y su %K cruza por encima del %D desde la zona de sobreventa. ¿Cómo se interpreta?",
+          "opts": [
+            "Aviso de que el retroceso puede acabar; falta confirmarlo",
+            "Señal de venta, porque el %K ya ha empezado a subir hoy",
+            "Garantía de que el precio volverá pronto a sus máximos",
+            "Dato irrelevante en un retroceso, porque solo cuenta el precio"
+          ],
+          "a": 0,
+          "why": "El cruce desde la zona baja indica que el empuje bajista se agota; es un aviso para vigilar la entrada, no una orden.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "Un %K que sube desde la zona baja indica que el cierre se aleja del mínimo, no que haya que vender.",
+            "Ningún indicador garantiza lo que hará el precio: el cruce solo es un aviso.",
+            "El cruce sirve para empezar a vigilar una entrada, aunque necesite confirmación del precio."
+          ]
+        },
+        {
+          "id": "rn2-3",
+          "t": "plan",
+          "q": "Acción en tendencia alcista que retrocede; en la última vela el %K de 5 sesiones sube de 3 a 64. La vela de señal tiene máximo 52,00 € y mínimo 49,80 €. Monta la operación: entrada 0,10 € sobre su máximo, stop 0,10 € bajo su mínimo y objetivo a 2R.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [44.0,45.0,43.6,44.8],
+              [44.8,46.0,44.5,45.8],
+              [45.8,47.2,45.5,47.0],
+              [47.0,48.4,46.8,48.2],
+              [48.2,49.6,48.0,49.4],
+              [49.4,50.8,49.2,50.6],
+              [50.6,52.8,50.4,52.4],
+              [52.4,52.9,51.6,51.8],
+              [51.8,52.0,50.6,50.8],
+              [50.8,51.2,49.9,50.1],
+              [50.1,50.5,49.6,49.7],
+              [49.9,52.0,49.8,51.7]
+            ],
+            "h": 270,
+            "alt": "Doce velas: una subida, un retroceso y una última vela alcista, con tres líneas para colocar"
+          },
+          "place": [
+            {
+              "id": "entry",
+              "label": "Entrada",
+              "a": 52.1,
+              "start": 53.5
+            },
+            {
+              "id": "stop",
+              "label": "Stop",
+              "a": 49.7,
+              "start": 48.0
+            },
+            {
+              "id": "target",
+              "label": "Objetivo",
+              "a": 56.9,
+              "start": 58.5
+            }
+          ],
+          "step": 0.1,
+          "why": "Entrada: 52,00 + 0,10 = 52,10 €. Stop: 49,80 − 0,10 = 49,70 €. Riesgo: 2,40 €. Objetivo a 2R: 52,10 + 2 × 2,40 = 56,90 €.",
+          "guia": "g4"
+        },
+        {
+          "id": "rn2-4",
+          "t": "slide",
+          "q": "Entrada a 52,10 € y stop a 49,70 €. Quieres arriesgar como máximo 100 €. ¿Cuántas acciones compras, redondeando hacia abajo?",
+          "label": "Acciones",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "start": 70,
+          "a": 41,
+          "unit": "",
+          "why": "Riesgo por acción: 52,10 − 49,70 = 2,40 €. 100 ÷ 2,40 = 41,7, y hacia abajo son 41 acciones (98,40 € de riesgo; con 42 serían 100,80 €).",
+          "show": [
+            {
+              "label": "Riesgo total",
+              "k": 2.4,
+              "b": 0,
+              "unit": "€",
+              "dec": 1
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "rn2-5",
+          "t": "choice",
+          "q": "Una acción cae con fuerza y su %K lleva semanas bajo 20. ¿Qué indica la sobreventa para comprar?",
+          "opts": [
+            "Que el rebote llegará en los próximos días",
+            "Que el precio ya ha tocado suelo y conviene comprar",
+            "Nada por sí sola: en una caída fuerte puede durar",
+            "Que el volumen de venta se está agotando ya"
+          ],
+          "a": 2,
+          "why": "En tendencia bajista la sobreventa puede mantenerse mucho tiempo: sin tendencia a favor, no es señal de compra.",
+          "guia": "g4",
+          "porque": [
+            "La sobreventa no fija plazos: en una tendencia bajista puede mantenerse semanas sin rebote.",
+            "Cerrar cerca del mínimo del rango describe la caída, no demuestra que el precio haya hecho suelo.",
+            null,
+            "El estocástico no usa volumen, así que no puede indicar si la venta se está agotando."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}
