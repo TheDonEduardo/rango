@@ -2220,5 +2220,33 @@
  {
   "termino": "base general",
   "d": "Parte de la renta del IRPF donde tributan el sueldo y el alquiler, con una escala de tramos."
+ },
+ {
+  "termino": "derrama",
+  "alias": [
+   "derramas"
+  ],
+  "d": "Pago extraordinario que la comunidad de propietarios reparte entre todos para una obra o un gasto imprevisto, por ejemplo la fachada."
+ },
+ {
+  "termino": "prueba de estrés",
+  "alias": [
+   "pruebas de estrés"
+  ],
+  "d": "Cálculo con varios problemas a la vez (menos renta, más vacíos, cuota más alta) para ver si la inversión aguanta."
+ },
+ {
+  "termino": "alquiler turístico",
+  "alias": [
+   "piso turístico"
+  ],
+  "d": "Alquiler por noches o semanas a viajeros. Suele rendir más por noche, pero tiene más costes y depende de licencias y normas que cambian."
+ },
+ {
+  "termino": "flip",
+  "alias": [
+   "flips"
+  ],
+  "d": "Comprar un inmueble, reformarlo y venderlo en poco tiempo con margen. Se gana con el precio, no con la renta."
  }
 ]

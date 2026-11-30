@@ -1,0 +1,190 @@
+{
+  "n": 8,
+  "id": "inmoriesgos",
+  "track": "inmobiliaria",
+  "title": "Riesgos de tener un piso",
+  "blurb": "Concentración, liquidez, tipo variable, derramas y normas: mide cada riesgo y haz una prueba de estrés.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Concentración",
+      "texto": "El peso de un activo es su valor entre tu patrimonio total. Con mucho peso en un solo piso, una caída de su precio te daña mucho.",
+      "ejemplo": "Piso de 150.000 € en un patrimonio de 250.000 €: pesa el 60 %. Si baja un 10 %, pierdes 15.000 €, el 6 % del patrimonio."
+    },
+    {
+      "id": "g2",
+      "titulo": "Liquidez y tipo variable",
+      "texto": "Un piso tarda meses en venderse, y con prisa se baja el precio. Con hipoteca a tipo variable, la cuota sube cuando suben los tipos y resta flujo.",
+      "ejemplo": "Renta 800 €, gastos 150 € y cuota 520 €: flujo de 130 € al mes. Con la cuota en 600 €, quedan 50 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Obras y normas",
+      "texto": "Una derrama es un pago extraordinario que la comunidad reparte entre los propietarios, por ejemplo para la fachada. Las normas del alquiler también cambian: compruébalas con la norma vigente y simula un escenario peor.",
+      "ejemplo": "Derrama de 48.000 € entre 12 viviendas: 4.000 € cada una, 5 meses de una renta de 800 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Prueba de estrés",
+      "texto": "Junta varios problemas a la vez y mira el flujo. Cada riesgo tiene su freno: limitar el peso del piso, un colchón de efectivo, probar una cuota más alta y reservar dinero para obras.",
+      "ejemplo": "Renta −10 % (720 €) y 3 meses vacíos: 720 × 9 ÷ 12 = 540 € de media. Con gastos de 150 € y cuota de 600 €: −210 € al mes."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im15",
+      "title": "Concentración, liquidez y cuota",
+      "ex": [
+        {
+          "id": "im15-1",
+          "t": "num",
+          "q": "Un inversor tiene un patrimonio de 250.000 €, de los que 150.000 € son un piso. ¿Qué peso, en %, tiene el piso en su patrimonio?",
+          "unit": "%",
+          "a": 60,
+          "why": "150.000 ÷ 250.000 = 0,60, es decir, el 60 % del patrimonio está en un solo piso.",
+          "guia": "g1"
+        },
+        {
+          "id": "im15-2",
+          "t": "num",
+          "q": "El piso pesa 150.000 € en un patrimonio de 250.000 €. Si su precio baja un 10 %, ¿qué % del patrimonio total se pierde?",
+          "unit": "%",
+          "a": 6,
+          "why": "El 10 % de 150.000 = 15.000 €; 15.000 ÷ 250.000 = 6 % del patrimonio.",
+          "guia": "g1"
+        },
+        {
+          "id": "im15-3",
+          "t": "choice",
+          "q": "Tu patrimonio es de 250.000 €: 150.000 € en un piso alquilado y el resto en fondos. Necesitas 20.000 € en un mes. ¿Qué es lo más prudente?",
+          "opts": [
+            "Vender el piso este mes, porque un comprador pagará su precio completo",
+            "Vender parte de los fondos, que se liquidan en pocos días, y no malvender el piso",
+            "Esperar a que el piso suba un 10 % para venderlo con ganancia",
+            "Pedir al inquilino que pague dos años de renta por adelantado"
+          ],
+          "a": 1,
+          "why": "La liquidez importa: los fondos se venden en días, el piso en meses. Por eso conviene tener parte del patrimonio en activos líquidos.",
+          "guia": "g2",
+          "porque": [
+            "Un piso suele tardar meses; con prisa se acepta un precio menor.",
+            null,
+            "Esperar no resuelve una necesidad de un mes y el precio puede subir o bajar.",
+            "No hay motivo para que acepte, y el contrato fija cuándo se paga cada mes."
+          ]
+        },
+        {
+          "id": "im15-4",
+          "t": "num",
+          "q": "Un piso se alquila por 800 € al mes, con 150 € de gastos al mes y una cuota de hipoteca de 600 € tras una subida del tipo variable. ¿Cuántos euros al mes de flujo de caja le quedan?",
+          "unit": "€",
+          "a": 50,
+          "why": "800 − 150 − 600 = 50 €. Antes, con la cuota de 520 €, eran 130 €: la subida de 80 € le quita casi dos tercios.",
+          "guia": "g2"
+        },
+        {
+          "id": "im15-5",
+          "t": "num",
+          "q": "La comunidad aprueba una derrama de 48.000 € para renovar la fachada, repartida a partes iguales entre 12 viviendas. El piso se alquila por 800 € al mes. ¿Cuántos meses de renta cuesta lo que paga su dueño?",
+          "unit": "meses",
+          "a": 5,
+          "why": "48.000 ÷ 12 = 4.000 € por vivienda; 4.000 ÷ 800 = 5 meses de renta.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im16",
+      "title": "Prueba de estrés y normas",
+      "ex": [
+        {
+          "id": "im16-1",
+          "t": "num",
+          "q": "Un piso se alquila por 800 € al mes. En una prueba de estrés la renta baja un 10 % y hay 3 meses vacíos al año. ¿Cuántos euros al mes cobra de media?",
+          "unit": "€",
+          "a": 540,
+          "why": "Renta de 720 € (800 − 10 %) durante 9 meses = 6.480 €; 6.480 ÷ 12 = 540 € al mes de media.",
+          "guia": "g4"
+        },
+        {
+          "id": "im16-2",
+          "t": "num",
+          "q": "Un piso cobra de media 540 € al mes y tiene 150 € de gastos al mes y una cuota de 600 €. ¿Cuántos euros al mes pone su dueño de su bolsillo?",
+          "unit": "€",
+          "a": 210,
+          "why": "540 − 150 − 600 = −210 €: debe aportar 210 € al mes, 2.520 € al año.",
+          "guia": "g4"
+        },
+        {
+          "id": "im16-3",
+          "t": "slide",
+          "q": "Un piso cobra de media 540 € al mes y tiene 150 € de gastos al mes. ¿Qué cuota máxima de hipoteca, en pasos de 10 €, deja el flujo de caja en cero?",
+          "label": "Cuota mensual",
+          "min": 300,
+          "max": 700,
+          "step": 10,
+          "start": 600,
+          "a": 390,
+          "unit": "€",
+          "why": "El flujo es cero si la cuota es 540 − 150 = 390 €. Con la cuota de 600 € faltan 210 € al mes.",
+          "show": [
+            {
+              "label": "Flujo de caja al mes",
+              "k": -1,
+              "b": 390,
+              "unit": "€"
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "im16-4",
+          "t": "choice",
+          "q": "Un propietario sabe que una norma nueva podría limitar la subida de la renta de su piso. ¿Cómo debe tenerlo en cuenta?",
+          "opts": [
+            "Ignorándola hasta que se apruebe, porque el mercado ya la habrá descontado",
+            "Vendiendo ya el piso, porque cualquier cambio deja el inmueble sin valor",
+            "Suponiendo que afectará a otros propietarios pero no al suyo",
+            "Probando un escenario con menos renta y más vacíos, y comprobando la norma vigente"
+          ],
+          "a": 3,
+          "why": "Las normas cambian y se concretan en cada territorio. Lo prudente es simular un escenario peor y comprobar lo vigente, sin dar por seguro un cambio concreto.",
+          "guia": "g3",
+          "porque": [
+            "Un cambio de norma puede afectar a tu renta; esperar a que llegue deja sin preparar el flujo.",
+            "Un cambio de norma no deja el inmueble sin valor; lo que hay que medir es su efecto en la renta.",
+            "Una norma general suele alcanzar a todos los inmuebles de su ámbito, incluido el tuyo.",
+            null
+          ]
+        },
+        {
+          "id": "im16-5",
+          "t": "match",
+          "q": "Empareja cada riesgo de un piso con una medida para reducirlo.",
+          "pairs": [
+            [
+              "Concentración",
+              "Limitar el peso del piso en el patrimonio"
+            ],
+            [
+              "Liquidez",
+              "Mantener un colchón de efectivo"
+            ],
+            [
+              "Tipo variable",
+              "Probar el flujo con una cuota más alta"
+            ],
+            [
+              "Derrama",
+              "Reservar dinero cada año para obras"
+            ]
+          ],
+          "why": "Cada riesgo tiene su freno: peso máximo para la concentración, colchón para la liquidez, cuota alta en la prueba para el tipo variable y reserva para las obras.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

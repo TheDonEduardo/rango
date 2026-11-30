@@ -1,0 +1,167 @@
+{
+  "n": 10,
+  "id": "inmocaso",
+  "track": "inmobiliaria",
+  "title": "Un piso, de principio a fin",
+  "blurb": "Un solo piso con los mismos números: compra, renta, hipoteca, impuesto, prueba de estrés y comparación con una SOCIMI.",
+  "caso": true,
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "El piso y su financiación",
+      "texto": "Suma los gastos de compra al precio. La hipoteca se mide con el LTV hipotecario (parte del precio que financia el banco). Lo que aportas es el precio, menos la hipoteca, más los gastos.",
+      "ejemplo": "Piso de 160.000 € con gastos del 10 % (16.000 €): 176.000 €. Hipoteca del 60 % (96.000 €): aportas 80.000 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Renta, neta y flujo",
+      "texto": "Cobras la renta de los meses ocupados. La neta divide renta menos gastos entre precio más gastos de compra. El flujo resta además la cuota.",
+      "ejemplo": "900 × 11 = 9.900 €; gastos 2.000 €; neta 7.900 ÷ 176.000 = 4,5 %. Cuota de 480 € (5.760 € al año): flujo de 2.140 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Dinero aportado e impuesto",
+      "texto": "La rentabilidad sobre el dinero aportado es el flujo entre lo que has puesto. El impuesto se calcula sobre ingresos menos gastos, intereses y amortización del 3 % de la construcción, sin contar reducciones.",
+      "ejemplo": "2.140 ÷ 80.000 = 2,7 %. Intereses 3.300 € y amortización 3.360 €: 9.900 − 2.000 − 3.300 − 3.360 = 1.240 €; al 30 %, 372 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Estrés y SOCIMI",
+      "texto": "En la prueba de estrés baja la renta, suben los vacíos y la cuota. Al comparar con una SOCIMI, parte de tu cuota devuelve capital, pero el piso se vende más despacio y concentra el riesgo.",
+      "ejemplo": "Renta 810 € × 9 = 7.290 €; cuota 560 € (6.720 €); gastos 2.000 €: −1.430 €. SOCIMI al 5,0 %: 4.000 € frente a 2.140 €; del piso, 2.460 € son capital."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im19",
+      "title": "Comprar y alquilar el piso",
+      "ex": [
+        {
+          "id": "im19-1",
+          "t": "num",
+          "q": "Un piso cuesta 160.000 € y los gastos de compra son el 10 % del precio. ¿Cuántos miles de euros cuesta en total comprarlo?",
+          "unit": "mil €",
+          "a": 176,
+          "why": "10 % de 160.000 = 16.000 €. 160.000 + 16.000 = 176.000 €.",
+          "guia": "g1"
+        },
+        {
+          "id": "im19-2",
+          "t": "num",
+          "q": "Para comprar un piso de 160.000 € con gastos de compra del 10 %, pides una hipoteca del 60 % del precio. ¿Cuántos miles de euros pones de tu bolsillo?",
+          "unit": "mil €",
+          "a": 80,
+          "why": "Hipoteca: 60 % de 160.000 = 96.000 €. Aportas 160.000 − 96.000 + 16.000 (gastos) = 80.000 €.",
+          "guia": "g1"
+        },
+        {
+          "id": "im19-3",
+          "t": "num",
+          "q": "Un piso se alquila por 900 € al mes y está vacío 1 mes al año. ¿Cuántos miles de euros de renta cobra al año?",
+          "unit": "mil €",
+          "a": 9.9,
+          "why": "900 × 11 meses ocupados = 9.900 €.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "im19-4",
+          "t": "choice",
+          "q": "Un piso cuesta 160.000 € y los gastos de compra son el 10 %. Cobra 9.900 € de renta al año y paga 2.000 € de gastos. ¿Entre qué cifra se divide la renta menos los gastos para la rentabilidad neta?",
+          "opts": [
+            "176.000 €, que es el precio más los gastos de compra",
+            "160.000 €, que es el precio sin los gastos de compra",
+            "80.000 €, que es lo que aportas tras la hipoteca",
+            "96.000 €, que es la hipoteca del banco"
+          ],
+          "a": 0,
+          "why": "La neta divide (renta − gastos) entre precio más gastos de compra: 7.900 ÷ 176.000.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "Los gastos de compra son dinero que pones; la neta los incluye en el denominador.",
+            "Dividir entre lo aportado da la rentabilidad sobre el dinero aportado, no la neta.",
+            "La hipoteca es dinero prestado, una parte de la financiación; la neta mide el rendimiento del precio total pagado."
+          ]
+        },
+        {
+          "id": "im19-5",
+          "t": "num",
+          "q": "Un piso de 160.000 € con gastos de compra del 10 % cobra 9.900 € de renta al año y paga 2.000 € de gastos. ¿Cuál es su rentabilidad neta, en %?",
+          "unit": "%",
+          "a": 4.5,
+          "why": "(9.900 − 2.000) ÷ 176.000 = 7.900 ÷ 176.000 = 4,49 %, unos 4,5 %.",
+          "tol": 0.06,
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im20",
+      "title": "Hipoteca, impuesto, estrés y SOCIMI",
+      "ex": [
+        {
+          "id": "im20-1",
+          "t": "num",
+          "q": "Un piso cobra 9.900 € de renta al año, paga 2.000 € de gastos y su hipoteca tiene una cuota de 480 € al mes. ¿Cuántos miles de euros de flujo de caja deja al año?",
+          "unit": "mil €",
+          "a": 2.14,
+          "why": "La cuota anual es 480 × 12 = 5.760 €. 9.900 − 2.000 − 5.760 = 2.140 €.",
+          "tol": 0.01,
+          "guia": "g2"
+        },
+        {
+          "id": "im20-2",
+          "t": "num",
+          "q": "Un piso deja 2.140 € de flujo de caja al año y su dueño aportó 80.000 € (entrada y gastos de compra). ¿Qué rentabilidad sobre el dinero aportado, en %, tiene?",
+          "unit": "%",
+          "a": 2.7,
+          "why": "2.140 ÷ 80.000 = 0,02675, es decir, unos 2,7 %.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "im20-3",
+          "t": "num",
+          "q": "Un piso ingresa 9.900 € al año, con 2.000 € de gastos, 3.300 € de intereses y 3.360 € de amortización (3 % de una construcción de 112.000 €). Con un tipo marginal del 30 % y sin contar reducciones, ¿cuántos euros paga de impuesto?",
+          "unit": "€",
+          "a": 372,
+          "why": "9.900 − 2.000 − 3.300 − 3.360 = 1.240 € de rendimiento; 30 % de 1.240 = 372 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "im20-4",
+          "t": "num",
+          "q": "Prueba de estrés de un piso: la renta baja de 900 a 810 € al mes, 3 meses vacíos, cuota de 560 € al mes y gastos de 2.000 € al año. ¿Cuántos miles de euros pone de su bolsillo al año?",
+          "unit": "mil €",
+          "a": 1.43,
+          "why": "Renta: 810 × 9 = 7.290 €. Cuota: 560 × 12 = 6.720 €. 7.290 − 2.000 − 6.720 = −1.430 €: aporta 1.430 € al año.",
+          "tol": 0.01,
+          "guia": "g4"
+        },
+        {
+          "id": "im20-5",
+          "t": "choice",
+          "q": "El piso deja 2.140 € de flujo al año sobre 80.000 € aportados; 80.000 € en una SOCIMI al 5,0 % neto darían 4.000 €. ¿Qué falta en la comparación?",
+          "opts": [
+            "Nada: la SOCIMI gana por 1.860 € y con eso basta para decidir entre las dos",
+            "Que 2.460 € de la cuota son capital, y que el piso es menos líquido y concentra riesgo",
+            "Que el piso paga un 30 % de impuesto y una SOCIMI no paga impuesto alguno",
+            "Que una SOCIMI exige más dinero mínimo de entrada que un piso de 160.000 €"
+          ],
+          "a": 1,
+          "why": "La cuota de 5.760 € incluye 3.300 € de intereses y 2.460 € de capital que reducen tu deuda. Aun así, el piso es menos líquido y concentra el riesgo en un inmueble.",
+          "guia": "g4",
+          "porque": [
+            "Hay que ver también el capital que devuelve la hipoteca (2.460 €), la liquidez y la concentración.",
+            null,
+            "Los dividendos de una SOCIMI también tributan; el impuesto no explica la diferencia.",
+            "La SOCIMI se compra desde unos 25 € y el piso exige 150.000 € o más."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

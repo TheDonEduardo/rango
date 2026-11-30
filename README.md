@@ -2,7 +2,7 @@
 
 Web: https://thedoneduardo.github.io/rango/
 
-App gamificada tipo Duolingo para aprender a invertir, con ocho rutas y 276 unidades: Básico, Finanzas personales, Inversión pasiva, Inmobiliaria, Análisis fundamental, Análisis técnico, Opciones y Cripto. Incluye casos con datos reales, simuladores, repaso espaciado y estadísticas.
+App gamificada tipo Duolingo para aprender a invertir, con ocho rutas y 281 unidades: Básico, Finanzas personales, Inversión pasiva, Inmobiliaria, Análisis fundamental, Análisis técnico, Opciones y Cripto. Incluye casos con datos reales, simuladores, repaso espaciado y estadísticas.
 
 ## Ejecutar y probar
 
