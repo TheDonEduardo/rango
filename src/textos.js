@@ -9,7 +9,7 @@ export const t={
   continuar:'Continuar', volver:'Volver', volverInicio:'Volver al inicio', abrir:'Abrir', formacion:FORMACION,
 
   // Rutas y repasos
-  rutas:{basico:'Básico',personal:'Finanzas',pasiva:'Pasiva',fundamental:'Fundamental',tecnico:'Técnico',derivados:'Opciones',cripto:'Cripto'}, repasoUnidad:'Examen de la unidad', dominada:'Dominada', dominadaNota:'Examen sin un solo fallo: unidad dominada.', examenNota:'Apruébalo sin fallos para marcar la unidad como dominada.', nDominadas:n=>`${n} ${n===1?'unidad dominada':'unidades dominadas'}`,
+  rutas:{basico:'Básico',personal:'Finanzas',pasiva:'Pasiva',inmobiliaria:'Inmobiliaria',fundamental:'Fundamental',tecnico:'Técnico',derivados:'Opciones',cripto:'Cripto'}, repasoUnidad:'Examen de la unidad', dominada:'Dominada', dominadaNota:'Examen sin un solo fallo: unidad dominada.', examenNota:'Apruébalo sin fallos para marcar la unidad como dominada.', nDominadas:n=>`${n} ${n===1?'unidad dominada':'unidades dominadas'}`,
   // Gráficos
   graficoVelas:'Gráfico de velas', graficoPrecio:'Gráfico de precio', vol:'Vol.', despues:'Después', precio:'Precio', media30:'Media de 30 semanas',
 
@@ -24,7 +24,7 @@ export const t={
   sigLeccion:'Siguiente lección', sigExamen:'Examen de la unidad',
   respaldoTitulo:'Guarda tu progreso', respaldoExplica:'Vive solo en este navegador y puede borrarse.', respaldoBreve:'Tu progreso vive solo en este navegador.', objetivoRecomendado:'Recomendado si empiezas', crearCuenta:'Crear cuenta',
   pistaDecimal:'Revisa el paso entre porcentaje y decimal: 0,05 es un 5 %.', pistaRedondeo:'Casi: revisa el redondeo o los decimales que pide el enunciado.', pistaMiles:'Revisa la escala: ¿la cifra está en miles o en unidades? Recuerda la coma decimal.',
-  objetivos:{basico:['Empezar desde cero','Qué es una acción, riesgo, ETF e impuestos'],personal:['Ordenar mis finanzas','Hipoteca, vivienda y decisiones del día a día'],pasiva:['Invertir a largo plazo','Fondos indexados, carteras y jubilación'],fundamental:['Analizar empresas','Beneficios, valoración y calidad'],tecnico:['Operar con gráficos','Velas, tendencia, riesgo y salidas'],derivados:['Operar con opciones','Call, put, primas y estrategias'],cripto:['Entender las criptomonedas','Blockchain, Bitcoin, Ethereum y Solana']},
+  objetivos:{basico:['Empezar desde cero','Qué es una acción, riesgo, ETF e impuestos'],personal:['Ordenar mis finanzas','Hipoteca, vivienda y decisiones del día a día'],pasiva:['Invertir a largo plazo','Fondos indexados, carteras y jubilación'],inmobiliaria:['Invertir en inmobiliario','Comprar, alquilar y fondos o sociedades de inmuebles'],fundamental:['Analizar empresas','Beneficios, valoración y calidad'],tecnico:['Operar con gráficos','Velas, tendencia, riesgo y salidas'],derivados:['Operar con opciones','Call, put, primas y estrategias'],cripto:['Entender las criptomonedas','Blockchain, Bitcoin, Ethereum y Solana']},
   ruta:'Ruta',
   bloqueoRuta:'Esta ruta se abre al completar la ruta <b>Básico</b>.',
   irBasicos:'Ir a los básicos', saltarBasicos:'Ya opero: saltar los básicos',

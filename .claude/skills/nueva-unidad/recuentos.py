@@ -13,7 +13,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 UNITS = RAIZ / 'src' / 'content' / 'units'
-RUTAS = [('basico', 'Básico'), ('personal', 'Finanzas'), ('pasiva', 'Pasiva'), ('fundamental', 'Fundamental'),
+RUTAS = [('basico', 'Básico'), ('personal', 'Finanzas'), ('pasiva', 'Pasiva'), ('inmobiliaria', 'Inmobiliaria'), ('fundamental', 'Fundamental'),
          ('tecnico', 'Técnico'), ('derivados', 'Opciones'), ('cripto', 'Cripto')]
 
 
@@ -39,7 +39,10 @@ def contar():
 
 def sustituciones(c):
     r = c['por_ruta']
-    rutas = ', '.join(f'{r[k]} en {n}' for k, n in RUTAS[1:-1])
+    # Las rutas sin unidades (aún) no se mencionan; «siete rutas» cuenta solo las que tienen contenido.
+    rutas = ', '.join(f'{r[k]} en {n}' for k, n in RUTAS[1:-1] if r[k])
+    NUM = {7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez'}
+    nr = NUM[sum(1 for v in r.values() if v)]
     return {
         'CLAUDE.md': [
             (r'\(\d+ unidades en Básico, [^)]*\)',
@@ -51,8 +54,8 @@ def sustituciones(c):
             (r'La ruta tiene \d+ unidades\. Hacer lecciones de Finanzas',
              f"La ruta tiene {r['personal']} unidades. Hacer lecciones de Finanzas"),
         ],
-        'README.md': [(r'siete rutas y \d+ unidades', f"siete rutas y {c['unidades']} unidades")],
-        'bienvenida.html': [(r'Siete rutas, \d+ unidades', f"Siete rutas, {c['unidades']} unidades")],
+        'README.md': [(r'(?:siete|ocho|nueve|diez) rutas y \d+ unidades', f"{nr} rutas y {c['unidades']} unidades")],
+        'bienvenida.html': [(r'(?:Siete|Ocho|Nueve|Diez) rutas, \d+ unidades', f"{nr.capitalize()} rutas, {c['unidades']} unidades")],
     }
 
 

@@ -130,7 +130,7 @@ const lint = (ex, w) => {
       if (!['choice', 'num', 'tap', 'level', 'order', 'match', 'plan', 'slide', 'zone'].includes(ex.t)) errs.push(w + ': tipo desconocido ' + ex.t);
 };
 for (const u of units) {
-  if (!['basico', 'personal', 'pasiva', 'tecnico', 'fundamental', 'derivados', 'cripto', undefined].includes(u.track)) errs.push('ruta desconocida en ' + u.id);
+  if (!['basico', 'personal', 'pasiva', 'inmobiliaria', 'tecnico', 'fundamental', 'derivados', 'cripto', undefined].includes(u.track)) errs.push('ruta desconocida en ' + u.id);
   for (const l of u.lessons || []) {
     if (ids.has(l.id)) errs.push('id duplicado ' + l.id);
     ids.add(l.id);
@@ -1831,8 +1831,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   for (const l of T.FLAT.filter(l => l.unit.track === 'basico' && l.kind === 'review')) exp(l.id, true, l.id);
   for (const id of fin) { exp(U(id).id, true, id); exp(id + '-rev', true, id + '-rev'); }
   exp(U('hipoteca').id, false, 'hipoteca'); exp('hipoteca-rev', false, 'hipoteca-rev');
-  for (const r of ['pasiva', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
-    const L = tr(r), u0 = L[0].unit;
+  for (const r of ['pasiva', 'inmobiliaria', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
+    const L = tr(r); if (!L.length) continue; // ruta sin unidades: nada que comprobar
+    const u0 = L[0].unit;
     exp(L[0].id, true, r + ' 1.ª lección'); exp(u0.lessons[1].id, false, r + ' 2.ª lección de la 1.ª unidad');
     exp(u0.id + '-rev', false, u0.id + '-rev');
     const otra = L.find(l => l.unit !== u0); exp(otra.id, false, r + ' 2.ª unidad');
