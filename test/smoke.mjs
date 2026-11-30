@@ -545,6 +545,10 @@ if (fs.existsSync(semPath)) {
   T.openStats(); if (!app.innerHTML.includes('data-act="meta"') || !app.innerHTML.includes('Protectores:')) errs.push('las estadísticas no permiten elegir la meta ni muestran los protectores'); T.goHome();
   const done = st.done; st.done = {}; st.objetivo = null;
   if (!T.homeHTML().includes('data-act="objetivo"')) errs.push('un usuario nuevo no elige objetivo');
+  { const xp0 = st.xp, tr0 = st.track; st.xp = Math.max(st.xp, 10); st.track = 'basico';
+    const n = (T.homeHTML().match(/class="btn primary/g) || []).length;
+    if (n > 1) errs.push('un usuario con XP y sin objetivo ve ' + n + ' botones principales en el inicio');
+    st.xp = xp0; st.track = tr0; }
   st.done = done;
   Object.assign(st, JSON.parse(copia));
 }

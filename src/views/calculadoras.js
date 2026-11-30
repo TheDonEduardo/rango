@@ -13,9 +13,9 @@ const con=d=>v=>{const x=Math.round(Math.abs(v)*10**d);return (x>0?(v>0?'+':'−
 const FORMATOS={
   eur:v=>fmt(v,0)+' €',eur2:v=>fmt(v,2)+' €',
   pct0:v=>fmt(v,0)+' %',pct1:v=>fmt(v,1)+' %',pcts:v=>con(1)(v)+' %',pcts2:v=>con(2)(v)+' %',
-  pctp:v=>v<0.01?'menos de 0,01 %':v<1?fmt(v,2)+' %':fmt(v,1)+' %',
+  pctp:v=>v<0.01?t.rapMenosCent:v<1?fmt(v,2)+' %':fmt(v,1)+' %',
   R:v=>fmt(v,1)+' R',Rs:v=>con(2)(v)+' R',n:v=>String(v),
-  anos:v=>t.anos(v),anos1:v=>fmt(v,1)+' '+(Math.round(v*10)===10?'año':'años'),
+  anos:v=>t.anos(v),anos1:v=>t.anosDec(fmt(v,1),Math.round(v*10)===10),
   meses:v=>{const a=Math.floor(v/12),m=v%12;return a&&m?t.anosYMeses(a,m):a?t.anos(a):t.mesesN(m)},
 };
 const fm=(f,v)=>v===null||v===undefined||!Number.isFinite(v)?t.rapSin:FORMATOS[f](v);

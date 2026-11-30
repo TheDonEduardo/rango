@@ -325,7 +325,7 @@ export const t={
   // Herramientas: calculadoras rápidas (motor RAPIDAS en herramientas.js) y acceso a las de las rutas
   herramientas:'Herramientas', herrTitulo:'Herramientas', herrNota:'Calculadoras con tus propias cifras, sin datos de valores reales. '+FORMACION,
   herrRapidas:'Calculadoras rápidas', herrRutas:'Calculadoras de las rutas', herrCerradas:'Las calculadoras de tamaño de posición, DCF, curva de pago y simulador de aportaciones se abren con las rutas avanzadas.',
-  volverHerr:'Volver a Herramientas', rapNunca:'Más de 100 años', rapSin:'—', mesesN:n=>`${n} ${pl(n,'mes','meses')}`, anosYMeses:(a,m)=>`${a} ${pl(a,'año','años')} y ${m} ${pl(m,'mes','meses')}`,
+  volverHerr:'Volver a Herramientas', rapNunca:'Más de 100 años', rapSin:'—', rapMenosCent:'menos de 0,01 %', anosDec:(n,uno)=>`${n} ${uno?'año':'años'}`, mesesN:n=>`${n} ${pl(n,'mes','meses')}`, anosYMeses:(a,m)=>`${a} ${pl(a,'año','años')} y ${m} ${pl(m,'mes','meses')}`,
   rapidas:{
     meta:{titulo:'Años hasta una meta',desc:'Cuánto tardas en llegar a un importe aportando cada mes.',
       ctrl:{inicial:'Capital inicial',mensual:'Aportación mensual',rent:'Rentabilidad anual neta',meta:'Meta'},
