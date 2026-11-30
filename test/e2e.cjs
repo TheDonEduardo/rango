@@ -293,7 +293,7 @@ async function herramientas(b, url, dir) {
     // Calculadora de tamaño
     await abrir('tecnico', 'tamano');
     if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(tag + ': tamaño: debería haber un único botón principal');
-    const acc = async () => +(await p.locator('#tamOut .simk dd').nth(2).innerText()).replace(/\./g, '');
+    const acc = async () => +(await p.locator('#tamOut .simk dd').nth(0).innerText()).replace(/\./g, '');
     const a0 = await acc();   // 20.000 € al 1 % con 4 € por acción: 50 acciones
     if (a0 !== 50) errs.push(`${tag}: tamaño inicial ${a0}, debería ser 50`);
     await p.click('[data-act=ctlstep][data-k=riesgo][data-d="1"]');   // 1,25 %: 250 € / 4 = 62

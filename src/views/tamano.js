@@ -36,7 +36,8 @@ export function tamanoOutHTML(){
   if(!r.ok)return `<p class="aviso-h" role="alert">${r.motivo==='cero'?t.tamStopCero:t.tamStopMal}</p>`;
   const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
   const aviso=r.manda==='peso'?`<p class="aviso-h">${t.tamAvisoPeso(r.porRiesgo,fmt(r.pesoRiesgo,1),fmt(p.tope,0))}</p>`:'';
-  return `<dl class="simk calck">${k(t.tamRiesgoEur,eur(r.riesgoEur))}${k(t.tamRiesgoAccion,eur(r.porAccion))}${k(t.tamAcciones,fmt(r.acciones,0))}${k(t.tamImporte,eur(r.importe))}${k(t.tamPeso,fmt(r.peso,1)+' %')}${k(t.tamRiesgoReal,eur(r.riesgoReal))}${k(t.tamObjetivo(fmt(p.objetivoR,p.objetivoR%1?1:0)),eur(r.objetivo))}${k(t.tamGanancia,'+'+eur(r.ganancia))}${p.usarAtr?k(t.tamStopAtr,eur(r.stop)):''}</dl>
+  return `<dl class="simk calck clave">${k(t.tamAcciones,fmt(r.acciones,0))}${k(t.tamImporte,eur(r.importe))}${k(t.tamRiesgoReal,eur(r.riesgoReal))}</dl>
+  <dl class="simk calck sec">${k(t.tamRiesgoEur,eur(r.riesgoEur))}${k(t.tamRiesgoAccion,eur(r.porAccion))}${k(t.tamPeso,fmt(r.peso,1)+' %')}${k(t.tamObjetivo(fmt(p.objetivoR,p.objetivoR%1?1:0)),eur(r.objetivo))}${k(t.tamGanancia,'+'+eur(r.ganancia))}${p.usarAtr?k(t.tamStopAtr,eur(r.stop)):''}</dl>
   ${aviso}<p class="cmpres">${r.acciones>0?t.tamManda(r.manda,r.acciones):t.tamNinguna}</p>
   <figure class="chart">${tamChart(r,p)}</figure>`;
 }

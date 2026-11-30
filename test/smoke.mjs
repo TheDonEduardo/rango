@@ -209,6 +209,11 @@ if (!T.homeHTML().includes('data-act="objetivo"') || T.homeHTML().includes('data
   if (!/class="btn primary rec" data-act="objetivo" data-track="basico"/.test(h0) || !h0.includes('Recomendado si empiezas') || h0.indexOf('data-track="basico"') > h0.indexOf('data-track="personal"')) errs.push('«Empezar desde cero» no va primero como opción recomendada');
   if (h0.includes('class="chip fire"') || h0.includes('class="chip xp"')) errs.push('la cabecera muestra racha y XP a un usuario nuevo con ambas a 0'); }
 if (/animoFallo:\[[^\]]*después/i.test(fs.readFileSync(path.join(root, 'src/textos.js'), 'utf8'))) errs.push('un ánimo al fallar contradice que se muestre la respuesta');
+{ // Con el selector de objetivo, la lección actual no compite con el botón ámbar: sin énfasis «current».
+  const hn = T.homeHTML();
+  if (!hn.includes('<section class="objetivo"')) errs.push('el usuario nuevo no ve el selector de objetivo');
+  if (hn.includes('node current') || !/class="node calma"[^>]*data-act="open"[^>]*aria-label="[^"]+, /.test(hn)) errs.push('con el selector de objetivo, el nodo actual debe ser neutro (node calma) y seguir siendo un botón con nombre');
+}
 T.getState().objetivo = 'basico';
 if (!T.homeHTML().includes('data-act="test"')) errs.push('no se ofrece el test de nivel a un usuario nuevo');
 const lecDe = id => id.slice(0, id.lastIndexOf('-'));
