@@ -21,7 +21,7 @@
       "id": "g3",
       "titulo": "La gamma obliga a reajustar",
       "texto": "La gamma hace que la delta cambie al moverse el precio: nueva delta ≈ delta + gamma × movimiento. Por eso se reajusta: calcular la delta total, comprar o vender acciones hasta dejarla en cero, esperar y repetir.",
-      "ejemplo": "10 puts con delta −0,40 y gamma 0,05. Sube 2 $: delta −0,30, es decir −300. Con 400 acciones, la delta total es +100: vende 100.",
+      "ejemplo": "10 puts con delta −0,40 y gamma 0,05. Sube 2 €: delta −0,30, es decir −300. Con 400 acciones, la delta total es +100: vende 100.",
       "figura": {
         "type": "curvas",
         "h": 200,
@@ -32,7 +32,7 @@
           100,
           102
         ],
-        "alt": "La delta de una put sube de −0,70 con la acción a 94 $ hasta −0,30 a 102 $; a 100 $ vale −0,40 y a 102 $, −0,30.",
+        "alt": "La delta de una put sube de −0,70 con la acción a 94 € hasta −0,30 a 102 €; a 100 € vale −0,40 y a 102 €, −0,30.",
         "series": [
           {
             "data": [-0.7,-0.6,-0.5,-0.4,-0.3],
@@ -50,7 +50,7 @@
           {
             "i": 4,
             "y": -0.3,
-            "texto": "+2 $: −0,30",
+            "texto": "+2 €: −0,30",
             "lado": "i"
           }
         ]
@@ -160,7 +160,7 @@
         {
           "id": "op58-1",
           "t": "num",
-          "q": "Tienes 10 puts compradas con delta −0,40 y gamma 0,05 por cada dólar de subida, y 400 acciones compradas (delta total 0). El precio sube 2 $ y puedes suponer que la delta cambia en línea recta. ¿Cuántas acciones debes vender para volver a delta 0?",
+          "q": "Tienes 10 puts compradas con delta −0,40 y gamma 0,05 por cada euro de subida, y 400 acciones compradas (delta total 0). El precio sube 2 € y puedes suponer que la delta cambia en línea recta. ¿Cuántas acciones debes vender para volver a delta 0?",
           "unit": "",
           "a": 100,
           "why": "Nueva delta de cada put: −0,40 + 0,05 × 2 = −0,30, es decir −300 en total. Con 400 acciones la delta total es +100: hay que vender 100.",
