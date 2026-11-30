@@ -1,6 +1,6 @@
 // Inicio: cabecera, selector de ruta, un aviso como mucho, «Hoy» (meta, siguiente lección y repaso), la herramienta de la ruta y el camino.
 import {RH,OFFS,esc} from '../util.js';
-import {ico,LOGO,icoOk} from '../icons.js';
+import {ico,LOGO,icoOk,icoLock} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
 import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente} from '../state.js';
@@ -10,6 +10,7 @@ import {simCardHTML} from './sim.js';
 import {t} from '../textos.js';
 import {itinActual} from '../itinerarios.js';
 import {ramaFilaHoy} from './rama.js';
+import {plusActivo,puede} from '../plus.js';
 import {guiaSinLeer,guiaLeida,LEER_XP} from './guia.js';
 
 // Herramientas de desarrollo (desbloquear todo, reiniciar): solo con ?dev en la dirección.
@@ -45,8 +46,9 @@ export function homeHTML(){
     items.forEach((l,k)=>{
       const gi=TF.indexOf(l),s=st[l.id],rec=S.done[l.id],off=OFFS[gi%OFFS.length];
       const sub=s==='done'?(rec.test?t.superadaTest:t.precision(Math.round((rec.acc||0)*100))):s==='locked'?t.bloqueada:t.nEjercicios(exCount(l));
-      const stx=t.estadoNodo[s],vis=s==='current'&&eligiendo?'calma':s;  // sin objetivo ni progreso, la tarjeta de objetivo es la única acción ámbar
-      h+=`<button class="node ${vis}" style="--i:${k};--off:${off}" data-act="open" data-id="${l.id}" aria-label="${esc(l.title)}, ${stx}"${s==='locked'?' aria-disabled="true"':''}><span class="g">${glyph(vis,rec?rec.acc:null)}</span><span class="nt">${esc(l.title)}</span><span class="ns">${sub}</span></button>`;
+      const pago=plusActivo()&&!puede(l,S),sub2=pago?`${icoLock}${t.plusSub}`:sub;
+      const stx=t.estadoNodo[s]+(pago?', '+t.plusCandado:''),vis=s==='current'&&eligiendo?'calma':s;  // sin objetivo ni progreso, la tarjeta de objetivo es la única acción ámbar
+      h+=`<button class="node ${vis}" style="--i:${k};--off:${off}" data-act="open" data-id="${l.id}" aria-label="${esc(l.title)}, ${stx}"${s==='locked'?' aria-disabled="true"':''}><span class="g">${glyph(vis,rec?rec.acc:null)}</span><span class="nt">${esc(l.title)}</span><span class="ns">${sub2}</span></button>`;
     });
     h+='</div></section>';
   });
@@ -61,7 +63,7 @@ function avisoHTML(TF,hoyPrimary){
     const O=['basico','personal','pasiva','fundamental','tecnico','derivados','cripto'],opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}"><b>${t.objetivos[r][0]}</b><span>${t.objetivos[r][1]}</span></button>`;
     return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn ${hoyPrimary?'line':'primary'} rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><div class="obj-opc compacto">${O.slice(1).map(opc).join('')}</div><div class="row"><button class="btn ghost" data-act="itinerarios">${t.itinVer}</button><button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;
   }
-  if(!libre(S.track)&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn line" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
+  if(!libre(S.track)&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
   if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.objetivos.basico[0]}</button></div></section>`;
   // Prueba de nivel de las rutas avanzadas: para quien aún no ha hecho ninguna lección de la ruta.
   if(S.track!=='basico'&&!S.pruebas[S.track]&&!TF.some(l=>S.done[l.id]))return `<section class="test" aria-label="${t.pruebaNivel}"><div><b>${t.nivelPregunta}</b><span>${t.nivelExplica}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="nivel" data-track="${esc(S.track)}">${t.hacerPrueba}</button><button class="btn ghost" data-act="nonivel" data-track="${esc(S.track)}">${t.objetivos.basico[0]}</button></div></section>`;
@@ -83,12 +85,15 @@ function hoyHTML(st,TF,dx){
   const reto=retoHoy(),hecho=retoHecho();
   const iti=itinActual();
   if(!S.xp&&!due&&!sigue&&!iti)return '';
+  // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
+  const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
+  const cls=k=>prim===k?'primary':'line';
   let h=`<section class="hoy" aria-label="${t.hoy}"><div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div></div>`;
   if(sigue)h+=`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`;
-  if(iti)h+=iti.sig?`<div class="hoy-row itin-r"><div><span>${t.itinPaso(esc(t.itin[iti.it.id][0]),iti.hechas+1,iti.total)}</span><b>${esc(iti.sig.title)}</b></div><button class="btn ${sigue?'line':'primary'}" data-act="itinsig">${t.itinSeguir}</button></div>`
-    :`<div class="hoy-row itin-r"><div><b>${t.itinHecho}</b><span>${esc(t.itin[iti.it.id][0])}</span></div><button class="btn ${sigue?'line':'primary'}" data-act="itinerarios">${t.itinResumen}</button></div>`;
+  if(iti)h+=iti.sig?`<div class="hoy-row itin-r"><div><span>${t.itinPaso(esc(t.itin[iti.it.id][0]),iti.hechas+1,iti.total)}</span><b>${esc(iti.sig.title)}</b></div><button class="btn ${cls('iti')}" data-act="itinsig">${t.itinSeguir}</button></div>`
+    :`<div class="hoy-row itin-r"><div><b>${t.itinHecho}</b><span>${esc(t.itin[iti.it.id][0])}</span></div><button class="btn ${cls('iti')}" data-act="itinerarios">${t.itinResumen}</button></div>`;
   if(reto)h+=hecho?`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoHecho(S.reto.ok)}</span></div></div>`
-    :`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoExplica}</span></div><button class="btn ${sigue||(iti&&iti.sig)?'line':'primary'}" data-act="reto">${t.responder}</button></div>`;
+    :`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoExplica}</span></div><button class="btn ${cls('reto')}" data-act="reto">${t.responder}</button></div>`;
   if(MERCADO){
     const m=S.mercado&&S.mercado.semana===MERCADO.semana?S.mercado:null;
     h+=m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(m.ok,m.total)}</span></div></div>`
@@ -97,7 +102,7 @@ function hoyHTML(st,TF,dx){
   h+=ramaFilaHoy();
   const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
   if(teoria)h+=`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`;
-  if(due)h+=`<div class="hoy-row srs"><div><b>${t.repasoDia}</b><span>${t.repasoPendiente(due)}${(n=>n?` · ${t.aprendidos(n)}`:'')(srsResumen().aprendidos)}</span></div><button class="btn ${sigue||(iti&&iti.sig)||(reto&&!hecho)?'line':'primary'}" data-act="srs">${t.repasar}</button></div>`;
+  if(due)h+=`<div class="hoy-row srs"><div><b>${t.repasoDia}</b><span>${t.repasoPendiente(due)}${(n=>n?` · ${t.aprendidos(n)}`:'')(srsResumen().aprendidos)}</span></div><button class="btn ${cls('srs')}" data-act="srs">${t.repasar}</button></div>`;
   return h+'</section>';
 }
 const advancedOpenFor=r=>libre(r)||advancedOpen();

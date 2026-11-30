@@ -191,6 +191,8 @@ async function auditar(b, url) {
       for (let k = 0; k < 14 && !(await p.locator('.res').count()); k++) { await responder(p); await p.click('[data-act=next]'); }
       if (!(await p.locator('.res [data-act=siguiente]').count())) throw new Error('el resultado no ofrece «Siguiente lección»');
     }],
+    // Rango Plus está desactivado en producción: la vista se abre con la API del módulo (misma instancia que usa la página).
+    ['rango plus', {...base, track: 'basico'}, async p => { await p.evaluate(async () => { (await import('./src/app.js')).api.openPlus(); }); }],
     ['test de nivel', {legal: 99, track: 'basico', done: {}, srs: {}, objetivo: 'basico'}, async p => { await p.click('[data-act=test]'); }],
   ];
   const resumen = {};

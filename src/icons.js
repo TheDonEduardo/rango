@@ -11,3 +11,4 @@ export const ico=(k,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24" aria-h
 export const icoX=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" ${SP}/></svg>`;
 export const icoOk=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" ${SP}/></svg>`;
 export const LOGO=`<svg viewBox="0 0 18 26" aria-hidden="true"><line class="w" x1="9" x2="9" y1="1" y2="25"/><rect class="b" x="2" y="7" width="14" height="12" rx="3"/></svg>`;
+export const icoLock=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;

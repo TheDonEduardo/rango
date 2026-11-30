@@ -77,6 +77,7 @@ export function fusionar(a,b){
   r.done={};for(const x of [a.done,b.done])for(const k in x||{})if(!r.done[k]||(x[k].acc||0)>(r.done[k].acc||0))r.done[k]=x[k];
   r.aprendidos=Object.assign({},b.aprendidos,a.aprendidos);for(const k in b.aprendidos||{})if((b.aprendidos[k]||'')>(r.aprendidos[k]||''))r.aprendidos[k]=b.aprendidos[k];
   r.srs={};for(const x of [a.srs,b.srs])for(const k in x||{}){const v=x[k],w=r.srs[k];if(!w||v.step>w.step||(v.step===w.step&&v.due>w.due))r.srs[k]=v}
+  for(const k in r.srs)if([a.srs,b.srs].some(x=>x&&x[k]&&x[k].seguro))r.srs[k]=Object.assign({},r.srs[k],{seguro:true});
   for(const k in r.aprendidos)delete r.srs[k];
   r.stats={ex:{},min:Math.max(a.stats&&a.stats.min||0,b.stats&&b.stats.min||0)};
   r.stats.conf=confLimpia(null);for(const k in r.stats.conf)r.stats.conf[k]=Math.max(confLimpia(a.stats&&a.stats.conf)[k],confLimpia(b.stats&&b.stats.conf)[k]);

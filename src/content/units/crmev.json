@@ -1,0 +1,245 @@
+{
+  "n": 21,
+  "id": "crmev",
+  "track": "cripto",
+  "title": "Quién ordena tus transacciones",
+  "blurb": "La cola pública, el ataque sándwich y cómo defenderte con el deslizamiento máximo.",
+  "revisar": "2027-11",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "La cola pública",
+      "texto": "En muchas redes, una transacción no entra al instante: espera en una cola pública (mempool), a la vista de todos. El validador o productor del bloque elige cuáles entran y en qué orden, y suele priorizar las propinas más altas.",
+      "ejemplo": "Tu compra de 1.000 tokens con 1 € de propina espera visible; otra con 3 € puede colarse antes."
+    },
+    {
+      "id": "g2",
+      "titulo": "El ataque sándwich",
+      "texto": "Un bot ve tu orden pendiente, compra justo antes (sube el precio) y vende justo después. Tu orden se ejecuta más cara y el bot se queda la diferencia.",
+      "ejemplo": "Esperas 20,00 € por token y pagas 20,60 €: (20,60 − 20,00) × 1.000 = 600 €, un 3 % de 20.000 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "El deslizamiento máximo",
+      "texto": "Fija el máximo que aceptas pagar sobre el precio esperado. Si el precio al ejecutarse lo supera, la orden falla y solo pagas la comisión de red. Si no, el bot aún puede llevarse hasta ese tope.",
+      "ejemplo": "Esperado 20,00 € y máximo del 1 % (tope 20,20 €): en 1.000 tokens pierdes como mucho 200 €, no 600 €. Si lo pasa, falla y pagas 4 € de red."
+    },
+    {
+      "id": "g4",
+      "titulo": "Otras mitigaciones",
+      "texto": "Órdenes pequeñas, pools con mucha liquidez y envío por canales privados reducen lo que un bot gana o evitan que vea tu orden. Ninguna elimina el riesgo por completo.",
+      "ejemplo": "Orden de 20.000 €: impacto del 3 % en un pool pequeño y de un 0,3 % en uno diez veces mayor; el sándwich baja de 600 € a unos 60 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mx1",
+      "title": "Cola pública y ataque sándwich",
+      "ex": [
+        {
+          "id": "mx1-1",
+          "t": "choice",
+          "q": "¿Dónde espera una transacción antes de entrar en un bloque?",
+          "opts": [
+            "En una cola pública donde otros pueden verla",
+            "En el monedero de quien la envía, oculta hasta que se confirma",
+            "En un servidor privado de la plataforma que la procesa",
+            "En el libro de órdenes de un mercado centralizado"
+          ],
+          "a": 0,
+          "why": "En muchas redes, antes de entrar en un bloque, la transacción espera en una cola pública (mempool) que cualquiera puede consultar.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "La transacción sale del monedero y espera en la red, a la vista de quien mire la cola.",
+            "Por defecto la transacción va a la cola pública de la red; los canales privados son una opción aparte, no el camino normal.",
+            "El libro de órdenes es de las plataformas centralizadas; las transacciones de una cadena esperan en su propia cola."
+          ]
+        },
+        {
+          "id": "mx1-2",
+          "t": "choice",
+          "q": "¿Quién decide el orden de las transacciones dentro de un bloque?",
+          "opts": [
+            "El orden exacto en que los usuarios enviaron sus transacciones",
+            "Un sorteo entre todas las transacciones de la cola",
+            "El token con más capitalización pasa primero en cada bloque",
+            "Quien produce el bloque, priorizando las propinas altas"
+          ],
+          "a": 3,
+          "why": "El validador o productor del bloque elige y ordena las transacciones, y suele priorizar las que pagan más propina.",
+          "guia": "g1",
+          "porque": [
+            "La cadena no garantiza el orden de envío: lo elige quien arma el bloque.",
+            "No hay sorteo: el productor del bloque elige qué entra y en qué orden, normalmente por la propina.",
+            "La capitalización del token no decide el orden; lo decide el productor, según las propinas.",
+            null
+          ]
+        },
+        {
+          "id": "mx1-3",
+          "t": "num",
+          "q": "Quieres comprar 1.000 tokens y esperas pagar 20,00 € cada uno. Un bot ve tu orden en la cola, compra antes y sube el precio, y tu orden se ejecuta a 20,60 € por token. ¿Cuántos euros pierdes frente a lo esperado?",
+          "unit": "€",
+          "a": 600,
+          "why": "(20,60 − 20,00) × 1.000 = 0,60 × 1.000 = 600 €. Ese dinero acaba en el bot, que vende justo después de tu compra.",
+          "guia": "g2"
+        },
+        {
+          "id": "mx1-4",
+          "t": "num",
+          "q": "Esperabas pagar 20,00 € por token y tu orden se ejecuta a 20,60 € por culpa de un ataque sándwich. ¿Qué porcentaje más pagas sobre lo esperado?",
+          "unit": "%",
+          "a": 3,
+          "why": "0,60 ÷ 20,00 = 0,03, es decir, 3 %. Con 20.000 € de compra, son 600 €.",
+          "guia": "g2"
+        },
+        {
+          "id": "mx1-5",
+          "t": "choice",
+          "q": "¿En qué consiste un ataque sándwich?",
+          "opts": [
+            "Un grupo de validadores bloquea tu orden hasta que el precio se mueva a su favor",
+            "Un bot opera justo antes y después de tu orden y se queda la diferencia",
+            "Una web falsa te hace firmar dos transacciones seguidas con tu monedero",
+            "Una plataforma te cobra dos comisiones, una al comprar y otra al vender"
+          ],
+          "a": 1,
+          "why": "El bot compra antes de tu orden (el precio sube), tu orden se ejecuta más cara y él vende después con beneficio.",
+          "guia": "g2",
+          "porque": [
+            "Los validadores pueden ordenar la cola, pero el sándwich es una compra y una venta del bot que rodean tu orden.",
+            null,
+            "Eso es una estafa de firmas, no un sándwich: aquí tu transacción es legítima y se ejecuta peor.",
+            "No es un cobro de la plataforma: es un bot que mueve el precio antes y después de tu orden."
+          ]
+        },
+        {
+          "id": "mx1-6",
+          "t": "choice",
+          "q": "¿Qué necesita un atacante para colocar su compra justo antes de la tuya?",
+          "opts": [
+            "Tu clave privada para firmar en tu nombre",
+            "Que seas el único comprador de ese token en el pool",
+            "Ver tu transacción pendiente y pagar más propina",
+            "Que tu orden sea la mayor del bloque"
+          ],
+          "a": 2,
+          "why": "Como tu transacción es pública y el orden depende de la propina, el bot la ve y paga más para entrar antes.",
+          "guia": "g2",
+          "porque": [
+            "No la necesita: el sándwich no roba claves; usa tu transacción pública en la cola.",
+            "No hace falta: le basta con ver tu orden y mover el precio antes de que se ejecute.",
+            null,
+            "No tiene que ser la mayor; basta con que sea lo bastante grande para mover el precio y compensar sus costes."
+          ]
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "mx2",
+      "title": "Cómo defenderte",
+      "ex": [
+        {
+          "id": "mx2-1",
+          "t": "num",
+          "q": "Esperas pagar 20,00 € por token y fijas un deslizamiento máximo del 1 %. ¿Hasta qué precio por token aceptas que se ejecute tu orden, en euros?",
+          "unit": "€",
+          "a": 20.2,
+          "why": "20,00 × 1,01 = 20,20 €. Si el precio al ejecutarse supera ese máximo, la orden no se ejecuta.",
+          "tol": 0.01,
+          "guia": "g3"
+        },
+        {
+          "id": "mx2-2",
+          "t": "choice",
+          "q": "Esperas pagar 20,00 € por token, con un deslizamiento máximo del 1 %. Un bot sube el precio a 20,60 € antes de tu orden. ¿Qué ocurre?",
+          "opts": [
+            "Se ejecuta a 20,60 € y la plataforma te devuelve la diferencia",
+            "Falla y solo pagas la comisión de red",
+            "Se ejecuta a 20,20 €, el máximo que aceptaste",
+            "Se ejecuta con normalidad, porque el bot paga la diferencia"
+          ],
+          "a": 1,
+          "why": "El precio real (20,60 €) supera tu máximo (20,20 €), así que la orden falla y solo se paga la comisión de red. Si el bot hubiera subido solo a 20,15 €, se ejecutaría y perderías 150 €: el tope limita la pérdida, no la evita.",
+          "guia": "g3",
+          "porque": [
+            "Nadie te devuelve la diferencia: por eso el máximo se fija antes, para que la orden falle.",
+            null,
+            "El máximo es un tope, no un precio fijo: si el precio real lo supera, la orden no se ejecuta.",
+            "El bot no paga nada: su beneficio es precisamente la diferencia que tú pierdes."
+          ]
+        },
+        {
+          "id": "mx2-3",
+          "t": "num",
+          "q": "Compras 1.000 tokens con un precio esperado de 20,00 € y fijas un deslizamiento máximo del 1 %. Aunque un bot manipule el precio, ¿cuántos euros más de lo esperado puedes pagar como máximo, sin contar la comisión de red?",
+          "unit": "€",
+          "a": 200,
+          "why": "Precio máximo: 20,00 × 1,01 = 20,20 €. Como mucho pagas 0,20 × 1.000 = 200 € de más, frente a los 600 € del sándwich sin tope. El tope limita la pérdida, no la evita.",
+          "guia": "g3"
+        },
+        {
+          "id": "mx2-4",
+          "t": "num",
+          "q": "Compras 500 tokens con un precio esperado de 20,00 € y fijas un deslizamiento máximo del 5 %. ¿Cuántos euros más de lo esperado puedes llegar a pagar como máximo en total?",
+          "unit": "€",
+          "a": 500,
+          "why": "500 × 20,00 × 0,05 = 10.000 × 0,05 = 500 €. Un máximo alto deja un margen amplio al atacante. El tope limita la pérdida, no la evita: cuanto más alto, menos protege.",
+          "guia": "g3"
+        },
+        {
+          "id": "mx2-5",
+          "t": "choice",
+          "q": "¿Qué mitigación reduce lo que un bot puede ganar con tu orden?",
+          "opts": [
+            "Usar un pool con mucha liquidez, donde tu orden mueve poco",
+            "Subir tu propina al máximo para que tu orden vaya la última del bloque",
+            "Enviar la orden varias veces por si alguna llega",
+            "Poner un deslizamiento máximo del 100 % para que no falle"
+          ],
+          "a": 0,
+          "why": "En un pool con mucha liquidez tu orden mueve poco el precio, y al bot le sale poco beneficio.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Una propina alta te hace ir antes en el bloque, no la última, y no evita que el bot actúe.",
+            "Repetirla multiplica las comisiones y ofrece más oportunidades a los bots.",
+            "Con ese máximo aceptas cualquier precio: el sándwich te costaría todo lo que el bot quiera."
+          ]
+        },
+        {
+          "id": "mx2-6",
+          "t": "choice",
+          "q": "¿Qué hace un envío por un canal privado?",
+          "opts": [
+            "Garantiza que tu transacción se ejecuta al precio esperado",
+            "Oculta tu identidad, pero la orden sigue en la cola pública",
+            "No pasa por la cola pública: los bots no la ven",
+            "Elimina la comisión de red porque no usa la cadena de bloques"
+          ],
+          "a": 2,
+          "why": "Una transacción enviada por un canal privado llega al productor del bloque sin pasar por la cola pública.",
+          "guia": "g4",
+          "porque": [
+            "No garantiza el precio: solo evita que la vean los bots antes de entrar en el bloque.",
+            "Va al revés: no oculta quién eres, sino que la orden no pasa por la cola pública.",
+            null,
+            "Sigue entrando en un bloque y pagando comisión de red; solo cambia el camino de envío."
+          ]
+        },
+        {
+          "id": "mx2-7",
+          "t": "num",
+          "q": "Un sándwich te cuesta lo que mueve tu orden el precio. Tu orden de 20.000 € mueve el precio un 3 % en un pool pequeño, y un 0,3 % en uno diez veces mayor. ¿Cuántos euros pierdes en el pool mayor?",
+          "unit": "€",
+          "a": 60,
+          "why": "20.000 × 0,003 = 60 €, frente a 20.000 × 0,03 = 600 € en el pool pequeño: la pérdida baja a la décima parte (cifras aproximadas).",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 7
+    }
+  ]
+}

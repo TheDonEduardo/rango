@@ -1,6 +1,7 @@
 // Progreso guardado en el dispositivo (localStorage): formato, migraciones, racha, rutas y repaso espaciado.
 import {KEY,today,yest,addDays} from './util.js';
 import {FLAT,EXBYID,TRACKS,trackOf,libre} from './content.js';
+import {plusLimpio} from './plus.js';
 import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.js';
 
 // Versión del formato guardado. Cada cambio de formato añade un paso a MIGRAR (de la versión n a la n+1),
@@ -8,7 +9,7 @@ import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.j
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia()},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},respaldo:{fecha:null,n:0,oculto:null},mod:0});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia()},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 const MIGRAR={
@@ -55,6 +56,7 @@ export function limpiarEscalares(s){
   if(!META_OPC.includes(s.meta))s.meta=d.meta;
   if(typeof s.sonido!=='boolean')s.sonido=d.sonido;
   if(typeof s.confianza!=='boolean')s.confianza=d.confianza;
+  s.plus=plusLimpio(s.plus);  // suscripción: solo {hasta} con fecha válida
   s.tamano=tamanoLimpio(s.tamano);s.pago=pagoLimpio(s.pago);s.dcf=dcfLimpio(s.dcf);s.rapidas=rapidasLimpias(s.rapidas);  // herramientas: solo números dentro de sus límites
   const rp=obj(s.respaldo)?s.respaldo:{};
   s.respaldo={fecha:fechaValida(rp.fecha)?rp.fecha:null,n:ent(rp.n)?rp.n:0,oculto:fechaValida(rp.oculto)?rp.oculto:null};

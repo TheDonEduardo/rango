@@ -224,6 +224,8 @@ for (const u of units.filter(u => u.track === 'basico' && u.gate !== false && u.
 if (!T.homeHTML().includes('Acciones y órdenes')) errs.push('un usuario nuevo no empieza en la ruta básica');
 T.setTrack('tecnico');
 if (!T.homeHTML().includes('data-act="skipbasics"') || T.homeHTML().includes('node current')) errs.push('la ruta técnica no está bloqueada para un usuario nuevo');
+{ const hC = T.homeHTML(), nC = (hC.match(/class="btn primary/g) || []).length;
+  if (!hC.includes('class="gate"') || nC !== 1 || !/class="btn primary"[^>]*data-track="basico"/.test(hC)) errs.push(`ruta cerrada sin «Hoy»: ${nC} botones principales y «Ir a básicos» debe ser el único`); }
 // Completar solo las unidades básicas obligatorias abre la ruta técnica (las de gate:false no bloquean).
 for (const l of T.FLAT) if (l.unit.track === 'basico' && l.unit.gate !== false) T.getState().done[l.id] = {acc: 1};
 if (T.homeHTML().includes('data-act="skipbasics"')) errs.push('completar los básicos obligatorios no abre la ruta técnica');
@@ -699,6 +701,11 @@ T.setTrack('pasiva'); T.skipBasics();
   for (const id of T.ITINERARIOS.find(x => x.id === 'compra').pasos) st.done[id] = {acc: 1};
   T.act('home');
   if (!T.homeHTML().includes('Itinerario completado') || T.itinActual().sig) errs.push('el itinerario terminado no se marca en el inicio');
+  // Con el itinerario terminado, el reto y el repaso pendientes no pueden ser ambos ámbar: un solo botón principal.
+  { const sr = st.srs, rt = st.reto; st.srs = {'f1a-1': {step: 0, due: dk(new Date())}}; st.reto = null;
+    const hI = T.homeHTML(), nP = (hI.match(/class="btn primary/g) || []).length;
+    if (!hI.includes('data-act="reto"') || !hI.includes('data-act="srs"') || nP !== 1) errs.push(`inicio con itinerario terminado, reto y repaso: ${nP} botones principales (debe ser 1)`);
+    st.srs = sr; st.reto = rt; }
   T.act('itinerarios');
   if (!app.innerHTML.includes('Lo que ya sabes hacer') || !app.innerHTML.includes('Siguiente: Tu primera cartera') || /undefined/.test(app.innerHTML)) errs.push('el cierre del itinerario no se dibuja bien');
   T.act('home'); T.act('itindejar');
@@ -1529,6 +1536,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (c.confianza !== true || JSON.stringify(c.stats.conf) !== JSON.stringify({sOk: 0, sFallo: 0, dOk: 0, dFallo: 4}) || 'seguro' in c.srs.a) errs.push('confianza: el saneado de confianza, conf o seguro falla');
   const fu = T.fusionar({xp: 1, mod: 1, stats: {ex: {}, min: 0, conf: {sOk: 5, sFallo: 1, dOk: 0, dFallo: 2}}}, {xp: 1, mod: 2, stats: {ex: {}, min: 0, conf: {sOk: 3, sFallo: 4, dOk: 1, dFallo: 0}}});
   if (JSON.stringify(fu.stats.conf) !== JSON.stringify({sOk: 5, sFallo: 4, dOk: 1, dFallo: 2})) errs.push('fusión: conf debe tomar el mayor de cada campo');
+  { const fs = T.fusionar({xp: 1, mod: 1, srs: {x: {step: 1, due: '2026-12-01', seguro: true}}}, {xp: 1, mod: 2, srs: {x: {step: 1, due: '2026-12-09'}}});
+    const fs2 = T.fusionar({xp: 1, mod: 2, srs: {x: {step: 1, due: '2026-12-09'}}}, {xp: 1, mod: 1, srs: {x: {step: 1, due: '2026-12-01', seguro: true}}});
+    if (fs.srs.x.due !== '2026-12-09' || !fs.srs.x.seguro || !fs2.srs.x.seguro) errs.push('fusión: el registro con due mayor debe conservar seguro si cualquiera lo tenía'); }
   Object.assign(st, {srs: guarda.srs, aprendidos: guarda.ap, stats: guarda.stats, confianza: guarda.conf}); T.goHome();
 }
 
@@ -1786,6 +1796,59 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (T.getView() !== 'herramientas') errs.push('ramas: abierto desde Herramientas, «Salir» debe volver allí');
     Object.assign(st, {skipBasics: guarda.skip, xp: guarda.xp, day: guarda.day, dayXp: guarda.dayXp, last: guarda.last, streak: guarda.streak, ramas: guarda.ramas, done: guarda.done}); st.stats.min = guarda.min; T.setTrack(guarda.track); T.goHome();
   }
+}
+
+// Rango Plus: división gratis/de pago (preparada, desactivada por defecto).
+{
+  const P = await import(pathToFileURL(path.join(root, 'src/plus.js')).href), cfg = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
+  const sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href), st = T.getState();
+  if (cfg.PLUS !== false) errs.push('plus: PLUS debe ser false por defecto');
+  const fin = ['nomina', 'banco', 'facturas', 'irregulares', 'pagardeudas', 'objetivofecha', 'sueldoreal', 'iabase'];
+  if (JSON.stringify(P.FINANZAS_GRATIS) !== JSON.stringify(fin)) errs.push('plus: FINANZAS_GRATIS no coincide con las 8 unidades acordadas');
+  const U = id => T.FLAT.find(l => l.unit.id === id && l.kind === 'lesson'), tr = r => T.FLAT.filter(l => (l.unit.track || 'tecnico') === r && l.kind === 'lesson');
+  const exp = (c, v, w) => { if (P.esGratis(c) !== v) errs.push(`plus: esGratis(${w}) debería ser ${v}`); };
+  for (const l of tr('basico')) exp(l.id, true, l.id);
+  for (const l of T.FLAT.filter(l => l.unit.track === 'basico' && l.kind === 'review')) exp(l.id, true, l.id);
+  for (const id of fin) { exp(U(id).id, true, id); exp(id + '-rev', true, id + '-rev'); }
+  exp(U('hipoteca').id, false, 'hipoteca'); exp('hipoteca-rev', false, 'hipoteca-rev');
+  for (const r of ['pasiva', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
+    const L = tr(r), u0 = L[0].unit;
+    exp(L[0].id, true, r + ' 1.ª lección'); exp(u0.lessons[1].id, false, r + ' 2.ª lección de la 1.ª unidad');
+    exp(u0.id + '-rev', false, u0.id + '-rev');
+    const otra = L.find(l => l.unit !== u0); exp(otra.id, false, r + ' 2.ª unidad');
+    if (!P.guiaGratis(u0) || P.guiaGratis(otra.unit)) errs.push('plus: la guía gratis es solo la de la primera unidad de ' + r);
+  }
+  for (const k of ['casos', 'sim', 'tamano', 'dcf', 'pago', 'calc']) exp(k, false, k);
+  for (const k of ['reto', 'srs', 'mercado', 'glosario', 'rapida']) exp(k, true, k);
+  // Con PLUS apagado, todo está abierto.
+  const lp = tr('cripto').slice(-1)[0];
+  if (!P.puede(lp.id, st) || !P.puede('casos', st) || !P.accesoPlus(st)) errs.push('plus: con PLUS=false puede() debe ser siempre true');
+  // Saneado de S.plus.
+  const L = x => sm.limpiarEscalares({...sm.DEF(), plus: x}).plus;
+  if (sm.DEF().plus !== null || L({hasta: '2999-01-01', x: 1}).hasta !== '2999-01-01' || Object.keys(L({hasta: '2999-01-01', x: 1})).length !== 1) errs.push('plus: saneado de S.plus (válido)');
+  for (const m of [{hasta: 'mañana'}, 'si', 5, [], {hasta: 20300101}, {}]) if (L(m) !== null) errs.push('plus: S.plus inválido debe quedar en null: ' + JSON.stringify(m));
+  // Con PLUS simulado: una lección de pago abre «plus»; la gratis, no; con suscripción vigente, sí; vencida, no.
+  const guarda = st.plus, pago = U('hipoteca'), gratis = tr('basico')[0], conCaso = T.FLAT.find(l => l.kind === 'lesson' && l.casos.length && P.esGratis(l) === false);
+  T.plusParaTest(true);
+  try {
+    st.plus = null; T.goHome();
+    if (!T.homeHTML().includes('Rango Plus')) errs.push('plus: el camino debe marcar con candado las lecciones de pago');
+    T.act('open', {id: pago.id}); if (T.getView() !== 'plus') errs.push('plus: abrir una lección de pago debe abrir la vista plus (' + T.getView() + ')');
+    let h = app.innerHTML;
+    if (/NaN|undefined|null/.test(h) || !h.includes('<h1') || !h.includes('Rango Plus') || !h.includes('49,99 €') || !h.includes('6,99 €') || !h.includes('7 días de prueba')) errs.push('plus: la vista plus está incompleta o tiene NaN/undefined');
+    if ((h.match(/btn primary/g) || []).length !== 1) errs.push('plus: la vista plus debe llevar un solo botón principal');
+    T.act('plusvolver'); if (T.getView() !== 'home') errs.push('plus: «Volver» debe llevar al inicio');
+    for (const a of ['sim', 'tamano', 'dcf', 'pago', 'calc']) { T.goHome(); T.act(a); if (T.getView() !== 'plus') errs.push(`plus: ${a} sin acceso debe abrir plus`); }
+    T.goHome(); T.act('open', {id: gratis.id}); if (T.getView() === 'plus') errs.push('plus: una lección gratis no debe abrir plus');
+    T.startRun(conCaso); if (T.getRun().queue.length !== conCaso.ex.length) errs.push('plus: sin acceso no se añade el caso real');
+    st.plus = {hasta: '2999-12-31'}; T.goHome();
+    T.act('open', {id: pago.id}); if (T.getView() === 'plus') errs.push('plus: con suscripción vigente la lección de pago debe abrirse');
+    T.startRun(conCaso); if (T.getRun().queue.length !== conCaso.ex.length + 1) errs.push('plus: con acceso se añade el caso real');
+    st.plus = {hasta: '2000-01-01'}; T.goHome();
+    T.act('open', {id: pago.id}); if (T.getView() !== 'plus') errs.push('plus: una suscripción vencida no da acceso');
+  } finally { T.plusParaTest(false); st.plus = guarda; T.goHome(); }
+  T.act('open', {id: pago.id}); if (T.getView() === 'plus') errs.push('plus: con PLUS=false nada abre plus');
+  T.goHome();
 }
 
 if (errs.length) { console.error('FALLOS:\n- ' + errs.join('\n- ')); process.exit(1); }

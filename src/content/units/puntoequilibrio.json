@@ -1,5 +1,5 @@
 {
-  "n": 44,
+  "n": 45,
   "id": "puntoequilibrio",
   "track": "fundamental",
   "title": "Costes fijos y punto de equilibrio",
@@ -28,21 +28,13 @@
         "alt": "Ingresos y costes totales según las unidades vendidas: los costes parten de 16.000 € por los fijos y los ingresos de cero; se cruzan en 800 unidades, con 40.000 € cada uno.",
         "series": [
           {
-            "data": [
-              0,
-              40000,
-              60000
-            ],
+            "data": [0,40000,60000],
             "texto": "Ingresos",
             "tono": "up",
             "dy": -8
           },
           {
-            "data": [
-              16000,
-              40000,
-              52000
-            ],
+            "data": [16000,40000,52000],
             "texto": "Costes",
             "tono": "dn",
             "dy": 8
