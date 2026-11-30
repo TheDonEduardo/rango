@@ -1,0 +1,340 @@
+{
+  "n": 41,
+  "id": "adx",
+  "track": "tecnico",
+  "title": "ADX: cuánta tendencia hay",
+  "blurb": "Fuerza sin dirección, +DI y −DI, umbrales de 20 y 25 y el ADX como filtro de tus señales.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Fuerza, no dirección",
+      "texto": "El ADX (14 sesiones) mide cuánta tendencia hay, de 0 a 100, sin decir si sube o baja. Por convención: sobre 25, tendencia con fuerza; bajo 20, lateral; entre ambos, zona gris.",
+      "ejemplo": "ADX de 32 con el precio cayendo: bajada con fuerza. ADX de 15 con el precio de lado: lateral.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "alt": "Línea del ADX que sube de 12 a 38 en once sesiones y baja a 34, con dos referencias: 25 (tendencia) y 20 (lateral).",
+        "series": [
+          {
+            "data": [12,13,15,17,20,24,28,33,36,38,37,34],
+            "texto": "ADX",
+            "tono": "ink"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 25,
+            "texto": "Sobre 25: tendencia",
+            "tono": "up",
+            "lado": "i"
+          },
+          {
+            "y": 20,
+            "texto": "Bajo 20: lateral",
+            "tono": "dn",
+            "lado": "i"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "+DI y −DI dan la dirección",
+      "texto": "+DI mide la presión alcista y −DI, la bajista. Domina la que está más arriba. Un cruce de ambas con ADX bajo es ruido; con ADX alto, la tendencia manda.",
+      "ejemplo": "+DI 30, −DI 15 y ADX 28: tendencia alcista con fuerza. +DI 14, −DI 29 y ADX 32: bajista con fuerza.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "alt": "Líneas +DI, −DI y ADX en diez sesiones: +DI cruza por encima de −DI y el ADX sube de 17 a 28.",
+        "series": [
+          {
+            "data": [18,19,22,26,29,31,30,32,31,30],
+            "texto": "+DI",
+            "tono": "up",
+            "dy": -4
+          },
+          {
+            "data": [24,22,19,17,15,14,15,13,14,15],
+            "texto": "−DI",
+            "tono": "dn"
+          },
+          {
+            "data": [17,16,16,18,20,23,25,27,28,28],
+            "texto": "ADX",
+            "tono": "ink",
+            "dy": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "ADX que sube y ADX que gira",
+      "texto": "Un ADX que sube indica una tendencia que gana fuerza. Si gira a la baja desde un máximo, pierde fuerza; no es una señal de venta, solo de no añadir. Se calcula con medias, así que llega con retraso.",
+      "ejemplo": "ADX de 36 a 30 con el precio subiendo: sigue la tendencia con menos fuerza; se vigilan los stops."
+    },
+    {
+      "id": "g4",
+      "titulo": "El ADX como filtro",
+      "texto": "Rupturas y cruces de medias, solo con ADX alto (sobre 25 y subiendo). En laterales (bajo 20), osciladores como el estocástico. Después, entrada, stop y tamaño por el riesgo en euros.",
+      "ejemplo": "Entrada 53,50 €, stop 51,70 €: riesgo de 1,80 €. Con 200 € de riesgo: 200 ÷ 1,80 = 111 acciones."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "dx1",
+      "title": "Leer el ADX",
+      "ex": [
+        {
+          "id": "dx1-1",
+          "t": "choice",
+          "q": "¿Qué mide el ADX?",
+          "opts": [
+            "La dirección de la tendencia: positivo si sube, negativo si baja",
+            "Si el precio está sobrecomprado o sobrevendido en 14 sesiones",
+            "La fuerza de la tendencia, sea alcista o bajista",
+            "El volumen medio de las últimas 14 sesiones frente a su media"
+          ],
+          "a": 2,
+          "why": "El ADX mide cuánta tendencia hay, de 0 a 100, sin decir si es alcista o bajista. Para la dirección se usan +DI y −DI.",
+          "guia": "g1",
+          "porque": [
+            "El ADX va de 0 a 100 y nunca indica dirección; eso lo dan +DI y −DI.",
+            "Eso lo mide el estocástico o el RSI. El ADX mide cuánta tendencia hay.",
+            null,
+            "El ADX se calcula con precios (máximos y mínimos), no con volumen."
+          ]
+        },
+        {
+          "id": "dx1-2",
+          "t": "choice",
+          "q": "Una acción marca un ADX de 32 con +DI en 14 y −DI en 29. ¿Qué lectura es correcta?",
+          "opts": [
+            "Bajista con fuerza: domina −DI y el ADX supera 25",
+            "Tendencia alcista con fuerza, porque el ADX es alto",
+            "Lateral, porque un ADX de 32 indica que no hay tendencia",
+            "Tendencia alcista débil, porque +DI está por debajo de 25"
+          ],
+          "a": 0,
+          "why": "ADX de 32 (sobre 25) indica fuerza y −DI (29) está por encima de +DI (14): domina la bajada.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "El ADX alto indica fuerza, pero la dirección la da el mayor de los dos: aquí manda −DI, la bajista.",
+            "Por convención, un ADX sobre 25 indica tendencia con fuerza y bajo 20, mercado lateral.",
+            "Con +DI en 14 y −DI en 29 domina la bajada; además, el umbral de 25 se aplica al ADX."
+          ]
+        },
+        {
+          "id": "dx1-3",
+          "t": "tap",
+          "q": "El ADX de las 10 sesiones del gráfico vale: 14, 16, 19, 23, 27, 31, 33, 30, 26 y 22. Toca la vela en la que supera por primera vez el umbral de 25.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [50.0,50.8,49.4,50.2],
+              [50.2,50.9,49.5,49.8],
+              [49.8,50.7,49.3,50.4],
+              [50.4,51.2,49.9,50.9],
+              [50.9,52.4,50.8,52.2],
+              [52.2,53.8,52.0,53.6],
+              [53.6,55.0,53.4,54.8],
+              [54.8,55.4,54.0,54.3],
+              [54.3,54.9,53.5,54.0],
+              [54.0,54.6,53.2,53.9]
+            ],
+            "h": 250,
+            "alt": "Diez velas diarias de una acción"
+          },
+          "a": 4,
+          "why": "El ADX pasa de 23 (vela 4) a 27 (vela 5): es la primera vez que supera 25. Es la primera sesión en zona de tendencia con fuerza.",
+          "guia": "g1"
+        },
+        {
+          "id": "dx1-4",
+          "t": "choice",
+          "q": "Un valor lleva tres semanas con un ADX de 17 y su precio oscila entre 48 y 52 €. ¿Qué lectura sigue la convención del indicador?",
+          "opts": [
+            "Tendencia alcista débil, porque el ADX es mayor que cero",
+            "Lateral: por debajo de 20 no hay tendencia que seguir",
+            "Tendencia bajista, porque el ADX queda por debajo de 25",
+            "Tendencia fuerte, porque el precio lleva semanas sin caer"
+          ],
+          "a": 1,
+          "why": "Con ADX de 17 (bajo 20) y el precio entre 48 y 52 €, no hay tendencia: es un lateral.",
+          "guia": "g1",
+          "porque": [
+            "El ADX no indica dirección y un valor de 17 queda bajo 20: mercado lateral.",
+            null,
+            "Un ADX bajo no es una tendencia bajista: indica poca tendencia, sea cual sea la dirección.",
+            "Sin caer no es tendencia: el precio oscila en un rango y el ADX bajo lo confirma."
+          ]
+        },
+        {
+          "id": "dx1-5",
+          "t": "choice",
+          "q": "El precio de una acción sigue subiendo, pero su ADX baja de 36 a 30. ¿Qué lectura es más razonable?",
+          "opts": [
+            "La tendencia ha terminado y el precio va a caer en las próximas sesiones",
+            "La tendencia se acelera, porque el ADX sigue sobre 25",
+            "El precio ha pasado a lateral, porque el ADX ya no está en máximos",
+            "La tendencia sigue, pero con menos fuerza; no es señal de venta"
+          ],
+          "a": 3,
+          "why": "El ADX de 30 sigue sobre 25 (hay tendencia), pero girar a la baja desde 36 indica que pierde fuerza: se evita añadir y se vigilan los stops.",
+          "guia": "g3",
+          "porque": [
+            "Un ADX que baja no anuncia una caída: la tendencia solo pierde fuerza, y el precio puede seguir subiendo.",
+            "Se acelera si el ADX sube; aquí baja, así que pierde fuerza.",
+            "Con ADX de 30, sobre 25, todavía hay tendencia; lateral sería bajo 20.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "dx2",
+      "title": "El ADX como filtro",
+      "ex": [
+        {
+          "id": "dx2-1",
+          "t": "choice",
+          "q": "Se produce un cruce alcista de medias móviles, pero el ADX está en 14. ¿Qué haces según el filtro?",
+          "opts": [
+            "Entras de inmediato: el cruce es la señal y el ADX no influye en ella",
+            "Entras con el doble de tamaño, porque el ADX bajo reduce el riesgo",
+            "Lo descartas o esperas: con ADX bajo hay muchas señales falsas",
+            "Vendes, porque un ADX de 14 indica tendencia bajista"
+          ],
+          "a": 2,
+          "why": "Con ADX de 14 (bajo 20) el mercado es lateral y los cruces de medias dan muchas señales falsas: se descartan o se esperan con ADX alto.",
+          "guia": "g4",
+          "porque": [
+            "El filtro existe para eso: con ADX bajo hay poca tendencia y los cruces se anulan unos a otros.",
+            "Un ADX bajo no reduce el riesgo; indica mercado lateral, donde los cruces fallan más.",
+            null,
+            "El ADX no indica dirección; un valor de 14 solo dice que hay poca tendencia."
+          ]
+        },
+        {
+          "id": "dx2-2",
+          "t": "choice",
+          "q": "El ADX está en 16 y el precio oscila en un rango entre 48 y 52 €. ¿Qué herramienta encaja mejor?",
+          "opts": [
+            "El estocástico, en los extremos del rango",
+            "Una ruptura de máximos con el stop ajustado",
+            "Un cruce de las medias de 50 y 200 sesiones",
+            "Un stop móvil a 3 ATR para seguir la tendencia"
+          ],
+          "a": 0,
+          "why": "Con ADX bajo hay rango, y el estocástico es un oscilador pensado para comprar cerca del suelo y vigilar el techo.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Con ADX bajo, las rupturas fallan más. Los osciladores sirven mejor en laterales.",
+            "Los cruces de medias necesitan tendencia; en un lateral se anulan unos a otros.",
+            "No hay tendencia que seguir: un stop móvil es para tendencias fuertes, con ADX alto."
+          ]
+        },
+        {
+          "id": "dx2-3",
+          "t": "choice",
+          "q": "Se cruzan +DI y −DI al alza (+DI pasa por encima de −DI), pero el ADX vale 12. ¿Qué lectura es más razonable?",
+          "opts": [
+            "Tendencia alcista fuerte, porque +DI domina sobre −DI en el cruce",
+            "Ruido: con ADX tan bajo hay poca tendencia que confirmar",
+            "Señal de venta, porque el ADX está por debajo de 20",
+            "Tendencia bajista, porque el ADX es bajo"
+          ],
+          "a": 1,
+          "why": "El cruce de +DI sobre −DI con ADX de 12 (bajo 20) no tiene tendencia detrás: es ruido hasta que el ADX suba.",
+          "guia": "g2",
+          "porque": [
+            "El cruce da el sentido, pero con ADX de 12 la tendencia es débil: la fuerza la mide el ADX.",
+            null,
+            "Un ADX bajo no es una señal de venta; indica un mercado sin tendencia.",
+            "Un ADX bajo no indica bajada: solo falta de tendencia en cualquiera de los dos sentidos."
+          ]
+        },
+        {
+          "id": "dx2-4",
+          "t": "plan",
+          "q": "Una acción rompe un rango con ADX en 31 y subiendo (+DI 29 y −DI 14). La vela de ruptura tiene máximo de 53,40 € y mínimo de 51,80 €. Monta la operación: entrada 0,10 € sobre su máximo, stop 0,10 € bajo su mínimo y objetivo a 2R.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [48.0,49.0,47.6,48.8],
+              [48.8,49.6,48.4,49.2],
+              [49.2,50.0,48.9,49.7],
+              [49.7,50.6,49.3,50.3],
+              [50.3,51.0,49.9,50.5],
+              [50.5,51.2,50.0,50.9],
+              [50.9,51.8,50.6,51.5],
+              [51.5,52.2,51.0,51.4],
+              [51.4,52.0,50.9,51.8],
+              [51.8,52.3,51.3,51.7],
+              [51.7,52.2,51.2,51.9],
+              [51.9,53.4,51.8,53.2]
+            ],
+            "h": 270,
+            "alt": "Doce velas: un lateral y una última vela alcista, con tres líneas para colocar"
+          },
+          "place": [
+            {
+              "id": "entry",
+              "label": "Entrada",
+              "a": 53.5,
+              "start": 54.8
+            },
+            {
+              "id": "stop",
+              "label": "Stop",
+              "a": 51.7,
+              "start": 50.4
+            },
+            {
+              "id": "target",
+              "label": "Objetivo",
+              "a": 57.1,
+              "start": 58.4
+            }
+          ],
+          "step": 0.1,
+          "why": "Entrada: 53,40 + 0,10 = 53,50 €. Stop: 51,80 − 0,10 = 51,70 €. Riesgo: 53,50 − 51,70 = 1,80 €. Objetivo a 2R: 53,50 + 2 × 1,80 = 57,10 €.",
+          "guia": "g4"
+        },
+        {
+          "id": "dx2-5",
+          "t": "num",
+          "q": "Cuenta de 40.000 € y riesgo del 0,5 % por operación. Entrada de 53,50 € y stop de 51,70 €. ¿Cuántas acciones compras, redondeando hacia abajo?",
+          "unit": "",
+          "a": 111,
+          "why": "Riesgo en euros: 40.000 × 0,005 = 200 €. Riesgo por acción: 53,50 − 51,70 = 1,80 €. 200 ÷ 1,80 = 111,1: 111 acciones.",
+          "guia": "g4"
+        },
+        {
+          "id": "dx2-6",
+          "t": "choice",
+          "q": "¿Cuál es una limitación del ADX?",
+          "opts": [
+            "Solo funciona con acciones que pagan dividendo",
+            "Da la dirección de la tendencia, pero no su fuerza ni su duración",
+            "Necesita al menos 200 sesiones de datos para poder calcularse",
+            "Llega tarde: confirma la tendencia cuando ya ha avanzado"
+          ],
+          "a": 3,
+          "why": "El ADX se calcula con medias de 14 sesiones y tarda en subir: confirma la tendencia cuando el precio ya ha recorrido parte del camino.",
+          "guia": "g3",
+          "porque": [
+            "El ADX se calcula con precios y sirve para cualquier valor negociado, pague o no dividendo.",
+            "Es al revés: da la fuerza; la dirección la dan +DI y −DI.",
+            "Con 14 sesiones (la convención) y unos cuantos datos más se calcula; no necesita 200.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}
