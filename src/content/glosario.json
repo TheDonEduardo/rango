@@ -2185,7 +2185,7 @@
  },
  {
   "termino": "rentabilidad neta",
-  "d": "Rentabilidad tras restar costes. En un alquiler: (renta − gastos anuales) ÷ (precio + gastos de compra). En un fondo: tras comisiones."
+  "d": "Rentabilidad tras restar costes (y, según el caso, impuestos o pérdidas). En un alquiler: (renta − gastos anuales) ÷ (precio + gastos de compra). En un fondo: tras comisiones."
  },
  {
   "termino": "LTV hipotecario",
@@ -2195,7 +2195,7 @@
   "d": "Préstamo dividido entre el valor del inmueble. Con un préstamo de 160.000 € sobre 200.000 €, es el 80 %."
  },
  {
-  "termino": "rentabilidad sobre fondos propios",
+  "termino": "rentabilidad sobre el dinero aportado",
   "alias": [
    "cash-on-cash"
   ],
@@ -2207,7 +2207,7 @@
  },
  {
   "termino": "renta efectiva",
-  "d": "Renta que cobras de verdad tras los meses vacíos y los impagos."
+  "d": "Renta que cobras de verdad tras los vacíos y, si los hay, los impagos."
  },
  {
   "termino": "años de renta",

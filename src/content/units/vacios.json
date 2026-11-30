@@ -8,7 +8,7 @@
     {
       "id": "g1",
       "titulo": "Ocupación y renta efectiva",
-      "texto": "La tasa de ocupación es los meses con inquilino entre 12. La renta efectiva es lo que cobras de verdad: la renta mensual por los meses ocupados.",
+      "texto": "La tasa de ocupación es los meses con inquilino entre 12. La renta efectiva es lo que cobras de verdad tras vacíos (y, si los hay, impagos): la renta mensual por los meses cobrados.",
       "ejemplo": "Vacío 2 meses: 10 ÷ 12 = 83,3 %. Cobras 900 × 10 = 9.000 € al año, 750 € de media al mes."
     },
     {
@@ -26,8 +26,8 @@
     {
       "id": "g4",
       "titulo": "El colchón",
-      "texto": "El colchón es dinero aparte para cubrir los gastos fijos del piso cuando no entra renta: gastos más cuota de la hipoteca, por los meses que elijas.",
-      "ejemplo": "180 € de gastos + 500 € de cuota = 680 € al mes. Seis meses de colchón: 680 × 6 = 4.080 €."
+      "texto": "El colchón es dinero aparte para cubrir los gastos fijos del piso cuando no entra renta: gastos más cuota de la hipoteca, por los meses que puedas estar sin renta (impago más vacío).",
+      "ejemplo": "180 € de gastos + 500 € de cuota = 680 € al mes. Un impago de 4 meses más 2 de vacío: 6 meses, 680 × 6 = 4.080 €."
     }
   ],
   "lessons": [
@@ -62,7 +62,7 @@
             "Suponer 12 meses ocupados, porque el dueño anterior lo tuvo alquilado",
             "Descontar algún mes vacío al año, aunque el anuncio diga «siempre alquilado»",
             "Ignorar los vacíos si el piso está en una zona céntrica",
-            "Contar solo los vacíos del primer año, que son los únicos que ocurren"
+            "Contar vacíos en el primer año, cuando se busca al primer inquilino"
           ],
           "a": 1,
           "why": "Entre inquilino e inquilino pasa tiempo para reformar, anunciar y firmar. Estimar con algún mes vacío evita una rentabilidad inflada.",
@@ -71,7 +71,7 @@
             "Falso: que el dueño anterior no tuviera vacíos no garantiza que no los haya.",
             null,
             "Falso: en el centro también hay meses entre inquilinos.",
-            "Falso: los vacíos ocurren cada vez que cambia el inquilino, no solo el primer año."
+            "Falso: los vacíos ocurren cada vez que cambia el inquilino, también después del primer año."
           ]
         },
         {
@@ -137,16 +137,16 @@
           "t": "choice",
           "q": "Un seguro de impago cuesta 432 € al año. ¿Qué te da a cambio?",
           "opts": [
-            "Que el piso nunca quede vacío entre un inquilino y el siguiente",
+            "Que el piso quede alquilado de inmediato entre un inquilino y el siguiente",
             "Compensa parte de las rentas impagadas y cubre gastos legales, con límites",
-            "Garantiza que ningún inquilino pueda dejar de pagar durante el contrato",
+            "Impide que el inquilino deje de pagar durante todo el contrato de alquiler",
             "Cubre las rentas de los meses en que el piso está vacío entre inquilinos"
           ],
           "a": 1,
           "why": "Cubre rentas impagadas durante un plazo máximo y, a menudo, los gastos legales; tiene condiciones y límites que hay que leer. No evita el impago ni cubre los meses vacíos.",
           "guia": "g3",
           "porque": [
-            "Falso: el seguro no evita los meses vacíos.",
+            "Falso: el seguro no acorta los meses vacíos entre inquilinos.",
             null,
             "Falso: el seguro no impide que el inquilino deje de pagar, solo compensa parte de la pérdida.",
             "Falso: los meses sin inquilino no suelen estar cubiertos por el seguro de impago."
@@ -155,7 +155,7 @@
         {
           "id": "im4-4",
           "t": "slide",
-          "q": "Tu regla es reservar 6 meses de gastos fijos del piso: 180 € de gastos y 500 € de cuota de la hipoteca al mes. ¿Cuántos meses de colchón eliges?",
+          "q": "Los gastos fijos del piso son 680 € al mes (180 € de gastos y 500 € de cuota). Quieres aguantar sin poner dinero de tu sueldo un impago de 4 meses y, después, 2 meses de vacío. ¿Cuántos meses de colchón necesitas?",
           "label": "Meses de colchón",
           "min": 0,
           "max": 12,
@@ -163,7 +163,7 @@
           "start": 2,
           "a": 6,
           "unit": "meses",
-          "why": "180 + 500 = 680 € al mes; 680 × 6 = 4.080 €. Con ese dinero aguantas un impago o un vacío sin poner dinero de tu sueldo.",
+          "why": "4 + 2 = 6 meses sin renta; 680 × 6 = 4.080 €. Con ese dinero aguantas el impago y el vacío sin poner dinero de tu sueldo.",
           "show": [
             {
               "label": "Dinero reservado",
@@ -185,7 +185,7 @@
             ],
             [
               "Renta efectiva",
-              "Lo que cobras de verdad tras vacíos e impagos"
+              "Renta cobrada tras vacíos y, si los hay, impagos"
             ],
             [
               "Impago",

@@ -61,7 +61,7 @@
           "opts": [
             "No resta los gastos del propietario ni cuenta lo que cuesta comprar",
             "Resta los gastos del año pero olvida la renta de los meses cobrados",
-            "Usa el precio de hoy en lugar del que pagaste y siempre sale menor",
+            "Usa el precio de venta de hoy en lugar del precio que pagaste en su día",
             "Incluye los impuestos de la compra y por eso sale más baja que la neta"
           ],
           "a": 0,
@@ -166,7 +166,7 @@
           "start": 800,
           "a": 915,
           "unit": "€",
-          "why": "Con 915 € al mes: 915 × 12 = 10.980 €; menos 2.160 € = 8.820 €; 8.820 ÷ 220.000 = 4,01 %. Con 910 € quedaría en 3,99 %.",
+          "why": "Con 915 € al mes: 915 × 12 = 10.980 €; menos 2.160 € = 8.820 €; 8.820 ÷ 220.000 = 4,01 %. Con 910 € quedaría en 3,98 %.",
           "show": [
             {
               "label": "Rentabilidad neta",

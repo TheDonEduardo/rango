@@ -19,8 +19,8 @@
     },
     {
       "id": "g3",
-      "titulo": "Rentabilidad sobre fondos propios",
-      "texto": "La rentabilidad sobre fondos propios (cash-on-cash) es el flujo de caja anual entre el dinero que aportaste. Mide lo que rinde lo que pusiste tú, no el piso entero.",
+      "titulo": "Rentabilidad sobre el dinero aportado",
+      "texto": "La rentabilidad sobre el dinero aportado (cash-on-cash) es el flujo de caja anual entre el dinero que aportaste. Mide lo que rinde lo que pusiste tú, no el piso entero.",
       "ejemplo": "732 ÷ 60.000 = 1,2 % al año. Sin hipoteca, la neta del mismo piso sería mayor en euros, pero con mucho más dinero puesto."
     },
     {
@@ -100,11 +100,11 @@
               "Renta − cuota − gastos del piso"
             ],
             [
-              "Rentabilidad sobre fondos propios",
+              "Rentabilidad sobre el dinero aportado",
               "Flujo anual ÷ dinero aportado"
             ]
           ],
-          "why": "El LTV mide cuánto financia el banco; el flujo, lo que queda cada mes; la rentabilidad sobre fondos propios lo compara con lo que pusiste.",
+          "why": "El LTV hipotecario mide cuánto financia el banco; el flujo, lo que queda cada mes; la rentabilidad sobre el dinero aportado lo compara con lo que pusiste.",
           "guia": "g3"
         }
       ],
@@ -117,10 +117,10 @@
         {
           "id": "im6-1",
           "t": "num",
-          "q": "Un piso de alquiler deja un flujo de caja de 61 € al mes (732 € al año) y has aportado 60.000 € entre entrada y gastos. ¿Qué rentabilidad sobre fondos propios (cash-on-cash) da? Redondea a 1 decimal.",
+          "q": "Un piso de alquiler deja un flujo de caja de 61 € al mes (732 € al año) y has aportado 60.000 € entre entrada y gastos. ¿Qué rentabilidad sobre el dinero aportado (cash-on-cash) da? Redondea a 1 decimal.",
           "unit": "%",
           "a": 1.2,
-          "why": "732 ÷ 60.000 = 1,22 %. La parte de capital de la cuota queda como patrimonio y no sale en este cálculo.",
+          "why": "732 ÷ 60.000 = 1,22 %. El capital que devuelves crea patrimonio, pero no se suma como rendimiento en este cálculo.",
           "tol": 0.06,
           "guia": "g3"
         },

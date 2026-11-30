@@ -272,9 +272,9 @@
           "t": "choice",
           "q": "Una zona cuesta la mitad por m² que otra, pero tarda los mismos años de renta en pagarse. ¿Qué conviene mirar además de esa cifra?",
           "opts": [
-            "Nada más: con los mismos años de renta, los pisos son iguales",
-            "Solo el precio por m², porque lo barato siempre da menos riesgo",
-            "Solo el tamaño del piso, que decide la rentabilidad",
+            "Los años de renta bastan: con la misma cifra, los dos pisos rinden igual en la práctica",
+            "El precio por m², porque un piso más barato por metro da menos riesgo",
+            "El tamaño del piso, que decide su rentabilidad por encima del alquiler",
             "La demanda de alquiler, el estado del piso y cuántos meses estaría vacío"
           ],
           "a": 3,
@@ -282,7 +282,7 @@
           "guia": "g4",
           "porque": [
             "Falso: la demanda, el estado y los vacíos no están en los años de renta.",
-            "Falso: lo barato por m² puede venir de poca demanda o mal estado.",
+            "Falso: un piso barato por m² puede venir de poca demanda o mal estado.",
             "Falso: el tamaño no decide la rentabilidad; la deciden renta y precio.",
             null
           ]

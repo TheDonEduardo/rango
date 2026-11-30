@@ -15,19 +15,19 @@
     {
       "id": "g2",
       "titulo": "Amortización de la construcción",
-      "texto": "Se resta además una amortización del 3 % anual, sobre el mayor entre el coste de compra y el valor catastral, solo de la construcción. El suelo no se amortiza y no sale dinero.",
+      "texto": "Se resta además una amortización del 3 % anual, sobre el mayor entre el coste de compra (con sus gastos) y el valor catastral, solo de la construcción. El suelo no se amortiza y no sale dinero.",
       "ejemplo": "Construcción de 100.000 €: 3 % = 3.000 €. Rendimiento neto: 4.400 − 3.000 = 1.400 €."
     },
     {
       "id": "g3",
       "titulo": "Base general y tipo marginal",
-      "texto": "El rendimiento neto del alquiler tributa en la base general, junto al sueldo. Se paga el tipo marginal sobre ese rendimiento. Simplificamos y no vemos reducciones ni casos límite.",
+      "texto": "El rendimiento neto del alquiler tributa en la base general, junto al sueldo. Se paga el tipo marginal sobre ese rendimiento. Existen reducciones para el alquiler de vivienda habitual que aquí no aplicamos; compruébalo con la norma vigente.",
       "ejemplo": "Con un tipo marginal del 30 %: 1.400 × 30 % = 420 € de impuesto. La amortización ahorra 3.000 × 30 % = 900 €."
     },
     {
       "id": "g4",
       "titulo": "Lo que queda en caja",
-      "texto": "La caja no coincide con el rendimiento: la amortización resta del impuesto, pero no sale de tu cuenta. Las normas cambian: compruébalo con la norma vigente.",
+      "texto": "La caja no coincide con el rendimiento. La amortización resta de la base del impuesto, pero no sale de tu cuenta. Las normas cambian: compruébalo con la norma vigente.",
       "ejemplo": "En caja: 9.000 − 4.600 − 420 = 3.980 € antes de devolver capital de la hipoteca, aunque tributes por 1.400 €."
     }
   ],
@@ -54,7 +54,7 @@
             "Solo los intereses; el capital que devuelves no es gasto",
             "La cuota entera, porque la hipoteca financia el piso",
             "Solo el capital, porque reduce tu deuda",
-            "Ninguna: la hipoteca nunca es deducible"
+            "Los intereses y la mitad del capital que devuelves cada mes"
           ],
           "a": 0,
           "why": "Los intereses son el coste del préstamo y se deducen. El capital devuelto reduce tu deuda y es patrimonio, no gasto.",
@@ -63,7 +63,7 @@
             null,
             "Falso: el capital devuelto reduce tu deuda, no es un gasto del alquiler.",
             "Falso: devolver capital es patrimonio, no gasto; lo deducible es el coste del préstamo, los intereses.",
-            "Falso: los intereses de la hipoteca sí son gasto deducible."
+            "Falso: nada del capital devuelto es gasto deducible; lo es el coste del préstamo, los intereses."
           ]
         },
         {
@@ -79,7 +79,7 @@
         {
           "id": "im9-4",
           "t": "choice",
-          "q": "Una vivienda cuesta 160.000 €, de los que 60.000 € son el suelo. ¿Sobre qué base se calcula la amortización anual del 3 %?",
+          "q": "Una vivienda cuesta 160.000 €, de los que 60.000 € son el suelo, y el valor catastral de la construcción es menor. ¿Sobre qué base se calcula la amortización anual del 3 %?",
           "opts": [
             "Sobre 160.000 €, el precio completo de la compra",
             "Sobre 100.000 €, la construcción sin el suelo",
@@ -141,7 +141,7 @@
         {
           "id": "im10-2",
           "t": "num",
-          "q": "Un propietario ingresa 9.000 € al año, tiene 4.600 € de gastos deducibles y amortiza 3.000 €. Su tipo marginal es del 30 %. ¿Cuánto paga de impuesto por el alquiler?",
+          "q": "Un propietario ingresa 9.000 € al año, tiene 4.600 € de gastos deducibles y amortiza 3.000 €. Su tipo marginal es del 30 %. Sin contar reducciones, ¿cuánto paga de impuesto por el alquiler?",
           "unit": "€",
           "a": 420,
           "why": "9.000 − 4.600 − 3.000 = 1.400 € de rendimiento neto; 30 % de 1.400 € = 420 € de impuesto.",
@@ -150,7 +150,7 @@
         {
           "id": "im10-3",
           "t": "num",
-          "q": "Un propietario con un tipo marginal del 30 % amortiza 3.000 € al año. ¿Cuántos euros de impuesto se ahorra gracias a la amortización?",
+          "q": "Un propietario con un tipo marginal del 30 % amortiza 3.000 € al año. Sin contar reducciones, ¿cuántos euros de impuesto se ahorra gracias a la amortización?",
           "unit": "€",
           "a": 900,
           "why": "Sin amortizar tributaría por 4.400 € (1.320 € de impuesto); amortizando, por 1.400 € (420 €). Ahorra 900 € = 30 % de 3.000 €.",
@@ -159,15 +159,15 @@
         {
           "id": "im10-4",
           "t": "slide",
-          "q": "Un propietario ingresa 9.000 € al año, gasta 4.600 € y amortiza 3.000 €: su rendimiento neto es de 1.400 €. ¿A qué tipo marginal, en pasos de 1 punto, el impuesto del alquiler sería de 280 €?",
+          "q": "Un propietario ingresa 9.000 € al año, gasta 4.600 € y amortiza 3.000 €: su rendimiento neto es de 1.400 €. Sin contar reducciones, ¿a qué tipo marginal, en pasos de 1 punto, el impuesto del alquiler sería de 336 €?",
           "label": "Tipo marginal",
-          "min": 10,
+          "min": 20,
           "max": 45,
           "step": 1,
-          "start": 35,
-          "a": 20,
+          "start": 40,
+          "a": 24,
           "unit": "%",
-          "why": "20 % de 1.400 € = 280 €. En caja le quedan 9.000 − 4.600 − 280 = 4.120 €, porque la amortización no es dinero que salga.",
+          "why": "24 % de 1.400 € = 336 €. En caja le quedan 9.000 − 4.600 − 336 = 4.064 €, porque la amortización no es dinero que salga.",
           "show": [
             {
               "label": "Impuesto al año",
@@ -187,9 +187,9 @@
         {
           "id": "im10-5",
           "t": "choice",
-          "q": "Con 9.000 € de ingresos, 4.600 € de gastos y 3.000 € de amortización, tributas por 1.400 € aunque en caja tengas más. ¿Por qué?",
+          "q": "Con 9.000 € de ingresos, 4.600 € de gastos y 3.000 € de amortización, tributas (sin contar reducciones) por 1.400 € aunque en caja tengas más. ¿Por qué?",
           "opts": [
-            "Porque los impuestos del alquiler se pagan siempre sobre un tercio de lo cobrado",
+            "Porque los impuestos del alquiler se calculan sobre un tercio de lo cobrado",
             "Porque el IBI se descuenta dos veces y por eso baja la base",
             "Porque la amortización es un gasto fiscal que no sale de tu cuenta",
             "Porque la hipoteca ya pagó el impuesto en la compra"
