@@ -5,6 +5,7 @@
 //   node test/e2e.cjs --lecciones r2,bb2   esas lecciones en 4 modos
 //   --capturas DIR                         guarda capturas de cada ejercicio (móvil)
 //   --herramientas                         solo las herramientas (tamaño de posición, curva de pago y DCF)
+//   --diario                               solo el diario de operaciones
 //   --sin-axe                              omite la auditoría de accesibilidad
 // Requiere playwright (y axe-core para la auditoría). En CI se instalan sin tocar package.json.
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -122,6 +123,13 @@ async function recorrer(b, url, ids, modos, dir) {
   return fallos;
 }
 
+// Operaciones de ejemplo del diario (tres cerradas con y sin plan, y una abierta) para la auditoría de accesibilidad.
+const DIARIO_E2E = [
+  {id: 'e1', fecha: '2026-11-02', activo: 'Brisal', lado: 'largo', entrada: 50, stop: 48, salida: 55, acciones: 100, comision: 2, plan: {siguio: true}, nota: '', mod: 1},
+  {id: 'e2', fecha: '2026-11-05', activo: 'Nébula', lado: 'largo', entrada: 20, stop: 19, salida: 19, acciones: 200, comision: 2, plan: {siguio: false, motivo: 'fomo'}, nota: 'Entré tarde', mod: 2},
+  {id: 'e3', fecha: '2026-11-10', activo: 'Atlas', lado: 'corto', entrada: 80, stop: 84, salida: 76, acciones: 50, comision: 2, plan: {siguio: false, motivo: 'movio_stop'}, nota: '', mod: 3},
+  {id: 'e4', fecha: '2026-11-27', activo: 'Orión', lado: 'largo', entrada: 21, stop: 20, salida: null, acciones: 150, comision: 0, plan: {siguio: null}, nota: '', mod: 4},
+];
 // Auditoría de accesibilidad (axe-core) en las pantallas principales, claro y oscuro.
 async function auditar(b, url) {
   let AXE;
@@ -177,6 +185,12 @@ async function auditar(b, url) {
     ['guía', {...base, guias: {}, track: 'basico'}, async p => { await p.click('[data-act=open][data-id=ba1]'); await p.click('[data-act=guianext]'); }],
     ['guía consulta', {...base, track: 'basico'}, async p => { await p.click('[data-act=guia][data-id=acciones]'); }],
     ['definición del glosario', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=guia][data-id=riesgo]'); await p.locator('.term').first().click(); }],
+    ['diario vacío', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); }],
+    ['diario con operaciones', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.waitForSelector('.dia-row'); }],
+    ['diario con pocas operaciones', {...base, track: 'tecnico', diario: DIARIO_E2E.slice(0, 2)}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.waitForSelector('.dia-row'); }],
+    ['diario formulario', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=dianueva]'); }],
+    ['diario formulario con errores', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=dianueva]'); await p.click('[data-act=diaguardar]'); await p.waitForSelector('#dErr'); }],
+    ['diario cerrar con plan no', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=diaeditar][data-cerrar]'); await p.fill('#d-salida', '22'); await p.click('[data-act=diaplan][data-v=no]'); }],
     ['glosario', {...base, track: 'basico'}, async p => { await p.click('[data-act=glosario]'); }],
     ['privacidad', {...base, track: 'basico'}, async p => { await p.click('[data-act=privacidad]'); }],
     ['guía con figura', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=guia][data-id=velas]'); }],
@@ -608,6 +622,86 @@ async function casoRamificado(b, url, dir) {
   await p.close(); return errs.length;
 }
 
+// Diario de operaciones: anotar una operación abierta, cerrarla, ver las cifras con 3 o más, errores, desbordamiento y recarga.
+async function diario(b, url, dir) {
+  const errs = [], pe = [];
+  for (const [tag, vp, scheme] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light']]) {
+    const p = await b.newPage({viewport: vp, colorScheme: scheme});
+    p.on('pageerror', e => pe.push(e.message));
+    await p.goto(url);
+    await p.evaluate(x => { localStorage.clear(); localStorage.setItem('rango.v1', JSON.stringify(x)); }, {legal: 99, all: true, skipBasics: true, track: 'tecnico', done: {}, placement: {skipped: true}});
+    await p.reload(); await p.waitForSelector('.home');
+    const ancho = async q => { if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push(tag + ': desbordamiento horizontal en ' + q); };
+    await p.click('[data-act=herramientas]');
+    if (!(await p.locator('[data-act=diario]').count())) { errs.push(tag + ': Herramientas no ofrece el diario'); await p.close(); continue; }
+    await p.click('[data-act=diario]'); await p.waitForSelector('.dia');
+    if (!(await p.locator('.cmpres').innerText()).includes('Todavía no has anotado')) errs.push(tag + ': el diario vacío no lo dice');
+    if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(tag + ': la lista del diario debe tener un solo botón principal');
+    const nueva = async (act, ent, st, n, sal, sh) => {
+      await p.click('[data-act=dianueva]'); await p.waitForSelector('#dForm');
+      await p.fill('#d-activo', act); await p.fill('#d-entrada', ent); await p.fill('#d-stop', st); await p.fill('#d-acciones', n); await p.fill('#d-comision', '2');
+      if (sal) await p.fill('#d-salida', sal);
+      if (sh) await p.click(`[data-act=diaplan][data-v=${sh}]`);
+      return p;
+    };
+    // Primera operación: abierta, con riesgo en directo y errores si el stop está del lado equivocado.
+    await nueva('Brisal', '50,5', '52', '100', '');
+    await p.click('[data-act=diaguardar]'); await p.waitForSelector('#dErr');
+    if (!(await p.locator('#dErr').innerText()).includes('por debajo de la entrada')) errs.push(tag + ': no avisa de un stop por encima en un largo');
+    if (await p.evaluate(() => document.activeElement.id) !== 'dErr') errs.push(tag + ': el foco no va al aviso de errores');
+    await ancho('formulario con errores');
+    await p.fill('#d-stop', '48,5');
+    if (!(await p.locator('#dVivo').innerText()).includes('Riesgo inicial: 200,00 €')) errs.push(tag + ': el riesgo inicial no sale en directo: ' + await p.locator('#dVivo').innerText());
+    await p.fill('#d-salida', '55');
+    const vivo = (await p.locator('#dVivo').innerText()).replace(/ /g, ' ');
+    if (!vivo.includes('+448,00 €') || !vivo.includes('+2,24 R')) errs.push(tag + ': resultado en directo incorrecto: ' + vivo);
+    await p.fill('#d-salida', '');
+    if (await p.locator('#dPlan').isVisible()) errs.push(tag + ': sin salida no debe preguntar por el plan');
+    await ancho('formulario');
+    if (dir && tag !== 'd-dark') await p.screenshot({path: path.join(dir, `diario-formulario-${tag}.png`), fullPage: true});
+    await p.click('[data-act=diaguardar]'); await p.waitForSelector('.dia-row');
+    if (!(await p.locator('.dia-ab').count())) errs.push(tag + ': la operación abierta no se marca como abierta');
+    // Cerrarla desde la lista, con plan no y motivo.
+    await p.click('[data-act=diaeditar][data-cerrar]'); await p.waitForSelector('#dForm');
+    if (await p.evaluate(() => document.activeElement.id) !== 'd-salida') errs.push(tag + ': «Cerrar» debe dejar el foco en el precio de salida');
+    await p.fill('#d-salida', '55');
+    if (!(await p.locator('#dPlan').isVisible())) errs.push(tag + ': con salida debe preguntar por el plan');
+    await p.click('[data-act=diaplan][data-v=no]'); await p.selectOption('#d-motivo', 'fomo');
+    if ((await p.locator('[data-act=diaplan][data-v=no]').getAttribute('aria-pressed')) !== 'true') errs.push(tag + ': el «No» no queda pulsado');
+    await p.click('[data-act=diaguardar]'); await p.waitForSelector('.dia-row');
+    if (await p.locator('.dia-ab').count()) errs.push(tag + ': tras cerrarla sigue abierta');
+    let tx = (await p.locator('.dia').innerText()).replace(/ /g, ' ');
+    if (!tx.includes('+2,24 R') || !tx.includes('+448,00 €') || !tx.includes('aún no hay lecturas')) errs.push(tag + ': tras una operación cerrada: ' + tx.slice(0, 300));
+    // Dos más (una corta y una perdedora): con 3 cerradas salen las lecturas y el gráfico.
+    await nueva('Atlas', '80', '84', '50', '76', 'si'); await p.click('[data-act=dialado][data-v=corto]'); await p.click('[data-act=diaguardar]'); await p.waitForSelector('.dia-row');
+    await nueva('Nébula', '20', '19', '200', '18', 'si'); await p.click('[data-act=diaguardar]'); await p.waitForSelector('.dia-row');
+    tx = (await p.locator('.dia').innerText()).replace(/ /g, ' ');
+    for (const x of ['R total', 'Esperanza por operación', 'Acierto', 'Operaciones cerradas', 'Mayor racha de pérdidas', 'Plan seguido', 'Ganancia media']) if (!tx.includes(x)) errs.push(tag + ': faltan las cifras («' + x + '»)');
+    if (!tx.includes('Operaciones cerradas\n3') && !/Operaciones cerradas\s+3/.test(tx)) errs.push(tag + ': debe haber 3 operaciones cerradas');
+    if (!(await p.locator('svg[role=img] rect.dia-up').count()) || !(await p.locator('svg[role=img] rect.dia-dn').count())) errs.push(tag + ': el gráfico de R no tiene barras de las dos clases');
+    if (!((await p.locator('svg[role=img]').first().getAttribute('aria-label')) || '').includes('3 operaciones cerradas')) errs.push(tag + ': el gráfico no tiene nombre accesible');
+    if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(tag + ': la lista con operaciones debe tener un solo botón principal');
+    await ancho('lista con operaciones');
+    if (dir) await p.screenshot({path: path.join(dir, `diario-lista-${tag}.png`), fullPage: true});
+    // Recargar: sigue guardado. Borrar con confirmación.
+    await p.reload(); await p.waitForSelector('.home'); await p.click('[data-act=herramientas]');
+    if (!(await p.locator('.herr').last().innerText()).includes('3 operaciones')) errs.push(tag + ': Herramientas no muestra cuántas operaciones hay');
+    await p.click('[data-act=diario]'); await p.waitForSelector('.dia-row');
+    if (await p.locator('.dia-row').count() !== 3) errs.push(tag + ': tras recargar no están las 3 operaciones');
+    await p.locator('[data-act=diaeditar]').first().click(); await p.waitForSelector('#dForm');
+    await p.click('[data-act=diaborrar]');
+    if (await p.locator('.dia-row').count() !== 0 && (await p.locator('[data-act=diaborrar]').innerText()) !== 'Pulsa otra vez para borrarla') errs.push(tag + ': borrar debe pedir confirmación');
+    await p.click('[data-act=diaborrar]'); await p.waitForSelector('.dia-row');
+    if (await p.locator('.dia-row').count() !== 2) errs.push(tag + ': tras borrar deben quedar 2 operaciones');
+    // «Volver» regresa a Herramientas.
+    await p.click('.lbar .x'); await p.waitForSelector('[data-act=rapida]');
+    await p.close();
+  }
+  if (pe.length) errs.push('errores de página: ' + pe.join(' | '));
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
+}
+
 (async () => {
   const s = await servidor(), url = `http://127.0.0.1:${s.address().port}/`;
   const b = await chromium.launch();
@@ -625,6 +719,7 @@ async function casoRamificado(b, url, dir) {
     ids = [...set];
   }
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--diario')) { console.log('Diario de operaciones:'); const f = await diario(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   console.log(`Recorrido de ${ids.length} lecciones en ${modos.length} modo(s):`);
   let fallos = await recorrer(b, url, ids, modos, dir);
   if (!has('--lecciones') && !has('--todas')) { console.log('Guía (teclado y dedo):'); fallos += await guiaNavegacion(b, url); }
@@ -634,6 +729,7 @@ async function casoRamificado(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Menú de la cabecera:'); fallos += await menu(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Unidades plegadas:'); fallos += await plegadas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Caso ramificado (camino del método):'); fallos += await casoRamificado(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Carga y fallo de carga:'); fallos += await cargaFallida(b, url); }

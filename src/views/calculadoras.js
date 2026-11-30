@@ -8,6 +8,7 @@ import {t} from '../textos.js';
 import {RAPIDAS,RAPIDAS_IDS,rapidaLimpia,rapidaCalc} from '../herramientas.js';
 import {ctrlHTML,volverAct} from './ctrl.js';
 import {ramaFilaHerr} from './rama.js';
+import {diarioFilaHerr} from './diario.js';
 
 // Con signo (el menos tipográfico, como en el resto de la app); nada de «−0,00».
 const con=d=>v=>{const x=Math.round(Math.abs(v)*10**d);return (x>0?(v>0?'+':'−'):'')+fmt(Math.abs(v),d)};
@@ -67,6 +68,7 @@ export function herramientasHTML(){
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.herramientas}</p></div>
   <div class="qwrap"><h1 class="q">${t.herrTitulo}</h1><p class="note">${t.herrNota}</p>
   <section class="sim herr" aria-labelledby="herr-r"><h2 id="herr-r">${t.herrRapidas}</h2>${rapidas}</section>
-  <section class="sim herr" aria-labelledby="herr-p"><h2 id="herr-p">${t.herrRutas}</h2>${rutas}</section></div>
+  <section class="sim herr" aria-labelledby="herr-p"><h2 id="herr-p">${t.herrRutas}</h2>${rutas}</section>
+  <section class="sim herr" aria-labelledby="herr-d"><h2 id="herr-d">${t.herrRegistros}</h2>${diarioFilaHerr()}</section></div>
   <div><button class="btn line" data-act="home">${t.volver}</button></div></div>`;
 }

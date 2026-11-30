@@ -25,6 +25,7 @@ import {statsHTML,statRecord,confRecord,STATS_L,flojos,icsRecordatorio} from './
 import {guiaHTML,abrirGuia,guiaPendiente,guiaVista} from './views/guia.js';
 import {glosarioHTML,listaGlosario} from './views/glosario.js';
 import {ramaHTML,ramaIniciar,ramaElegir,ramaConfirmar,ramaSiguiente} from './views/rama.js';
+import {diarioHTML,diarioFormHTML,diarioNuevo,diarioAbrir,diarioCampo,diarioGuardar,diarioBorrar} from './views/diario.js';
 import {herramientasHTML,rapidaHTML,rapidaCtrl,rapidaOutHTML,rapidaResumen} from './views/calculadoras.js';
 import {RAPIDAS_IDS} from './herramientas.js';
 import {plusHTML} from './views/plus.js';
@@ -43,7 +44,8 @@ const MERCADO_L={id:'mercado',title:t.mercadoTitulo,kind:'mercado'};
 const TEST_L={id:'test',title:t.testNivel,kind:'test'};
 const TEST_PASS=10;
 
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,rama:ramaHTML};
+const LADOS_D=['largo','corto'];
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
 function cerrarMenu(foco){
   const p=$app.querySelector('#menu-p'),b=$app.querySelector('#menu-b');
   if(!p)return false;
@@ -252,7 +254,7 @@ const ACCIONES={
   next,
   retry(){startRun(ses.run.L)},
   quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
-  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida'].includes(ses.view);ses.simDraft=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
+  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;irHerr('sim')},
   calc(){irHerr('calc')},
   tamano(){irHerr('tamano')},
@@ -273,6 +275,22 @@ const ACCIONES={
   ramarepetir(){if(ses.rama&&ramaIniciar(ses.rama.caso.id))render()},
   ramasalir(){ses.rama=null;ACCIONES.herrvolver()},
   rapida(b){if(!RAPIDAS_IDS.includes(b.dataset.id))return;ses.rapida=b.dataset.id;ir('rapida')},
+  // Diario de operaciones: lista, formulario (nueva, editar o cerrar) y borrado con confirmación.
+  diario(){ses.diarioTodas=false;ir('diario')},
+  diamas(){ses.diarioTodas=true;render()},
+  dianueva(){diarioNuevo();ses.view='diarioform';render();const i=$app.querySelector('#d-activo');if(i)i.focus({preventScroll:true})},
+  diaeditar(b){if(!diarioAbrir(b.dataset.id))return;ses.view='diarioform';render();const i=$app.querySelector(b.dataset.cerrar?'#d-salida':'#d-activo');if(i)i.focus({preventScroll:true})},
+  dialado(b){const D=ses.diario;if(!D||!LADOS_D.includes(b.dataset.v))return;D.d.lado=b.dataset.v;D.err=[];render();const f=$app.querySelector(`[data-act=dialado][data-v=${b.dataset.v}]`);if(f)f.focus({preventScroll:true})},
+  diaplan(b){const D=ses.diario;if(!D||!['si','no'].includes(b.dataset.v))return;D.d.siguio=D.d.siguio===b.dataset.v?'':b.dataset.v;if(D.d.siguio!=='no')D.d.motivo='';render();const f=$app.querySelector(`[data-act=diaplan][data-v=${b.dataset.v}]`);if(f)f.focus({preventScroll:true})},
+  diaguardar(){
+    if(diarioGuardar()){ses.diario=null;ses.view='diario';render();toast(t.diarioGuardada);return}
+    render();const e=$app.querySelector('#dErr');if(e){e.focus({preventScroll:true});e.scrollIntoView({block:'center'})}
+  },
+  diaborrar(){
+    if(diarioBorrar()){ses.diario=null;ses.view='diario';render();toast(t.diarioBorrada);return}
+    render();const b=$app.querySelector('[data-act=diaborrar]');if(b)b.focus({preventScroll:true});
+  },
+  diacancelar(){ses.diario=null;ses.view='diario';render()},
   herrvolver(){if(ses.herrDesde){ses.herrDesde=false;ses.view='herramientas';render()}else ACCIONES.home()},
   dcfmodo(b){if(ses.view!=='dcf'||!['directo','inverso'].includes(b.dataset.modo))return;S.dcf.modo=b.dataset.modo;save();render();const c=$app.querySelector(`[data-modo=${b.dataset.modo}]`);if(c)c.focus({preventScroll:true})},
   // − / + de un control de las herramientas (tamaño, curva de pago y DCF).
@@ -427,6 +445,7 @@ $app.addEventListener('input',e=>{
     $app.querySelector('#calcOut').innerHTML=calcOutHTML();return;
   }
   const d=e.target.dataset||{};
+  if(d.dia&&ses.view==='diarioform'){diarioCampo(d.dia,e.target.value);return}
   if(d.ctl){const [ns,kk]=d.ctl.split(':');if(ns===ses.view&&HERR[ns])herrSet(ns,kk,+e.target.value);return}
   if(d.chk==='tamano:usarAtr'&&ses.view==='tamano'){S.tamano.usarAtr=e.target.checked;save();render();const c=$app.querySelector('#chk-tamano-usarAtr');if(c)c.focus({preventScroll:true});return}
   if(d.pagoest&&ses.view==='pago'){S.pago=pagoCambiar(S.pago,e.target.value);save();render();const c=$app.querySelector('#pago-est');if(c)c.focus({preventScroll:true});return}
@@ -514,4 +533,4 @@ export const api={plusParaTest,openPlus:()=>{ses.view='plus';render()},icsRecord
   openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
   acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),retoHoy,ordenFijo,fusionar,configurar,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
-  homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};
+  diarioCampo,homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};
