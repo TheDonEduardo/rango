@@ -1,0 +1,187 @@
+{
+  "n": 9,
+  "id": "turistico",
+  "track": "inmobiliaria",
+  "title": "Alquiler turístico",
+  "blurb": "Ingresos por noche, comisiones, limpieza y gestión: el neto del turístico frente a la larga estancia y su riesgo de licencia.",
+  "revisar": "2027-12",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Ingresos por noche",
+      "texto": "Noches ocupadas = 365 × ocupación. Los ingresos son las noches ocupadas por la tarifa. La ocupación media cambia mucho con la temporada.",
+      "ejemplo": "Tarifa de 100 € y ocupación del 60 %: 219 noches y 21.900 € al año."
+    },
+    {
+      "id": "g2",
+      "titulo": "Costes del turístico",
+      "texto": "La plataforma cobra un porcentaje de cada reserva, hay limpieza tras cada estancia y los suministros (luz, agua, internet, ropa de cama) corren de tu cuenta.",
+      "ejemplo": "Comisión del 15 %: 3.285 €. Limpieza de 30 € en 73 estancias de 3 noches: 2.190 €. Suministros: 1.800 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Gestión, desgaste y neto",
+      "texto": "Si un gestor lo lleva todo, cobra un porcentaje. El uso intenso gasta muebles. Suma IBI, comunidad y seguro y compara el neto con el de la larga estancia.",
+      "ejemplo": "Gestión 20 % (4.380 €), desgaste 1.200 €, fijos 1.650 €: gastos de 14.505 €, neto 7.395 €. Larga estancia: 750 × 11 − 2.050 = 6.200 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Equilibrio y licencia",
+      "texto": "Cada punto de ocupación aporta una cantidad neta; la ocupación de equilibrio iguala el neto de la larga estancia. Licencias y normas autonómicas y municipales cambian: compruébalo con la norma vigente; sin licencia no hay ingresos.",
+      "ejemplo": "Cada punto aporta 200,75 € netos y los fijos suman 4.650 €. Con 55 %: 6.391 €; con 54 %: 6.190 €. Con 50 %: 5.388 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im17",
+      "title": "Ingresos y costes del turístico",
+      "ex": [
+        {
+          "id": "im17-1",
+          "t": "num",
+          "q": "Un piso turístico se alquila a 100 € la noche con una ocupación del 60 %. ¿Cuántas noches ocupadas tiene en un año de 365 días?",
+          "unit": "noches",
+          "a": 219,
+          "why": "365 × 0,60 = 219 noches ocupadas al año.",
+          "guia": "g1"
+        },
+        {
+          "id": "im17-2",
+          "t": "num",
+          "q": "Un piso turístico tiene 219 noches ocupadas al año a 100 € la noche. ¿Cuántos miles de euros ingresa al año?",
+          "unit": "mil €",
+          "a": 21.9,
+          "why": "219 × 100 = 21.900 € de ingresos al año, antes de costes.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "im17-3",
+          "t": "num",
+          "q": "Un piso turístico ingresa 21.900 € al año y la plataforma de reservas cobra una comisión del 15 %. ¿Cuántos miles de euros le quedan tras la comisión?",
+          "unit": "mil €",
+          "a": 18.6,
+          "why": "La comisión es 21.900 × 15 % = 3.285 €. 21.900 − 3.285 = 18.615 €, unos 18,6 mil €.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "im17-4",
+          "t": "choice",
+          "q": "¿Cuál de estos costes aparece en un alquiler turístico y no en uno de larga estancia?",
+          "opts": [
+            "El IBI, porque en la larga estancia lo paga el inquilino",
+            "La comunidad, porque en la larga estancia no se paga cuota",
+            "La limpieza entre estancias y la comisión de la plataforma de reservas",
+            "El seguro del hogar, que no se contrata en la larga estancia"
+          ],
+          "a": 2,
+          "why": "La limpieza tras cada estancia y la comisión de la plataforma son propias del turístico; IBI, comunidad y seguro se pagan en los dos tipos de alquiler.",
+          "guia": "g2",
+          "porque": [
+            "Existe en los dos tipos de alquiler, aunque se pueda pactar que lo pague el inquilino.",
+            "Existe en los dos tipos de alquiler, aunque se pueda pactar que lo pague el inquilino.",
+            null,
+            "El propietario suele tener seguro en ambos casos."
+          ]
+        },
+        {
+          "id": "im17-5",
+          "t": "num",
+          "q": "Un piso turístico tiene al año estos gastos: comisión 3.285 €, limpieza 2.190 €, suministros 1.800 €, gestión 4.380 €, desgaste 1.200 € y gastos fijos del propietario 1.650 €. ¿Cuántos miles de euros suman?",
+          "unit": "mil €",
+          "a": 14.5,
+          "why": "3.285 + 2.190 + 1.800 + 4.380 + 1.200 + 1.650 = 14.505 €, unos 14,5 mil €.",
+          "tol": 0.06,
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im18",
+      "title": "Turístico frente a larga estancia",
+      "ex": [
+        {
+          "id": "im18-1",
+          "t": "num",
+          "q": "Un piso turístico ingresa 21.900 € al año y tiene 14.505 € de gastos. ¿Cuántos miles de euros de neto anual deja?",
+          "unit": "mil €",
+          "a": 7.4,
+          "why": "21.900 − 14.505 = 7.395 €, unos 7,4 mil €.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "im18-2",
+          "t": "num",
+          "q": "El mismo piso en larga estancia se alquila por 750 € al mes durante 11 meses (uno vacío) y tiene 2.050 € de gastos al año. ¿Cuántos miles de euros de neto anual deja?",
+          "unit": "mil €",
+          "a": 6.2,
+          "why": "750 × 11 = 8.250 €; 8.250 − 2.050 = 6.200 € de neto anual.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "im18-3",
+          "t": "slide",
+          "q": "Un piso turístico a 100 € la noche deja 200,75 € netos por cada punto de ocupación, tras comisión, gestión y limpieza, y tiene 4.650 € de gastos fijos. En larga estancia el mismo piso deja 6.200 €. ¿Qué ocupación mínima, en pasos de 1 punto, iguala o supera a la larga estancia?",
+          "label": "Ocupación",
+          "min": 30,
+          "max": 80,
+          "step": 1,
+          "start": 40,
+          "a": 55,
+          "unit": "%",
+          "why": "Con 55 % el neto es 55 × 200,75 − 4.650 = 6.391 €, por encima de 6.200 €. Con 54 % es 6.190 €, justo por debajo.",
+          "show": [
+            {
+              "label": "Neto turístico",
+              "k": 200.75,
+              "b": -4650,
+              "unit": "€"
+            },
+            {
+              "label": "Neto larga estancia",
+              "k": 0,
+              "b": 6200,
+              "unit": "€"
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "im18-4",
+          "t": "choice",
+          "q": "Un inversor quiere comprar un piso para alquilarlo como turístico en una ciudad. ¿Qué debe comprobar antes de calcular su neto?",
+          "opts": [
+            "La norma vigente de su comunidad autónoma, su ayuntamiento y su comunidad de propietarios, y qué pasa si no hay licencia",
+            "Nada: un piso turístico necesita la misma licencia en cualquier ciudad y comunidad, y no hace falta comprobar más",
+            "Que la plataforma de reservas acepte el piso, que es el único requisito para alquilar a turistas",
+            "Que la ocupación de otros años sea alta, porque una buena ocupación da derecho a la licencia"
+          ],
+          "a": 0,
+          "why": "Sin licencia o con una norma que cambia, los ingresos del turístico pueden pasar a cero. Hay que comprobar la norma vigente y tener un plan B, por ejemplo la larga estancia.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Las licencias y normas turísticas dependen de la comunidad autónoma y del municipio, y cambian.",
+            "La plataforma no sustituye a las normas autonómicas y municipales: hay que cumplirlas.",
+            "La ocupación no concede una licencia; son cosas distintas."
+          ]
+        },
+        {
+          "id": "im18-5",
+          "t": "num",
+          "q": "Cada punto de ocupación deja 200,75 € netos y los gastos fijos suman 4.650 €. ¿Cuántos miles de euros de neto anual deja un piso turístico con un 50 % de ocupación?",
+          "unit": "mil €",
+          "a": 5.39,
+          "why": "50 × 200,75 = 10.037,50 €; 10.037,50 − 4.650 = 5.387,50 €, unos 5,39 mil €. Con 60 % eran 7.395 €.",
+          "tol": 0.01,
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

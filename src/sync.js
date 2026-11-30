@@ -7,6 +7,7 @@ import {SUPABASE_URL,SUPABASE_ANON} from './config.js';
 import {S,STATE_V,DEF,completar,confLimpia,reemplazar,soloLectura,alGuardar} from './state.js';
 import {KEY} from './util.js';
 import {t} from './textos.js';
+import {fusionarDiario} from './diario.js';
 
 const CLAVE='rango.sesion', PENDIENTE='rango.pendiente', SUBIR='rango.subirPendiente', VALIDEZ=3600000;
 // De quién es el progreso de este dispositivo: id del usuario con el que se sincronizó (o cerró sesión) por última vez.
@@ -114,6 +115,8 @@ export function fusionar(a,b){
   for(const c of ['guias','leidas','dominadas','pruebas','sim'])r[c]=Object.assign({},otro[c],r[c]);
   // Casos ramificados: lo mejor de cada campo por caso.
   r.ramas={};for(const x of [a.ramas,b.ramas])for(const k in x||{}){const v=x[k],w=r.ramas[k];r.ramas[k]=w?{intentos:Math.max(w.intentos,v.intentos),mejorProceso:Math.max(w.mejorProceso,v.mejorProceso),mejorEur:Math.max(w.mejorEur,v.mejorEur),mejorR:Math.max(w.mejorR,v.mejorR),fecha:w.fecha>v.fecha?w.fecha:v.fecha}:Object.assign({},v)}
+  // Diario de operaciones: unión por id; si está en los dos, la editada más recientemente.
+  r.diario=fusionarDiario(a.diario,b.diario);
   // Racha: la del dispositivo que practicó más recientemente.
   const ra=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.streak||0)>=(b.streak||0))?a:b;
   for(const c of ['streak','last','day','dayXp','protector'])r[c]=ra[c];

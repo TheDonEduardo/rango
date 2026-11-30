@@ -43,6 +43,8 @@ const PRECACHE = [
   'src/views/pago.js',
   'src/views/dcf.js',
   'src/herramientas.js',
+  'src/diario.js',
+  'src/views/diario.js',
   'src/ramas.js',
   'src/views/rama.js',
   'src/views/glosario.js',

@@ -2178,5 +2178,75 @@
  {
   "termino": "deslizamiento máximo",
   "d": "Lo máximo que aceptas que empeore el precio al ejecutarse tu orden. Si lo supera, la orden falla y solo pagas la comisión de red."
+ },
+ {
+  "termino": "rentabilidad bruta",
+  "d": "Rentabilidad antes de restar costes. En un alquiler: renta anual ÷ precio. En un fondo: antes de comisiones."
+ },
+ {
+  "termino": "rentabilidad neta",
+  "d": "Rentabilidad tras restar costes (y, según el caso, impuestos o pérdidas). En un alquiler: (renta − gastos anuales) ÷ (precio + gastos de compra). En un fondo: tras comisiones."
+ },
+ {
+  "termino": "LTV hipotecario",
+  "alias": [
+   "porcentaje financiado"
+  ],
+  "d": "Préstamo dividido entre el valor del inmueble. Con un préstamo de 160.000 € sobre 200.000 €, es el 80 %."
+ },
+ {
+  "termino": "rentabilidad sobre el dinero aportado",
+  "alias": [
+   "cash-on-cash"
+  ],
+  "d": "Flujo de caja anual de un alquiler dividido entre el dinero que has aportado (entrada y gastos de compra)."
+ },
+ {
+  "termino": "tasa de ocupación",
+  "d": "Meses con inquilino entre 12, en %. Un piso vacío 2 meses al año tiene un 83,3 %."
+ },
+ {
+  "termino": "renta efectiva",
+  "d": "Renta que cobras de verdad tras los vacíos y, si los hay, los impagos."
+ },
+ {
+  "termino": "años de renta",
+  "d": "Precio de un inmueble dividido entre su renta anual: cuántos años de alquiler hacen falta para igualar el precio."
+ },
+ {
+  "termino": "IBI",
+  "d": "Impuesto sobre Bienes Inmuebles: impuesto municipal anual que paga el propietario de un inmueble."
+ },
+ {
+  "termino": "base general",
+  "d": "Parte de la renta del IRPF donde tributan el sueldo y el alquiler, con una escala de tramos."
+ },
+ {
+  "termino": "derrama",
+  "alias": [
+   "derramas"
+  ],
+  "d": "Pago extraordinario que la comunidad de propietarios reparte entre todos para una obra o un gasto imprevisto, por ejemplo la fachada."
+ },
+ {
+  "termino": "prueba de estrés",
+  "alias": [
+   "pruebas de estrés"
+  ],
+  "d": "Cálculo con varios problemas a la vez (menos renta, más vacíos, cuota más alta) para ver si la inversión aguanta."
+ },
+ {
+  "termino": "alquiler turístico",
+  "alias": [
+   "piso turístico"
+  ],
+  "d": "Alquiler por noches o semanas a viajeros. Suele rendir más por noche, pero tiene más costes y depende de licencias y normas que cambian."
+ },
+ {
+  "termino": "flip",
+  "alias": [
+   "flips"
+  ],
+  "d": "Comprar un inmueble, reformarlo y venderlo en poco tiempo con margen. Se gana con el precio, no con la renta."
  }
 ]

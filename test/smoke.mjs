@@ -130,7 +130,7 @@ const lint = (ex, w) => {
       if (!['choice', 'num', 'tap', 'level', 'order', 'match', 'plan', 'slide', 'zone'].includes(ex.t)) errs.push(w + ': tipo desconocido ' + ex.t);
 };
 for (const u of units) {
-  if (!['basico', 'personal', 'pasiva', 'tecnico', 'fundamental', 'derivados', 'cripto', undefined].includes(u.track)) errs.push('ruta desconocida en ' + u.id);
+  if (!['basico', 'personal', 'pasiva', 'inmobiliaria', 'tecnico', 'fundamental', 'derivados', 'cripto', undefined].includes(u.track)) errs.push('ruta desconocida en ' + u.id);
   for (const l of u.lessons || []) {
     if (ids.has(l.id)) errs.push('id duplicado ' + l.id);
     ids.add(l.id);
@@ -1972,8 +1972,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   for (const l of T.FLAT.filter(l => l.unit.track === 'basico' && l.kind === 'review')) exp(l.id, true, l.id);
   for (const id of fin) { exp(U(id).id, true, id); exp(id + '-rev', true, id + '-rev'); }
   exp(U('hipoteca').id, false, 'hipoteca'); exp('hipoteca-rev', false, 'hipoteca-rev');
-  for (const r of ['pasiva', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
-    const L = tr(r), u0 = L[0].unit;
+  for (const r of ['pasiva', 'inmobiliaria', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
+    const L = tr(r); if (!L.length) continue; // ruta sin unidades: nada que comprobar
+    const u0 = L[0].unit;
     exp(L[0].id, true, r + ' 1.ª lección'); exp(u0.lessons[1].id, false, r + ' 2.ª lección de la 1.ª unidad');
     exp(u0.id + '-rev', false, u0.id + '-rev');
     const otra = L.find(l => l.unit !== u0); exp(otra.id, false, r + ' 2.ª unidad');
@@ -2022,6 +2023,103 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   } finally { T.plusParaTest(false); P.fijarAcceso(null); st.plus = guarda; T.goHome(); }
   T.act('open', {id: pago.id}); if (T.getView() === 'plus') errs.push('plus: con PLUS=false nada abre plus');
   T.goHome();
+}
+
+// Diario de operaciones: cálculo, saneado, estadísticas, fusión, copia y vista.
+{
+  const D = await import(pathToFileURL(path.join(root, 'src/diario.js')).href), sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
+  const {t: TX} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
+  const mk = (o = {}) => ({id: 'a1', fecha: '2026-11-02', activo: 'Brisal', lado: 'largo', entrada: 50, stop: 48, salida: 55, acciones: 100, comision: 2, plan: {siguio: true}, nota: '', mod: 1, ...o});
+  const cerca = (a, b) => Math.abs(a - b) < 1e-9;
+  // Cálculo: riesgo, resultado y R, largo y corto.
+  const L = mk(), C = mk({lado: 'corto', stop: 52, salida: 47, comision: 1});
+  if (D.riesgoInicial(L) !== 200 || D.resultado(L) !== 498 || !cerca(D.resultadoR(L), 2.49)) errs.push('diario: largo: riesgo 200, resultado 498 y 2,49 R: ' + [D.riesgoInicial(L), D.resultado(L), D.resultadoR(L)]);
+  if (D.riesgoInicial(C) !== 200 || D.resultado(C) !== 299 || !cerca(D.resultadoR(C), 1.495)) errs.push('diario: corto: resultado 299 y 1,495 R: ' + [D.resultado(C), D.resultadoR(C)]);
+  if (D.resultado(mk({salida: null})) !== null || D.resultadoR(mk({salida: null})) !== null) errs.push('diario: una operación abierta no tiene resultado');
+  if (D.resultado(mk({salida: 47})) !== -302 || !cerca(D.resultadoR(mk({salida: 47})), -1.51)) errs.push('diario: pérdida de un largo: -302 € y -1,51 R');
+  // Validación: riesgo 0, lado del stop, números y fechas.
+  const err = (o) => D.operacionErrores(mk(o)).join();
+  if (err({stop: 50}) !== 'riesgo') errs.push('diario: riesgo 0 debe rechazarse: ' + err({stop: 50}));
+  if (err({stop: 52}) !== 'ladoStop' || err({lado: 'corto', stop: 48}) !== 'ladoStop') errs.push('diario: el stop debe estar del lado correcto');
+  if (err({entrada: 0}) !== 'entrada,riesgo' && !err({entrada: 0}).startsWith('entrada')) errs.push('diario: entrada 0 debe rechazarse');
+  for (const [o, k] of [[{acciones: -1}, 'acciones'], [{acciones: NaN}, 'acciones'], [{salida: 0}, 'salida'], [{salida: Infinity}, 'salida'], [{comision: -1}, 'comision'], [{fecha: '2026-02-30'}, 'fecha'], [{fecha: 'ayer'}, 'fecha'], [{activo: '   '}, 'activo'], [{lado: 'x'}, 'lado'], [{entrada: '50'}, 'entrada']]) if (!err(o).split(',').includes(k)) errs.push('diario: debe rechazar ' + JSON.stringify(o) + ' (' + k + '): ' + err(o));
+  if (err({}) !== '' || err({salida: null, comision: null}) !== '') errs.push('diario: la operación de referencia (y abierta, sin comisión) debe ser válida');
+  // Saneado: recorta, descarta lo inválido, quita el plan de lo abierto y el motivo si se siguió el plan.
+  const lim = D.diarioLimpio([mk({activo: '  ' + 'x'.repeat(50) + '  ', nota: 'n'.repeat(300)}), mk({id: 'a1', activo: 'repetida'}), mk({id: 'b', stop: 50}), mk({id: 'c', salida: null, plan: {siguio: false, motivo: 'fomo'}}), mk({id: 'd', plan: {siguio: true, motivo: 'fomo'}}), mk({id: 'e', plan: {siguio: false, motivo: 'raro'}}), mk({id: 'f', comision: null}), mk({id: 'mal id!'}), 'x', null, mk({id: 'g', __proto__: {x: 1}, extra: 1})]);
+  if (lim.map(x => x.id).join() !== 'a1,c,d,e,f,g') errs.push('diario: saneado: ids ' + lim.map(x => x.id));
+  if (lim[0].activo.length !== 30 || lim[0].nota.length !== 200 || lim[0].activo !== 'x'.repeat(30)) errs.push('diario: saneado: activo ≤ 30 y nota ≤ 200');
+  if (lim[1].plan.siguio !== null || 'motivo' in lim[1].plan || 'motivo' in lim[2].plan || 'motivo' in lim[3].plan || lim[4].comision !== 0 || 'extra' in lim[5]) errs.push('diario: saneado del plan o de campos sobrantes: ' + JSON.stringify(lim));
+  if (D.diarioLimpio('x').length || D.diarioLimpio({}).length || D.diarioLimpio(null).length) errs.push('diario: lo que no es lista queda vacío');
+  const muchas = D.diarioLimpio(Array.from({length: 600}, (_, i) => mk({id: 'm' + i, fecha: '2026-01-' + String(1 + i % 28).padStart(2, '0'), mod: i})));
+  if (muchas.length !== 500) errs.push('diario: máximo 500 operaciones, hay ' + muchas.length);
+  // Estadísticas: sin operaciones, todo ganado, abiertas ignoradas y una mezcla con valores de referencia.
+  const s0 = D.diarioStats([]);
+  if (s0.n !== 0 || s0.esperanza !== null || s0.acierto !== null || s0.rTotal !== 0 || s0.rachaPerdidas !== 0 || s0.planPct !== null || s0.motivoTop !== null || s0.mejorR !== null) errs.push('diario: sin operaciones: ' + JSON.stringify(s0));
+  if (D.diarioStats(null).n !== 0 || D.diarioStats([mk({salida: null})]).n !== 0) errs.push('diario: las abiertas no cuentan');
+  const sg = D.diarioStats([mk({id: '1'}), mk({id: '2', salida: 54})]);
+  if (sg.n !== 2 || sg.acierto !== 100 || sg.perdidaMedia !== null || sg.rachaPerdidas !== 0 || !cerca(sg.esperanza, (2.49 + 1.99) / 2) || !cerca(sg.rTotal, 4.48)) errs.push('diario: todo ganado: ' + JSON.stringify(sg));
+  // 1: +2,49 (plan) · 2: −1,01 (sin plan, fomo) · 3: −1,01 (sin plan, fomo) · 4: +0,99 (sin plan, movió) · 5: −1,01 (plan) · 6: +1,99 (plan); las fechas fijan el orden.
+  const mezcla = [
+    mk({id: '1', fecha: '2026-11-01'}), mk({id: '2', fecha: '2026-11-02', salida: 48, plan: {siguio: false, motivo: 'fomo'}}),
+    mk({id: '3', fecha: '2026-11-03', salida: 48, plan: {siguio: false, motivo: 'fomo'}}), mk({id: '4', fecha: '2026-11-04', salida: 52, plan: {siguio: false, motivo: 'movio_stop'}}),
+    mk({id: '5', fecha: '2026-11-05', salida: 48, plan: {siguio: true}}), mk({id: '6', fecha: '2026-11-06', salida: 54}), mk({id: '7', fecha: '2026-11-07', salida: null})];
+  const sm1 = D.diarioStats(mezcla.slice().reverse()), R = [2.49, -1.01, -1.01, 0.99, -1.01, 1.99];
+  const suma = R.reduce((a, b) => a + b, 0), gan = [2.49, 0.99, 1.99], per = [-1.01, -1.01, -1.01];
+  if (sm1.n !== 6 || sm1.ganadas !== 3 || sm1.perdidas !== 3 || sm1.acierto !== 50 || !cerca(sm1.rTotal, suma) || !cerca(sm1.esperanza, suma / 6) || !cerca(sm1.rMedio, suma / 6)) errs.push('diario: mezcla: totales ' + JSON.stringify(sm1));
+  if (!cerca(sm1.gananciaMedia, gan.reduce((a, b) => a + b) / 3) || !cerca(sm1.perdidaMedia, -1.01) || !cerca(sm1.mejorR, 2.49) || !cerca(sm1.peorR, -1.01)) errs.push('diario: mezcla: medias y extremos');
+  if (sm1.rachaPerdidas !== 2) errs.push('diario: mayor racha de pérdidas 2 (en orden de fecha), sale ' + sm1.rachaPerdidas);
+  if (sm1.planN !== 6 || sm1.nConPlan !== 3 || sm1.nSinPlan !== 3 || sm1.planPct !== 50 || sm1.motivoTop !== 'fomo') errs.push('diario: plan y motivo: ' + JSON.stringify([sm1.planN, sm1.nConPlan, sm1.nSinPlan, sm1.planPct, sm1.motivoTop]));
+  if (!cerca(sm1.rConPlan, (2.49 - 1.01 + 1.99) / 3) || !cerca(sm1.rSinPlan, (-1.01 - 1.01 + 0.99) / 3)) errs.push('diario: R medio con y sin plan');
+  if (D.diarioStats([mk({plan: {siguio: null}})]).planPct !== null) errs.push('diario: sin respuesta al plan no hay porcentaje');
+  if (D.diarioStats([mk({salida: 50, comision: 0})]).rachaPerdidas !== 0 || D.diarioStats([mk({salida: 50, comision: 0})]).acierto !== 0) errs.push('diario: 0 R no es ganada ni perdida (sin comisión)');
+  // Fusión por id con la última edición, y estado, copia y vista.
+  const fu = D.fusionarDiario([mk({id: 'x', mod: 5, salida: 54}), mk({id: 'y', mod: 1})], [mk({id: 'x', mod: 9, salida: 56}), mk({id: 'z', mod: 2, fecha: '2026-12-01'}), {id: 'roto'}]);
+  if (fu.map(o => o.id).join() !== 'z,x,y' || fu.find(o => o.id === 'x').salida !== 56) errs.push('diario: fusión: ' + JSON.stringify(fu.map(o => [o.id, o.salida])));
+  if (D.fusionarDiario(undefined, undefined).length) errs.push('diario: fusión de nada');
+  const rx = T.fusionar({xp: 1, mod: 1, diario: [mk({id: 'p', mod: 3})]}, {xp: 1, mod: 2, diario: [mk({id: 'p', mod: 7, salida: 60}), mk({id: 'q'})]});
+  if (rx.diario.length !== 2 || rx.diario.find(o => o.id === 'p').salida !== 60) errs.push('diario: la fusión del estado no une por id');
+  const st = T.getState();
+  if (!Array.isArray(sm.DEF().diario) || sm.DEF().diario.length) errs.push('diario: valor por defecto');
+  if (sm.limpiarEscalares({...sm.DEF(), diario: [mk(), {id: 'k', fecha: 'x'}]}).diario.length !== 1 || sm.limpiarEscalares({...sm.DEF(), diario: 'x'}).diario.length) errs.push('diario: limpiarEscalares debe sanear');
+  if (sm.leerCopia(JSON.stringify({app: 'rango', v: st.v, fecha: '2026-01-01', estado: {...st, diario: {a: 1}}})) !== null) errs.push('diario: una copia con «diario» que no es lista se acepta');
+  const guardado = st.diario;
+  try {
+    st.diario = [mk({id: 'cp'}), mk({id: 'abierta', salida: null})];
+    const cp = sm.leerCopia(sm.exportar());
+    if (!cp || !cp.estado.diario || cp.estado.diario.map(o => o.id).join() !== 'cp,abierta' || cp.estado.diario[0].resultado !== undefined) errs.push('diario: la copia de seguridad debe llevar el diario');
+    const vieja = JSON.parse(sm.exportar()); delete vieja.estado.diario; const cv = sm.leerCopia(JSON.stringify(vieja));
+    if (!cv || cv.estado.diario.length) errs.push('diario: una copia sin diario debe cargar con la lista vacía');
+    // Vista: Herramientas la ofrece; la lista, el formulario (con errores), guardar, editar, cerrar y borrar con confirmación.
+    st.diario = []; T.goHome(); T.openHerramientas();
+    if (!app.innerHTML.includes('data-act="diario"')) errs.push('diario: Herramientas no ofrece el diario');
+    T.act('diario'); if (T.getView() !== 'diario' || !app.innerHTML.includes(TX.diarioVacio) || (app.innerHTML.match(/class="btn primary"/g) || []).length !== 1) errs.push('diario: lista vacía');
+    T.act('dianueva'); if (T.getView() !== 'diarioform' || (app.innerHTML.match(/class="btn primary"/g) || []).length !== 1) errs.push('diario: formulario nuevo');
+    T.act('diaguardar'); if (T.getView() !== 'diarioform' || !app.innerHTML.includes('id="dErr"') || !app.innerHTML.includes(TX.diarioErr.entrada) || st.diario.length) errs.push('diario: guardar un formulario vacío debe mostrar errores y no guardar');
+    const campo = (k, v) => T.diarioCampo(k, v);
+    campo('activo', 'Brisal'); campo('entrada', '50,5'); campo('stop', '48'); campo('acciones', '100'); campo('comision', '2');
+    T.act('diaguardar');
+    const g1 = st.diario[0];
+    if (T.getView() !== 'diario' || st.diario.length !== 1 || g1.entrada !== 50.5 || g1.salida !== null || g1.lado !== 'largo' || !app.innerHTML.includes(TX.diarioAbierta) || !app.innerHTML.includes('data-cerrar="1"')) errs.push('diario: guardar una operación abierta con coma decimal: ' + JSON.stringify(st.diario) + T.getView());
+    T.act('diaeditar', {id: g1.id}); campo('salida', '55,5'); T.act('diaplan', {v: 'no'}); campo('motivo', 'movio_stop'); T.act('dialado', {v: 'corto'});
+    T.act('diaguardar');
+    if (T.getView() !== 'diarioform' || !app.innerHTML.includes(TX.diarioErr.ladoStopCorto)) errs.push('diario: un corto con el stop por debajo debe rechazarse');
+    T.act('dialado', {v: 'largo'}); T.act('diaguardar');
+    const g2 = st.diario[0];
+    if (T.getView() !== 'diario' || st.diario.length !== 1 || g2.id !== g1.id || g2.salida !== 55.5 || g2.plan.siguio !== false || g2.plan.motivo !== 'movio_stop' || D.resultado(g2) !== 498 || !(g2.mod >= g1.mod)) errs.push('diario: cerrar la operación abierta: ' + JSON.stringify(g2));
+    if (!app.innerHTML.includes('+1,99 R') || !app.innerHTML.includes('+498,00 €') || !app.innerHTML.includes('aria-label="R total"') && !app.innerHTML.includes(TX.diarioPocas(1))) errs.push('diario: la lista debe mostrar el resultado y la lectura previa a 3 operaciones');
+    T.act('diaeditar', {id: g1.id}); T.act('diaborrar');
+    if (st.diario.length !== 1 || !app.innerHTML.includes(TX.diarioBorrarConfirma)) errs.push('diario: borrar pide confirmación');
+    T.act('diaborrar'); if (st.diario.length || T.getView() !== 'diario') errs.push('diario: la segunda pulsación borra');
+    // Lecturas: con menos de 3 cerradas no hay interpretación; con pérdidas, la de revisar; con plan bajo y 3 de cada, el coste del plan.
+    st.diario = [mk({id: 'l1', salida: 48}), mk({id: 'l2', fecha: '2026-11-03', salida: 49}), mk({id: 'l3', fecha: '2026-11-04', salida: 51})];
+    T.act('diario'); if (!app.innerHTML.includes(TX.diarioLecPierde)) errs.push('diario: con esperanza ≤ 0 debe salir «revisa salidas y tamaño»');
+    st.diario = [mk({id: 'm1'}), mk({id: 'm2', salida: 54}), mk({id: 'm3', salida: 53}), mk({id: 'n1', salida: 51, plan: {siguio: false, motivo: 'fomo'}}), mk({id: 'n2', salida: 49, plan: {siguio: false, motivo: 'fomo'}}), mk({id: 'n3', salida: 52, plan: {siguio: false, motivo: 'sin_plan'}}), mk({id: 'n4', salida: 51, plan: {siguio: false, motivo: 'otro'}})];
+    const q = D.diarioStats(st.diario); T.act('diario');
+    if (!app.innerHTML.includes(TX.diarioLecPlan(String(((q.rConPlan - q.rSinPlan).toFixed(2)).replace('.', ',')))) || !app.innerHTML.includes('<svg') || !app.innerHTML.includes(TX.diarioMotivos.fomo.toLowerCase())) errs.push('diario: lectura del coste de saltarse el plan, gráfico y motivo más habitual');
+  } finally { st.diario = guardado; T.goHome(); }
+  // Textos: cada error y cada motivo tienen su texto.
+  for (const k of ['fecha', 'activo', 'lado', 'entrada', 'stop', 'acciones', 'salida', 'comision', 'riesgo', 'ladoStopLargo', 'ladoStopCorto']) if (!TX.diarioErr[k]) errs.push('textos: falta diarioErr.' + k);
+  for (const m of D.MOTIVOS) if (!TX.diarioMotivos[m]) errs.push('textos: falta diarioMotivos.' + m);
 }
 
 if (errs.length) { console.error('FALLOS:\n- ' + errs.join('\n- ')); process.exit(1); }

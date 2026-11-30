@@ -1,0 +1,196 @@
+{
+  "n": 6,
+  "id": "flip",
+  "track": "inmobiliaria",
+  "title": "Reformar para vender",
+  "blurb": "Calcula el coste total de un flip, su margen y cuánto lo estropean un retraso o un precio más bajo.",
+  "revisar": "2027-12",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "El coste total del flip",
+      "texto": "Suma todo lo que pones antes de vender: la compra, los gastos de compra, la reforma y los imprevistos, un porcentaje de la reforma que se reserva para sorpresas.",
+      "ejemplo": "Compra 100.000 €, gastos del 10 % (10.000 €), reforma 20.000 € e imprevistos del 10 % de la reforma (2.000 €): 132.000 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Tenencia y venta",
+      "texto": "Mientras dura la operación pagas IBI, comunidad e intereses del préstamo, si lo hay: es la tenencia. Al vender, la agencia cobra una comisión sobre el precio de venta.",
+      "ejemplo": "IBI 20 €, comunidad 50 € e intereses 200 € al mes: 270 €. En 6 meses, 1.620 €. Con venta a 150.000 € y comisión del 3 % (4.500 €), el coste total es 138.120 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Margen, y por año",
+      "texto": "Margen = precio de venta − coste total. Divídelo entre el coste total para ver lo que rinde lo invertido, y escálalo al año para comparar: con 6 meses de plazo, multiplica por 2.",
+      "ejemplo": "150.000 − 138.120 = 11.880 €. Sobre lo invertido, 8,6 %; por año (simple), 17,2 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Retrasos, precio e impuestos",
+      "texto": "Cada mes de retraso suma tu tenencia mensual. Vender más barato resta de golpe, algo menos por la comisión. La ganancia tributa: compruébalo con la norma vigente.",
+      "ejemplo": "Tres meses más: 810 €. Un 1 % menos de precio: 1.455 €. Con un 8 % menos, el margen cae a 240 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im11",
+      "title": "El coste total de un flip",
+      "ex": [
+        {
+          "id": "im11-1",
+          "t": "num",
+          "q": "Un inversor compra un piso por 100.000 €, paga un 10 % de gastos de compra y reforma por 20.000 € con un 10 % de la reforma reservado para imprevistos. ¿Cuántos miles de euros ha puesto antes de contar tenencia y venta?",
+          "unit": "mil €",
+          "a": 132,
+          "why": "100.000 + 10.000 (10 % de gastos) + 20.000 + 2.000 (10 % de 20.000 en imprevistos) = 132.000 €.",
+          "guia": "g1"
+        },
+        {
+          "id": "im11-2",
+          "t": "num",
+          "q": "Mientras reforma y vende un piso, el propietario paga 240 € al año de IBI, 50 € al mes de comunidad y 200 € al mes de intereses del préstamo. ¿Cuántos euros al mes cuesta tener el piso?",
+          "unit": "€",
+          "a": 270,
+          "why": "El IBI al mes es 240 ÷ 12 = 20 €. 20 + 50 + 200 = 270 € de tenencia cada mes.",
+          "guia": "g2"
+        },
+        {
+          "id": "im11-3",
+          "t": "choice",
+          "q": "En un flip, ¿qué partida forma parte del coste total que se resta del precio de venta?",
+          "opts": [
+            "El precio de venta esperado del piso una vez reformado",
+            "La ganancia que el inversor espera obtener al venderlo",
+            "Los intereses y el IBI de los meses que dura la operación",
+            "El valor que gana el piso gracias a la reforma"
+          ],
+          "a": 2,
+          "why": "Los intereses y el IBI se pagan mientras dura la operación: son tenencia y se suman al coste total, junto con compra, gastos de compra, reforma, imprevistos y comisión de venta.",
+          "guia": "g1",
+          "porque": [
+            "El precio de venta es el ingreso, no un coste; el margen es lo que resta tras descontar los costes.",
+            "La ganancia es el resultado, el margen; no es un coste que se pague para conseguirlo.",
+            null,
+            "Ese aumento de valor es lo que se espera cobrar al vender; lo que cuenta como coste es lo que pagas."
+          ]
+        },
+        {
+          "id": "im11-4",
+          "t": "num",
+          "q": "Un flip tiene 133.620 € de costes antes de vender (compra, gastos, reforma, imprevistos y tenencia). Se vende por 150.000 € y la agencia cobra el 3 %. ¿Cuántos miles de euros suma el coste total?",
+          "unit": "mil €",
+          "a": 138.12,
+          "why": "La comisión es 3 % de 150.000 = 4.500 €. 133.620 + 4.500 = 138.120 €.",
+          "tol": 0.01,
+          "guia": "g2"
+        },
+        {
+          "id": "im11-5",
+          "t": "num",
+          "q": "Un flip cuesta 138.120 € en total, comisión de venta incluida, y se vende por 150.000 €. ¿Cuántos miles de euros de margen deja?",
+          "unit": "mil €",
+          "a": 11.88,
+          "why": "150.000 − 138.120 = 11.880 € de margen, antes de impuestos.",
+          "tol": 0.01,
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im12",
+      "title": "Margen, plazo y precio de venta",
+      "ex": [
+        {
+          "id": "im12-1",
+          "t": "num",
+          "q": "Un flip deja 11.880 € de margen con 138.120 € de coste total. ¿Qué margen sobre el dinero invertido, en %, supone?",
+          "unit": "%",
+          "a": 8.6,
+          "why": "11.880 ÷ 138.120 = 0,086, es decir, 8,6 % sobre lo invertido.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "im12-2",
+          "t": "num",
+          "q": "Un flip rinde un 8,6 % sobre lo invertido y dura 6 meses. ¿Qué rentabilidad por año, en %, equivale (simple, sin componer)?",
+          "unit": "%",
+          "a": 17.2,
+          "why": "En 6 meses entran 2 operaciones al año: 8,6 × 2 = 17,2 %. Es una cifra simple; no es seguro repetir la operación.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "im12-3",
+          "t": "choice",
+          "q": "Un flip se vende por 150.000 € con una comisión del 3 %, y cada mes extra le cuesta 270 € de tenencia. ¿Qué quita más margen: retrasar la venta 3 meses o venderlo un 1 % más barato?",
+          "opts": [
+            "Vender un 1 % más barato: quita 1.455 € frente a 810 € del retraso",
+            "Retrasar la venta 3 meses, porque cada mes suma 270 € de tenencia",
+            "Los dos quitan lo mismo, porque ambos suman costes al flip",
+            "Ni el retraso ni la rebaja cambian el margen, que ya cubre imprevistos"
+          ],
+          "a": 0,
+          "why": "Retraso: 3 × 270 = 810 €. Rebaja: 1 % de 150.000 = 1.500 €, menos la comisión del 3 % que ya no se paga (45 €) = 1.455 €.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Tres meses suman 810 €, menos que la rebaja de 1.455 €.",
+            "No coinciden: 3 meses cuestan 3 × 270 = 810 € y el 1 % menos de precio cuesta 1.455 €.",
+            "Los imprevistos cubren la obra; un retraso suma tenencia y un precio menor resta ingreso, y ambos bajan el margen."
+          ]
+        },
+        {
+          "id": "im12-4",
+          "t": "slide",
+          "q": "Un flip se vende por 150.000 € y deja 11.880 € de margen. Cada 1 % de rebaja en el precio resta 1.455 € de margen (ya descontada la comisión). Si el inversor exige al menos 3.000 € de margen, ¿qué rebaja máxima, en pasos de 1 punto, aguanta?",
+          "label": "Rebaja del precio",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "start": 10,
+          "a": 6,
+          "unit": "%",
+          "why": "Con un 6 % de rebaja el margen es 11.880 − 6 × 1.455 = 3.150 €; con un 7 % cae a 1.695 €, por debajo de 3.000 €.",
+          "show": [
+            {
+              "label": "Precio de venta",
+              "k": -1500,
+              "b": 150000,
+              "unit": "€"
+            },
+            {
+              "label": "Margen",
+              "k": -1455,
+              "b": 11880,
+              "unit": "€"
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "im12-5",
+          "t": "choice",
+          "q": "Un inversor ha calculado el margen de un flip de 6 meses. ¿Qué debe hacer con los impuestos de la venta antes de decidir si compensa?",
+          "opts": [
+            "Ignorarlos, porque el margen ya es dinero libre en la cuenta",
+            "Restar un 3 % fijo, porque es el tipo de la ganancia",
+            "Esperar a vender, porque antes no se puede estimar el margen",
+            "Descontarlos, ya que la ganancia tributa: compruébalo con la norma vigente"
+          ],
+          "a": 3,
+          "why": "La ganancia de una venta tributa y reduce lo que queda. El tipo depende de tu situación y de la norma, así que se comprueba con la norma vigente; aquí el margen es antes de impuestos.",
+          "guia": "g4",
+          "porque": [
+            "El margen es antes de impuestos; la ganancia tributa y deja menos dinero.",
+            "No hay un 3 % fijo: ese es el porcentaje de la comisión de la agencia, no el del impuesto.",
+            "Se puede estimar con los datos de compra, reforma y precio previsto, y así decidir si la operación compensa.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

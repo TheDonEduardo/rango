@@ -9,7 +9,7 @@ export const t={
   continuar:'Continuar', volver:'Volver', volverInicio:'Volver al inicio', abrir:'Abrir', formacion:FORMACION,
 
   // Rutas y repasos
-  rutas:{basico:'Básico',personal:'Finanzas',pasiva:'Pasiva',fundamental:'Fundamental',tecnico:'Técnico',derivados:'Opciones',cripto:'Cripto'}, repasoUnidad:'Examen de la unidad', dominada:'Dominada', dominadaNota:'Examen sin un solo fallo: unidad dominada.', examenNota:'Apruébalo sin fallos para marcar la unidad como dominada.', nDominadas:n=>`${n} ${n===1?'unidad dominada':'unidades dominadas'}`,
+  rutas:{basico:'Básico',personal:'Finanzas',pasiva:'Pasiva',inmobiliaria:'Inmobiliaria',fundamental:'Fundamental',tecnico:'Técnico',derivados:'Opciones',cripto:'Cripto'}, repasoUnidad:'Examen de la unidad', dominada:'Dominada', dominadaNota:'Examen sin un solo fallo: unidad dominada.', examenNota:'Apruébalo sin fallos para marcar la unidad como dominada.', nDominadas:n=>`${n} ${n===1?'unidad dominada':'unidades dominadas'}`,
   // Gráficos
   graficoVelas:'Gráfico de velas', graficoPrecio:'Gráfico de precio', vol:'Vol.', despues:'Después', precio:'Precio', media30:'Media de 30 semanas',
 
@@ -24,7 +24,7 @@ export const t={
   sigLeccion:'Siguiente lección', sigExamen:'Examen de la unidad',
   respaldoTitulo:'Guarda tu progreso', respaldoExplica:'Vive solo en este navegador y puede borrarse.', respaldoBreve:'Tu progreso vive solo en este navegador.', objetivoRecomendado:'Recomendado si empiezas', crearCuenta:'Crear cuenta',
   pistaDecimal:'Revisa el paso entre porcentaje y decimal: 0,05 es un 5 %.', pistaRedondeo:'Casi: revisa el redondeo o los decimales que pide el enunciado.', pistaMiles:'Revisa la escala: ¿la cifra está en miles o en unidades? Recuerda la coma decimal.',
-  objetivos:{basico:['Empezar desde cero','Qué es una acción, riesgo, ETF e impuestos'],personal:['Ordenar mis finanzas','Hipoteca, vivienda y decisiones del día a día'],pasiva:['Invertir a largo plazo','Fondos indexados, carteras y jubilación'],fundamental:['Analizar empresas','Beneficios, valoración y calidad'],tecnico:['Operar con gráficos','Velas, tendencia, riesgo y salidas'],derivados:['Operar con opciones','Call, put, primas y estrategias'],cripto:['Entender las criptomonedas','Blockchain, Bitcoin, Ethereum y Solana']},
+  objetivos:{basico:['Empezar desde cero','Qué es una acción, riesgo, ETF e impuestos'],personal:['Ordenar mis finanzas','Hipoteca, vivienda y decisiones del día a día'],pasiva:['Invertir a largo plazo','Fondos indexados, carteras y jubilación'],inmobiliaria:['Invertir en inmobiliario','Comprar, alquilar y fondos o sociedades de inmuebles'],fundamental:['Analizar empresas','Beneficios, valoración y calidad'],tecnico:['Operar con gráficos','Velas, tendencia, riesgo y salidas'],derivados:['Operar con opciones','Call, put, primas y estrategias'],cripto:['Entender las criptomonedas','Blockchain, Bitcoin, Ethereum y Solana']},
   ruta:'Ruta',
   bloqueoRuta:'Esta ruta se abre al completar la ruta <b>Básico</b>.',
   irBasicos:'Ir a los básicos', saltarBasicos:'Ya opero: saltar los básicos',
@@ -149,10 +149,10 @@ export const t={
   privCapa2:'Información completa',
   privSecciones:[
     ['Sin cuenta',[
-      'Tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
+      'Tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
     ]],
     ['Con cuenta',[
-      '<b>Datos:</b> tu correo electrónico y todo el estado de la app: progreso, XP y racha, estadísticas, preferencias, lo que has introducido en los simuladores (capital, aportaciones, años…) y tus planes de la Operación de la semana.',
+      '<b>Datos:</b> tu correo electrónico y todo el estado de la app: progreso, XP y racha, estadísticas, preferencias, lo que has introducido en los simuladores (capital, aportaciones, años…), tus planes de la Operación de la semana y las operaciones que anotes en el Diario de operaciones.',
       '<b>Para qué y base jurídica:</b> sincronizarlo entre tus dispositivos. Es la ejecución del servicio que solicitas (art. 6.1.b del RGPD).',
       '<b>En tu dispositivo:</b> al cerrar sesión, tu progreso se queda en este navegador, asociado a tu cuenta mediante un identificador interno. Si entra otra cuenta, no lo hereda: lo guardado se aparca aparte, en este mismo navegador, hasta que vuelvas a entrar con la tuya. Se borra desde los ajustes del navegador.',
       '<b>Conservación:</b> mientras tengas la cuenta. Al borrarla («Borrar cuenta», en Tu progreso) se elimina del servidor; las copias de seguridad del proveedor se sobrescriben en su ciclo, según el proveedor.',
@@ -342,6 +342,35 @@ export const t={
   plusMensual:'Plan mensual', plusMensualPrecio:'6,99 € al mes', plusMensualNota:'IVA incluido',
   plusBoton:'Unirme a la lista de espera', plusPronto:'Muy pronto',
   plusNota:'Todavía no se cobra nada: lo que ya usas sigue funcionando igual.',
+  // Diario de operaciones (diario.js, views/diario.js): las operaciones las anota el usuario; Rango solo calcula.
+  diario:'Diario de operaciones', herrRegistros:'Tus registros',
+  diarioExplica:'Anota tus operaciones, reales o simuladas, y mide tus resultados en R. Sin precios ni recomendaciones: solo cálculo.',
+  diarioFilaN:(n,ab)=>`${n} ${pl(n,'operación','operaciones')}${ab?`, ${ab} ${pl(ab,'abierta','abiertas')}`:''}`,
+  diarioNota:'Se guarda con tu progreso: en este dispositivo y, si tienes cuenta, también en ella. Rango no consulta precios ni te recomienda nada. Cifras en euros.',
+  diarioNueva:'Nueva operación', diarioEditar:'Editar', diarioCerrar:'Cerrar', diarioAbierta:'Abierta', diarioLista:'Tus operaciones',
+  diarioEditarAria:a=>`Editar: ${a}`, diarioCerrarAria:a=>`Cerrar la operación: ${a}`, diarioMas:n=>`Ver todas (${n})`,
+  diarioVacio:'Todavía no has anotado ninguna operación. Anota la primera con su entrada y su stop; al cerrarla, añade el precio de salida.',
+  diarioCifras:'Tus cifras', diarioSinDato:'Sin datos',
+  diarioStat:{rTotal:'R total',esperanza:'Esperanza por operación',acierto:'Acierto',n:'Operaciones cerradas',racha:'Mayor racha de pérdidas',plan:'Plan seguido'},
+  diarioDetalle:(g,p,m,w)=>`Ganancia media ${g} · pérdida media ${p} · mejor ${m} · peor ${w}`, diarioNinguna:'ninguna',
+  diarioMotivoTop:m=>`Motivo más habitual al saltarte el plan: ${m}.`,
+  diarioMotivos:{antes_stop:'Salí antes de lo previsto',movio_stop:'Moví el stop',sin_plan:'Entré sin plan',fomo:'Entré por miedo a perdérmelo',otro:'Otro motivo'},
+  diarioPocas:n=>`Con ${n} ${pl(n,'operación cerrada','operaciones cerradas')} aún no hay lecturas: salen a partir de 3.`,
+  diarioLecPierde:'Con estas cifras el sistema pierde: revisa salidas y tamaño.',
+  diarioLecPlan:x=>`Saltarte el plan te cuesta ${x} R de media.`,
+  diarioLecPlanBajo:p=>`Has seguido tu plan en el ${p} % de las operaciones.`,
+  diarioLecGana:(e,n)=>`Con estas cifras, la esperanza es de ${e} R por operación.${n<30?' Con tan pocas operaciones es solo una pista.':''}`,
+  diarioGrafTitulo:'R por operación',
+  diarioGrafAlt:n=>`Gráfico de barras con el resultado en R de tus últimas ${n} ${pl(n,'operación cerrada','operaciones cerradas')}: las ganadoras suben desde el cero y las perdedoras bajan`,
+  diarioGrafResumen:(n,g,p,m,w)=>`${pl(n,'Última operación','Últimas '+n+' operaciones')}: ${g} ${pl(g,'ganada','ganadas')} y ${p} ${pl(p,'perdida','perdidas')}; mejor ${m}, peor ${w}.`,
+  diarioFormNueva:'Nueva operación', diarioFormEditar:'Editar operación', diarioFormNota:'Anota tu operación, real o simulada. Los precios los pones tú, en euros.',
+  diarioF:{fecha:'Fecha',activo:'Activo',entrada:'Precio de entrada',stop:'Stop inicial',acciones:'Acciones',salida:'Precio de salida',comision:'Comisiones totales (€)',nota:'Nota',plan:'¿Seguiste tu plan?',motivo:'¿Qué pasó?'},
+  diarioSalidaAyuda:'Déjalo vacío si la operación sigue abierta.', diarioActivoAyuda:'Hasta 30 caracteres.', diarioNotaAyuda:'Hasta 200 caracteres.',
+  diarioLado:'Lado de la operación', diarioLados:{largo:'Largo',corto:'Corto'}, diarioSiNo:{si:'Sí',no:'No'}, diarioMotivoElige:'Elige un motivo',
+  diarioVivoRiesgo:r=>`Riesgo inicial: ${r}`, diarioVivoRes:(e,r)=>`Resultado: ${e} · ${r}`,
+  diarioGuardar:'Guardar', diarioCancelar:'Cancelar', diarioBorrar:'Borrar operación', diarioBorrarConfirma:'Pulsa otra vez para borrarla', diarioGuardada:'Operación guardada.', diarioBorrada:'Operación borrada.',
+  diarioErrTitulo:'Revisa estos datos:',
+  diarioErr:{fecha:'Pon una fecha válida.',activo:'Escribe el activo (hasta 30 caracteres).',lado:'Elige largo o corto.',entrada:'La entrada debe ser un número mayor que 0.',stop:'El stop debe ser un número mayor que 0.',acciones:'Las acciones deben ser un número mayor que 0.',salida:'La salida debe ser un número mayor que 0, o déjala vacía si sigue abierta.',comision:'Las comisiones deben ser un número igual o mayor que 0.',riesgo:'El stop no puede ser igual a la entrada: sin riesgo no se puede medir en R.',ladoStopLargo:'En un largo, el stop va por debajo de la entrada.',ladoStopCorto:'En un corto, el stop va por encima de la entrada.'},
   // Herramientas: calculadoras rápidas (motor RAPIDAS en herramientas.js) y acceso a las de las rutas
   herramientas:'Herramientas', herrTitulo:'Herramientas', herrNota:'Calculadoras con tus propias cifras, sin datos de valores reales. '+FORMACION,
   herrRapidas:'Calculadoras rápidas', herrRutas:'Calculadoras de las rutas', herrCerradas:'Las calculadoras de tamaño de posición, DCF, curva de pago y simulador de aportaciones se abren con las rutas avanzadas.',
