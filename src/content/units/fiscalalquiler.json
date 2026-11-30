@@ -1,0 +1,211 @@
+{
+  "n": 5,
+  "id": "fiscalalquiler",
+  "track": "inmobiliaria",
+  "title": "Impuestos del alquiler",
+  "blurb": "Cómo tributa el alquiler de una vivienda en España: gastos deducibles, amortización y tipo marginal.",
+  "revisar": "2027-12",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Ingresos menos gastos deducibles",
+      "texto": "Para un residente que alquila una vivienda, el rendimiento parte de los ingresos menos los gastos deducibles: IBI, comunidad, seguro, reparaciones e intereses de la hipoteca (el capital no cuenta).",
+      "ejemplo": "Ingresos 9.000 € (750 × 12). Gastos: 400 + 800 + 200 + 2.600 + 600 = 4.600 €. Quedan 4.400 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Amortización de la construcción",
+      "texto": "Se resta además una amortización del 3 % anual, sobre el mayor entre el coste de compra y el valor catastral, solo de la construcción. El suelo no se amortiza y no sale dinero.",
+      "ejemplo": "Construcción de 100.000 €: 3 % = 3.000 €. Rendimiento neto: 4.400 − 3.000 = 1.400 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Base general y tipo marginal",
+      "texto": "El rendimiento neto del alquiler tributa en la base general, junto al sueldo. Se paga el tipo marginal sobre ese rendimiento. Simplificamos y no vemos reducciones ni casos límite.",
+      "ejemplo": "Con un tipo marginal del 30 %: 1.400 × 30 % = 420 € de impuesto. La amortización ahorra 3.000 × 30 % = 900 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Lo que queda en caja",
+      "texto": "La caja no coincide con el rendimiento: la amortización resta del impuesto, pero no sale de tu cuenta. Las normas cambian: compruébalo con la norma vigente.",
+      "ejemplo": "En caja: 9.000 − 4.600 − 420 = 3.980 € antes de devolver capital de la hipoteca, aunque tributes por 1.400 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im9",
+      "title": "Ingresos, gastos y amortización",
+      "ex": [
+        {
+          "id": "im9-1",
+          "t": "num",
+          "q": "Un propietario residente en España alquila un piso por 750 € al mes. En el año paga 400 € de IBI, 800 € de comunidad, 200 € de seguro, 2.600 € de intereses de la hipoteca y 600 € de reparaciones. ¿Cuántos miles de euros de gastos deducibles suma?",
+          "unit": "mil €",
+          "a": 4.6,
+          "why": "400 + 800 + 200 + 2.600 + 600 = 4.600 € de gastos deducibles al año.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "im9-2",
+          "t": "choice",
+          "q": "Tu cuota de hipoteca de un piso alquilado incluye intereses y capital. ¿Qué parte es gasto deducible del alquiler?",
+          "opts": [
+            "Solo los intereses; el capital que devuelves no es gasto",
+            "La cuota entera, porque la hipoteca financia el piso",
+            "Solo el capital, porque reduce tu deuda",
+            "Ninguna: la hipoteca nunca es deducible"
+          ],
+          "a": 0,
+          "why": "Los intereses son el coste del préstamo y se deducen. El capital devuelto reduce tu deuda y es patrimonio, no gasto.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "Falso: el capital devuelto reduce tu deuda, no es un gasto del alquiler.",
+            "Falso: devolver capital es patrimonio, no gasto; lo deducible es el coste del préstamo, los intereses.",
+            "Falso: los intereses de la hipoteca sí son gasto deducible."
+          ]
+        },
+        {
+          "id": "im9-3",
+          "t": "num",
+          "q": "Un piso alquilado suma 9.000 € de ingresos al año y 4.600 € de gastos deducibles. ¿Cuántos miles de euros quedan antes de amortizar?",
+          "unit": "mil €",
+          "a": 4.4,
+          "why": "9.000 − 4.600 = 4.400 €. Todavía falta restar la amortización del inmueble.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "im9-4",
+          "t": "choice",
+          "q": "Una vivienda cuesta 160.000 €, de los que 60.000 € son el suelo. ¿Sobre qué base se calcula la amortización anual del 3 %?",
+          "opts": [
+            "Sobre 160.000 €, el precio completo de la compra",
+            "Sobre 100.000 €, la construcción sin el suelo",
+            "Sobre 60.000 €, el valor del suelo",
+            "Sobre 130.000 €, la media entre suelo y construcción"
+          ],
+          "a": 1,
+          "why": "El suelo no se desgasta y no se amortiza: solo la construcción, 160.000 − 60.000 = 100.000 €. El 3 % de esa base es 3.000 € al año.",
+          "guia": "g2",
+          "porque": [
+            "Falso: incluiría el suelo, que no se amortiza.",
+            null,
+            "Falso: el suelo no se desgasta, y no entra en la base.",
+            "Falso: no se promedia; la base es la construcción."
+          ]
+        },
+        {
+          "id": "im9-5",
+          "t": "match",
+          "q": "Empareja cada concepto fiscal del alquiler con su descripción.",
+          "pairs": [
+            [
+              "IBI",
+              "Impuesto municipal anual del inmueble: gasto deducible"
+            ],
+            [
+              "Amortización",
+              "3 % anual de la construcción, sin salida de dinero"
+            ],
+            [
+              "Base general",
+              "Donde tributa el alquiler junto al sueldo"
+            ],
+            [
+              "Tipo marginal",
+              "Porcentaje que pagas por el último euro ganado"
+            ]
+          ],
+          "why": "El IBI y los intereses son gastos reales; la amortización es un gasto fiscal sin salida de caja; el alquiler suma a tu base general y paga tu tipo marginal.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im10",
+      "title": "Impuesto y lo que queda en caja",
+      "ex": [
+        {
+          "id": "im10-1",
+          "t": "num",
+          "q": "Una vivienda alquilada tiene una construcción de 100.000 € (el valor de compra de la construcción y el catastral son iguales). La amortización fiscal es del 3 % anual. ¿Cuántos miles de euros se amortizan al año?",
+          "unit": "mil €",
+          "a": 3,
+          "why": "3 % de 100.000 € = 3.000 € al año. No sale dinero de tu cuenta: es un gasto fiscal.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "im10-2",
+          "t": "num",
+          "q": "Un propietario ingresa 9.000 € al año, tiene 4.600 € de gastos deducibles y amortiza 3.000 €. Su tipo marginal es del 30 %. ¿Cuánto paga de impuesto por el alquiler?",
+          "unit": "€",
+          "a": 420,
+          "why": "9.000 − 4.600 − 3.000 = 1.400 € de rendimiento neto; 30 % de 1.400 € = 420 € de impuesto.",
+          "guia": "g3"
+        },
+        {
+          "id": "im10-3",
+          "t": "num",
+          "q": "Un propietario con un tipo marginal del 30 % amortiza 3.000 € al año. ¿Cuántos euros de impuesto se ahorra gracias a la amortización?",
+          "unit": "€",
+          "a": 900,
+          "why": "Sin amortizar tributaría por 4.400 € (1.320 € de impuesto); amortizando, por 1.400 € (420 €). Ahorra 900 € = 30 % de 3.000 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "im10-4",
+          "t": "slide",
+          "q": "Un propietario ingresa 9.000 € al año, gasta 4.600 € y amortiza 3.000 €: su rendimiento neto es de 1.400 €. ¿A qué tipo marginal, en pasos de 1 punto, el impuesto del alquiler sería de 280 €?",
+          "label": "Tipo marginal",
+          "min": 10,
+          "max": 45,
+          "step": 1,
+          "start": 35,
+          "a": 20,
+          "unit": "%",
+          "why": "20 % de 1.400 € = 280 €. En caja le quedan 9.000 − 4.600 − 280 = 4.120 €, porque la amortización no es dinero que salga.",
+          "show": [
+            {
+              "label": "Impuesto al año",
+              "k": 14,
+              "b": 0,
+              "unit": "€"
+            },
+            {
+              "label": "Caja tras gastos e impuesto",
+              "k": -14,
+              "b": 4400,
+              "unit": "€"
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "im10-5",
+          "t": "choice",
+          "q": "Con 9.000 € de ingresos, 4.600 € de gastos y 3.000 € de amortización, tributas por 1.400 € aunque en caja tengas más. ¿Por qué?",
+          "opts": [
+            "Porque los impuestos del alquiler se pagan siempre sobre un tercio de lo cobrado",
+            "Porque el IBI se descuenta dos veces y por eso baja la base",
+            "Porque la amortización es un gasto fiscal que no sale de tu cuenta",
+            "Porque la hipoteca ya pagó el impuesto en la compra"
+          ],
+          "a": 2,
+          "why": "La amortización resta de la base del impuesto pero no es un pago: el dinero sigue en tu cuenta. Por eso tributas por 1.400 € y en caja tienes mucho más.",
+          "guia": "g4",
+          "porque": [
+            "Falso: no hay una regla de un tercio; se tributa por el rendimiento neto.",
+            "Falso: el IBI se resta una sola vez entre los gastos.",
+            null,
+            "Falso: el impuesto de la compra no sustituye al del alquiler."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

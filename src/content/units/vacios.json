@@ -1,0 +1,206 @@
+{
+  "n": 2,
+  "id": "vacios",
+  "track": "inmobiliaria",
+  "title": "Vacíos e impagos",
+  "blurb": "Meses sin inquilino y rentas sin cobrar: la renta efectiva, el coste de un impago y el colchón.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Ocupación y renta efectiva",
+      "texto": "La tasa de ocupación es los meses con inquilino entre 12. La renta efectiva es lo que cobras de verdad: la renta mensual por los meses ocupados.",
+      "ejemplo": "Vacío 2 meses: 10 ÷ 12 = 83,3 %. Cobras 900 × 10 = 9.000 € al año, 750 € de media al mes."
+    },
+    {
+      "id": "g2",
+      "titulo": "Los vacíos bajan la rentabilidad",
+      "texto": "Con la renta efectiva, la rentabilidad baja aunque el precio y el alquiler sean los mismos. Al estimar un piso, cuenta algunos meses vacíos al año.",
+      "ejemplo": "9.000 ÷ 200.000 = 4,5 % en lugar de 10.800 ÷ 200.000 = 5,4 %: 0,9 puntos menos por dos meses vacíos."
+    },
+    {
+      "id": "g3",
+      "titulo": "Coste de un impago",
+      "texto": "Un impago cuesta los meses sin cobrar más los gastos legales. Un seguro de impago es un coste anual, un porcentaje de la renta, que limita ese golpe con condiciones.",
+      "ejemplo": "4 meses sin cobrar (3.600 €) + 1.800 € legales = 5.400 €: 6 meses de renta. Seguro del 4 % de 10.800 €: 432 € al año."
+    },
+    {
+      "id": "g4",
+      "titulo": "El colchón",
+      "texto": "El colchón es dinero aparte para cubrir los gastos fijos del piso cuando no entra renta: gastos más cuota de la hipoteca, por los meses que elijas.",
+      "ejemplo": "180 € de gastos + 500 € de cuota = 680 € al mes. Seis meses de colchón: 680 × 6 = 4.080 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im3",
+      "title": "Meses vacíos y renta efectiva",
+      "ex": [
+        {
+          "id": "im3-1",
+          "t": "num",
+          "q": "Un piso estuvo vacío 2 meses este año. ¿Qué tasa de ocupación tuvo? Redondea a 1 decimal.",
+          "unit": "%",
+          "a": 83.3,
+          "why": "Estuvo ocupado 10 de 12 meses: 10 ÷ 12 = 83,3 %.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "im3-2",
+          "t": "num",
+          "q": "Un piso se alquila por 900 € al mes y está vacío 2 meses al año. ¿Cuánto cobras de media al mes en el año (renta efectiva)?",
+          "unit": "€",
+          "a": 750,
+          "why": "Cobras 10 meses: 900 × 10 = 9.000 € al año; 9.000 ÷ 12 = 750 € al mes de media.",
+          "guia": "g1"
+        },
+        {
+          "id": "im3-3",
+          "t": "choice",
+          "q": "Vas a estimar la rentabilidad de un piso antes de comprarlo. ¿Qué hipótesis sobre meses vacíos es más prudente?",
+          "opts": [
+            "Suponer 12 meses ocupados, porque el dueño anterior lo tuvo alquilado",
+            "Descontar algún mes vacío al año, aunque el anuncio diga «siempre alquilado»",
+            "Ignorar los vacíos si el piso está en una zona céntrica",
+            "Contar solo los vacíos del primer año, que son los únicos que ocurren"
+          ],
+          "a": 1,
+          "why": "Entre inquilino e inquilino pasa tiempo para reformar, anunciar y firmar. Estimar con algún mes vacío evita una rentabilidad inflada.",
+          "guia": "g2",
+          "porque": [
+            "Falso: que el dueño anterior no tuviera vacíos no garantiza que no los haya.",
+            null,
+            "Falso: en el centro también hay meses entre inquilinos.",
+            "Falso: los vacíos ocurren cada vez que cambia el inquilino, no solo el primer año."
+          ]
+        },
+        {
+          "id": "im3-4",
+          "t": "num",
+          "q": "Un piso de 200.000 € se alquila por 900 € al mes y está vacío 2 meses al año. ¿Qué rentabilidad bruta da sobre la renta efectiva? Redondea a 1 decimal.",
+          "unit": "%",
+          "a": 4.5,
+          "why": "Renta cobrada: 900 × 10 = 9.000 €; 9.000 ÷ 200.000 = 4,5 %, frente al 5,4 % con 12 meses.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "im3-5",
+          "t": "slide",
+          "q": "Un piso cuesta 200.000 € y se alquila por 900 € al mes. Quieres que la rentabilidad bruta efectiva no baje del 4 %. ¿Cuántos meses vacíos al año aguanta como máximo?",
+          "label": "Meses vacíos al año",
+          "min": 0,
+          "max": 6,
+          "step": 1,
+          "start": 0,
+          "a": 3,
+          "unit": "",
+          "why": "Con 3 meses vacíos: 900 × 9 = 8.100 €; 8.100 ÷ 200.000 = 4,05 %. Con 4 meses bajaría al 3,6 %.",
+          "show": [
+            {
+              "label": "Rentabilidad bruta efectiva",
+              "k": -0.45,
+              "b": 5.4,
+              "unit": "%",
+              "dec": 2
+            }
+          ],
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im4",
+      "title": "Impagos y colchón",
+      "ex": [
+        {
+          "id": "im4-1",
+          "t": "num",
+          "q": "Un inquilino deja de pagar 900 € al mes durante 4 meses y los gastos legales para recuperar el piso son 1.800 €. ¿A cuántos meses de renta equivale la pérdida total?",
+          "unit": "",
+          "a": 6,
+          "why": "4 meses sin cobrar = 3.600 €; más 1.800 € de gastos = 5.400 €; 5.400 ÷ 900 = 6 meses de renta.",
+          "guia": "g3"
+        },
+        {
+          "id": "im4-2",
+          "t": "num",
+          "q": "Un seguro de impago cuesta el 4 % de la renta anual de 10.800 € (900 € al mes). ¿Cuánto cuesta al año?",
+          "unit": "€",
+          "a": 432,
+          "why": "4 % de 10.800 € = 432 € al año (36 € al mes). Resta rentabilidad, a cambio de limitar un impago.",
+          "guia": "g3"
+        },
+        {
+          "id": "im4-3",
+          "t": "choice",
+          "q": "Un seguro de impago cuesta 432 € al año. ¿Qué te da a cambio?",
+          "opts": [
+            "Que el piso nunca quede vacío entre un inquilino y el siguiente",
+            "Compensa parte de las rentas impagadas y cubre gastos legales, con límites",
+            "Garantiza que ningún inquilino pueda dejar de pagar durante el contrato",
+            "Cubre las rentas de los meses en que el piso está vacío entre inquilinos"
+          ],
+          "a": 1,
+          "why": "Cubre rentas impagadas durante un plazo máximo y, a menudo, los gastos legales; tiene condiciones y límites que hay que leer. No evita el impago ni cubre los meses vacíos.",
+          "guia": "g3",
+          "porque": [
+            "Falso: el seguro no evita los meses vacíos.",
+            null,
+            "Falso: el seguro no impide que el inquilino deje de pagar, solo compensa parte de la pérdida.",
+            "Falso: los meses sin inquilino no suelen estar cubiertos por el seguro de impago."
+          ]
+        },
+        {
+          "id": "im4-4",
+          "t": "slide",
+          "q": "Tu regla es reservar 6 meses de gastos fijos del piso: 180 € de gastos y 500 € de cuota de la hipoteca al mes. ¿Cuántos meses de colchón eliges?",
+          "label": "Meses de colchón",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "start": 2,
+          "a": 6,
+          "unit": "meses",
+          "why": "180 + 500 = 680 € al mes; 680 × 6 = 4.080 €. Con ese dinero aguantas un impago o un vacío sin poner dinero de tu sueldo.",
+          "show": [
+            {
+              "label": "Dinero reservado",
+              "k": 680,
+              "b": 0,
+              "unit": "€"
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "im4-5",
+          "t": "match",
+          "q": "Empareja cada concepto con su descripción.",
+          "pairs": [
+            [
+              "Tasa de ocupación",
+              "Meses ocupados ÷ 12"
+            ],
+            [
+              "Renta efectiva",
+              "Lo que cobras de verdad tras vacíos e impagos"
+            ],
+            [
+              "Impago",
+              "El inquilino deja de pagar y sigue en el piso"
+            ],
+            [
+              "Colchón",
+              "Dinero reservado para gastos cuando no entra renta"
+            ]
+          ],
+          "why": "La ocupación mide el tiempo con inquilino; la renta efectiva, el dinero cobrado; el impago es un riesgo y el colchón, la defensa.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

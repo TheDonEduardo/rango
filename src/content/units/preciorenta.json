@@ -1,0 +1,294 @@
+{
+  "n": 4,
+  "id": "preciorenta",
+  "track": "inmobiliaria",
+  "title": "Precio frente a alquiler",
+  "blurb": "Años de renta, precio por metro cuadrado y comparación de zonas: por qué barato no siempre es mejor.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Años de renta",
+      "texto": "Los años de renta son el precio entre la renta anual: cuántos años de alquiler hacen falta para igualar el precio. Funciona como un PER inmobiliario.",
+      "ejemplo": "Piso de 180.000 € que se alquila por 750 € al mes: 750 × 12 = 9.000 €; 180.000 ÷ 9.000 = 20 años de renta."
+    },
+    {
+      "id": "g2",
+      "titulo": "El inverso de la rentabilidad",
+      "texto": "La rentabilidad bruta es 1 dividido entre los años de renta. Menos años de renta significa más rentabilidad bruta, antes de gastos y vacíos.",
+      "ejemplo": "1 ÷ 20 = 5 %. Un piso de 25 años de renta da 1 ÷ 25 = 4 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Precio por m² y comparar zonas",
+      "texto": "El precio por m² compara pisos de distinto tamaño; la renta por m² al mes, también. Divide una entre la otra con los años para comparar zonas.",
+      "ejemplo": "Zona B: 2.000 €/m² y 9 € al mes: 9 × 12 = 108 € al año; 2.000 ÷ 108 = 18,5 años, 5,4 % bruto. Zona A: 20,8 años y 4,8 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Barato no siempre es mejor",
+      "texto": "Un precio bajo por m² puede reflejar poca demanda, mal estado o más meses vacíos. Compara siempre con la renta efectiva.",
+      "ejemplo": "Zona D: 900 €/m² y 3,6 € al mes dan 20,8 años igual que la zona A. Con 2 meses vacíos al año, sube a 25 años."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im7",
+      "title": "Años de renta y metros cuadrados",
+      "ex": [
+        {
+          "id": "im7-1",
+          "t": "num",
+          "q": "Un piso de 180.000 € se alquila por 750 € al mes. ¿Cuántos años de renta cuesta?",
+          "unit": "años",
+          "a": 20,
+          "why": "750 × 12 = 9.000 € al año; 180.000 ÷ 9.000 = 20 años de renta.",
+          "guia": "g1"
+        },
+        {
+          "id": "im7-2",
+          "t": "num",
+          "q": "Un piso cuesta 25 años de renta. ¿Qué rentabilidad bruta da?",
+          "unit": "%",
+          "a": 4,
+          "why": "La rentabilidad bruta es el inverso de los años de renta: 1 ÷ 25 = 4 %.",
+          "guia": "g2"
+        },
+        {
+          "id": "im7-3",
+          "t": "num",
+          "q": "Un piso de 75 m² se alquila por 750 € al mes. ¿Cuántos euros por metro cuadrado al mes cuesta el alquiler?",
+          "unit": "€",
+          "a": 10,
+          "why": "750 ÷ 75 = 10 € por metro cuadrado al mes. Sirve para comparar con otros pisos de otro tamaño.",
+          "guia": "g3"
+        },
+        {
+          "id": "im7-4",
+          "t": "choice",
+          "q": "Con todo lo demás igual, ¿qué indica un número menor de años de renta en un piso?",
+          "opts": [
+            "Que el piso es más barato en términos absolutos que otros",
+            "Una rentabilidad bruta mayor, antes de gastos y de vacíos",
+            "Una rentabilidad neta peor, porque el piso se recupera antes",
+            "Un menor riesgo de impago por parte del inquilino"
+          ],
+          "a": 1,
+          "why": "Menos años para «pagar» el piso con sus rentas es lo mismo que una rentabilidad bruta más alta. No dice nada de gastos, vacíos ni del precio absoluto.",
+          "guia": "g2",
+          "porque": [
+            "Falso: los años de renta comparan precio y renta; un piso con pocos años puede ser caro en euros.",
+            null,
+            "Falso: menos años de renta equivale a más rentabilidad, no menos.",
+            "Falso: no mide el riesgo de impago del inquilino."
+          ]
+        },
+        {
+          "id": "im7-5",
+          "t": "num",
+          "q": "Con esta tabla, ¿cuántos años de renta cuesta un piso en la zona B? Redondea a 1 decimal.",
+          "unit": "años",
+          "a": 18.5,
+          "why": "Alquiler anual por m²: 9 × 12 = 108 €; 2.000 ÷ 108 = 18,5 años de renta.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Zona",
+              "Precio (€/m²)",
+              "Alquiler (€/m² al mes)"
+            ],
+            "rows": [
+              [
+                "Zona A",
+                "3.000",
+                "12"
+              ],
+              [
+                "Zona B",
+                "2.000",
+                "9"
+              ],
+              [
+                "Zona C",
+                "1.200",
+                "5"
+              ],
+              [
+                "Zona D",
+                "900",
+                "3,6"
+              ]
+            ],
+            "note": "Datos ficticios de cuatro zonas de una misma ciudad."
+          },
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im8",
+      "title": "Comparar zonas",
+      "ex": [
+        {
+          "id": "im8-1",
+          "t": "choice",
+          "q": "Con la tabla, ¿qué zona da la mayor rentabilidad bruta?",
+          "opts": [
+            "Zona A",
+            "Zona B",
+            "Zona C",
+            "Zona D"
+          ],
+          "a": 1,
+          "why": "Zona B: 9 × 12 = 108 € al año por 2.000 € de precio: 5,4 %. A da 4,8 %, C 5,0 % y D 4,8 %.",
+          "table": {
+            "cols": [
+              "Zona",
+              "Precio (€/m²)",
+              "Alquiler (€/m² al mes)"
+            ],
+            "rows": [
+              [
+                "Zona A",
+                "3.000",
+                "12"
+              ],
+              [
+                "Zona B",
+                "2.000",
+                "9"
+              ],
+              [
+                "Zona C",
+                "1.200",
+                "5"
+              ],
+              [
+                "Zona D",
+                "900",
+                "3,6"
+              ]
+            ],
+            "note": "Datos ficticios de cuatro zonas de una misma ciudad."
+          },
+          "guia": "g3",
+          "porque": [
+            "Zona A: 12 × 12 = 144 € al año por 3.000 € de precio: 4,8 %, no la más alta.",
+            null,
+            "Zona C: 5 × 12 = 60 € por 1.200 € de precio: 5,0 %, por debajo de la B.",
+            "Zona D: 3,6 × 12 = 43,2 € por 900 € de precio: 4,8 %, igual que A."
+          ]
+        },
+        {
+          "id": "im8-2",
+          "t": "num",
+          "q": "Con esta tabla, ¿cuántos años de renta efectiva cuesta un piso en la zona D si está vacío 2 meses al año? Redondea a 1 decimal.",
+          "unit": "años",
+          "a": 25,
+          "why": "Renta anual por m²: 3,6 × 10 meses = 36 €; 900 ÷ 36 = 25 años. Sin vacíos serían 20,8.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Zona",
+              "Precio (€/m²)",
+              "Alquiler (€/m² al mes)"
+            ],
+            "rows": [
+              [
+                "Zona A",
+                "3.000",
+                "12"
+              ],
+              [
+                "Zona B",
+                "2.000",
+                "9"
+              ],
+              [
+                "Zona C",
+                "1.200",
+                "5"
+              ],
+              [
+                "Zona D",
+                "900",
+                "3,6"
+              ]
+            ],
+            "note": "Datos ficticios de cuatro zonas de una misma ciudad."
+          },
+          "guia": "g4"
+        },
+        {
+          "id": "im8-3",
+          "t": "match",
+          "q": "Empareja cada medida con su descripción.",
+          "pairs": [
+            [
+              "Años de renta",
+              "Precio ÷ renta anual"
+            ],
+            [
+              "Precio por m²",
+              "Precio ÷ metros cuadrados"
+            ],
+            [
+              "Rentabilidad bruta",
+              "Renta anual ÷ precio"
+            ],
+            [
+              "Renta por m²",
+              "Alquiler mensual ÷ metros cuadrados"
+            ]
+          ],
+          "why": "Los años de renta y la rentabilidad bruta son inversos; el precio y la renta por m² permiten comparar pisos de distinto tamaño.",
+          "guia": "g3"
+        },
+        {
+          "id": "im8-4",
+          "t": "slide",
+          "q": "Un piso de 75 m² cuesta 90.000 € (1.200 € el metro cuadrado). ¿Cuál es el alquiler mensual mínimo, en pasos de 25 €, para una rentabilidad bruta del 5 %?",
+          "label": "Alquiler al mes",
+          "min": 250,
+          "max": 600,
+          "step": 25,
+          "start": 300,
+          "a": 375,
+          "unit": "€",
+          "why": "5 % de 90.000 € = 4.500 € al año; 4.500 ÷ 12 = 375 € al mes. Con 350 € solo daría un 4,7 %.",
+          "show": [
+            {
+              "label": "Rentabilidad bruta",
+              "k": 0.013333,
+              "b": 0,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "im8-5",
+          "t": "choice",
+          "q": "Una zona cuesta la mitad por m² que otra, pero tarda los mismos años de renta en pagarse. ¿Qué conviene mirar además de esa cifra?",
+          "opts": [
+            "Nada más: con los mismos años de renta, los pisos son iguales",
+            "Solo el precio por m², porque lo barato siempre da menos riesgo",
+            "Solo el tamaño del piso, que decide la rentabilidad",
+            "La demanda de alquiler, el estado del piso y cuántos meses estaría vacío"
+          ],
+          "a": 3,
+          "why": "Los años de renta no cuentan la demanda, el estado ni los vacíos. Una zona barata con poca demanda o más reformas puede rendir peor al final.",
+          "guia": "g4",
+          "porque": [
+            "Falso: la demanda, el estado y los vacíos no están en los años de renta.",
+            "Falso: lo barato por m² puede venir de poca demanda o mal estado.",
+            "Falso: el tamaño no decide la rentabilidad; la deciden renta y precio.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

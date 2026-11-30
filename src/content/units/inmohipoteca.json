@@ -1,0 +1,191 @@
+{
+  "n": 3,
+  "id": "inmohipoteca",
+  "track": "inmobiliaria",
+  "title": "Comprar con hipoteca",
+  "blurb": "Entrada, flujo de caja y rentabilidad sobre lo que pones: cómo la hipoteca amplifica un alquiler.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Entrada y LTV hipotecario",
+      "texto": "El LTV hipotecario, o porcentaje financiado, es el préstamo entre el valor del piso. La entrada es el resto. Además pones los gastos de compra: es el dinero que arriesgas.",
+      "ejemplo": "Préstamo 160.000 € sobre 200.000 €: 80 %. Entrada 40.000 € + gastos del 10 % (20.000 €) = 60.000 € aportados."
+    },
+    {
+      "id": "g2",
+      "titulo": "Flujo de caja mensual",
+      "texto": "El flujo de caja es la renta menos la cuota de la hipoteca y menos los gastos del piso. La cuota incluye capital: no se pierde, pero sale de tu bolsillo cada mes.",
+      "ejemplo": "Renta 1.000 € − cuota 759 € − gastos 180 € = 61 € al mes: 732 € al año."
+    },
+    {
+      "id": "g3",
+      "titulo": "Rentabilidad sobre fondos propios",
+      "texto": "La rentabilidad sobre fondos propios (cash-on-cash) es el flujo de caja anual entre el dinero que aportaste. Mide lo que rinde lo que pusiste tú, no el piso entero.",
+      "ejemplo": "732 ÷ 60.000 = 1,2 % al año. Sin hipoteca, la neta del mismo piso sería mayor en euros, pero con mucho más dinero puesto."
+    },
+    {
+      "id": "g4",
+      "titulo": "Apalancamiento y riesgo",
+      "texto": "Con deuda, un cambio del valor o del tipo pesa mucho más sobre tu dinero: amplifica ganancias y pérdidas. Con tipo variable, la cuota puede subir sin que suba la renta.",
+      "ejemplo": "Si el piso baja un 10 %, pierdes 20.000 €: el 50 % de tu entrada de 40.000 €. Si la cuota pasa de 759 € a 845 €, el flujo cae de +61 € a −25 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im5",
+      "title": "Entrada, aportación y flujo de caja",
+      "ex": [
+        {
+          "id": "im5-1",
+          "t": "num",
+          "q": "Compras un piso de 200.000 € y el banco te presta 160.000 €. ¿Qué LTV hipotecario (porcentaje financiado) tiene la compra?",
+          "unit": "%",
+          "a": 80,
+          "why": "160.000 ÷ 200.000 = 80 %. Tu entrada es el 20 % restante: 40.000 €.",
+          "guia": "g1"
+        },
+        {
+          "id": "im5-2",
+          "t": "num",
+          "q": "Compras un piso de 200.000 € con un préstamo de 160.000 €. Los gastos de compra son el 10 % del precio (compruébalo en tu comunidad). ¿Cuántos miles de euros pones de tu bolsillo en total?",
+          "unit": "mil €",
+          "a": 60,
+          "why": "Entrada: 200.000 − 160.000 = 40.000 €; gastos: 20.000 €. Total aportado: 60.000 €.",
+          "guia": "g1"
+        },
+        {
+          "id": "im5-3",
+          "t": "num",
+          "q": "Un piso se alquila por 1.000 € al mes. La cuota de la hipoteca es de 759 € y los gastos del propietario suman 180 € al mes. ¿Cuánto te queda al mes de flujo de caja?",
+          "unit": "€",
+          "a": 61,
+          "why": "1.000 − 759 − 180 = 61 € al mes; 61 × 12 = 732 € al año.",
+          "guia": "g2"
+        },
+        {
+          "id": "im5-4",
+          "t": "choice",
+          "q": "La cuota de la hipoteca incluye intereses y capital que devuelves. Al calcular el flujo de caja, ¿cómo cuenta el capital?",
+          "opts": [
+            "No cuenta, porque vuelve a ti cuando vendas el piso",
+            "Cuenta como un ingreso más que genera el propio piso",
+            "Cuenta entero: sale de tu bolsillo cada mes, aunque luego sea patrimonio",
+            "Cuenta solo si el banco lo exige por contrato en la hipoteca"
+          ],
+          "a": 2,
+          "why": "La cuota completa sale de tu cuenta cada mes. El capital no se pierde porque reduce tu deuda, pero para el flujo de caja es dinero que paga tu renta o tu sueldo.",
+          "guia": "g2",
+          "porque": [
+            "Falso: si la cuota sale de tu cuenta cada mes, el capital cuenta en el flujo aunque recuperes el patrimonio al vender.",
+            "Falso: pagar capital es una salida de dinero, no un ingreso.",
+            null,
+            "Falso: no depende del contrato; la cuota entera es dinero que sale de tu cuenta."
+          ]
+        },
+        {
+          "id": "im5-5",
+          "t": "match",
+          "q": "Empareja cada concepto de comprar con hipoteca con su descripción.",
+          "pairs": [
+            [
+              "LTV hipotecario",
+              "Préstamo ÷ valor del piso"
+            ],
+            [
+              "Entrada",
+              "Parte del precio que pagas tú"
+            ],
+            [
+              "Flujo de caja",
+              "Renta − cuota − gastos del piso"
+            ],
+            [
+              "Rentabilidad sobre fondos propios",
+              "Flujo anual ÷ dinero aportado"
+            ]
+          ],
+          "why": "El LTV mide cuánto financia el banco; el flujo, lo que queda cada mes; la rentabilidad sobre fondos propios lo compara con lo que pusiste.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im6",
+      "title": "Apalancamiento y tipo variable",
+      "ex": [
+        {
+          "id": "im6-1",
+          "t": "num",
+          "q": "Un piso de alquiler deja un flujo de caja de 61 € al mes (732 € al año) y has aportado 60.000 € entre entrada y gastos. ¿Qué rentabilidad sobre fondos propios (cash-on-cash) da? Redondea a 1 decimal.",
+          "unit": "%",
+          "a": 1.2,
+          "why": "732 ÷ 60.000 = 1,22 %. La parte de capital de la cuota queda como patrimonio y no sale en este cálculo.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "im6-2",
+          "t": "num",
+          "q": "Compras un piso de 200.000 € aportando 40.000 € de entrada y el resto con hipoteca. El piso baja un 10 %. Sin contar los gastos de compra, ¿qué porcentaje de tu entrada pierdes?",
+          "unit": "%",
+          "a": 50,
+          "why": "10 % de 200.000 € = 20.000 €; 20.000 ÷ 40.000 = 50 %. La deuda no baja, así que toda la pérdida es tuya.",
+          "guia": "g4"
+        },
+        {
+          "id": "im6-3",
+          "t": "slide",
+          "q": "Un piso tiene una cuota de 759 € al mes y 180 € de gastos al mes. ¿Cuál es el alquiler mensual mínimo, en pasos de 5 €, para que no pongas dinero de tu bolsillo?",
+          "label": "Alquiler al mes",
+          "min": 850,
+          "max": 1100,
+          "step": 5,
+          "start": 880,
+          "a": 940,
+          "unit": "€",
+          "why": "759 + 180 = 939 € de salidas al mes; con 940 € de alquiler te queda 1 €. Con 935 € pondrías 4 € de tu bolsillo.",
+          "show": [
+            {
+              "label": "Flujo de caja al mes",
+              "k": 1,
+              "b": -939,
+              "unit": "€"
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "im6-4",
+          "t": "num",
+          "q": "Tu hipoteca de 160.000 € a 25 años tiene tipo variable. La cuota es de 759 € con el tipo actual y pasaría a 845 € si sube un punto. ¿Cuánto más pagarías al mes?",
+          "unit": "€",
+          "a": 86,
+          "why": "845 − 759 = 86 € más al mes. Con 1.000 € de renta y 180 € de gastos, el flujo pasaría de +61 € a −25 € al mes.",
+          "guia": "g4"
+        },
+        {
+          "id": "im6-5",
+          "t": "choice",
+          "q": "Tu hipoteca es de tipo variable y el tipo sube. La renta del piso no cambia. ¿Qué pasa con el flujo de caja?",
+          "opts": [
+            "Sube, porque con tipos altos el piso vale más",
+            "Se mantiene, porque la renta se actualiza igual que el tipo",
+            "Baja, porque la cuota sube y la renta del piso no lo hace sola",
+            "Solo baja si el piso queda vacío varios meses"
+          ],
+          "a": 2,
+          "why": "La cuota sube y la renta sigue igual, así que el flujo baja o se vuelve negativo. Por eso hay que probar la cuenta con tipos más altos antes de comprar.",
+          "guia": "g4",
+          "porque": [
+            "Falso: el valor del piso no sube porque suban los tipos y no afecta a la cuota.",
+            "Falso: la renta de un contrato no se actualiza con el tipo de la hipoteca.",
+            null,
+            "Falso: el flujo baja aunque el piso esté siempre alquilado, porque sube la cuota."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "n": 1,
+  "id": "rentabilidad",
+  "track": "inmobiliaria",
+  "title": "Rentabilidad de un alquiler",
+  "blurb": "Rentabilidad bruta y neta de un piso alquilado: por qué la bruta engaña y qué gastos cuentan.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Rentabilidad bruta",
+      "texto": "La rentabilidad bruta es la renta anual dividida entre el precio. Es rápida de calcular y es la que suelen enseñar los anuncios, pero no tiene en cuenta ningún coste.",
+      "ejemplo": "Un piso de 200.000 € se alquila por 900 € al mes: 900 × 12 = 10.800 € al año; 10.800 ÷ 200.000 = 5,4 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Gastos del propietario",
+      "texto": "Cada año el propietario paga IBI (el impuesto municipal del inmueble), comunidad, seguro y mantenimiento. Restados de la renta, dejan la renta neta.",
+      "ejemplo": "IBI 480 € + comunidad 840 € + seguro 240 € + mantenimiento 600 € = 2.160 € al año (180 € al mes). Renta neta: 10.800 − 2.160 = 8.640 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Gastos de compra",
+      "texto": "Comprar cuesta más que el precio: impuesto de transmisión o IVA, notaría, registro y gestoría. Es un pago único que depende de la comunidad autónoma; compruébalo en la tuya.",
+      "ejemplo": "Con un 10 % orientativo, 20.000 € sobre 200.000 €. El dinero que pones de verdad es 220.000 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Rentabilidad neta",
+      "texto": "La rentabilidad neta es la renta tras gastos dividida entre el precio más los gastos de compra. Es la que sirve para comparar un piso con otras inversiones, como un fondo o una SOCIMI.",
+      "ejemplo": "8.640 ÷ 220.000 = 3,9 %, frente al 5,4 % bruto: 1,5 puntos menos con el mismo piso."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "im1",
+      "title": "Bruta, gastos y coste de comprar",
+      "ex": [
+        {
+          "id": "im1-1",
+          "t": "num",
+          "q": "Un piso cuesta 200.000 € y se alquila por 900 € al mes. ¿Qué rentabilidad bruta da al año? Redondea a 1 decimal.",
+          "unit": "%",
+          "a": 5.4,
+          "why": "900 × 12 = 10.800 € de renta al año; 10.800 ÷ 200.000 = 5,4 %. Es una cifra antes de gastos.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "im1-2",
+          "t": "num",
+          "q": "El propietario de un piso paga cada año 480 € de IBI, 840 € de comunidad, 240 € de seguro y 600 € de mantenimiento. ¿Cuántos euros al mes gasta de media?",
+          "unit": "€",
+          "a": 180,
+          "why": "480 + 840 + 240 + 600 = 2.160 € al año; 2.160 ÷ 12 = 180 € al mes de media.",
+          "guia": "g2"
+        },
+        {
+          "id": "im1-3",
+          "t": "choice",
+          "q": "¿Por qué la rentabilidad bruta de un anuncio suele engañar?",
+          "opts": [
+            "No resta los gastos del propietario ni cuenta lo que cuesta comprar",
+            "Resta los gastos del año pero olvida la renta de los meses cobrados",
+            "Usa el precio de hoy en lugar del que pagaste y siempre sale menor",
+            "Incluye los impuestos de la compra y por eso sale más baja que la neta"
+          ],
+          "a": 0,
+          "why": "La bruta divide la renta entre el precio y nada más: ignora IBI, comunidad, seguro, mantenimiento y los gastos de comprar. Por eso la neta sale más baja.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Falso: la bruta no resta ningún gasto, ni los del año ni los de compra.",
+            "Falso: la bruta divide entre el precio de compra y cuenta la renta de todo el año.",
+            "Falso: la bruta usa el precio de compra y no incluye impuestos, así que sale más alta que la neta."
+          ]
+        },
+        {
+          "id": "im1-4",
+          "t": "num",
+          "q": "Compras un piso de 200.000 €. Los gastos de compra (impuesto, notaría, registro y gestoría) son el 10 % del precio, un porcentaje orientativo que cambia según la comunidad autónoma: compruébalo en la tuya. ¿Cuánto dinero pones en total, en miles de euros?",
+          "unit": "mil €",
+          "a": 220,
+          "why": "10 % de 200.000 € = 20.000 €; 200.000 + 20.000 = 220.000 €. Esa es la base de la rentabilidad neta.",
+          "guia": "g3"
+        },
+        {
+          "id": "im1-5",
+          "t": "match",
+          "q": "Empareja cada concepto de la rentabilidad de un alquiler con su descripción.",
+          "pairs": [
+            [
+              "Rentabilidad bruta",
+              "Renta anual ÷ precio"
+            ],
+            [
+              "Rentabilidad neta",
+              "(Renta − gastos anuales) ÷ (precio + gastos de compra)"
+            ],
+            [
+              "Gastos de compra",
+              "Impuesto, notaría, registro y gestoría que pagas una vez"
+            ],
+            [
+              "Gastos del propietario",
+              "IBI, comunidad, seguro y mantenimiento cada año"
+            ]
+          ],
+          "why": "La bruta solo usa renta y precio; la neta resta los gastos del año y suma al precio lo que cuesta comprar.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "im2",
+      "title": "Calcular la rentabilidad neta",
+      "ex": [
+        {
+          "id": "im2-1",
+          "t": "num",
+          "q": "Un piso cuesta 200.000 € más un 10 % de gastos de compra. Se alquila por 900 € al mes y el propietario gasta 2.160 € al año en IBI, comunidad, seguro y mantenimiento. ¿Qué rentabilidad neta da? Redondea a 1 decimal.",
+          "unit": "%",
+          "a": 3.9,
+          "why": "Renta anual: 10.800 €; menos 2.160 € = 8.640 €. Dinero aportado: 200.000 + 20.000 = 220.000 €. 8.640 ÷ 220.000 = 3,9 %.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "im2-2",
+          "t": "num",
+          "q": "Un piso da una rentabilidad bruta del 5,4 % y una neta del 3,9 %. ¿Cuántos puntos porcentuales se pierden entre una y otra?",
+          "unit": "",
+          "a": 1.5,
+          "why": "5,4 − 3,9 = 1,5 puntos: es lo que se llevan los gastos del año y los gastos de compra.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "im2-3",
+          "t": "choice",
+          "q": "Dos pisos cuestan 200.000 € y se alquilan por 900 € al mes (misma bruta, 5,4 %). El A gasta 2.160 € al año y el B, 3.600 € por una comunidad cara. Con los mismos gastos de compra, ¿cuál tiene mejor rentabilidad neta?",
+          "opts": [
+            "Los dos igual, porque la rentabilidad bruta es la misma",
+            "El B, porque sus mayores gastos son deducibles y la neta sube",
+            "El A: deja 1.440 € más al año con el mismo precio y la misma renta",
+            "Depende solo de cuánto suba el precio de venta del piso"
+          ],
+          "a": 2,
+          "why": "El A deja 10.800 − 2.160 = 8.640 € y el B, 10.800 − 3.600 = 7.200 €: 1.440 € menos al año. Con 220.000 € aportados, el A da un 3,9 % y el B un 3,3 %.",
+          "guia": "g2",
+          "porque": [
+            "Falso: con los mismos precio y renta, los gastos distintos dan netas distintas.",
+            "Falso: un gasto mayor reduce la renta neta; que sea deducible en el impuesto no la sube.",
+            null,
+            "Falso: la subida del precio no entra en la rentabilidad neta por alquiler."
+          ]
+        },
+        {
+          "id": "im2-4",
+          "t": "slide",
+          "q": "Un piso cuesta 200.000 € más 20.000 € de gastos de compra y el propietario gasta 2.160 € al año. ¿Cuál es el alquiler mensual mínimo, en pasos de 5 €, para que la rentabilidad neta llegue al 4 %?",
+          "label": "Alquiler al mes",
+          "min": 700,
+          "max": 1100,
+          "step": 5,
+          "start": 800,
+          "a": 915,
+          "unit": "€",
+          "why": "Con 915 € al mes: 915 × 12 = 10.980 €; menos 2.160 € = 8.820 €; 8.820 ÷ 220.000 = 4,01 %. Con 910 € quedaría en 3,99 %.",
+          "show": [
+            {
+              "label": "Rentabilidad neta",
+              "k": 0.0054545,
+              "b": -0.98182,
+              "unit": "%",
+              "dec": 2
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "im2-5",
+          "t": "choice",
+          "q": "Un anuncio dice «rentabilidad del 5,4 %». ¿Qué debes preguntar antes de compararlo con otra inversión?",
+          "opts": [
+            "Si está en una zona de moda, porque eso fija la rentabilidad",
+            "Si ya incluye la subida futura del precio del piso",
+            "Si es bruta o neta y qué gastos y costes de compra cuenta",
+            "Cuánto tiempo lleva el piso a la venta, que mide su rentabilidad"
+          ],
+          "a": 2,
+          "why": "La bruta y la neta de un mismo piso pueden diferir en más de un punto. Hay que saber qué se ha restado antes de comparar.",
+          "guia": "g4",
+          "porque": [
+            "Falso: la zona influye en la renta, pero la rentabilidad sale de la cuenta, no de la moda.",
+            "Falso: una rentabilidad por alquiler no incluye revalorización del precio.",
+            null,
+            "Falso: el tiempo a la venta no mide la rentabilidad por alquiler."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}
