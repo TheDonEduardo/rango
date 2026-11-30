@@ -4,13 +4,12 @@
   "track": "fundamental",
   "title": "El informe del auditor",
   "blurb": "Las cuatro opiniones, énfasis frente a salvedad, dudas de continuidad y qué hacer con la tesis.",
-  "revisar": "2027-11",
   "guia": [
     {
       "id": "g1",
       "titulo": "Las cuatro opiniones",
       "texto": "El auditor firma una opinión: favorable (las cuentas reflejan la imagen fiel), con salvedades (un problema concreto), desfavorable (errores que distorsionan el conjunto) o denegada (sin pruebas suficientes para opinar).",
-      "ejemplo": "No pudo comprobar un inventario de 2 M€ en una empresa que factura 400 M€: el 0,5 % de las ventas, una salvedad limitada."
+      "ejemplo": "No pudo comprobar un inventario de 2 M€ en una empresa con 400 M€ de activos: el 0,5 % de los activos, una salvedad limitada."
     },
     {
       "id": "g2",
@@ -84,10 +83,10 @@
         {
           "id": "gp1-3",
           "t": "num",
-          "q": "Un auditor no pudo comprobar un inventario de 2 M€ en una empresa que factura 400 M€ al año. ¿Qué porcentaje de las ventas anuales representa ese inventario?",
+          "q": "Un auditor no pudo comprobar un inventario de 2 M€ en una empresa con 400 M€ de activos. ¿Qué porcentaje de los activos representa ese inventario?",
           "unit": "%",
           "a": 0.5,
-          "why": "2 ÷ 400 = 0,005, es decir, 0,5 %. Una salvedad por algo pequeño frente a las cuentas pesa menos que una por algo grande.",
+          "why": "2 ÷ 400 = 0,005, es decir, 0,5 % de los activos. Una salvedad por algo pequeño frente a las cuentas pesa menos que una por algo grande.",
           "tol": 0.01,
           "guia": "g1"
         },

@@ -147,7 +147,7 @@
             "alt": "Diez velas diarias de una acción"
           },
           "a": 4,
-          "why": "El ADX pasa de 23 (vela 4) a 27 (vela 5): es la primera vez que supera 25. La ruptura se produce justo en esa vela.",
+          "why": "El ADX pasa de 23 (vela 4) a 27 (vela 5): es la primera vez que supera 25. Es la primera sesión en zona de tendencia con fuerza.",
           "guia": "g1"
         },
         {
@@ -185,7 +185,7 @@
           "guia": "g3",
           "porque": [
             "Un ADX que baja no anuncia una caída: la tendencia solo pierde fuerza, y el precio puede seguir subiendo.",
-            "Se acelera si el ADX sube; aquí baja, así que gana menos fuerza.",
+            "Se acelera si el ADX sube; aquí baja, así que pierde fuerza.",
             "Con ADX de 30, sobre 25, todavía hay tendencia; lateral sería bajo 20.",
             null
           ]

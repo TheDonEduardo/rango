@@ -88,7 +88,7 @@
     {
       "id": "g4",
       "titulo": "Riesgo del emisor y bono o fondo",
-      "texto": "El emisor puede dejar de pagar (impago). La calificación crediticia es una referencia, no una garantía, y más cupón suele significar más riesgo. Un fondo de renta fija reparte entre muchos bonos y no vence; el bono suelto vence, pero concentra el riesgo.",
+      "texto": "El emisor puede dejar de pagar (impago). La calificación crediticia es una referencia, no una garantía, y más cupón suele significar más riesgo. Un fondo de renta fija reparte entre muchos bonos y normalmente no vence (salvo los de vencimiento fijo); el bono suelto vence, pero concentra el riesgo.",
       "ejemplo": "En un fondo con 200 bonos de igual peso, un impago resta como máximo 5 € de cada 1.000 €."
     }
   ],
@@ -104,7 +104,7 @@
           "unit": "€",
           "a": 30,
           "why": "Cupón anual = nominal × tipo: 1.000 × 0,03 = 30 €. Lo cobras cada año hasta el vencimiento.",
-          "guia": "g2"
+          "guia": "g1"
         },
         {
           "id": "kb1-2",
@@ -162,7 +162,7 @@
           "unit": "€",
           "a": 40,
           "why": "A paga 1.000 × 0,02 = 20 € y B, 1.000 × 0,06 = 60 €. La diferencia es 60 − 20 = 40 € al año.",
-          "guia": "g2"
+          "guia": "g1"
         }
       ],
       "ultimo": 5
@@ -244,7 +244,7 @@
           "why": "Un fondo reparte tu dinero entre muchos bonos y así un impago pesa poco. El bono suelto concentra todo el riesgo en un emisor.",
           "guia": "g4",
           "porque": [
-            "Un fondo no vence: no hay una fecha en la que te devuelvan el nominal; el bono suelto sí la tiene.",
+            "Un fondo de renta fija normal no vence (salvo los de vencimiento fijo): no hay fecha de devolución del nominal; el bono suelto sí la tiene.",
             "Los fondos de bonos también pierden valor cuando suben los tipos; solo diversifican el emisor.",
             null,
             "Un fondo cobra un TER; el bono suelto solo tiene los gastos de compra y custodia."

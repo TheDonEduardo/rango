@@ -9,13 +9,13 @@
       "id": "g1",
       "titulo": "Diferencia y error de seguimiento",
       "texto": "Diferencia de seguimiento = rentabilidad del fondo − la del índice, casi siempre negativa. Error de seguimiento = cuánto oscila esa diferencia de un periodo a otro. Dos fondos con la misma media pueden tener un error muy distinto.",
-      "ejemplo": "Diferencias de −0,20, −0,20 y −0,20: error nulo. Otro fondo: +0,30, −0,70 y −0,20: misma media (−0,20), pero oscila."
+      "ejemplo": "Diferencias de −0,20, −0,10 y −0,30: media −0,20 y cierta oscilación. Otro fondo con −0,20 los tres años: misma media y error nulo."
     },
     {
       "id": "g2",
-      "titulo": "El TER, un suelo aproximado",
-      "texto": "El índice no paga comisiones y el fondo sí. Antes de otros efectos, la diferencia es aproximadamente igual al TER cambiado de signo.",
-      "ejemplo": "Índice 8,00 % y TER 0,18 %: ETF ≈ 7,82 %. Con 10.000 €: 800 € frente a 782 €, 18 € menos."
+      "titulo": "El TER, punto de partida",
+      "texto": "El índice no paga comisiones y el fondo sí: la diferencia parte aproximadamente del TER cambiado de signo. Ingresos como el préstamo de valores pueden dejarla por debajo del TER.",
+      "ejemplo": "Índice 8,00 % y TER 0,18 %: ETF ≈ 7,82 %; con 10.000 €, 18 € menos. Pero el ETF B (TER 0,20 %) se separó de media solo 0,12 puntos."
     },
     {
       "id": "g3",
@@ -41,7 +41,7 @@
           "q": "Un índice sube un 8,00 % en un año y un ETF que lo replica tiene un TER del 0,18 %. Si el TER fuera su único coste, ¿qué rentabilidad aproximada tendría el ETF, en %?",
           "unit": "%",
           "a": 7.82,
-          "why": "8,00 − 0,18 = 7,82 %. El TER es un suelo aproximado de lo que se separa el ETF de su índice: el índice no paga comisiones y el fondo sí.",
+          "why": "8,00 − 0,18 = 7,82 %. El TER es el punto de partida aproximado de lo que se separa el ETF de su índice: el índice no paga comisiones y el fondo sí.",
           "tol": 0.01,
           "guia": "g2"
         },
@@ -174,7 +174,7 @@
         {
           "id": "ei2-5",
           "t": "num",
-          "q": "Dos ETF replican el mismo índice y esta tabla muestra cuatro años de rentabilidades. ¿Cuál es la diferencia media anual del ETF A frente al índice, en puntos (en positivo)?",
+          "q": "Dos ETF replican el mismo índice y esta tabla muestra cuatro años de rentabilidades. ¿Cuál es la diferencia media anual del ETF A (TER del 0,07 %) frente al índice, en puntos (en positivo)?",
           "unit": "",
           "a": 0.3,
           "why": "Diferencias del A: 0,28, 0,32, 0,32 y 0,28. Suman 1,20 y 1,20 ÷ 4 = 0,30 puntos al año, mucho más que su TER del 0,07 %.",
@@ -265,7 +265,7 @@
           },
           "guia": "g4",
           "porque": [
-            "El TER es un suelo aproximado, pero la tabla muestra que el A se separa 0,30 puntos de media y el B, 0,12.",
+            "El TER es un punto de partida, pero la tabla muestra que el A se separa 0,30 puntos de media y el B, 0,12.",
             null,
             "Seguir el mismo índice no implica separarse lo mismo: la tabla da 0,30 puntos al A y 0,12 al B.",
             "Las dos son regulares (el A, 0,28-0,32; el B, 0,10-0,14); lo que cambia es la diferencia media."

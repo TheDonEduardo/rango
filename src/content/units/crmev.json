@@ -9,7 +9,7 @@
     {
       "id": "g1",
       "titulo": "La cola pública",
-      "texto": "Una transacción no entra al instante: espera en una cola pública (mempool), a la vista de todos. El validador o productor del bloque elige cuáles entran y en qué orden, y suele priorizar las propinas más altas.",
+      "texto": "En muchas redes, una transacción no entra al instante: espera en una cola pública (mempool), a la vista de todos. El validador o productor del bloque elige cuáles entran y en qué orden, y suele priorizar las propinas más altas.",
       "ejemplo": "Tu compra de 1.000 tokens con 1 € de propina espera visible; otra con 3 € puede colarse antes."
     },
     {
@@ -21,8 +21,8 @@
     {
       "id": "g3",
       "titulo": "El deslizamiento máximo",
-      "texto": "Fija el máximo que aceptas pagar sobre el precio esperado. Si al ejecutarse el precio lo supera, la orden falla y solo pagas la comisión de red. Un máximo muy alto deja margen al atacante.",
-      "ejemplo": "Precio esperado 20,00 € y máximo del 1 %: tope de 20,20 €. A 20,60 € falla y pierdes 4 € de comisión, no 600 €."
+      "texto": "Fija el máximo que aceptas pagar sobre el precio esperado. Si el precio al ejecutarse lo supera, la orden falla y solo pagas la comisión de red. Si no, el bot aún puede llevarse hasta ese tope.",
+      "ejemplo": "Esperado 20,00 € y máximo del 1 % (tope 20,20 €): en 1.000 tokens pierdes como mucho 200 €, no 600 €. Si lo pasa, falla y pagas 4 € de red."
     },
     {
       "id": "g4",
@@ -47,12 +47,12 @@
             "En el libro de órdenes de un mercado centralizado"
           ],
           "a": 0,
-          "why": "Antes de entrar en un bloque, la transacción espera en una cola pública (mempool) que cualquiera puede consultar.",
+          "why": "En muchas redes, antes de entrar en un bloque, la transacción espera en una cola pública (mempool) que cualquiera puede consultar.",
           "guia": "g1",
           "porque": [
             null,
             "La transacción sale del monedero y espera en la red, a la vista de quien mire la cola.",
-            "En las cadenas públicas no hay un servidor privado: las transacciones pendientes están en una cola abierta.",
+            "Por defecto la transacción va a la cola pública de la red; los canales privados son una opción aparte, no el camino normal.",
             "El libro de órdenes es de las plataformas centralizadas; las transacciones de una cadena esperan en su propia cola."
           ]
         },
@@ -162,7 +162,7 @@
             "Se ejecuta con normalidad, porque el bot paga la diferencia"
           ],
           "a": 1,
-          "why": "El precio real (20,60 €) supera tu máximo (20,20 €), así que la orden falla y solo se paga la comisión de red.",
+          "why": "El precio real (20,60 €) supera tu máximo (20,20 €), así que la orden falla y solo se paga la comisión de red. Si el bot hubiera subido solo a 20,15 €, se ejecutaría y perderías 150 €: el tope limita la pérdida, no la evita.",
           "guia": "g3",
           "porque": [
             "Nadie te devuelve la diferencia: por eso el máximo se fija antes, para que la orden falle.",
@@ -174,10 +174,10 @@
         {
           "id": "mx2-3",
           "t": "num",
-          "q": "Tu orden falla gracias al deslizamiento máximo y pagas 4 € de comisión de red. El sándwich te habría costado 600 €. ¿Cuántos euros ahorras?",
+          "q": "Compras 1.000 tokens con un precio esperado de 20,00 € y fijas un deslizamiento máximo del 1 %. Aunque un bot manipule el precio, ¿cuántos euros más de lo esperado puedes pagar como máximo, sin contar la comisión de red?",
           "unit": "€",
-          "a": 596,
-          "why": "600 − 4 = 596 €. Fallar es mejor que ejecutar mal, aunque pagues la comisión.",
+          "a": 200,
+          "why": "Precio máximo: 20,00 × 1,01 = 20,20 €. Como mucho pagas 0,20 × 1.000 = 200 € de más, frente a los 600 € del sándwich sin tope. El tope limita la pérdida, no la evita.",
           "guia": "g3"
         },
         {
@@ -186,7 +186,7 @@
           "q": "Compras 500 tokens con un precio esperado de 20,00 € y fijas un deslizamiento máximo del 5 %. ¿Cuántos euros más de lo esperado puedes llegar a pagar como máximo en total?",
           "unit": "€",
           "a": 500,
-          "why": "500 × 20,00 × 0,05 = 10.000 × 0,05 = 500 €. Un máximo alto deja un margen amplio al atacante.",
+          "why": "500 × 20,00 × 0,05 = 10.000 × 0,05 = 500 €. Un máximo alto deja un margen amplio al atacante. El tope limita la pérdida, no la evita: cuanto más alto, menos protege.",
           "guia": "g3"
         },
         {
