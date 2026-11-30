@@ -4,11 +4,12 @@
  "titulo": "La ruptura de Brisal",
  "empresa": "Brisal Componentes",
  "aviso": "Empresa, precios y resultados ficticios. Ejercicio de formación: no valora ninguna operación real ni recomienda comprar o vender.",
- "reglas": "Cuenta de 20.000 €. Riesgo máximo por operación: el 1 % de la cuenta (200 €). Posición de como mucho el 20 % de la cuenta (4.000 €). Comisión: 1 € por orden. Las órdenes se ejecutan al precio indicado, sin deslizamiento.",
+ "reglas": "Cuenta de 20.000 €. Riesgo máximo por operación: el 1 % de la cuenta (200 €). Brisal es una empresa consolidada: su posición pesa como mucho el 12 % de la cuenta (2.400 €), según el perfil. Comisión: 1 € por orden. Las órdenes se ejecutan al precio indicado, sin deslizamiento.",
  "capital": 20000,
  "comision": 1,
  "riesgoPct": 1,
- "pesoMax": 20,
+ "perfil": "consolidada",
+ "topePeso": 0.12,
  "atr": 1.5,
  "entrada": 50,
  "stopPlan": 47,
@@ -83,29 +84,14 @@
     }
    ],
    "alt": "Gráfico de velas ficticio de Brisal Componentes: veintinueve sesiones laterales entre 47,60 y 50,00 euros y una última sesión que cierra por encima de 50,00.",
-   "situacion": "Brisal Componentes lleva 29 sesiones en una base entre 47,60 € y 50,00 €. La sesión 30 cierra en 50,50 €, sobre el techo. Plan: orden de compra a 50,00 €, que se ejecuta en la apertura de la sesión 31; stop previsto en 47,00 € (2 ATR; ATR de 14 sesiones: 1,50 €); objetivo en 56,00 € (2 R). Brisal publica resultados tras el cierre de la sesión 34, dentro de 4 sesiones: el tamaño se comprueba con un hueco plausible del 6 %, 3,00 € por acción.",
+   "situacion": "Brisal Componentes lleva 29 sesiones en una base entre 47,60 € y 50,00 €. La sesión 30 cierra en 50,50 €, sobre el techo. Plan: orden de compra a 50,00 €, que se ejecuta en la apertura de la sesión 31; stop previsto en 47,00 € (2 ATR; ATR de 14 sesiones: 1,50 €); objetivo en 56,00 € (2 R). Cuenta de 20.000 € y riesgo del 1 % (200 €). Brisal es una empresa consolidada: según su perfil, la posición pesa como mucho el 12 % de la cuenta (2.400 €). Publica resultados tras el cierre de la sesión 34, dentro de 4 sesiones: el riesgo se comprueba también con un hueco plausible del 6 %, 3,00 € por acción.",
    "pregunta": "¿Cuántas acciones compras?",
    "opciones": [
     {
-     "id": "a100",
-     "label": "100 acciones: 5.000 € en la posición",
-     "calidad": "mala",
-     "motivo": "100 acciones arriesgan 300 € (1,5 %) hasta el stop y en un hueco del 6 %, y pesan el 25 %: superan el riesgo del 1 % y el tope del 20 %.",
-     "efectos": [
-      {
-       "op": "buy",
-       "shares": 100,
-       "price": 50
-      }
-     ],
-     "revela": 29,
-     "next": "stop"
-    },
-    {
      "id": "a66",
      "label": "66 acciones: 3.300 € en la posición",
-     "calidad": "buena",
-     "motivo": "Cada acción arriesga 3,00 € hasta el stop y en un hueco del 6 %: 200 € ÷ 3,00 € = 66,7, hacia abajo. Un hueco así cuesta 198 € (0,99 %); pesa 16,5 %.",
+     "calidad": "mala",
+     "motivo": "66 acciones cumplen el riesgo (200 € ÷ 3,00 € = 66,7, hacia abajo), pero pesan 3.300 €, el 16,5 %: pasan el tope del 12 % de tu perfil.",
      "efectos": [
       {
        "op": "buy",
@@ -117,14 +103,29 @@
      "next": "stop"
     },
     {
-     "id": "a40",
-     "label": "40 acciones: 2.000 € en la posición",
-     "calidad": "aceptable",
-     "motivo": "40 acciones arriesgan 120 € (0,6 %), también con un hueco del 6 %, y pesan el 10 %: respetan los límites, pero usan solo parte del riesgo permitido.",
+     "id": "a48",
+     "label": "48 acciones: 2.400 € en la posición",
+     "calidad": "buena",
+     "motivo": "Riesgo: 200 € ÷ 3,00 € = 66; peso: 2.400 € ÷ 50,00 € = 48, el menor. Pesa el 12 % y un hueco del 6 % cuesta 144 € (0,72 %).",
      "efectos": [
       {
        "op": "buy",
-       "shares": 40,
+       "shares": 48,
+       "price": 50
+      }
+     ],
+     "revela": 29,
+     "next": "stop"
+    },
+    {
+     "id": "a30",
+     "label": "30 acciones: 1.500 € en la posición",
+     "calidad": "aceptable",
+     "motivo": "30 acciones arriesgan 90 € (0,45 %) hasta el stop, también con un hueco del 6 %, y pesan el 7,5 %: respetan los dos límites, pero dejan sin usar parte del riesgo permitido.",
+     "efectos": [
+      {
+       "op": "buy",
+       "shares": 30,
        "price": 50
       }
      ],
@@ -267,9 +268,9 @@
     },
     {
      "id": "promediar",
-     "label": "Comprar 30 acciones más a 50,10 € tras el hueco",
+     "label": "Comprar 40 acciones más a 50,10 € tras el hueco",
      "calidad": "mala",
-     "motivo": "Añadir 30 acciones al plan de 66 subiría el riesgo a 291 € (1,5 %) y el peso al 24 %, sobre los límites, sin señal del plan. Comprar tras el hueco no estaba previsto.",
+     "motivo": "Añadir 40 acciones a las 48 subiría el riesgo a 268 € (1,3 %) y el peso al 22 %: pasa ambos límites sin señal del plan. Comprar tras el hueco no estaba previsto.",
      "efectos": [
       {
        "op": "run",
@@ -278,7 +279,7 @@
       },
       {
        "op": "buy",
-       "shares": 30,
+       "shares": 40,
        "price": 50.1
       },
       {

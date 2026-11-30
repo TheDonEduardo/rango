@@ -1554,7 +1554,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (c.id !== id) errs.push(`${w}: el id del archivo no coincide`);
     for (const k of ['titulo', 'empresa', 'aviso', 'reglas', 'inicio']) if (typeof c[k] !== 'string' || !c[k]) errs.push(`${w}: falta ${k}`);
     if (c.track !== 'tecnico') errs.push(`${w}: track no válido`);
-    for (const k of ['capital', 'comision', 'riesgoPct', 'pesoMax', 'atr', 'entrada', 'stopPlan']) if (!(Number.isFinite(c[k]) && c[k] > 0)) errs.push(`${w}: ${k} no válido`);
+    for (const k of ['capital', 'comision', 'riesgoPct', 'topePeso', 'atr', 'entrada', 'stopPlan']) if (!(Number.isFinite(c[k]) && c[k] > 0)) errs.push(`${w}: ${k} no válido`);
     if (!/ficticio|ficticia/i.test(c.aviso) || !/no .*recomienda|no es una recomendaci/i.test(c.aviso)) errs.push(`${w}: el aviso debe decir que es ficticio y que no recomienda`);
     const V = c.velas;
     if (!Array.isArray(V) || !V.length || !V.every(v => Array.isArray(v) && v.length === 4 && v.every(Number.isFinite) && v[1] >= Math.max(v[0], v[3]) && v[2] <= Math.min(v[0], v[3]) && v[2] > 0)) { errs.push(`${w}: velas mal formadas`); continue; }
@@ -1618,7 +1618,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     for (let i = h0 - 13; i <= h0; i++) { const [, h, l] = V[i], pc = V[i - 1][3]; trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc))); }
     const atr = trs.reduce((a, b) => a + b, 0) / 14;
     if (Math.abs(atr - c.atr) > 0.005) errs.push(`${w}: el ATR declarado (${c.atr}) no coincide con las velas (${atr.toFixed(3)})`);
-    const nPlan = Math.min(Math.floor(c.capital * c.riesgoPct / 100 / (c.entrada - c.stopPlan)), Math.floor(c.capital * c.pesoMax / 100 / c.entrada));
+    const nPlan = Math.min(Math.floor(c.capital * c.riesgoPct / 100 / (c.entrada - c.stopPlan)), Math.floor(c.capital * c.topePeso / c.entrada));
     const bPlan = N[c.inicio].opciones.find(o => o.calidad === 'buena');
     if (bPlan.efectos[0].shares !== nPlan) errs.push(`${w}: el tamaño «bueno» (${bPlan.efectos[0].shares}) no sigue la regla (${nPlan})`);
     // Todos los caminos con el motor.
@@ -1658,12 +1658,12 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       const c2 = x => Math.round(x * 100) / 100;
       for (const p of P) {
         const d = Object.fromEntries(p.decisiones.map(x => [x.nodo, x.opcion]));
-        const n = {a100: 100, a66: 66, a40: 40}[d.tamano], stop = {s49: 49, s47: 47, s44: 44}[d.stop];
+        const n = {a66: 66, a48: 48, a30: 30}[d.tamano], stop = {s49: 49, s47: 47, s44: 44}[d.stop];
         let neto;
         if (d.stop === 's49') neto = n * (49 - 50) - 2;
         else if (d.resultados === 'panico') neto = n * (50.1 - 50) - 2;
         else {
-          const N2 = d.resultados === 'promediar' ? n + 30 : n, costo = 50 * n + (d.resultados === 'promediar' ? 30 * 50.1 : 0), com = d.resultados === 'promediar' ? 2 : 1;
+          const N2 = d.resultados === 'promediar' ? n + 40 : n, costo = 50 * n + (d.resultados === 'promediar' ? 40 * 50.1 : 0), com = d.resultados === 'promediar' ? 2 : 1;
           if (d.salida === 'todo') neto = N2 * 56 - costo - com - 1;
           else if (d.salida === 'mitad') { const h = Math.floor(N2 / 2); neto = h * 56 + (N2 - h) * 57.4 - costo - com - 2; }
           else neto = N2 * 50.8 - costo - com;
@@ -1674,7 +1674,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
         if (Math.abs(r.r - neto / riesgo) > 1e-9) errs.push(`ramas: ${nom}: R ${r.r} ≠ referencia ${neto / riesgo}`);
       }
       const m = R.caminoMetodo(c), rm = R.resultado(c, m.estado);
-      if (m.decisiones.map(x => x.opcion).join() !== 'a66,s47,mantener,mitad' || rm.neto !== 439.2 || Math.abs(rm.r - 439.2 / 198) > 1e-9) errs.push('ramas: el camino del método debe dar 439,20 € y 2,2 R: ' + rm.neto);
+      if (m.decisiones.map(x => x.opcion).join() !== 'a48,s47,mantener,mitad' || rm.neto !== 318.6 || Math.abs(rm.r - 318.6 / 144) > 1e-9) errs.push('ramas: el camino del método debe dar 318,60 € y 2,2 R: ' + rm.neto);
       if (P.length !== 45) errs.push('ramas: Brisal debe tener 45 caminos, tiene ' + P.length);
     }
   }
@@ -1751,28 +1751,28 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       return app.innerHTML;
     };
     const xp0 = st.xp, dxp0 = st.dayXp;
-    h = jugar(['a66', 's47', 'mantener', 'mitad']);
-    if (!h.includes('Caso completado') || !h.includes('Decisiones del método') || !h.includes('4 de 4') || !h.includes('+439,20 €') || !h.includes('+2,2 R')) errs.push('ramas: el resultado no muestra proceso (4 de 4) y resultado (+439,20 € y +2,2 R) por separado');
+    h = jugar(['a48', 's47', 'mantener', 'mitad']);
+    if (!h.includes('Caso completado') || !h.includes('Decisiones del método') || !h.includes('4 de 4') || !h.includes('+318,60 €') || !h.includes('+2,2 R')) errs.push('ramas: el resultado no muestra proceso (4 de 4) y resultado (+318,60 € y +2,2 R) por separado');
     if (!h.includes('+30 XP por completar') || st.xp - xp0 !== 30 || st.dayXp - dxp0 !== 30) errs.push('ramas: la primera vez da 30 XP (meta diaria incluida): ' + (st.xp - xp0));
     if (!h.includes(TX.ramaDefR.slice(0, 40))) errs.push('ramas: el resultado debe definir la R');
     if (!h.includes('no el de más euros')) errs.push('ramas: falta la aclaración de que el camino del método no es el de más euros');
     if (!h.includes('una buena decisión puede salir mal') && !h.includes('no prueba que la decisión fuera buena')) errs.push('ramas: falta la línea sobre decisión y resultado');
     if (!h.includes('data-act="home"') || !/class="btn primary" data-act="home"/.test(h) || (h.match(/class="btn primary"/g) || []).length !== 1) errs.push('ramas: el resultado debe tener un solo botón principal');
     const r1 = JSON.stringify(st.ramas[c.id]);
-    if (st.ramas[c.id].intentos !== 1 || st.ramas[c.id].mejorProceso !== 4 || st.ramas[c.id].mejorEur !== 439.2 || st.ramas[c.id].mejorR !== 2.22) errs.push('ramas: resumen guardado: ' + r1);
+    if (st.ramas[c.id].intentos !== 1 || st.ramas[c.id].mejorProceso !== 4 || st.ramas[c.id].mejorEur !== 318.6 || st.ramas[c.id].mejorR !== 2.21) errs.push('ramas: resumen guardado: ' + r1);
     // Repetir con el peor camino: sin XP, el mejor proceso se conserva y se explica la diferencia con el método.
     T.act('ramarepetir');
-    h = jugar(['a100', 's49']);
+    h = jugar(['a66', 's49']);
     if (!h.includes('Ya habías completado') || st.xp - xp0 !== 30) errs.push('ramas: repetir no debe dar XP');
     if (!h.includes('0 de 2') || !/−\d/.test(h) || !h.includes('Método:')) errs.push('ramas: el camino malo debe mostrar 0 de 2 decisiones del método, pérdida y lo que decía el método');
-    if (st.ramas[c.id].intentos !== 2 || st.ramas[c.id].mejorProceso !== 4 || st.ramas[c.id].mejorEur !== 439.2) errs.push('ramas: repetir no debe empeorar el récord: ' + JSON.stringify(st.ramas[c.id]));
+    if (st.ramas[c.id].intentos !== 2 || st.ramas[c.id].mejorProceso !== 4 || st.ramas[c.id].mejorEur !== 318.6) errs.push('ramas: repetir no debe empeorar el récord: ' + JSON.stringify(st.ramas[c.id]));
     // Mal proceso con más euros que el método: se avisa de que el resultado dependió de lo que vino después.
     T.act('ramarepetir');
-    h = jugar(['a100', 's47', 'promediar', 'mitad']);
+    h = jugar(['a66', 's47', 'promediar', 'mitad']);
     if (!h.includes(TX.ramaMasQue.slice(0, 30))) errs.push('ramas: falta el aviso cuando un mal proceso gana más que el método');
     // Buen proceso con menos euros que otro camino.
     T.act('ramarepetir');
-    h = jugar(['a40', 's47', 'mantener', 'mitad']);
+    h = jugar(['a30', 's47', 'mantener', 'mitad']);
     if (h.includes(TX.ramaMasQue.slice(0, 30))) errs.push('ramas: aviso de «ganaste más» sin que sea cierto');
     T.act('home');
     h = T.homeHTML();

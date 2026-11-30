@@ -541,7 +541,7 @@ async function casoRamificado(b, url, dir) {
   }
   await p.waitForSelector('.rama-fin');
   const f = norm(await p.locator('.rama-fin').innerText());
-  for (const x of ['4 de 4', '+439,20 €', '+2,2 R', 'Decisiones del método', '+30 XP']) if (!f.includes(x)) errs.push('el resultado no muestra «' + x + '»');
+  for (const x of ['4 de 4', '+318,60 €', '+2,2 R', 'Decisiones del método', '+30 XP']) if (!f.includes(x)) errs.push('el resultado no muestra «' + x + '»');
   if ((await p.locator('.rama-fin .btn.primary').count()) !== 1) errs.push('el resultado debe tener un solo botón principal');
   await ancho('resultado');
   if (dir) await p.screenshot({path: path.join(dir, 'rama-final.png'), fullPage: true});
