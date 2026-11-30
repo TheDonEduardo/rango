@@ -623,6 +623,21 @@ if (fs.existsSync(semPath)) {
   if ((h.match(/class="hoy"/g) || []).length !== 1) errs.push('el inicio no reúne meta, continuar y repaso en una tarjeta «Hoy»');
   if ((h.match(/class="(objetivo|gate|test)"/g) || []).length > 1) errs.push('el inicio apila varios avisos');
   if (h.includes('data-id="v1"')) errs.push('las lecciones de la unidad completada siguen visibles');
+  // Unidades lejanas sin progreso: plegadas con «Ver lecciones»; la actual y la siguiente, desplegadas; con progreso, no se pliegan.
+  {
+    const us = [...new Set(T.FLAT.filter(l => (l.unit.track || 'tecnico') === 'tecnico' && l.unit.lessons).map(l => l.unit))];
+    const primera = u => T.FLAT.find(l => l.unit === u).id, hecha = us.indexOf(T.FLAT.find(l => l.id === 'v1').unit);
+    const h2 = T.homeHTML(), i0 = hecha + 1;  // unidad actual
+    if (!h2.includes('data-id="' + primera(us[i0]) + '"')) errs.push('plegado: la unidad actual debe estar desplegada');
+    if (!h2.includes('data-id="' + primera(us[i0 + 1]) + '"')) errs.push('plegado: la unidad siguiente debe estar desplegada');
+    if (h2.includes('data-id="' + primera(us[i0 + 2]) + '"')) errs.push('plegado: una unidad lejana sin progreso debe salir plegada');
+    if (!new RegExp('data-act="unfold" data-id="' + us[i0 + 2].id + '"').test(h2)) errs.push('plegado: falta «Ver lecciones» en la unidad lejana');
+    st.done[primera(us[i0 + 3])] = {acc: 1};
+    if (!T.homeHTML().includes('data-id="' + T.FLAT.filter(l => l.unit === us[i0 + 3])[1].id + '"')) errs.push('plegado: una unidad con progreso no debe plegarse');
+    delete st.done[primera(us[i0 + 3])];
+    st.all = true; if (!T.homeHTML().includes('data-id="' + primera(us[i0 + 2]) + '"')) errs.push('plegado: con «Desbloquear todo» no debe plegarse');
+    st.all = false;
+  }
   st.done = antes;
 }
 // Reto del día: una pregunta de lo ya completado, la misma todo el día; acertarla da 20 XP y queda hecho hasta mañana.
@@ -972,6 +987,11 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   if (T.getView() !== 'home') errs.push('una calculadora sin origen en Herramientas debe volver al inicio');
   // Enlace en el pie del inicio.
   if (!T.homeHTML().includes('<button class="link" data-act="herramientas">Herramientas</button>')) errs.push('el pie del inicio no enlaza a Herramientas');
+  // Menú de la cabecera: botón con aria-expanded y panel con las acciones del pie (el panel solo existe abierto).
+  { const hm = T.homeHTML(), mn = T.menuHTML();
+    if (!/<button[^>]*id="menu-b"[^>]*aria-expanded="false"[^>]*aria-controls="menu-p"[^>]*aria-label="Menú"/.test(hm)) errs.push('el inicio no tiene el botón de menú accesible');
+    for (const a of ['herramientas', 'itinerarios', 'glosario', 'stats', 'legal', 'privacidad']) if (!mn.includes('data-act="' + a + '"')) errs.push('el menú no ofrece ' + a);
+    if (hm.includes('id="menu-p"')) errs.push('el panel del menú no debe estar en el DOM cerrado'); }
   T.goHome();
 }
 

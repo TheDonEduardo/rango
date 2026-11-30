@@ -541,3 +541,13 @@ ul.itin-l{list-style:'✓  '}
 .plus-n{font-size:13px;color:var(--ink-2)}
 a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 .node .ns .ico{width:12px;height:12px;vertical-align:-1px;margin-right:3px}
+
+/* Menú de la cabecera */
+.menu-p{position:absolute;top:calc(100% + 6px);right:0;z-index:30;min-width:220px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.menu-p ul{list-style:none;margin:0;padding:0}
+.menu-p button{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.menu-p button:hover{background:var(--bg)}
+.menu-p button:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
+.menu-p .menu-sec{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.menu-p .menu-sec button{min-height:40px;font-weight:400;font-size:14px;color:var(--ink-2)}
+@media (prefers-reduced-motion:no-preference){.menu-p{animation:menuin .15s ease-out}@keyframes menuin{from{opacity:0}to{opacity:1}}}

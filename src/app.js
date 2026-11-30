@@ -12,7 +12,7 @@ import {cuentaActiva,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCue
 import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
-import {homeHTML} from './views/home.js';
+import {homeHTML,menuHTML} from './views/home.js';
 import {lessonHTML,resultHTML,failHTML,veredictoTxt,confActiva} from './views/lesson.js';
 import {simHTML,simInfo,simValid,simSave,simHist,simulate,SIM_PLACE} from './views/sim.js';
 import {tamanoHTML,tamanoOutHTML,tamanoCtrl,tamanoResumen} from './views/tamano.js';
@@ -43,6 +43,12 @@ const TEST_L={id:'test',title:t.testNivel,kind:'test'};
 const TEST_PASS=10;
 
 const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML};
+function cerrarMenu(foco){
+  const p=$app.querySelector('#menu-p'),b=$app.querySelector('#menu-b');
+  if(!p)return false;
+  p.remove();b.setAttribute('aria-expanded','false');if(foco)b.focus({preventScroll:true});
+  return true;
+}
 function render(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
@@ -271,6 +277,8 @@ const ACCIONES={
     $app.appendChild(d);termOrigen=b;d.querySelector('[data-act=termcerrar]').focus({preventScroll:true});
   },
   termcerrar(){cerrarTermino(true)},
+  // Menú de la cabecera: se abre y cierra sin redibujar; al abrir, el foco va a la primera opción.
+  menu(){const abierto=!!$app.querySelector('#menu-b[aria-expanded=true]');if(abierto)cerrarMenu(true);else{const b=$app.querySelector('#menu-b');if(!b)return;b.insertAdjacentHTML('afterend',menuHTML());b.setAttribute('aria-expanded','true');const f=$app.querySelector('#menu-p button');if(f)f.focus({preventScroll:true})}},
   glosvolver(){const v=ses.glosDesde;ses.glosDesde=null;if(v){ses.view=v;render()}else ACCIONES.home()},
   // Desde una lección o una guía, «Volver» regresa allí (la lección sigue en curso).
   glosario(){cerrarTermino();ses.glosDesde=['lesson','guia'].includes(ses.view)?ses.view:null;ir('glosario');const i=$app.querySelector('#glos-q');if(i)i.focus({preventScroll:true})},
@@ -410,7 +418,9 @@ $app.addEventListener('input',e=>{
   const run=ses.run;
   if(ses.view==='lesson'&&run&&!run.checked){const ex=run.queue[0],T=TIPOS[ex.t];if(T.input)T.input(e,run,ex)}
 });
+document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#menu-p,#menu-b'))cerrarMenu(false)});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&cerrarMenu(true)){e.preventDefault();return}
   if(e.key==='Escape'&&$app.querySelector('.glos')){e.preventDefault();cerrarTermino(true);return}
   // Guía: flechas izquierda y derecha para pasar tarjetas.
   if(ses.view==='guia'&&ses.guia&&!$app.querySelector('.glos')){
@@ -489,4 +499,4 @@ export const api={plusParaTest,openPlus:()=>{ses.view='plus';render()},icsRecord
   openStats:()=>{ses.view='stats';render()},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
   acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),retoHoy,ordenFijo,fusionar,configurar,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
-  homeHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};
+  homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};

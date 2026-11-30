@@ -16,7 +16,7 @@ export const t={
   // Inicio
   racha:n=>`Racha de ${n} ${pl(n,'día','días')}`,
   xpTotal:n=>`${n} XP en total`,
-  verProgreso:'Tu progreso y puntos débiles',
+  verProgreso:'Tu progreso y puntos débiles', menu:'Menú', menuProgreso:'Tu progreso',
   metaDiaria:'Meta diaria', metaHoy:'Meta de hoy', hoy:'Hoy', metaXP:m=>`${m} XP`,
   protectores:(n,max)=>`Protectores: ${n} de ${max}. Ganas uno cada 7 días seguidos. Si un día no practicas, gastas uno y la racha sigue.`,
   protectorUsado:'Usaste un protector: tu racha sigue.', protectorGanado:'¡7 días seguidos! Ganas un protector de racha.',

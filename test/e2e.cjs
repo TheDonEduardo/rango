@@ -150,6 +150,9 @@ async function auditar(b, url) {
     ['simulador aportaciones', {...base, track: 'pasiva', calc: {cmp: true}}, async p => { await p.click('[data-act=calc]'); }],
     ['calculadora de tamaño', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=tamano]'); }],
     ['calculadora de tamaño con ATR y aviso', {...base, track: 'tecnico', tamano: {usarAtr: true, tope: 5}}, async p => { await p.click('[data-act=tamano]'); }],
+    ['inicio con menú abierto', {...base, track: 'tecnico'}, async p => { await p.click('#menu-b'); await p.waitForSelector('#menu-p'); }],
+    ['inicio con unidades plegadas', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { if (!(await p.locator('.unit [data-act=unfold]').count())) throw new Error('no hay unidades plegadas'); }],
+    ['inicio con unidad plegada abierta', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { await p.locator('.unit:not(.hecha) [data-act=unfold]').first().click(); await p.waitForSelector('.unit .node.locked'); }],
     ['herramientas', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['herramientas con rutas cerradas', {legal: 99, track: 'basico', done: {}, srs: {}, placement: {skipped: true}, objetivo: 'basico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['calculadora rápida', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=meta]'); }],
@@ -214,6 +217,55 @@ async function auditar(b, url) {
   for (const k of ks) console.log(`  ${k}: ${resumen[k].help}\n    en: ${resumen[k].donde.join(', ')}\n    ej: ${resumen[k].ej}`);
   console.log(ks.length ? `  ${ks.length} incidencias de accesibilidad` : '  accesibilidad: sin incidencias');
   return ks.length;
+}
+
+// Menú de la cabecera: se abre con el foco en la primera opción, Escape lo cierra y devuelve el foco, y navega a Herramientas.
+async function menu(b, url, dir) {
+  const errs = [];
+  for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
+    const p = await b.newPage({viewport: vp, colorScheme: esq});
+    await p.goto(url);
+    await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, skipBasics: true, track: 'tecnico', objetivo: 'tecnico', xp: 50})));
+    await p.reload(); await p.waitForSelector('#menu-b');
+    await p.click('#menu-b'); await p.waitForSelector('#menu-p');
+    if (await p.getAttribute('#menu-b', 'aria-expanded') !== 'true') errs.push(nom + ': aria-expanded no pasa a true');
+    if (!(await p.evaluate(() => document.activeElement === document.querySelector('#menu-p button')))) errs.push(nom + ': el foco no va a la primera opción');
+    if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push(nom + ': scroll horizontal con el menú abierto');
+    if (dir) { await p.waitForTimeout(300); await p.screenshot({path: `${dir}/menu-${nom}.png`}); }
+    await p.keyboard.press('Tab');
+    if (!(await p.evaluate(() => document.activeElement.closest('#menu-p')))) errs.push(nom + ': Tab no recorre las opciones');
+    await p.keyboard.press('Escape');
+    if (await p.locator('#menu-p').count() || !(await p.evaluate(() => document.activeElement === document.querySelector('#menu-b')))) errs.push(nom + ': Escape no cierra y devuelve el foco');
+    await p.click('#menu-b'); await p.mouse.click(5, 600);
+    if (await p.locator('#menu-p').count()) errs.push(nom + ': el clic fuera no cierra el menú');
+    await p.click('#menu-b'); await p.click('#menu-p [data-act=herramientas]'); await p.waitForSelector('#app h1');
+    if (!(await p.locator('[data-act=rapida]').count())) errs.push(nom + ': el menú no lleva a Herramientas');
+    await p.close();
+  }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
+}
+
+// Unidades lejanas plegadas: se despliegan con «Ver lecciones» y muestran sus nodos.
+async function plegadas(b, url, dir) {
+  const errs = [];
+  for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
+    const p = await b.newPage({viewport: vp, colorScheme: esq});
+    await p.goto(url);
+    await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, skipBasics: true, track: 'tecnico', objetivo: 'tecnico', xp: 50, guias: {}, done: {v1: {acc: 1}}})));
+    await p.reload(); await p.waitForSelector('.unit');
+    const bt = p.locator('.unit:not(.hecha) [data-act=unfold][aria-expanded=false]');
+    if (!(await bt.count())) { errs.push(nom + ': no hay unidades plegadas'); await p.close(); continue; }
+    if (dir) { await bt.first().scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, -250)); await p.screenshot({path: `${dir}/plegadas-${nom}.png`}); }
+    const id = await bt.first().getAttribute('data-id');
+    const antes = await p.locator('.node').count();
+    await bt.first().click();
+    if (await p.locator(`[data-act=unfold][data-id="${id}"]`).getAttribute('aria-expanded') !== 'true') errs.push(nom + ': aria-expanded no pasa a true');
+    if (await p.locator('.node').count() <= antes) errs.push(nom + ': al desplegar no aparecen sus nodos');
+    await p.close();
+  }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
 }
 
 // Guía: las flechas y el deslizamiento pasan de tarjeta, y el foco queda en el botón principal.
@@ -529,6 +581,8 @@ async function cargaFallida(b, url) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Teoría (XP, «Ver teoría», fila de «Hoy»):'); fallos += await teoria(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Estadísticas (destrezas y recordatorio):'); fallos += await estadisticas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición, curva de pago y DCF):'); fallos += await herramientas(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Menú de la cabecera:'); fallos += await menu(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Unidades plegadas:'); fallos += await plegadas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Carga y fallo de carga:'); fallos += await cargaFallida(b, url); }
