@@ -26,6 +26,8 @@ import {guiaHTML,abrirGuia,guiaPendiente,guiaVista} from './views/guia.js';
 import {glosarioHTML,listaGlosario} from './views/glosario.js';
 import {herramientasHTML,rapidaHTML,rapidaCtrl,rapidaOutHTML,rapidaResumen} from './views/calculadoras.js';
 import {RAPIDAS_IDS} from './herramientas.js';
+import {plusHTML} from './views/plus.js';
+import {plusActivo,plusParaTest,puede,puedeGuia} from './plus.js';
 import {itinerariosHTML} from './views/itinerarios.js';
 import {ITINERARIOS,itinActual,siguientePaso} from './itinerarios.js';
 import {termino,glos} from './glosario.js';
@@ -40,7 +42,7 @@ const MERCADO_L={id:'mercado',title:t.mercadoTitulo,kind:'mercado'};
 const TEST_L={id:'test',title:t.testNivel,kind:'test'};
 const TEST_PASS=10;
 
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML};
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML};
 function render(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
@@ -71,6 +73,9 @@ function contar(el){
   if(fin>0)requestAnimationFrame(paso);
 }
 // herrDesde: la calculadora se abrió desde Herramientas (su «Volver» regresa allí); desde el inicio, vuelve al inicio.
+// Rango Plus (solo con PLUS activado): lo de pago, sin acceso, abre la pantalla «Rango Plus» en vez de su contenido.
+const abrirPlus=()=>{ses.plusDesde=ses.view==='herramientas'?'herramientas':'home';ir('plus')};
+const irHerr=v=>{if(plusActivo()&&!puede(v,S)){abrirPlus();return}ir(v)};
 const ir=v=>{if(ses.view==='home'){ses.homeY=window.scrollY;ses.herrDesde=false}else if(ses.view==='herramientas')ses.herrDesde=true;ses.view=v;render()};
 
 // Lección: ejercicios fijos barajados y, al final, un caso real al azar (si hay datos).
@@ -101,7 +106,7 @@ function startRun(L){
     :L.kind==='mercado'?(MERCADO?MERCADO.ex.slice():[])
     :L.kind==='weak'?shuffle(flojos(SRS_MAX,L.destreza)).map(conVariante)
     :L.kind==='review'?shuffle(L.unit.lessons.flatMap(l=>l.ex)).slice(0,EXAMEN_N).map(conVariante)
-    :shuffle(L.ex).concat(shuffle(L.casos).slice(0,1));
+    :shuffle(L.ex).concat(puede('casos',S)?shuffle(L.casos).slice(0,1):[]);
   if(!ex.length){ses.view='home';render();return}
   ses.run={L,res:{},queue:ex.slice(),total:ex.length,done:0,lives:3,firstWrong:0,seen:new Set(),perm:new Map(),sel:null,val:'',checked:false,ok:null,t0:Date.now()};
   ses.view='lesson';render();
@@ -215,6 +220,7 @@ function accionEjercicio(a,b){
 const ACCIONES={
   open(b){
     const L=FLAT.find(l=>l.id===b.dataset.id),s=statuses()[L.id];
+    if(plusActivo()&&!puede(L,S)){abrirPlus();return}
     if(s==='locked'){toast(!libre(trackOf(L.unit))&&!advancedOpen()?t.bloqueadaBasico:t.bloqueadaAnterior);return}
     ses.homeY=window.scrollY;
     if(guiaPendiente(L)){abrirGuia(L.unit,'inicio',{L});ses.view='guia';render();return}
@@ -226,6 +232,7 @@ const ACCIONES={
   itindejar(){S.itin=null;save();render()},
   itinsig(){
     const a=itinActual();if(!a||!a.sig)return;
+    if(plusActivo()&&!puede(a.sig,S)){abrirPlus();return}
     ses.homeY=window.scrollY;
     if(guiaPendiente(a.sig)){abrirGuia(a.sig.unit,'inicio',{L:a.sig});ses.view='guia';render();return}
     startRun(a.sig);
@@ -237,11 +244,12 @@ const ACCIONES={
   retry(){startRun(ses.run.L)},
   quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
   home(){const deSim=['sim','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida'].includes(ses.view);ses.simDraft=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
-  sim(){ses.simDraft=null;ir('sim')},
-  calc(){ir('calc')},
-  tamano(){ir('tamano')},
-  pago(){ir('pago')},
-  dcf(){ir('dcf')},
+  sim(){ses.simDraft=null;irHerr('sim')},
+  calc(){irHerr('calc')},
+  tamano(){irHerr('tamano')},
+  pago(){irHerr('pago')},
+  dcf(){irHerr('dcf')},
+  plusvolver(){ses.view=ses.plusDesde||'home';ses.plusDesde=null;render()},
   herramientas(){ir('herramientas')},
   rapida(b){if(!RAPIDAS_IDS.includes(b.dataset.id))return;ses.rapida=b.dataset.id;ir('rapida')},
   herrvolver(){if(ses.herrDesde){ses.herrDesde=false;ses.view='herramientas';render()}else ACCIONES.home()},
@@ -250,9 +258,9 @@ const ACCIONES={
   ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],estHerr(b.dataset.ns)[c[0]]+(+b.dataset.d)*c[4]);save();$app.querySelector(`#ctl-${b.dataset.ns}-${c[0]}`).focus({preventScroll:true})}},
   stats(){ir('stats')},
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
-  guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);abrirGuia(u,'consulta');ir('guia')},
+  guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}abrirGuia(u,'consulta');ir('guia')},
   // «Teoría de la unidad» en «Hoy»: abre la guía de la lección actual (consulta: al cerrar vuelve al inicio).
-  guiahoy(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!u.guia)return;ses.homeY=window.scrollY;abrirGuia(u,'consulta');ses.view='guia';render()},
+  guiahoy(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!u.guia)return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}ses.homeY=window.scrollY;abrirGuia(u,'consulta');ses.view='guia';render()},
   guiarepaso(b){const ex=ses.run.queue[0],u=FLAT.find(l=>l.id===ex.lesson).unit;abrirGuia(u,'repaso',{tarjeta:b.dataset.g});ses.view='guia';render()},
   // Glosario: definición en una hoja inferior sin redibujar la pantalla (no se pierde la respuesta en curso).
   term(b){
@@ -476,7 +484,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
 }
 
 // API mínima para tests (test/smoke.mjs)
-export const api={icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,CASOS,SEMANA,MERCADO,PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
+export const api={plusParaTest,openPlus:()=>{ses.view='plus';render()},icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,CASOS,SEMANA,MERCADO,PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
   openStats:()=>{ses.view='stats';render()},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,

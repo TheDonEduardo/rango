@@ -15,3 +15,6 @@ export const SUPABASE_ANON='';
 // TITULAR: datos del responsable del tratamiento (aviso legal y política de privacidad). Rellenar antes de publicar.
 // Si falta alguno, la política muestra «(pendiente de completar)» y `npm test` avisa. Si `correo` está vacío se usa CONTACTO.
 export const TITULAR={nombre:'', nif:'', domicilio:'', correo:''};
+// PLUS: interruptor de la división gratis/de pago (ver src/plus.js). false = todo abierto, como siempre.
+// Pon true solo cuando haya cuentas y cobro (y el acceso se verifique en el servidor).
+export const PLUS=false;

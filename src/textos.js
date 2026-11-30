@@ -327,6 +327,18 @@ export const t={
   dcfAltInv:(ev,g,e,pe,v,pv)=>`Valor de empresa de mercado: ${ev} millones de euros con un crecimiento implícito del ${g} % anual: ${e} millones en flujos explícitos (${pe} %) y ${v} millones en valor terminal (${pv} %).`,
   dcfNota:FORMACION+' Un DCF depende de los supuestos: mover la tasa o el crecimiento un punto cambia mucho el valor, y por eso conviene pedir margen de seguridad. Resta el pago en acciones del flujo y usa las acciones diluidas.',
   pagoNota:'Resultado al vencimiento, sin comisiones ni impuestos. '+FORMACION+' Cada contrato son 100 acciones y las cifras son por contrato.',
+  // Rango Plus (división gratis / de pago; solo se ve con PLUS activado en config.js)
+  plusTitulo:'Rango Plus', plusSub:'Rango Plus', plusCandado:'de pago, requiere Rango Plus',
+  plusIntro:'Sigue aprendiendo con el recorrido completo de las rutas avanzadas y las herramientas para practicar con tus cifras.',
+  plusIncluyeTit:'Qué incluye',
+  plusIncluye:['Las rutas avanzadas completas: Pasiva, Fundamental, Técnico, Opciones y Cripto','El resto de Finanzas, hipoteca incluida','Casos reales con datos de mercado en cada lección','La Operación de la semana','Las herramientas de ruta: tamaño de posición, DCF, curva de pago y simulador de aportaciones'],
+  plusGratisTit:'Qué sigue gratis',
+  plusGratis:['Básico entero','Ocho unidades de Finanzas: nómina, cuenta bancaria, facturas, gastos irregulares, deudas, ahorro para una meta, sueldo real e inteligencia artificial','La primera lección de cada ruta avanzada, con su guía','Reto del día, repaso espaciado, glosario y calculadoras rápidas','Mercado de la semana'],
+  plusPrecioTit:'Precio',
+  plusAnual:'Plan anual', plusAnualPrecio:'49,99 € al año', plusAnualNota:'IVA incluido · 7 días de prueba con el plan anual',
+  plusMensual:'Plan mensual', plusMensualPrecio:'6,99 € al mes', plusMensualNota:'IVA incluido',
+  plusBoton:'Unirme a la lista de espera', plusPronto:'Muy pronto',
+  plusNota:'Todavía no se cobra nada: lo que ya usas sigue funcionando igual.',
   // Herramientas: calculadoras rápidas (motor RAPIDAS en herramientas.js) y acceso a las de las rutas
   herramientas:'Herramientas', herrTitulo:'Herramientas', herrNota:'Calculadoras con tus propias cifras, sin datos de valores reales. '+FORMACION,
   herrRapidas:'Calculadoras rápidas', herrRutas:'Calculadoras de las rutas', herrCerradas:'Las calculadoras de tamaño de posición, DCF, curva de pago y simulador de aportaciones se abren con las rutas avanzadas.',
