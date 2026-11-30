@@ -132,7 +132,7 @@
           "t": "choice",
           "q": "¿Qué indica un IV rank de 0?",
           "opts": [
-            "Que la implícita está en su mínimo de las últimas 52 semanas",
+            "Que la implícita está hoy en el valor más bajo de sus últimas 52 semanas",
             "Que la acción no se ha movido nada en el último año",
             "Que las opciones de esa acción no tienen ningún valor ni prima alguna",
             "Que la volatilidad histórica de la acción es cero"

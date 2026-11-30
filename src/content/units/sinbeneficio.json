@@ -132,7 +132,7 @@
           "t": "choice",
           "q": "¿Qué múltiplo se usa para valorar una empresa que aún no gana dinero?",
           "opts": [
-            "El valor de empresa entre ventas",
+            "El valor de empresa entre ventas, sin BPA",
             "El PER, como en cualquier otra empresa",
             "La rentabilidad por dividendo",
             "El precio entre beneficio por acción"

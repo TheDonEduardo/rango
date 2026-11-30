@@ -61,7 +61,7 @@
           "t": "choice",
           "q": "¿Cuál es la diferencia principal entre Ethereum y Bitcoin?",
           "opts": [
-            "Ethereum es una plataforma para ejecutar aplicaciones",
+            "Ethereum es una plataforma para ejecutar contratos y aplicaciones",
             "Ethereum tiene un límite de 21 millones de monedas en total",
             "Ethereum no tiene una moneda propia",
             "Ethereum funciona sin comisiones"
@@ -100,7 +100,7 @@
           "t": "choice",
           "q": "La red está congestionada porque mucha gente quiere operar a la vez. ¿Qué pasa con las comisiones?",
           "opts": [
-            "Suben: el precio del gas aumenta con la demanda",
+            "Suben: el gas se encarece al competir por espacio en el bloque",
             "Bajan: la red reparte el coste entre más usuarios a la vez",
             "No cambian: el gas tiene un precio fijo",
             "Desaparecen hasta que pasa la congestión"

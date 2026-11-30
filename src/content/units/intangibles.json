@@ -78,7 +78,7 @@
           "t": "choice",
           "q": "Una empresa anota un deterioro de 150 M€ de su fondo de comercio. Ignorando impuestos, ¿qué ocurre?",
           "opts": [
-            "El beneficio contable baja 150 M€ y no sale caja en ese momento",
+            "El beneficio contable baja 150 M€ y no sale caja, que ya salió al comprar",
             "La caja baja 150 M€ porque hay que pagar otra vez a los vendedores",
             "El beneficio contable sube porque el balance queda más limpio",
             "No cambia la cuenta de resultados: solo se modifica el balance"

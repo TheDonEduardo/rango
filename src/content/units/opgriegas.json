@@ -119,7 +119,7 @@
           "t": "choice",
           "q": "¿Qué delta tiene, aproximadamente, una call muy dentro del dinero?",
           "opts": [
-            "Cerca de 1: se mueve casi como la acción",
+            "Cerca de 1: se comporta casi como las acciones",
             "Cerca de 0: apenas reacciona a la acción",
             "Cerca de 0,5: como una en el dinero",
             "Negativa: gana cuando la acción cae"

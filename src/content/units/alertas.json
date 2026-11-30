@@ -73,7 +73,7 @@
           "opts": [
             "Que el negocio va mejor que nunca y vende más",
             "Que bajará su deuda este año",
-            "Producto que no se vende: posible ajuste",
+            "Producto sin vender: posible ajuste de precio o margen",
             "Nada relevante para el inversor"
           ],
           "a": 2,
@@ -125,7 +125,7 @@
           "t": "choice",
           "q": "Tras muchas compras de empresas, el fondo de comercio supone el 60 % de los activos. ¿Qué riesgo tiene?",
           "opts": [
-            "Deterioros que hundan el BPA",
+            "Deterioros de golpe que hundan el BPA",
             "Ninguno: es dinero en caja",
             "Que tenga que subir el dividendo",
             "Que le bajen los impuestos"

@@ -213,7 +213,7 @@
           "opts": [
             "Todo el saldo que tengas en la cuenta",
             "Solo la tasa de financiación pagada hasta ese momento",
-            "El margen asignado a esa posición",
+            "Solo el margen asignado a esa posición, sin tocar el resto",
             "Nada: la plataforma cubre siempre las pérdidas"
           ],
           "a": 2,

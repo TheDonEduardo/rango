@@ -75,7 +75,7 @@
           "q": "¿Qué distingue a una bifurcación dura de una blanda?",
           "opts": [
             "La blanda solo puede proponerla el equipo fundador de la red",
-            "En la dura, los nodos sin actualizar quedan en otra cadena",
+            "En la dura, los nodos sin actualizar rechazan bloques y quedan aparte",
             "La dura crea siempre una moneda nueva con valor propio",
             "En la blanda, los usuarios deben vender sus monedas antes"
           ],

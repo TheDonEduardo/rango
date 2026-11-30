@@ -94,7 +94,7 @@
           "t": "choice",
           "q": "¿Qué es el halving de Bitcoin?",
           "opts": [
-            "La recompensa por bloque se reduce a la mitad",
+            "La recompensa por bloque a mineros se reduce a la mitad",
             "El precio del bitcoin se divide entre dos",
             "Cada bitcoin se parte en dos monedas nuevas iguales",
             "Las comisiones de la red bajan a la mitad"

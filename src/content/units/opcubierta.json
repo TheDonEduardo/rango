@@ -89,7 +89,7 @@
           "t": "choice",
           "q": "¿Qué es una call cubierta?",
           "opts": [
-            "Tener 100 acciones y vender una call sobre ellas",
+            "Tener 100 acciones en cartera y vender una call sobre ellas",
             "Comprar una call y una put del mismo ejercicio",
             "Comprar una call con dinero prestado del bróker",
             "Vender una call sin tener las acciones en cartera"

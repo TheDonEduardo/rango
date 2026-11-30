@@ -52,7 +52,7 @@
           "opts": [
             "Nada: el alquiler sigue siendo solo un gasto de cada año en la cuenta",
             "Las tiendas pasan a ser propiedad de la cadena",
-            "Un activo por el derecho de uso y un pasivo por los pagos",
+            "Un activo por el derecho de uso y un pasivo por los pagos futuros del contrato",
             "Desaparece la deuda porque la sustituye el alquiler"
           ],
           "a": 2,
@@ -177,7 +177,7 @@
           "t": "choice",
           "q": "¿Cómo comparas el endeudamiento de una empresa que alquila sus locales con otra que los compró?",
           "opts": [
-            "Con deuda neta más arrendamientos entre el EBITDA con NIIF, en las dos",
+            "Con deuda neta más arrendamientos entre el EBITDA con NIIF, igualando ambos casos",
             "Solo con la deuda financiera neta, porque el alquiler no se considera deuda",
             "Con el EBITDA de una y con la deuda neta de la otra",
             "Con el precio de la acción de cada una"

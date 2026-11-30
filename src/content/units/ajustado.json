@@ -49,7 +49,7 @@
           "t": "choice",
           "q": "¿Cuál de estas partidas suele excluir una empresa del beneficio ajustado por considerarla no recurrente?",
           "opts": [
-            "Cerrar una fábrica y despedir a la plantilla",
+            "Cerrar una fábrica y despedir personal: coste puntual",
             "El coste de las materias primas que usa cada año",
             "Los sueldos de la plantilla fija",
             "Las ventas de su producto principal"
@@ -79,7 +79,7 @@
           "q": "El beneficio contable de una empresa incluye una plusvalía puntual por vender un edificio. ¿Por qué conviene quitarla para proyectar el beneficio futuro?",
           "opts": [
             "Porque las plusvalías no se cobran en dinero",
-            "Porque no se repetirá y inflaría el beneficio esperado",
+            "Porque ocurre una sola vez: mantenerla inflaría el beneficio esperado",
             "Porque la ley obliga a excluirlas del beneficio contable",
             "Porque el beneficio ajustado siempre sale menor que el contable"
           ],

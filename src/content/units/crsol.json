@@ -172,7 +172,7 @@
           "t": "choice",
           "q": "Validar en Solana exige ordenadores muy potentes. ¿Qué consecuencia tiene?",
           "opts": [
-            "Menos gente puede validar: la red se concentra más",
+            "Menos gente puede validar y la red se concentra en menos manos",
             "La red se vuelve mucho más lenta con el paso del tiempo",
             "Las comisiones se multiplican por diez",
             "Cualquier móvil puede ser validador"

@@ -154,7 +154,7 @@
             "Vaciar el monedero, porque una sola firma basta para moverlo",
             "Cambiar las reglas a 1 de 3 sin permiso del resto",
             "Deducir las otras dos claves a partir de la suya",
-            "No puede mover los fondos: necesita una segunda clave"
+            "No puede mover los fondos: un 2 de 3 exige dos de las tres firmas"
           ],
           "a": 3,
           "why": "En un 2 de 3 hacen falta dos firmas. Una clave robada no basta, y por eso conviene repartirlas en personas y lugares distintos.",

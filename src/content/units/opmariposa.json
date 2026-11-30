@@ -80,7 +80,7 @@
           "opts": [
             "Que la acción se aleje mucho de 100 $",
             "Que la volatilidad implícita se dispare",
-            "Que la acción acabe cerca de 100 $",
+            "Que la acción acabe cerca del centro en 100 $",
             "Que la acción suba sin ningún límite"
           ],
           "a": 2,

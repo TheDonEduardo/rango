@@ -91,7 +91,7 @@
           "q": "Has vendido una put de la rueda con ejercicio de 50 $ y el día del vencimiento la acción cierra a 53 $. ¿Qué ocurre?",
           "opts": [
             "Te asignan y compras 100 acciones a 50 $",
-            "Vence sin valor: te quedas la prima y no compras nada",
+            "Vence sin valor: nadie ejerce a 50 $ y te quedas toda la prima",
             "Pierdes la prima, porque la acción ha subido",
             "Compras las acciones a 53 $, el precio de mercado actual"
           ],

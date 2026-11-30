@@ -117,7 +117,7 @@
             "La de 72 € cuesta más porque cubre una caída mayor",
             "Las dos dejan la misma pérdida máxima, pero la de 72 € es más barata",
             "La de 76 € cuesta menos y deja una pérdida máxima menor",
-            "La de 76 € cuesta más y deja una pérdida máxima menor"
+            "La de 76 € cuesta más (1,40 €) y deja una pérdida máxima menor, de 5,40 €"
           ],
           "a": 3,
           "why": "Con la de 76 € la pérdida máxima es 4 € + 1,40 € = 5,40 €; con la de 72 €, 8 € + 0,60 € = 8,60 €. La más cercana cuesta más y protege más.",

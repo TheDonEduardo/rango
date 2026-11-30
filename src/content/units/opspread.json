@@ -64,7 +64,7 @@
           "t": "choice",
           "q": "¿Qué es un spread vertical alcista con calls?",
           "opts": [
-            "Comprar una call y vender otra de ejercicio más alto",
+            "Comprar una call y vender otra de igual plazo y ejercicio mayor",
             "Comprar dos calls del mismo precio de ejercicio y plazo",
             "Vender una call y comprar las acciones a la vez",
             "Comprar una call y una put del mismo ejercicio"

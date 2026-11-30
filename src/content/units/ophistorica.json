@@ -41,7 +41,7 @@
           "q": "¿Qué mide la volatilidad histórica de una acción?",
           "opts": [
             "Cuánto descuenta el mercado que se moverá hasta el vencimiento",
-            "Cuánto se movió su precio durante un periodo pasado",
+            "Cuánto se movió su precio durante un periodo pasado con datos reales",
             "El precio que cobra el mercado por una call",
             "El movimiento que tendrá la acción el próximo mes"
           ],

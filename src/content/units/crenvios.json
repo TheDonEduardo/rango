@@ -60,7 +60,7 @@
           "t": "choice",
           "q": "Vas a enviar una moneda estable que existe en varias redes. ¿Qué compruebas además de la dirección?",
           "opts": [
-            "Que la red de envío sea la que admite el destino",
+            "Que la red de envío sea la que admite el destino o no llegará",
             "Que el envío se haga en horario de mercado en tu país",
             "Que el importe sea un número redondo",
             "Que el destino tenga el mismo logotipo"

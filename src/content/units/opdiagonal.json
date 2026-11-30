@@ -153,7 +153,7 @@
           "q": "Tienes un spread diagonal sobre una acción que paga 0,60 $ de dividendo al año por acción. Cuesta 700 $ por contrato; 100 acciones, 3.000 $. ¿Qué diferencia hay con una call cubierta sobre 100 acciones?",
           "opts": [
             "Ninguna: la call larga se comporta exactamente como las acciones",
-            "Usa menos capital, pero no cobra dividendos y la larga caduca",
+            "Usa menos capital (700 $), pero no cobra los 60 $ de dividendo y caduca",
             "El spread diagonal no tiene pérdida máxima y la call cubierta sí",
             "La call cubierta puede ejercerse y el spread diagonal no"
           ],

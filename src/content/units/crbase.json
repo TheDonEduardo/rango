@@ -85,7 +85,7 @@
           "t": "choice",
           "q": "¿Por qué es tan difícil alterar una transacción antigua?",
           "opts": [
-            "Habría que rehacer ese bloque y todos los posteriores",
+            "Habría que rehacer ese bloque y los posteriores, al estar enlazados",
             "Porque los bloques antiguos se borran con el tiempo",
             "Porque una empresa vigila cada una de las copias",
             "Porque las transacciones están protegidas por contraseña"

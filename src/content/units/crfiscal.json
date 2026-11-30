@@ -41,7 +41,7 @@
           "t": "choice",
           "q": "Cambias 0,5 ETH por SOL, sin pasar por euros. ¿Tributa?",
           "opts": [
-            "Sí: es una permuta y se calcula la ganancia",
+            "Sí: es una permuta y se calcula la ganancia ese día",
             "No: solo tributa cuando pasas a euros",
             "Solo si el cambio supera los 1.000 €",
             "No: entre criptomonedas no hay ningún impuesto"

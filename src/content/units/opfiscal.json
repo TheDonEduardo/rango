@@ -88,7 +88,7 @@
           "t": "choice",
           "q": "¿Te retiene el bróker impuestos sobre las ganancias con opciones?",
           "opts": [
-            "No: las pagas tú en la declaración del año siguiente",
+            "No: no hay retención y las pagas tú en el IRPF del año siguiente",
             "Sí: un 19 % en cada operación con ganancia que cierres",
             "Sí, pero solo si el bróker es español",
             "No, y además están exentas hasta 6.000 €"

@@ -43,7 +43,7 @@
             "Envía tu ETH original a través de internet",
             "Convierte tu ETH en dólares y los reenvía",
             "Copia tu ETH y tienes uno en cada red",
-            "Guarda tu ETH y te da un token envuelto"
+            "Guarda tu ETH en origen y te da un token envuelto"
           ],
           "a": 3,
           "why": "Tu ETH queda bloqueado en un contrato de la red de origen y el puente emite en la de destino un token que lo representa.",

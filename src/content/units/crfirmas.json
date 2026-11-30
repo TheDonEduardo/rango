@@ -42,7 +42,7 @@
           "opts": [
             "Que solo quiere consultar tu saldo actual",
             "Que te va a ingresar monedas de regalo",
-            "Su contrato podrá mover todo ese saldo",
+            "Su contrato podrá mover ese saldo sin preguntar",
             "Que es una firma sin ningún efecto real"
           ],
           "a": 2,

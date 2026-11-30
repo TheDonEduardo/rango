@@ -62,7 +62,7 @@
           "opts": [
             "Un contrato que predice si una moneda va a subir o a bajar",
             "Un validador que decide qué transacciones entran en el siguiente bloque",
-            "Un servicio que escribe en la cadena datos de fuera, como un precio",
+            "Un servicio que lleva a la cadena datos de fuera, como el precio de una moneda",
             "Un monedero que firma las transacciones de varios usuarios a la vez"
           ],
           "a": 2,

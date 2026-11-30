@@ -140,7 +140,7 @@
           "t": "choice",
           "q": "El beneficio de una empresa sube un 20 %, pero su flujo de explotación cae. ¿Qué haces?",
           "opts": [
-            "Investigar: cobros, inventario o ajustes",
+            "Investigar por qué no entra caja: cobros o ajustes",
             "Comprar más: el beneficio es lo que manda",
             "Ignorarlo: la caja no importa",
             "Pensar que es normal siempre"

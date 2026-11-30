@@ -74,7 +74,7 @@
           "q": "En el modelo de Gordon, ¿por qué el crecimiento del dividendo (g) tiene que ser menor que la rentabilidad exigida (r)?",
           "opts": [
             "Porque r es el crecimiento de la economía y g el de la empresa",
-            "Si g iguala o supera a r, el denominador no es positivo",
+            "Si g iguala o supera a r, el denominador se anula y la fórmula falla",
             "Porque el dividendo no puede crecer más de un 3 %",
             "Porque r es un importe en euros y g, un porcentaje"
           ],

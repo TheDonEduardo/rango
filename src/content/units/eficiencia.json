@@ -135,7 +135,7 @@
           "t": "choice",
           "q": "Dos empresas tienen un ROE del 20 %: A con un apalancamiento de 1,2 y B con uno de 4. ¿Cuál es de más calidad?",
           "opts": [
-            "A: su rentabilidad depende menos de la deuda",
+            "A: su rentabilidad depende mucho menos de la deuda",
             "B: más deuda siempre significa mejor empresa",
             "Son iguales porque tienen el mismo ROE",
             "B, porque su balance es más grande"

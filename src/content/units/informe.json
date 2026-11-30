@@ -71,7 +71,7 @@
           "t": "choice",
           "q": "La empresa publica un BPA ajustado de 1,20 $ y uno contable de 0,40 $. ¿Qué compruebas?",
           "opts": [
-            "Qué excluye el ajustado y si se repite",
+            "Qué costes excluye el ajustado y si se repiten",
             "Nada: el ajustado es el que vale",
             "Solo el contable: el ajustado es falso",
             "Si ha subido el dividendo"

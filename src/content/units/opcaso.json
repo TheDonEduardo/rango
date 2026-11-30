@@ -51,7 +51,7 @@
           "t": "choice",
           "q": "Marta tiene 200 acciones de Atlas, que publica resultados en tres semanas. No quiere vender, porque tributaría por la ganancia, ni pagar mucho por protegerse. ¿Qué estrategia encaja?",
           "opts": [
-            "Un collar: comprar una put y vender una call",
+            "Un collar: comprar una put y vender una call que la paga",
             "Comprar calls para ganar más si la acción sube",
             "Vender puts sobre la misma acción",
             "Una call cubierta, sin comprar la put"

@@ -84,7 +84,7 @@
           "q": "El token A cuesta 0,40 $ y el token B, 40 $. ¿Cuál es más barato?",
           "opts": [
             "El A, porque su precio es cien veces menor",
-            "No se sabe sin saber cuántos tokens hay",
+            "No se sabe sin saber la oferta total de tokens",
             "El B, porque su precio es más alto",
             "Los dos valen lo mismo para el mercado"
           ],

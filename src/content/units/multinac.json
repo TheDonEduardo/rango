@@ -105,7 +105,7 @@
           "t": "choice",
           "q": "Una empresa tiene sus costes en euros y vende en dólares. Si el dólar se fortalece, ¿qué pasa?",
           "opts": [
-            "Mejoran sus márgenes en euros",
+            "Mejora su margen al cobrar más euros",
             "Empeoran sus márgenes en euros",
             "No le afecta en nada",
             "Solo cambian sus impuestos"

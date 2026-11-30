@@ -190,7 +190,7 @@
           "q": "Una empresa con PER 60 dedica toda su caja libre a recomprar acciones. ¿Qué riesgo tiene?",
           "opts": [
             "Ninguno: recomprar siempre crea valor",
-            "Recomprar caro, con poco rendimiento",
+            "Recomprar caro a PER 60, con bajo rendimiento",
             "Que tenga que subir el dividendo",
             "Que acabe saliendo de bolsa"
           ],

@@ -132,7 +132,7 @@
           "q": "Dos grupos de minería suman el 60 % de la potencia de una red de prueba de trabajo. ¿Qué riesgo supone?",
           "opts": [
             "Que los bloques dejen de tener recompensa",
-            "Que podrían coordinarse y controlar la mayoría de la red",
+            "Que podrían coordinarse para controlar la mayoría de la red y falsearla",
             "Que la red pase sola a prueba de participación",
             "Ninguno: un grupo de minería no puede coordinarse con otros grupos"
           ],

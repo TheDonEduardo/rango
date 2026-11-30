@@ -50,7 +50,7 @@
           "q": "Vendes 2 puts con delta −0,30 sobre una acción (contratos de 100 acciones). ¿Qué posición en acciones equivalentes añades?",
           "opts": [
             "−60, como si hubieras vendido 60 acciones",
-            "+60, como si hubieras comprado 60 acciones",
+            "+60 acciones equivalentes, al invertir el signo al vender",
             "+30, como si hubieras comprado 30 acciones",
             "0, porque vender una put no se mueve con la acción"
           ],

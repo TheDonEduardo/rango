@@ -41,7 +41,7 @@
           "q": "¿Qué significa que un token sea «no fungible»?",
           "opts": [
             "Que no se puede vender ni transferir a otra persona",
-            "Que cada token es único y no es intercambiable",
+            "Que cada token tiene su identidad y no es intercambiable",
             "Que su precio no puede variar mientras exista",
             "Que solo existe fuera de una cadena de bloques"
           ],

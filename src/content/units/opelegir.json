@@ -40,7 +40,7 @@
           "t": "choice",
           "q": "Esperas una subida en las próximas semanas. ¿Qué vencimiento eliges para comprar una call?",
           "opts": [
-            "Uno con margen, de dos o tres meses",
+            "Uno con margen, de dos o tres meses, sin pagar dos años de plazo",
             "El que vence esta misma semana",
             "El más lejano posible, a dos años",
             "Da igual el vencimiento que elijas: el resultado no cambia"

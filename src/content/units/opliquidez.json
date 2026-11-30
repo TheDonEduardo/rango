@@ -170,7 +170,7 @@
           "q": "El contrato A tiene un interés abierto de 4.200, un volumen de 800, un bid de 2,05 € y un ask de 2,10 €. El B, un interés abierto de 15, un volumen de 0, un bid de 1,80 € y un ask de 2,20 €. ¿Cuál es más fácil de comprar y vender sin perder precio?",
           "opts": [
             "El B, porque deja más margen para negociar",
-            "El A, por su mayor volumen y su horquilla más estrecha",
+            "El A, por su volumen de 800 y su horquilla estrecha de solo 0,05 €",
             "Los dos igual, porque el precio medio es muy parecido en ambos",
             "El B, porque su prima es más barata"
           ],

@@ -232,7 +232,7 @@
           "opts": [
             "Porque ese pool no cobra comisiones por intercambio",
             "Porque las monedas estables suben siempre de precio",
-            "Porque su precio relativo casi no cambia (r ≈ 1)",
+            "Porque su precio relativo casi no cambia si mantienen paridad",
             "Porque la fórmula del pool no se aplica a esos pares"
           ],
           "a": 2,

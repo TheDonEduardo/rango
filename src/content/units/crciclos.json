@@ -40,7 +40,7 @@
           "t": "choice",
           "q": "¿Con qué se suelen relacionar los ciclos de bitcoin?",
           "opts": [
-            "El halving, cada unos cuatro años",
+            "El halving: menos emisión cada unos cuatro años",
             "Las elecciones de cada país europeo",
             "Los resultados trimestrales de Bitcoin",
             "Los dividendos que paga cada año"

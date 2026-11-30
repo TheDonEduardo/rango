@@ -60,7 +60,7 @@
           "t": "choice",
           "q": "¿Cómo fija el precio un intercambio automático (AMM)?",
           "opts": [
-            "Con la proporción de las dos monedas en su fondo",
+            "Con la proporción de las dos monedas en su fondo de liquidez",
             "Con las órdenes de compra y venta de los usuarios",
             "Con el precio que decide su equipo cada hora",
             "Con la cotización oficial de un banco central"

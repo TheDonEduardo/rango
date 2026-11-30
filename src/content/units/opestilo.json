@@ -41,7 +41,7 @@
           "q": "¿Cuándo puede ejercerse una opción americana?",
           "opts": [
             "Solo el día del vencimiento",
-            "En cualquier momento hasta el vencimiento",
+            "En cualquier día hábil hasta la fecha de vencimiento",
             "Solo durante la última semana antes de vencer",
             "Solo cuando está fuera del dinero"
           ],

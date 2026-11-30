@@ -71,7 +71,7 @@
           "t": "choice",
           "q": "¿Qué te da comprar una call?",
           "opts": [
-            "El derecho a comprar a un precio fijado hasta una fecha",
+            "El derecho, sin obligación, a comprar a un precio fijado hasta una fecha",
             "La obligación de comprar a un precio fijado",
             "El derecho a vender a un precio fijado hasta una fecha",
             "Una parte de los dividendos de la empresa hasta el vencimiento"

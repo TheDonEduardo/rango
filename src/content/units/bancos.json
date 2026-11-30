@@ -96,7 +96,7 @@
           "q": "El banco central sube los tipos. ¿Qué suele pasar con el margen de intereses a corto plazo?",
           "opts": [
             "Baja siempre: paga más por los depósitos",
-            "Suele subir: los préstamos suben antes",
+            "Suele subir: los préstamos variables suben antes",
             "No cambia: los tipos no afectan a un banco",
             "Desaparece: nadie pide ya préstamos"
           ],

@@ -139,7 +139,7 @@
           "t": "choice",
           "q": "¿En qué se diferencia un strangle de un straddle?",
           "opts": [
-            "Usa ejercicios distintos, fuera del dinero",
+            "Usa ejercicios distintos fuera del dinero, más barato",
             "Usa dos calls en lugar de una call y una put",
             "Se vende en lugar de comprarse, siempre",
             "Solo funciona con índices bursátiles"

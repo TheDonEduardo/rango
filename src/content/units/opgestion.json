@@ -115,7 +115,7 @@
           "t": "choice",
           "q": "¿Qué es rolar una opción?",
           "opts": [
-            "Cerrarla y abrir otra con un vencimiento posterior",
+            "Cerrarla y abrir otra parecida con un vencimiento posterior",
             "Ejercerla antes de la fecha de vencimiento fijada",
             "Comprar el doble de contratos de la misma",
             "Cambiarla por acciones de la misma empresa sin coste"

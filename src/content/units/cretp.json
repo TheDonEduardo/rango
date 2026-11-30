@@ -61,7 +61,7 @@
           "t": "choice",
           "q": "¿Qué ventaja tiene un ETP de bitcoin frente a comprar bitcoin directamente?",
           "opts": [
-            "No gestionas claves ni plataformas cripto",
+            "No gestionas claves ni dependes de plataformas cripto",
             "Rinde siempre más que comprar el propio bitcoin",
             "No tiene ningún riesgo de caída",
             "No tiene ninguna comisión anual"

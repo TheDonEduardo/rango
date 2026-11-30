@@ -141,7 +141,7 @@
           "t": "choice",
           "q": "Collar sobre acciones a 80 $: put de 72 $ comprada, call de 90 $ vendida y 0,50 $ de coste neto. La acción sube a 110 $. ¿Qué ocurre?",
           "opts": [
-            "Vendes a 90 $ y ganas 9,50 $ por acción",
+            "Vendes a 90 $ por la call y ganas 9,50 $ por acción",
             "Vendes a 110 $ y ganas 30 $ por acción en total",
             "La put te obliga a vender a 72 $",
             "El collar se anula y no ganas nada"

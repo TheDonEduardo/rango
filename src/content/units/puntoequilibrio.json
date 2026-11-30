@@ -91,7 +91,7 @@
           "q": "Una empresa de reparto paga el alquiler de su almacén, un sueldo fijo a su plantilla y 2 € de combustible por cada entrega. ¿Cuál de esos costes es variable?",
           "opts": [
             "El alquiler del almacén",
-            "El combustible de cada entrega",
+            "Los 2 € de combustible: crecen con las entregas",
             "El sueldo fijo de la plantilla",
             "Ninguno: en el corto plazo todos son fijos"
           ],

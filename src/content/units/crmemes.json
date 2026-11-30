@@ -89,7 +89,7 @@
           "t": "choice",
           "q": "¿Qué sostiene el precio de un memecoin?",
           "opts": [
-            "La atención y las ganas de comprar que haya cada día",
+            "Solo la atención y las ganas de comprar, sin uso ni respaldo",
             "Los ingresos de la red, que reparte entre sus tenedores",
             "Un respaldo en dólares que garantiza un precio mínimo",
             "Un contrato que obliga al creador a recomprar los tokens"

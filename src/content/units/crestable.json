@@ -61,7 +61,7 @@
           "t": "choice",
           "q": "¿Cómo mantiene su valor una moneda estable respaldada, como USDC?",
           "opts": [
-            "Su emisor guarda un dólar en reservas por moneda",
+            "Su emisor guarda un dólar líquido en reservas por moneda",
             "Un algoritmo crea y destruye monedas sin reservas",
             "La Reserva Federal garantiza cada una de ellas",
             "Los mineros compran monedas cuando baja el precio"

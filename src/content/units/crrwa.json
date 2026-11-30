@@ -172,7 +172,7 @@
             "Que la cadena de bloques reduzca el valor del activo al emitir el token",
             "Que el token no pueda dividirse en partes más pequeñas que el activo",
             "Que el activo real deje de existir en cuanto se emite su token",
-            "Que la entidad que guarda el activo no cumpla o quiebre"
+            "Que el custodio que guarda el activo no cumpla o quiebre y el token pierda valor"
           ],
           "a": 3,
           "why": "El token depende de que el custodio mantenga el activo y respete tus derechos; si falla, el token puede valer poco.",
