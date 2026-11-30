@@ -3,12 +3,12 @@
   "id": "pisosocimi",
   "track": "inmobiliaria",
   "title": "Piso, SOCIMI o fondo",
-  "blurb": "Compara un piso con una SOCIMI y un fondo inmobiliario: liquidez, diversificación, importe mínimo, costes y deuda.",
+  "blurb": "Compara un piso con una SOCIMI y un fondo de inmobiliarias cotizadas: liquidez, diversificación, importe mínimo, costes y deuda.",
   "guia": [
     {
       "id": "g1",
       "titulo": "Liquidez e importe mínimo",
-      "texto": "Un piso exige un importe grande y meses para venderlo. Una SOCIMI o un fondo inmobiliario se compran con poco dinero y se venden en un día o en una semana.",
+      "texto": "Un piso exige un importe grande y meses para venderlo. Una SOCIMI o un fondo de inmobiliarias cotizadas se compran con poco dinero y se venden en un día o en una semana (un fondo que compra edificios directamente puede limitar los reembolsos).",
       "ejemplo": "Piso: 150.000 € y unos 6 meses para vender. SOCIMI: desde 25 € y 1 día. Fondo: desde 100 € y 1 semana."
     },
     {
@@ -20,13 +20,13 @@
     {
       "id": "g3",
       "titulo": "Costes y rentabilidad neta",
-      "texto": "Entrar en un piso cuesta cerca del 10 % en gastos de compra; en bolsa, una comisión pequeña. Compara la rentabilidad neta: la bruta menos los costes.",
-      "ejemplo": "Piso: 4,1 % neta. SOCIMI: 5,7 − 0,7 = 5,0 %. Fondo: 4,5 − 1,2 = 3,3 %. Con 30.000 €, la SOCIMI da 270 € más que el piso (0,9 %)."
+      "texto": "Entrar en un piso cuesta cerca del 10 % en gastos de compra; en bolsa, una comisión pequeña. Compara la rentabilidad neta.",
+      "ejemplo": "Piso: la neta divide entre precio + gastos de compra: 6.750 ÷ 165.000 = 4,1 %. SOCIMI: 5,7 − 0,7 = 5,0 %. Fondo: 4,5 − 1,2 = 3,3 %. Por cada 30.000 € invertidos, la SOCIMI da 270 € más que el piso."
     },
     {
       "id": "g4",
       "titulo": "Deuda, cotización y NAV",
-      "texto": "El piso admite hipoteca, que multiplica ganancias y pérdidas sobre tu dinero. La SOCIMI cotiza y su precio oscila; su NAV (valor neto de sus inmuebles) la muestra con descuento o prima. Más en la unidad de SOCIMI de Fundamental.",
+      "texto": "El piso admite hipoteca, que multiplica ganancias y pérdidas sobre tu dinero. La SOCIMI cotiza y su precio oscila; su NAV (valor de sus inmuebles menos su deuda) la muestra con descuento o prima. Más en la unidad de SOCIMI de Fundamental.",
       "ejemplo": "NAV de 20 € y cotización de 17 €: descuento del 15 % ((20 − 17) ÷ 20). El descuento no garantiza ganancia."
     }
   ],
@@ -62,7 +62,7 @@
               "",
               "Piso",
               "SOCIMI",
-              "Fondo inmobiliario"
+              "Fondo de inmobiliarias cotizadas"
             ],
             "rows": [
               [
@@ -90,10 +90,10 @@
                 "1 %"
               ],
               [
-                "Coste anual de gestión",
-                "1,1 % del precio",
-                "0,7 %",
-                "1,2 %"
+                "Gastos anuales",
+                "1,1 % del precio (IBI, comunidad, seguro)",
+                "0,7 % de gestión",
+                "1,2 % de gestión"
               ],
               [
                 "Rentabilidad bruta",
@@ -173,7 +173,7 @@
         {
           "id": "im14-1",
           "t": "num",
-          "q": "Con 30.000 € invertidos, una SOCIMI deja una rentabilidad neta del 5,0 % y un piso del 4,1 %, antes de impuestos. ¿Cuántos euros más al año deja la SOCIMI?",
+          "q": "Por cada 30.000 € invertidos, una SOCIMI deja una rentabilidad neta del 5,0 % y un piso del 4,1 %, antes de impuestos. ¿Cuántos euros más al año deja la SOCIMI?",
           "unit": "€",
           "a": 270,
           "why": "La diferencia es 5,0 − 4,1 = 0,9 puntos; 0,9 % de 30.000 € = 270 €.",
@@ -204,10 +204,10 @@
           "t": "choice",
           "q": "Quieres cobrar rentas de inmuebles, pero no tienes tiempo para inquilinos ni obras. Según la tabla, ¿qué opción encaja mejor?",
           "opts": [
-            "Un piso, porque la gestión del alquiler es rápida y la hace el banco",
-            "Un piso, porque el coste de gestión es del 0 % al hacerlo uno mismo",
-            "Un fondo, porque su gestión no cuesta nada al partícipe",
-            "Una SOCIMI o un fondo inmobiliario, donde un equipo gestiona los inmuebles"
+            "Un piso, porque la gestión del alquiler es rápida y la hace el banco que da la hipoteca",
+            "Un piso, porque al gestionarlo uno mismo no cuesta tiempo ni dinero adicional alguno",
+            "Un fondo, porque su gestión no cuesta nada al partícipe y la paga el gestor",
+            "Una SOCIMI o un fondo de inmobiliarias cotizadas, donde un equipo gestiona los inmuebles"
           ],
           "a": 3,
           "why": "En una SOCIMI o un fondo, la gestión la hace un equipo a cambio del coste anual (0,7 % o 1,2 % en la tabla). En el piso lo haces tú, con tu tiempo.",
@@ -216,7 +216,7 @@
               "",
               "Piso",
               "SOCIMI",
-              "Fondo inmobiliario"
+              "Fondo de inmobiliarias cotizadas"
             ],
             "rows": [
               [
@@ -244,10 +244,10 @@
                 "1 %"
               ],
               [
-                "Coste anual de gestión",
-                "1,1 % del precio",
-                "0,7 %",
-                "1,2 %"
+                "Gastos anuales",
+                "1,1 % del precio (IBI, comunidad, seguro)",
+                "0,7 % de gestión",
+                "1,2 % de gestión"
               ],
               [
                 "Rentabilidad bruta",
@@ -267,15 +267,15 @@
           "guia": "g2",
           "porque": [
             "En un piso gestionas tú los inquilinos y las obras; el banco solo presta el dinero.",
-            "Hay coste de gestión: la tabla da un 1,1 % anual del precio, además de tu tiempo.",
-            "La tabla muestra un 1,2 % anual de coste de gestión en el fondo.",
+            "Gestionarlo tú cuesta tu tiempo, y los gastos del piso (IBI, comunidad, seguro) son el 1,1 % anual en la tabla.",
+            "La tabla muestra un 1,2 % anual de gestión en el fondo.",
             null
           ]
         },
         {
           "id": "im14-4",
           "t": "num",
-          "q": "Una SOCIMI tiene un NAV (valor neto de sus inmuebles) de 20 € por acción y cotiza a 17 €. ¿Qué descuento, en %, tiene sobre su NAV?",
+          "q": "Una SOCIMI tiene un NAV (valor de sus inmuebles menos su deuda) de 20 € por acción y cotiza a 17 €. ¿Qué descuento, en %, tiene sobre su NAV?",
           "unit": "%",
           "a": 15,
           "why": "(20 − 17) ÷ 20 = 0,15, es decir, un 15 % de descuento. No garantiza una subida: puede reflejar riesgos.",
@@ -298,7 +298,7 @@
             "Las SOCIMI reparten gran parte de su beneficio en dividendos; esa es la fuente de su rentabilidad.",
             null,
             "La neta de la tabla ya resta el 0,7 % de gestión: 5,7 − 0,7 = 5,0 %.",
-            "Según la tabla, el piso cuesta un 1,1 % al año y la SOCIMI un 0,7 %."
+            "Según la tabla, los gastos anuales del piso son el 1,1 % y la gestión de la SOCIMI cuesta el 0,7 %."
           ]
         }
       ],

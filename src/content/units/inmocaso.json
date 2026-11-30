@@ -5,6 +5,7 @@
   "title": "Un piso, de principio a fin",
   "blurb": "Un solo piso con los mismos números: compra, renta, hipoteca, impuesto, prueba de estrés y comparación con una SOCIMI.",
   "caso": true,
+  "revisar": "2027-12",
   "guia": [
     {
       "id": "g1",
@@ -21,8 +22,8 @@
     {
       "id": "g3",
       "titulo": "Dinero aportado e impuesto",
-      "texto": "La rentabilidad sobre el dinero aportado es el flujo entre lo que has puesto. El impuesto se calcula sobre ingresos menos gastos, intereses y amortización del 3 % de la construcción, sin contar reducciones.",
-      "ejemplo": "2.140 ÷ 80.000 = 2,7 %. Intereses 3.300 € y amortización 3.360 €: 9.900 − 2.000 − 3.300 − 3.360 = 1.240 €; al 30 %, 372 €."
+      "texto": "La rentabilidad sobre el dinero aportado es el flujo entre lo que has puesto. El impuesto parte de ingresos menos gastos, intereses y amortización del 3 % de la construcción, sin contar reducciones. Las normas cambian: compruébalo con la norma vigente.",
+      "ejemplo": "2.140 ÷ 80.000 = 2,7 %. Construcción con gastos: 112.000 €, amortización 3.360 €. 9.900 − 2.000 − 3.300 − 3.360 = 1.240 €; al 30 %, 372 €."
     },
     {
       "id": "g4",
@@ -124,7 +125,7 @@
         {
           "id": "im20-3",
           "t": "num",
-          "q": "Un piso ingresa 9.900 € al año, con 2.000 € de gastos, 3.300 € de intereses y 3.360 € de amortización (3 % de una construcción de 112.000 €). Con un tipo marginal del 30 % y sin contar reducciones, ¿cuántos euros paga de impuesto?",
+          "q": "Un piso ingresa 9.900 € al año, con 2.000 € de gastos, 3.300 € de intereses y 3.360 € de amortización (3 % del valor de la construcción, gastos incluidos, de 112.000 €). Con un tipo marginal del 30 % y sin contar reducciones, ¿cuántos euros paga de impuesto?",
           "unit": "€",
           "a": 372,
           "why": "9.900 − 2.000 − 3.300 − 3.360 = 1.240 € de rendimiento; 30 % de 1.240 = 372 €.",
@@ -143,11 +144,11 @@
         {
           "id": "im20-5",
           "t": "choice",
-          "q": "El piso deja 2.140 € de flujo al año sobre 80.000 € aportados; 80.000 € en una SOCIMI al 5,0 % neto darían 4.000 €. ¿Qué falta en la comparación?",
+          "q": "El piso deja 2.140 € de flujo al año sobre 80.000 € aportados; 80.000 € en una SOCIMI al 5,0 % neto darían 4.000 €. Su cuota anual de 5.760 € incluye 3.300 € de intereses. ¿Qué falta en la comparación?",
           "opts": [
             "Nada: la SOCIMI gana por 1.860 € y con eso basta para decidir entre las dos",
             "Que 2.460 € de la cuota son capital, y que el piso es menos líquido y concentra riesgo",
-            "Que el piso paga un 30 % de impuesto y una SOCIMI no paga impuesto alguno",
+            "Que el piso paga un 30 % de impuesto y los dividendos de una SOCIMI no tributan",
             "Que una SOCIMI exige más dinero mínimo de entrada que un piso de 160.000 €"
           ],
           "a": 1,

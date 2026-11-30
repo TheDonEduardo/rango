@@ -53,7 +53,7 @@
           "a": 21.9,
           "why": "219 × 100 = 21.900 € de ingresos al año, antes de costes.",
           "tol": 0.06,
-          "guia": "g2"
+          "guia": "g1"
         },
         {
           "id": "im17-3",
@@ -63,7 +63,7 @@
           "a": 18.6,
           "why": "La comisión es 21.900 × 15 % = 3.285 €. 21.900 − 3.285 = 18.615 €, unos 18,6 mil €.",
           "tol": 0.06,
-          "guia": "g1"
+          "guia": "g2"
         },
         {
           "id": "im17-4",
@@ -79,8 +79,8 @@
           "why": "La limpieza tras cada estancia y la comisión de la plataforma son propias del turístico; IBI, comunidad y seguro se pagan en los dos tipos de alquiler.",
           "guia": "g2",
           "porque": [
-            "El IBI lo paga el propietario en los dos casos.",
-            "La comunidad se paga en los dos casos.",
+            "Existe en los dos tipos de alquiler, aunque se pueda pactar que lo pague el inquilino.",
+            "Existe en los dos tipos de alquiler, aunque se pueda pactar que lo pague el inquilino.",
             null,
             "El propietario suele tener seguro en ambos casos."
           ]
@@ -155,10 +155,10 @@
           "t": "choice",
           "q": "Un inversor quiere comprar un piso para alquilarlo como turístico en una ciudad. ¿Qué debe comprobar antes de calcular su neto?",
           "opts": [
-            "La norma vigente de su comunidad y su ayuntamiento, y qué pasa si no hay licencia",
-            "Nada: un piso turístico necesita la misma licencia en cualquier ciudad",
-            "Que la plataforma de reservas acepte el piso, que es el único requisito",
-            "Que la ocupación de otros años sea alta, porque eso da la licencia"
+            "La norma vigente de su comunidad autónoma, su ayuntamiento y su comunidad de propietarios, y qué pasa si no hay licencia",
+            "Nada: un piso turístico necesita la misma licencia en cualquier ciudad y comunidad, y no hace falta comprobar más",
+            "Que la plataforma de reservas acepte el piso, que es el único requisito para alquilar a turistas",
+            "Que la ocupación de otros años sea alta, porque una buena ocupación da derecho a la licencia"
           ],
           "a": 0,
           "why": "Sin licencia o con una norma que cambia, los ingresos del turístico pueden pasar a cero. Hay que comprobar la norma vigente y tener un plan B, por ejemplo la larga estancia.",
