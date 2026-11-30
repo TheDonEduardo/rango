@@ -2,7 +2,7 @@
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre} from './content.js';
-import {S,save,resetState,migrar,advancedOpen,statuses,srsDue,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
+import {S,save,resetState,migrar,advancedOpen,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
 import {$app,toast,ses,anunciar} from './ui.js';
 import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
@@ -13,7 +13,7 @@ import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
 import {homeHTML} from './views/home.js';
-import {lessonHTML,resultHTML,failHTML,veredictoTxt} from './views/lesson.js';
+import {lessonHTML,resultHTML,failHTML,veredictoTxt,confActiva} from './views/lesson.js';
 import {simHTML,simInfo,simValid,simSave,simHist,simulate,SIM_PLACE} from './views/sim.js';
 import {tamanoHTML,tamanoOutHTML,tamanoCtrl,tamanoResumen} from './views/tamano.js';
 import {pagoHTML,pagoOutHTML,pagoCtrl,pagoResumen} from './views/pago.js';
@@ -21,7 +21,7 @@ import {dcfHTML,dcfOutHTML,dcfCtrl,dcfResumen} from './views/dcf.js';
 import {tamanoPosicion,pagoEstrategia,pagoCambiar,dcfValor,dcfInverso} from './herramientas.js';
 import {calcHTML,calcOutHTML,calcResumen,histOutHTML,historia,CALC_CTRL,aportaciones} from './views/calc.js';
 import {legalHTML,privacidadHTML,LEGAL_V} from './views/legal.js';
-import {statsHTML,statRecord,STATS_L,flojos,icsRecordatorio} from './views/stats.js';
+import {statsHTML,statRecord,confRecord,STATS_L,flojos,icsRecordatorio} from './views/stats.js';
 import {guiaHTML,abrirGuia,guiaPendiente,guiaVista} from './views/guia.js';
 import {glosarioHTML,listaGlosario} from './views/glosario.js';
 import {herramientasHTML,rapidaHTML,rapidaCtrl,rapidaOutHTML,rapidaResumen} from './views/calculadoras.js';
@@ -96,7 +96,7 @@ const conVariante=e=>{
 function startRun(L){
   const ex=L.kind==='test'?shuffle(PLACEMENT.map(u=>EXBYID.get(u)))
     :L.kind==='nivel'?preguntasNivel(L.track)
-    :L.kind==='srs'?shuffle(srsDue()).slice(0,SRS_MAX).map(conVariante)
+    :L.kind==='srs'?(d=>shuffle(d.filter(srsPrioritario)).concat(shuffle(d.filter(e=>!srsPrioritario(e)))))(srsDue()).slice(0,SRS_MAX).map(conVariante)
     :L.kind==='reto'?[retoHoy()].filter(Boolean)
     :L.kind==='mercado'?(MERCADO?MERCADO.ex.slice():[])
     :L.kind==='weak'?shuffle(flojos(SRS_MAX,L.destreza)).map(conVariante)
@@ -108,13 +108,17 @@ function startRun(L){
 }
 function check(){
   const run=ses.run,ex=run.queue[0],ok=TIPOS[ex.t].correct(ex,run);
-  run.ok=ok;run.checked=true;
+  const conf=confActiva(run,ex)?run.conf:null;  // solo si el usuario eligió y la pantalla lo ofrecía (primer intento)
+  run.ok=ok;run.checked=true;run.confNota=null;
   // Solo cuenta el primer intento de cada ejercicio. En el test de nivel no hay vidas ni repaso.
   run.primero=!run.seen.has(ex);
   if(!run.seen.has(ex)){
     run.seen.add(ex);if(!ok)run.firstWrong++;
     // El test de nivel solo anota su resultado: no entra en el repaso ni en las estadísticas.
-    if(esPrueba(run.L))run.res[ex.id]=ok;else{srsRecord(ex,ok,run.L.kind==='srs');statRecord(ex,ok)}
+    if(esPrueba(run.L))run.res[ex.id]=ok;else{
+      const nuevo=srsRecord(ex,ok,run.L.kind==='srs',conf);statRecord(ex,ok);
+      if(conf){confRecord(conf,ok);run.confNota=!ok&&conf==='s'?t.confSeguroFallo:nuevo?t.confDudaOk:null}
+    }
     if(!ok&&ex.id)medir('fallo',{id:ex.id});
     save();
   }
@@ -135,7 +139,7 @@ function next(){
   if(run.L.kind==='nivel'&&!run.ok){finishNivel();return}
   if(!run.ok&&run.lives<=0){ses.view='fail';render();return}
   if(run.queue.length===0){finish();return}
-  run.sel=null;run.val='';run.checked=false;run.ok=null;render();
+  run.sel=null;run.conf=null;run.val='';run.checked=false;run.ok=null;render();
 }
 function finishNivel(){
   const run=ses.run,track=run.L.track,res=run.res,superadas=[];
@@ -322,6 +326,12 @@ const ACCIONES={
     if(!ses.borrarArm){ses.borrarArm=true;render();setTimeout(()=>{if(ses.borrarArm){ses.borrarArm=false;if(ses.view==='stats')render()}},4000);return}
     ses.borrarArm=false;borrarCuenta().then(()=>{toast(t.cuentaBorrada);render()},()=>{toast(t.cuentaBorrarError);render()});
   },
+  conf(b){
+    const run=ses.run;if(!run||run.checked)return;
+    run.conf=run.conf===b.dataset.c?null:b.dataset.c;
+    $app.querySelectorAll('.conf [data-act=conf]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c===run.conf)));
+  },
+  confianza(){S.confianza=S.confianza===false;save();renderAqui('confianza')},
   meta(b){S.meta=+b.dataset.m;save();renderAqui('meta')},
   sonido(){S.sonido=S.sonido===false;save();renderAqui('sonido');if(S.sonido===false)suspenderSonido();else sonAcierto()},
   objetivo(b){S.objetivo=b.dataset.track;S.track=b.dataset.track;save();ses.homeY=0;render()},

@@ -6,7 +6,9 @@ import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.j
 // Versión del formato guardado. Cada cambio de formato añade un paso a MIGRAR (de la versión n a la n+1),
 // así el progreso de quien ya usa la app se convierte en vez de perderse.
 export const STATE_V=3;
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,reto:null,respaldo:{fecha:null,n:0,oculto:null},mod:0});
+// Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
+export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia()},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,respaldo:{fecha:null,n:0,oculto:null},mod:0});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 const MIGRAR={
@@ -24,6 +26,7 @@ export function migrar(j){
 }
 // Estado completo a partir de lo guardado (cualquier versión): rellena lo que falte con los valores por defecto.
 export const completar=j=>{const s=Object.assign(DEF(),migrar(j));s.stats=Object.assign({ex:{},min:0},s.stats);return limpiarEscalares(s)};
+export const confLimpia=c=>{const r=confVacia();if(obj(c))for(const k in r)if(Number.isInteger(c[k])&&c[k]>=0)r[k]=c[k];return r};
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v), num=v=>typeof v==='number'&&Number.isFinite(v);
 // Colección de entradas: se descartan las que no cumplen `ok` (en vez de fallar al usarlas) y las claves peligrosas.
 const filtrar=(o,ok)=>{const r={};if(obj(o))for(const k of Object.keys(o))if(k!=='__proto__'&&ok(o[k]))r[k]=o[k];return r};
@@ -31,9 +34,10 @@ const filtrar=(o,ok)=>{const r={};if(obj(o))for(const k of Object.keys(o))if(k!=
 function limpiarColecciones(s){
   s.srs=filtrar(s.srs,v=>obj(v)&&Number.isInteger(v.step)&&v.step>=0&&fechaValida(v.due));
   s.done=filtrar(s.done,v=>obj(v)&&num(v.acc)&&v.acc>=0&&v.acc<=1);
+  for(const k in s.srs)if(s.srs[k].seguro!==true)delete s.srs[k].seguro;  // prioridad del repaso: solo `true`
   s.aprendidos=filtrar(s.aprendidos,fechaValida);
   const st=obj(s.stats)?s.stats:{};
-  s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0});
+  s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf)});
 }
 // Los escalares de una copia o de un estado remoto acaban en el HTML: solo se aceptan valores de su tipo y rango;
 // lo demás vuelve al valor por defecto (como calcLimpio en views/calc.js).
@@ -47,6 +51,7 @@ export function limpiarEscalares(s){
   if(!TRACKS.some(r=>r.id===s.track))s.track=d.track;
   if(!META_OPC.includes(s.meta))s.meta=d.meta;
   if(typeof s.sonido!=='boolean')s.sonido=d.sonido;
+  if(typeof s.confianza!=='boolean')s.confianza=d.confianza;
   s.tamano=tamanoLimpio(s.tamano);s.pago=pagoLimpio(s.pago);s.dcf=dcfLimpio(s.dcf);s.rapidas=rapidasLimpias(s.rapidas);  // herramientas: solo números dentro de sus límites
   const rp=obj(s.respaldo)?s.respaldo:{};
   s.respaldo={fecha:fechaValida(rp.fecha)?rp.fecha:null,n:ent(rp.n)?rp.n:0,oculto:fechaValida(rp.oculto)?rp.oculto:null};
@@ -157,9 +162,12 @@ export function statuses(){
 
 // Repaso espaciado: días hasta la siguiente aparición tras cada acierto. Tras el último, sale de la lista.
 export const SRS_STEPS=[1,3,7,14], SRS_MAX=10;
+// Los fallos marcados «Seguro» (`seguro: true` en su entrada) salen primero en el repaso del día.
+export const srsPrioritario=ex=>!!(S.srs[ex.id]&&S.srs[ex.id].seguro===true);
 export function srsDue(){
   const t=today();
-  return Object.keys(S.srs).filter(u=>S.srs[u]&&S.srs[u].due<=t&&EXBYID.has(u)).map(u=>EXBYID.get(u));
+  const l=Object.keys(S.srs).filter(u=>S.srs[u]&&S.srs[u].due<=t&&EXBYID.has(u)).map(u=>EXBYID.get(u));
+  return l.filter(srsPrioritario).concat(l.filter(e=>!srsPrioritario(e)));
 }
 // Reto del día: una pregunta (de elegir o calcular) de las lecciones que ya has completado, la misma todo el día.
 // Se elige con la fecha, así no hace falta guardarla; S.reto = {fecha, ok} anota que hoy ya está hecho.
@@ -172,11 +180,13 @@ export function retoHoy(){
 export const retoHecho=()=>!!(S.reto&&S.reto.fecha===today());
 export const srsResumen=()=>({enRepaso:Object.keys(S.srs).filter(u=>EXBYID.has(u)).length,aprendidos:Object.keys(S.aprendidos).filter(u=>EXBYID.has(u)).length});
 // Un fallo lo programa para mañana; un acierto dentro del «Repaso del día» lo aplaza al siguiente intervalo.
-export function srsRecord(ex,ok,enRepaso){
+export function srsRecord(ex,ok,enRepaso,conf){
   if(!ex.id)return;
   // Aprendido: superó todos los intervalos del repaso. Si vuelve a fallarse, deja de estarlo y vuelve al repaso.
-  if(!ok){S.srs[ex.id]={step:0,due:addDays(SRS_STEPS[0])};delete S.aprendidos[ex.id];return}
+  if(!ok){S.srs[ex.id]={step:0,due:addDays(SRS_STEPS[0])};if(conf==='s')S.srs[ex.id].seguro=true;delete S.aprendidos[ex.id];return}
   const r=S.srs[ex.id];
+  // Acierto con dudas que aún no está en el repaso (ni aprendido): vuelve a los 3 días (segundo intervalo).
+  if(!r&&conf==='d'&&!S.aprendidos[ex.id]&&!enRepaso){S.srs[ex.id]={step:1,due:addDays(SRS_STEPS[1])};return true}
   if(!r||!enRepaso)return;
   const st=r.step+1;
   if(st>=SRS_STEPS.length){delete S.srs[ex.id];S.aprendidos[ex.id]=today()}

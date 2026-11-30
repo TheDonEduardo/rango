@@ -1464,6 +1464,74 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (ok.hora !== '08:15' || ok.laborables !== true) errs.push('limpiarEscalares cambia un recordatorio válido');
 }
 
+// Confianza antes de comprobar: botones, calibración, efectos en el repaso, estadísticas, ajuste y fusión.
+{
+  const sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href), stm = await import(pathToFileURL(path.join(root, 'src/views/stats.js')).href);
+  const {ses} = await import(pathToFileURL(path.join(root, 'src/ui.js')).href);
+  const src = fs.readFileSync(path.join(root, 'src/textos.js'), 'utf8');
+  for (const k of ['confGrupo', 'confSeguro', 'confDudas', 'confSeguroFallo', 'confDudaOk', 'confTitulo', 'confBtn', 'calTitulo', 'calSeguro', 'calDudas', 'calFalla', 'calSabes', 'calBien']) if (!new RegExp('\\b' + k + ':').test(src)) errs.push('textos: falta ' + k);
+  const st = T.getState(), guarda = {srs: st.srs, ap: st.aprendidos, stats: st.stats, conf: st.confianza};
+  st.srs = {}; st.aprendidos = {}; st.stats = {ex: {}, min: 0, conf: sm.confVacia()}; st.confianza = true;
+  const L = T.FLAT.find(l => l.kind === 'lesson' && l.ex.filter(e => e.t === 'choice').length >= 4), [e1, e2, e3, e4] = L.ex.filter(e => e.t === 'choice');
+  const mal = e => (e.a + 1) % e.opts.length;
+  // Grupo de confianza: presente en lecciones (oculto sin respuesta), no en el test de nivel, el mercado ni los casos reales.
+  T.startRun(Object.assign({}, L, {ex: [e1], casos: []}));
+  let h = app.innerHTML;
+  if (!/role="group" aria-label="[^"]+"/.test(h.match(/<div class="conf[^>]*>/)?.[0] || '') || (h.match(/data-act="conf"[^>]*aria-pressed="false"/g) || []).length !== 2) errs.push('confianza: falta el grupo con dos botones en la lección');
+  if (!/class="conf off"/.test(h)) errs.push('confianza: debe estar oculto sin respuesta lista');
+  if (/data-act="conf"[^>]*primary/.test(h)) errs.push('confianza: los botones no deben ser principales');
+  T.setSel(e1.a); T.act('conf', {c: 's'});
+  if (T.getRun().conf !== 's') errs.push('confianza: elegir «Seguro» no se anota');
+  T.act('conf', {c: 's'});
+  if (T.getRun().conf) errs.push('confianza: volver a pulsar no desmarca');
+  T.act('conf', {c: 's'}); T.check();
+  if (st.stats.conf.sOk !== 1 || st.srs[e1.id]) errs.push('confianza: acierto seguro mal contado o enviado al repaso');
+  T.goHome();
+  // Fallo «Seguro»: prioridad en el repaso, aviso y calibración.
+  T.startRun(Object.assign({}, L, {ex: [e2], casos: []})); T.setSel(mal(e2)); T.act('conf', {c: 's'}); T.check();
+  if (st.stats.conf.sFallo !== 1 || st.srs[e2.id]?.seguro !== true || !app.innerHTML.includes('class="confnota"')) errs.push('confianza: fallo seguro sin prioridad, sin contar o sin aviso');
+  T.goHome();
+  // Fallo sin marcar: sin prioridad y sin calibración.
+  T.startRun(Object.assign({}, L, {ex: [e3], casos: []})); T.setSel(mal(e3)); T.check();
+  if (st.srs[e3.id]?.seguro || st.stats.conf.sFallo !== 1 || app.innerHTML.includes('confnota')) errs.push('confianza: un fallo sin marcar no debe contar ni priorizar');
+  T.goHome();
+  // Acierto con dudas: entra al repaso a los 3 días; si ya es aprendido, no.
+  T.startRun(Object.assign({}, L, {ex: [e4], casos: []})); T.setSel(e4.a); T.act('conf', {c: 'd'}); T.check();
+  const en3 = new Date(); en3.setDate(en3.getDate() + 3);
+  const f3 = en3.getFullYear() + '-' + String(en3.getMonth() + 1).padStart(2, '0') + '-' + String(en3.getDate()).padStart(2, '0');
+  if (st.stats.conf.dOk !== 1 || !st.srs[e4.id] || st.srs[e4.id].due !== f3 || !app.innerHTML.includes('class="confnota"')) errs.push('confianza: acierto con dudas no vuelve a los 3 días');
+  T.goHome();
+  delete st.srs[e4.id]; st.aprendidos[e4.id] = '2026-01-01';
+  sm.srsRecord(e4, true, false, 'd');
+  if (st.srs[e4.id]) errs.push('confianza: un ejercicio aprendido no debe volver por acertar con dudas');
+  // El repaso del día pone primero los fallos seguros.
+  const otros = L.ex.filter(e => ![e2, e4].includes(e)).slice(0, 3);
+  st.srs = {}; for (const e of otros) st.srs[e.id] = {step: 0, due: '2000-01-01'};
+  st.srs[e2.id] = {step: 0, due: '2000-01-01', seguro: true};
+  if (T.srsDue()[0].id !== e2.id) errs.push('confianza: el fallo seguro no sale primero en srsDue');
+  for (let k = 0; k < 10; k++) { T.startRun({id: 'srs', title: 'x', kind: 'srs'}); if (T.getRun().queue[0].id !== e2.id) { errs.push('confianza: el repaso del día no empieza por el fallo seguro'); T.goHome(); break; } T.goHome(); }
+  // No se ofrece en el test de nivel, la prueba por unidades, el mercado ni los casos reales.
+  T.startRun({id: 'test', title: 't', kind: 'test'}); if (app.innerHTML.includes('data-act="conf"')) errs.push('confianza: no debe aparecer en el test de nivel'); T.goHome();
+  T.startRun(Object.assign({}, L, {ex: [], casos: [Object.assign({}, e1, {caso: 'Empresa (XX)'})]})); if (app.innerHTML.includes('data-act="conf"')) errs.push('confianza: no debe aparecer en un caso real'); T.goHome();
+  st.confianza = false; T.startRun(Object.assign({}, L, {ex: [e1], casos: []})); if (app.innerHTML.includes('data-act="conf"')) errs.push('confianza: con el ajuste apagado no debe verse'); T.goHome(); st.confianza = true;
+  // Estadísticas: bloque solo con 10 o más respuestas marcadas.
+  st.stats.conf = {sOk: 3, sFallo: 2, dOk: 2, dFallo: 2};
+  T.openStats(); if (app.innerHTML.includes('class="cal"')) errs.push('calibración: no debe verse con menos de 10 respuestas');
+  st.stats.conf = {sOk: 6, sFallo: 4, dOk: 1, dFallo: 1};
+  T.openStats(); h = app.innerHTML;
+  if (!h.includes('class="cal"') || !h.includes('aciertas el 60 %') || !h.includes('aciertas el 50 %') || !h.includes('fallas más de lo que crees')) errs.push('calibración: bloque o lectura «Seguro» incorrectos');
+  st.stats.conf = {sOk: 9, sFallo: 1, dOk: 9, dFallo: 1};
+  T.openStats(); if (!app.innerHTML.includes('Sabes más de lo que crees')) errs.push('calibración: falta la lectura de dudas > 80 %');
+  for (const v of [true, false]) { st.confianza = v; T.openStats(); if (!new RegExp('role="switch" data-act="confianza" aria-checked="' + v + '"').test(app.innerHTML)) errs.push('confianza: el interruptor no refleja el ajuste = ' + v); }
+  T.goHome();
+  // Saneado y fusión.
+  const c = sm.limpiarEscalares({...sm.DEF(), confianza: 'no', stats: {ex: {}, min: 0, conf: {sOk: -1, sFallo: 2.5, dOk: '3', dFallo: 4}}, srs: {a: {step: 0, due: '2026-01-01', seguro: 'x'}}});
+  if (c.confianza !== true || JSON.stringify(c.stats.conf) !== JSON.stringify({sOk: 0, sFallo: 0, dOk: 0, dFallo: 4}) || 'seguro' in c.srs.a) errs.push('confianza: el saneado de confianza, conf o seguro falla');
+  const fu = T.fusionar({xp: 1, mod: 1, stats: {ex: {}, min: 0, conf: {sOk: 5, sFallo: 1, dOk: 0, dFallo: 2}}}, {xp: 1, mod: 2, stats: {ex: {}, min: 0, conf: {sOk: 3, sFallo: 4, dOk: 1, dFallo: 0}}});
+  if (JSON.stringify(fu.stats.conf) !== JSON.stringify({sOk: 5, sFallo: 4, dOk: 1, dFallo: 2})) errs.push('fusión: conf debe tomar el mayor de cada campo');
+  Object.assign(st, {srs: guarda.srs, aprendidos: guarda.ap, stats: guarda.stats, confianza: guarda.conf}); T.goHome();
+}
+
 if (errs.length) { console.error('FALLOS:\n- ' + errs.join('\n- ')); process.exit(1); }
 const nc = casos ? Object.values(casos.ex).reduce((n, l) => n + l.length, 0) : 0;
 console.log(`OK: ${T.FLAT.length} lecciones, ${nc} casos reales, XP total ${T.getState().xp}`);

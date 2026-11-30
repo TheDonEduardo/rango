@@ -4,7 +4,7 @@
 // por usuario, protegida para que cada uno lea y escriba solo la suya. Sin conexión primero: localStorage manda
 // y se sube unos segundos después de cada cambio; al entrar desde otro dispositivo, los dos estados se fusionan.
 import {SUPABASE_URL,SUPABASE_ANON} from './config.js';
-import {S,STATE_V,completar,reemplazar,soloLectura,alGuardar} from './state.js';
+import {S,STATE_V,completar,confLimpia,reemplazar,soloLectura,alGuardar} from './state.js';
 import {t} from './textos.js';
 
 const CLAVE='rango.sesion', PENDIENTE='rango.pendiente', SUBIR='rango.subirPendiente', VALIDEZ=3600000;
@@ -79,6 +79,7 @@ export function fusionar(a,b){
   r.srs={};for(const x of [a.srs,b.srs])for(const k in x||{}){const v=x[k],w=r.srs[k];if(!w||v.step>w.step||(v.step===w.step&&v.due>w.due))r.srs[k]=v}
   for(const k in r.aprendidos)delete r.srs[k];
   r.stats={ex:{},min:Math.max(a.stats&&a.stats.min||0,b.stats&&b.stats.min||0)};
+  r.stats.conf=confLimpia(null);for(const k in r.stats.conf)r.stats.conf[k]=Math.max(confLimpia(a.stats&&a.stats.conf)[k],confLimpia(b.stats&&b.stats.conf)[k]);
   for(const x of [a.stats&&a.stats.ex,b.stats&&b.stats.ex])for(const k in x||{})if(!r.stats.ex[k]||x[k].n>r.stats.ex[k].n)r.stats.ex[k]=x[k];
   for(const c of ['guias','leidas','dominadas','pruebas','sim'])r[c]=Object.assign({},otro[c],r[c]);
   // Racha: la del dispositivo que practicó más recientemente.

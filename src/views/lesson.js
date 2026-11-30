@@ -2,7 +2,7 @@
 import {esc,tx} from '../util.js';
 import {P,icoX,icoOk} from '../icons.js';
 import {candlesSVG,lineSVG,glyph} from '../charts.js';
-import {streakNow} from '../state.js';
+import {S,streakNow} from '../state.js';
 import {CASOS,MERCADO} from '../content.js';
 import {ses} from '../ui.js';
 import {TIPOS} from '../exercises/index.js';
@@ -33,6 +33,11 @@ function tableHTML(ex){
 // Texto del veredicto: siempre dice «Correcto» o «Incorrecto» (no solo color e icono); el ánimo va detrás.
 export const veredictoTxt=run=>{const v=run.ok?t.correcto:t.incorrecto;return !run.msg||run.msg===v?v:`${v}. ${run.msg}`};
 const veredicto=run=>{const v=run.ok?t.correcto:t.incorrecto;return !run.msg||run.msg===v?esc(v):`<span class="sr-only">${esc(v)}. </span>${esc(run.msg)}`};
+// Confianza antes de comprobar: solo en lecciones, exámenes, repaso del día, reto y puntos débiles (no en pruebas,
+// mercado ni casos reales), con el ajuste activado y en el primer intento. Sin respuesta lista queda oculto (`off`) pero ocupa su sitio.
+export const KINDS_CONF=['lesson','review','srs','reto','weak'];
+export const confActiva=(run,ex)=>S.confianza!==false&&KINDS_CONF.includes(run.L.kind)&&!ex.caso&&!run.seen.has(ex);
+const confHTML=(run,listo)=>`<div class="conf${listo?'':' off'}" role="group" aria-label="${t.confGrupo}"${listo?'':' inert'}>${[['s',t.confSeguro],['d',t.confDudas]].map(([k,x])=>`<button type="button" class="btn line" data-act="conf" data-c="${k}" aria-pressed="${run.conf===k}">${x}</button>`).join('')}</div>`;
 export function lessonHTML(){
   const run=ses.run,ex=run.queue[0],T=TIPOS[ex.t],pct=Math.round(run.done/run.total*100);
   let hearts='';for(let i=0;i<3;i++)hearts+=`<svg class="heart ${i<run.lives?'on':'off'}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}" fill="currentColor"/></svg>`;
@@ -40,11 +45,11 @@ export function lessonHTML(){
   run.pctVisto=pct;
   h+=`<div class="qwrap${run.checked?'':' entra'}"><p class="kind">${ex.caso?t.casoReal(esc(ex.caso)):''}${t.tipos[ex.t]}</p>${fuenteHTML(ex,run)}<h1 class="q">${glos(tx(ex.q))}</h1>${chartHTML(ex,run)}${tableHTML(ex)}${T.html?T.html(ex,run):''}</div>`;
   if(!run.checked){
-    h+=`<div><button class="btn primary" data-act="check"${T.ready(ex,run)?'':' disabled'}>${t.comprobar}</button>${ex.guia?`<button class="link teoria previa" data-act="guiarepaso" data-g="${ex.guia}">${t.verTeoria}</button>`:''}</div>`;
+    h+=`<div>${confActiva(run,ex)?confHTML(run,T.ready(ex,run)):''}<button class="btn primary" data-act="check"${T.ready(ex,run)?'':' disabled'}>${t.comprobar}</button>${ex.guia?`<button class="link teoria previa" data-act="guiarepaso" data-g="${ex.guia}">${t.verTeoria}</button>`:''}</div>`;
   }else{
     const ans=run.ok?'':(T.answerHTML?T.answerHTML(ex):ex.t==='choice'?'':`<p class="ans">${t.respuesta}: ${tx(T.answer(ex))}</p>`)
       +(ex.guia?`<button class="link teoria" data-act="guiarepaso" data-g="${ex.guia}">${t.repasarTeoria}</button>`:'');
-    h+=`<div class="fb ${run.ok?'good':'bad'}"><div class="fb-h">${run.ok?icoOk:icoX}<span>${veredicto(run)}</span></div>${run.ok||!T.fallo?'':T.fallo(ex,run)}<p>${glos(tx(ex.why))}</p>${ans}<button class="btn primary" data-act="next">${t.continuar}</button><button class="link reporte" data-act="reportar">${t.verError}</button></div>`;
+    h+=`<div class="fb ${run.ok?'good':'bad'}"><div class="fb-h">${run.ok?icoOk:icoX}<span>${veredicto(run)}</span></div>${run.ok||!T.fallo?'':T.fallo(ex,run)}${run.confNota?`<p class="confnota">${run.confNota}</p>`:''}<p>${glos(tx(ex.why))}</p>${ans}<button class="btn primary" data-act="next">${t.continuar}</button><button class="link reporte" data-act="reportar">${t.verError}</button></div>`;
   }
   return h+'</div>';
 }

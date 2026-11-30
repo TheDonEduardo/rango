@@ -67,6 +67,16 @@ async function responder(p) {
     if (Math.abs(n) <= 12) for (let k = 0; k < Math.abs(n); k++) await p.click(`[data-act=sstep][data-d="${n > 0 ? 1 : -1}"]`);
     else await p.evaluate(v => { const i = document.getElementById('slIn'); i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); }, ex.a);
   }
+  // Confianza: grupo con nombre accesible, visible con la respuesta lista, que alterna aria-pressed sin redibujar.
+  if (await p.locator('.conf').count()) {
+    const c = p.locator('.conf');
+    if (!(await c.getAttribute('aria-label')) || await c.getAttribute('role') !== 'group' || await p.locator('.conf [data-act=conf]').count() !== 2 || !(await c.isVisible())) throw new Error('confianza: grupo mal formado o oculto con respuesta lista');
+    const sg = p.locator('.conf [data-c=s]'), du = p.locator('.conf [data-c=d]');
+    await sg.click(); if (await sg.getAttribute('aria-pressed') !== 'true' || await du.getAttribute('aria-pressed') !== 'false') throw new Error('confianza: «Seguro» no queda pulsado');
+    await sg.click(); if (await sg.getAttribute('aria-pressed') !== 'false') throw new Error('confianza: pulsar de nuevo no desmarca');
+    await du.click(); if (await du.getAttribute('aria-pressed') !== 'true' || await sg.getAttribute('aria-pressed') !== 'false') throw new Error('confianza: «Con dudas» no cambia la selección');
+    await sg.click(); if (await sg.getAttribute('aria-pressed') !== 'true' || await du.getAttribute('aria-pressed') !== 'false') throw new Error('confianza: no se pasa de «Con dudas» a «Seguro»');
+  }
   await p.click('[data-act=check]');
   return ex;
 }
@@ -126,6 +136,7 @@ async function auditar(b, url) {
     ['inicio pasiva', {...base, track: 'pasiva'}, null],
     ['bloqueo', {legal: 99, track: 'tecnico', done: {}, srs: {}, placement: {skipped: true}}, null],
     ['lección', {...base, track: 'basico'}, async p => { await p.click('[data-act=open][data-id=ba1]'); }],
+    ['lección con confianza', {...base, track: 'basico'}, async p => { await abrirHasta(p, 'ba1', '[data-act=pick]'); await p.locator('[data-act=pick]').first().click(); await p.click('.conf [data-c=s]'); }],
     ['lección tap', {...base, track: 'tecnico'}, async p => abrirHasta(p, conTipo('tecnico', 'tap'), '.cd[tabindex]')],
     ['lección level', {...base, track: 'tecnico'}, async p => abrirHasta(p, conTipo('tecnico', 'level'), '.lv')],
     ['lección order', {...base, track: 'fundamental'}, async p => abrirHasta(p, conTipo('fundamental', 'order'), '.ord:not(.match)')],

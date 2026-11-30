@@ -14,4 +14,4 @@ const $anuncio=document.createElement?document.createElement('div'):null;
 if($anuncio&&document.body){$anuncio.className='sr-only';$anuncio.setAttribute('role','status');$anuncio.setAttribute('aria-live','polite');document.body.appendChild($anuncio)}
 export function anunciar(msg){if($anuncio){$anuncio.textContent='';setTimeout(()=>{$anuncio.textContent=msg},50)}}
 // Activa o desactiva «Comprobar» sin redibujar (no se pierde el foco).
-export function setCheck(on){const c=$app.querySelector('[data-act=check]');if(c)c.disabled=!on}
+export function setCheck(on){const c=$app.querySelector('[data-act=check]');if(c)c.disabled=!on;const g=$app.querySelector('.conf');if(g){g.classList.toggle('off',!on);if(on)g.removeAttribute('inert');else g.setAttribute('inert','')}}

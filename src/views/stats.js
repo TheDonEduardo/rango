@@ -4,7 +4,7 @@
 import {fmt,esc,tx} from '../util.js';
 import {icoX} from '../icons.js';
 import {UNITS,FLAT,TRACKS,EXBYID,trackOf} from '../content.js';
-import {S,streakNow,SRS_MAX,srsResumen,META_OPC,PROTECTOR_MAX} from '../state.js';
+import {S,confVacia,confLimpia,streakNow,SRS_MAX,srsResumen,META_OPC,PROTECTOR_MAX} from '../state.js';
 import {ses} from '../ui.js';
 import {medicionDisponible} from '../medicion.js';
 import {cuentaActiva,sesion,estadoCuenta} from '../sync.js';
@@ -12,6 +12,23 @@ import {guiasLeidas} from './guia.js';
 import {t} from '../textos.js';
 
 export const STATS_L={id:'weak',title:t.debilesTitulo,kind:'weak'};
+// Calibración: lo marcado antes de comprobar frente al resultado del primer intento (S.stats.conf).
+export function confRecord(conf,ok){
+  const c=S.stats.conf||(S.stats.conf=confVacia());
+  c[conf+(ok?'Ok':'Fallo')]++;
+}
+export const CAL_MIN=10;
+// Porcentajes de acierto con «Seguro» y con «Con dudas» (null si no hay respuestas de ese tipo) y total marcado.
+export function calibracion(c){
+  c=confLimpia(c);const ns=c.sOk+c.sFallo,nd=c.dOk+c.dFallo;
+  return {n:ns+nd,seguro:ns?Math.round(c.sOk/ns*100):null,dudas:nd?Math.round(c.dOk/nd*100):null};
+}
+function calibracionHTML(){
+  const c=calibracion(S.stats.conf);
+  if(c.n<CAL_MIN)return '';
+  const nota=c.seguro!=null&&c.seguro<80?t.calFalla:c.dudas!=null&&c.dudas>80?t.calSabes:t.calBien;
+  return `<h2 class="sub">${t.calTitulo}</h2><ul class="cal">${c.seguro!=null?`<li>${t.calSeguro(c.seguro)}</li>`:''}${c.dudas!=null?`<li>${t.calDudas(c.dudas)}</li>`:''}</ul><p class="note">${nota}</p>`;
+}
 export function statRecord(ex,ok){
   if(!ex.id)return;
   const r=S.stats.ex[ex.id]||{n:0,f:0,u:1};
@@ -99,6 +116,8 @@ export function statsHTML(){
   <div><dt>${t.aciertoPrimera}</dt><dd>${n?fmt((n-f)/n*100,0)+' %':'—'}</dd></div><div><dt>${t.tiempoEstudio}</dt><dd>${t.tiempo(S.stats.min||0)}</dd></div></dl>
   <h2 class="sub">${t.metaDiaria}</h2><div class="meta-opc" role="group" aria-label="${t.metaDiaria}">${META_OPC.map(m=>`<button type="button" class="btn line" data-act="meta" data-m="${m}" aria-pressed="${S.meta===m}">${t.metaXP(m)}</button>`).join('')}</div>
   <h2 class="sub">${t.sonidos}</h2><p class="note">${t.sonidosNota}</p><button type="button" class="switch" role="switch" data-act="sonido" aria-checked="${S.sonido!==false}"><span>${t.sonidosBtn}</span><span class="switch-track" aria-hidden="true"></span></button>
+<h2 class="sub">${t.confTitulo}</h2><p class="note">${t.confNota}</p><button type="button" class="switch" role="switch" data-act="confianza" aria-checked="${S.confianza!==false}"><span>${t.confBtn}</span><span class="switch-track" aria-hidden="true"></span></button>
+  ${calibracionHTML()}
   <p class="note">${t.protectores(S.protector,PROTECTOR_MAX)}</p>
   <ul class="st-rutas">${rutas}</ul>
   <p class="note">${(g=>t.guiasLeidasT(g.leidas,g.total))(guiasLeidas())}</p>
