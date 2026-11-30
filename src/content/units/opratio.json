@@ -1,0 +1,252 @@
+{
+  "n": 12,
+  "id": "opratio",
+  "track": "derivados",
+  "title": "Ratio spread 1×2 con calls",
+  "blurb": "Comprar una call y vender dos más altas: ganancia máxima, equilibrios, riesgo sin límite y cómo gestionarlo.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué es un ratio spread",
+      "texto": "Compras 1 call y vendes 2 calls del mismo plazo con un ejercicio más alto (1×2). La prima de las vendidas financia la comprada: el coste es pequeño y a veces cobras.",
+      "ejemplo": "Compras la call de 100 $ a 8 $ y vendes 2 de 110 $ a 3 $: 8 − 6 = 2 $ de débito por acción, 200 $ por estructura."
+    },
+    {
+      "id": "g2",
+      "titulo": "Ganancia máxima y equilibrios",
+      "texto": "La ganancia máxima llega en el ejercicio vendido: (ejercicio vendido − comprado) − débito. Equilibrio inferior = ejercicio comprado + débito. Equilibrio superior = ejercicio vendido + ganancia máxima.",
+      "ejemplo": "Máximo en 110 $: 10 − 2 = 8 $ (800 $). Equilibrios: 100 + 2 = 102 $ y 110 + 8 = 118 $.",
+      "figura": {
+        "type": "curvas",
+        "h": 220,
+        "alt": "Resultado al vencimiento de un ratio spread con calls de 100 $ y 110 $: pierde 2 $ por debajo de 100 $, gana hasta 8 $ en 110 $ y vuelve a perder desde 118 $ sin límite.",
+        "x": [
+          90,
+          100,
+          102,
+          110,
+          118,
+          130
+        ],
+        "series": [
+          {
+            "data": [-2,-2,0,8,0,-12],
+            "tono": "ink"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 3,
+            "y": 8,
+            "texto": "Máx. +8 $",
+            "lado": "i"
+          },
+          {
+            "i": 2,
+            "y": 0,
+            "texto": "Equil. 102 $",
+            "lado": "d"
+          },
+          {
+            "i": 4,
+            "y": 0,
+            "texto": "Equil. 118 $",
+            "lado": "d"
+          },
+          {
+            "i": 1,
+            "y": -2,
+            "texto": "Pierdes 2 $",
+            "lado": "d"
+          },
+          {
+            "i": 5,
+            "y": -12,
+            "texto": "Sin límite",
+            "lado": "i"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Riesgo sin límite por arriba",
+      "texto": "Por encima del equilibrio superior pierdes un dólar por cada dólar que sube la acción: una de las calls vendidas queda sin cubrir. Por abajo solo pierdes el débito. Frente al spread vertical alcista, más ganancia y menos coste, pero sin tope de pérdida.",
+      "ejemplo": "A 130 $: 118 − 130 = −12 $ por acción (1.200 $). Spread vertical 100/110: débito 5 $, ganancia máxima 5 $."
+    },
+    {
+      "id": "g4",
+      "titulo": "Tamaño y gestión",
+      "texto": "Dimensiona con la pérdida que tú fijas, no con el débito, porque el riesgo real está por arriba. Para limitarlo, cierra antes del vencimiento o compra una call más alta, que convierte la estructura en una mariposa.",
+      "ejemplo": "Con una call de 120 $ comprada por 1 $, la pérdida máxima es de 3 $ por acción (300 $) en cualquier precio."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "op59",
+      "title": "Montar y calcular el ratio spread",
+      "ex": [
+        {
+          "id": "op59-1",
+          "t": "choice",
+          "q": "¿Qué es un ratio spread 1×2 con calls?",
+          "opts": [
+            "Comprar dos calls y vender una de ejercicio más alto y mismo plazo",
+            "Comprar una call y una put del mismo ejercicio y plazo",
+            "Comprar una call y vender dos de ejercicio más alto y mismo plazo",
+            "Comprar una call y vender una put del mismo ejercicio y plazo"
+          ],
+          "a": 2,
+          "why": "Compras 1 call y vendes 2 con un ejercicio más alto y el mismo vencimiento: la prima de las vendidas financia la comprada.",
+          "guia": "g1",
+          "porque": [
+            "Eso compra más de lo que vende. En el 1×2 se vende el doble de calls que las que se compran.",
+            "Eso es un straddle, que apuesta a un movimiento grande en cualquier sentido.",
+            null,
+            "Eso es una posición sintética que imita tener las acciones, no un ratio spread."
+          ]
+        },
+        {
+          "id": "op59-2",
+          "t": "num",
+          "q": "Compras 1 call de ejercicio 100 $ a 8 $ y vendes 2 calls de ejercicio 110 $ a 3 $ cada una (mismo vencimiento). ¿Cuántos dólares por acción pagas de débito neto?",
+          "unit": "$",
+          "a": 2,
+          "why": "8 − 2 × 3 = 8 − 6 = 2 $ por acción: 200 $ por estructura (cada contrato cubre 100 acciones).",
+          "guia": "g1"
+        },
+        {
+          "id": "op59-3",
+          "t": "num",
+          "q": "Compras 1 call de ejercicio 100 $ a 8 $ y vendes 2 calls de ejercicio 110 $ a 3 $ cada una. ¿Cuál es la ganancia máxima por acción, en dólares?",
+          "unit": "$",
+          "a": 8,
+          "why": "A 110 $ la call comprada vale 10 $ y las vendidas, 0: 10 − 2 de débito = 8 $ por acción, 800 $ por estructura.",
+          "guia": "g2"
+        },
+        {
+          "id": "op59-4",
+          "t": "num",
+          "q": "Compras 1 call de ejercicio 100 $ a 8 $ y vendes 2 calls de ejercicio 110 $ a 3 $ cada una. ¿Cuál es el equilibrio inferior, en dólares?",
+          "unit": "$",
+          "a": 102,
+          "why": "Equilibrio inferior = ejercicio comprado + débito = 100 + 2 = 102 $. Por debajo de ese precio al vencimiento pierdes.",
+          "guia": "g2"
+        },
+        {
+          "id": "op59-5",
+          "t": "num",
+          "q": "Compras 1 call de ejercicio 100 $ a 8 $ y vendes 2 calls de ejercicio 110 $ a 3 $ cada una. ¿Por encima de qué precio al vencimiento empiezas a perder otra vez, en dólares?",
+          "unit": "$",
+          "a": 118,
+          "why": "Equilibrio superior = ejercicio vendido + ganancia máxima = 110 + 8 = 118 $. Por encima de 118 $ el resultado es negativo.",
+          "guia": "g2"
+        },
+        {
+          "id": "op59-6",
+          "t": "num",
+          "q": "Con el ratio spread de calls de 100 $ y 110 $ (débito de 2 $), si la acción cotiza a 130 $ al vencimiento, ¿cuántos dólares por acción pierdes?",
+          "unit": "$",
+          "a": 12,
+          "why": "Pago: (130 − 100) − 2 × (130 − 110) − 2 = 30 − 40 − 2 = −12 $ por acción. En fórmula, 118 − 130 = −12: pierdes un dólar por cada dólar sobre 118.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "op60",
+      "title": "Riesgo, comparación y gestión",
+      "ex": [
+        {
+          "id": "op60-1",
+          "t": "choice",
+          "q": "¿Cuál es el riesgo principal del ratio spread 1×2 con calls?",
+          "opts": [
+            "Una gran bajada de la acción: la pérdida supera el débito pagado",
+            "Una subida fuerte: una call vendida queda sin cobertura",
+            "Que no haya movimiento: pierdes más que el débito",
+            "Que ejerzan tus calls compradas antes del vencimiento"
+          ],
+          "a": 1,
+          "why": "La call comprada solo cubre una de las dos vendidas. Por encima de 118 $ la pérdida crece sin límite.",
+          "guia": "g3",
+          "porque": [
+            "Si la acción cae, las calls vencen sin valor y solo pierdes el débito: es la pérdida máxima por abajo.",
+            null,
+            "Sin movimiento pierdes como máximo el débito pagado.",
+            "Ejercer una call comprada es decisión tuya y no es el riesgo principal de la estructura."
+          ]
+        },
+        {
+          "id": "op60-2",
+          "t": "num",
+          "q": "Compras la call de 100 $ a 8 $ y vendes la de 110 $ a 3 $. ¿Cuál es la ganancia máxima por acción de ese spread vertical alcista, en dólares?",
+          "unit": "$",
+          "a": 5,
+          "why": "Débito: 8 − 3 = 5 $. Ganancia máxima: (110 − 100) − 5 = 5 $. Es lo máximo que ganas, 500 $ por estructura.",
+          "guia": "g3"
+        },
+        {
+          "id": "op60-3",
+          "t": "choice",
+          "q": "Frente a un spread vertical alcista 100/110 (débito de 5 $ y ganancia máxima de 5 $), el ratio spread (débito de 2 $ y ganancia máxima de 8 $) ofrece:",
+          "opts": [
+            "Más ganancia y menos coste, pero sin tope de pérdida por arriba",
+            "Más ganancia y menos coste, con el mismo riesgo máximo que el spread vertical",
+            "Menos ganancia máxima, pero también menos riesgo que el spread vertical",
+            "Un coste mayor, pero una ganancia máxima sin límite por arriba"
+          ],
+          "a": 0,
+          "why": "Gana más (8 $ frente a 5 $), cuesta menos (2 $ frente a 5 $) y su equilibrio inferior es mejor (102 $ frente a 105 $), pero pierde sin tope por encima de 118 $.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "El spread vertical tiene la pérdida limitada a 5 $; el ratio spread no la tiene por encima de 118 $.",
+            "Tiene más ganancia máxima (8 $ frente a 5 $) y más riesgo, porque este no tiene tope.",
+            "Su coste es menor (2 $ frente a 5 $), y la ganancia máxima está limitada a 8 $."
+          ]
+        },
+        {
+          "id": "op60-4",
+          "t": "num",
+          "q": "Al ratio spread (compra de la call de 100 $ a 8 $ y venta de 2 calls de 110 $ a 3 $) le añades la compra de una call de 120 $ por 1 $. ¿Cuál es ahora la pérdida máxima por acción, en dólares?",
+          "unit": "$",
+          "a": 3,
+          "why": "Débito total: 8 − 6 + 1 = 3 $. Por encima de 120 $, las dos calls compradas y las dos vendidas se compensan y solo queda ese débito: pierdes 3 $ como máximo.",
+          "guia": "g4"
+        },
+        {
+          "id": "op60-5",
+          "t": "num",
+          "q": "Cuenta de 40.000 $ y riesgo máximo del 2 % por operación. Decides que un ratio spread, cerrado antes del vencimiento, no debe perder más de 400 $ por estructura. ¿Cuántas estructuras abres?",
+          "unit": "",
+          "a": 2,
+          "why": "Riesgo máximo: 40.000 × 0,02 = 800 $. 800 ÷ 400 = 2 estructuras. Se dimensiona con la pérdida que fijas, no con el débito de 200 $.",
+          "guia": "g4"
+        },
+        {
+          "id": "op60-6",
+          "t": "choice",
+          "q": "La acción se acerca a 118 $ y no quieres exponerte a más pérdida. ¿Qué gestión limita el riesgo del ratio spread?",
+          "opts": [
+            "Vender una tercera call de 110 $ para cobrar más prima",
+            "Esperar al vencimiento: por encima de 118 $ la pérdida se frena",
+            "Comprar una put de 100 $ para cubrir la subida",
+            "Cerrar la estructura o comprar una call de ejercicio más alto"
+          ],
+          "a": 3,
+          "why": "Cerrar fija la pérdida actual y comprar una call más alta, como la de 120 $, pone un tope a la pérdida.",
+          "guia": "g4",
+          "porque": [
+            "Venderla aumenta la exposición a la subida, no la reduce.",
+            "Por encima de 118 $ la pérdida crece un dólar por cada dólar que sube la acción.",
+            "Una put gana cuando la acción baja; no protege de una subida.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

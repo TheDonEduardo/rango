@@ -1,0 +1,266 @@
+{
+  "n": 23,
+  "id": "bonos",
+  "track": "basico",
+  "title": "Bonos desde cero",
+  "blurb": "Nominal, cupón y vencimiento: qué cobras, cuándo y qué puede salir mal.",
+  "gate": false,
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué compras con un bono",
+      "texto": "Un bono es un préstamo que haces a un Estado o a una empresa. Tiene un nominal (lo que te devuelven), un cupón (interés fijo anual, en % del nominal) y un vencimiento (la fecha de devolución). Cupón anual = nominal × tipo.",
+      "ejemplo": "Bono de 1.000 € al 3 % a 5 años: cobras 30 € cada año y, al final, los 1.000 €.",
+      "figura": {
+        "type": "barras",
+        "h": 230,
+        "alt": "Cobros de un bono de 1.000 € al 3 % a cinco años: 30 € de cupón cada año y, el último año, 30 € más los 1.000 € de nominal.",
+        "barras": [
+          {
+            "texto": "Año 1",
+            "valor": 30,
+            "tono": "acc"
+          },
+          {
+            "texto": "Año 2",
+            "valor": 30,
+            "tono": "acc"
+          },
+          {
+            "texto": "Año 3",
+            "valor": 30,
+            "tono": "acc"
+          },
+          {
+            "texto": "Año 4",
+            "valor": 30,
+            "tono": "acc"
+          },
+          {
+            "texto": "Año 5",
+            "segmentos": [
+              {
+                "valor": 30,
+                "texto": "30 €",
+                "tono": "acc"
+              },
+              {
+                "valor": 1000,
+                "texto": "1.000 €",
+                "tono": "up"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Rentabilidad por cupón",
+      "texto": "Si compras en el mercado a un precio distinto del nominal, tu rentabilidad por cupón es el cupón entre lo que pagas. No incluye lo que ganas o pierdes al recibir el nominal.",
+      "ejemplo": "Cupón de 30 €. Si pagas 980 €: 30 ÷ 980 = 3,06 %. Si pagas 1.020 €: 30 ÷ 1.020 = 2,94 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Cuando suben los tipos, baja el precio",
+      "texto": "Si suben los tipos, los bonos nuevos pagan más cupón y el tuyo solo se vende con descuento; si bajan, su precio sube. Mantenido hasta el vencimiento, cobras el nominal si el emisor cumple. Cuánto cambia el precio se estudia en Pasiva.",
+      "ejemplo": "Tu bono paga 30 € por cada 1.000 €; uno nuevo, al 4 %, paga 40 €. Nadie pagará 1.000 € por el tuyo.",
+      "figura": {
+        "type": "barras",
+        "h": 210,
+        "ancho": 90,
+        "unidad": "€",
+        "alt": "Cupón anual por cada 1.000 € de nominal: 30 € el bono que ya tienes y 40 € un bono nuevo tras la subida de tipos.",
+        "barras": [
+          {
+            "texto": "Tu bono",
+            "valor": 30,
+            "tono": "sel"
+          },
+          {
+            "texto": "Bono nuevo",
+            "valor": 40,
+            "tono": "acc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g4",
+      "titulo": "Riesgo del emisor y bono o fondo",
+      "texto": "El emisor puede dejar de pagar (impago). La calificación crediticia es una referencia, no una garantía, y más cupón suele significar más riesgo. Un fondo de renta fija reparte entre muchos bonos y no vence; el bono suelto vence, pero concentra el riesgo.",
+      "ejemplo": "En un fondo con 200 bonos de igual peso, un impago resta como máximo 5 € de cada 1.000 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "kb1",
+      "title": "Nominal, cupón y vencimiento",
+      "ex": [
+        {
+          "id": "kb1-1",
+          "t": "num",
+          "q": "Un bono de 1.000 € de nominal paga un cupón del 3 % anual. ¿Cuántos euros cobras de cupón cada año?",
+          "unit": "€",
+          "a": 30,
+          "why": "Cupón anual = nominal × tipo: 1.000 × 0,03 = 30 €. Lo cobras cada año hasta el vencimiento.",
+          "guia": "g2"
+        },
+        {
+          "id": "kb1-2",
+          "t": "choice",
+          "q": "¿Qué es el nominal de un bono?",
+          "opts": [
+            "El interés que cobras cada año",
+            "El precio al que cotiza hoy en bolsa",
+            "Lo que te devuelven al vencimiento",
+            "La nota que mide el riesgo de impago"
+          ],
+          "a": 2,
+          "why": "El nominal es el importe que el emisor devuelve el día del vencimiento, y sobre él se calcula el cupón.",
+          "guia": "g1",
+          "porque": [
+            "Eso es el cupón: el interés periódico. El nominal es el capital que se devuelve al final.",
+            "El precio de mercado cambia cada día y puede ser mayor o menor que el nominal.",
+            null,
+            "Eso es la calificación crediticia; no fija el importe que te devuelven."
+          ]
+        },
+        {
+          "id": "kb1-3",
+          "t": "num",
+          "q": "Compras un bono de 500 € de nominal con un cupón del 4 % anual que vence dentro de 3 años. Si lo mantienes hasta el vencimiento, ¿cuántos euros cobras en total entre cupones y nominal?",
+          "unit": "€",
+          "a": 560,
+          "why": "500 × 0,04 = 20 € de cupón al año; en 3 años son 60 €. Más los 500 € del nominal: 560 € en total.",
+          "guia": "g1"
+        },
+        {
+          "id": "kb1-4",
+          "t": "choice",
+          "q": "¿Qué es el vencimiento de un bono?",
+          "opts": [
+            "El día del año en que se cobra el cupón",
+            "La fecha en la que el emisor devuelve el nominal",
+            "El plazo máximo para vender el bono en el mercado",
+            "La fecha hasta la que vale su calificación"
+          ],
+          "a": 1,
+          "why": "El vencimiento es la fecha final: el emisor paga el último cupón y devuelve el nominal.",
+          "guia": "g1",
+          "porque": [
+            "El cupón puede cobrarse en otras fechas, normalmente cada año. El vencimiento es la fecha final.",
+            null,
+            "Puedes vender un bono en el mercado cuando quieras; el vencimiento es cuando el emisor devuelve el nominal.",
+            "La calificación puede cambiar en cualquier momento; no marca el vencimiento del bono."
+          ]
+        },
+        {
+          "id": "kb1-5",
+          "t": "num",
+          "q": "Dos bonos de 1.000 € de nominal: A paga un cupón del 2 % anual y B, del 6 %. ¿Cuántos euros más al año cobras de cupón con B que con A?",
+          "unit": "€",
+          "a": 40,
+          "why": "A paga 1.000 × 0,02 = 20 € y B, 1.000 × 0,06 = 60 €. La diferencia es 60 − 20 = 40 € al año.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "kb2",
+      "title": "Precio, tipos y riesgo",
+      "ex": [
+        {
+          "id": "kb2-1",
+          "t": "num",
+          "q": "Un bono de 1.000 € de nominal paga un cupón del 3 % anual (30 €). Lo compras en el mercado a 980 €. ¿Qué rentabilidad por cupón tiene sobre lo que pagas, en %? Redondea a dos decimales.",
+          "unit": "%",
+          "a": 3.06,
+          "why": "Cupón ÷ precio pagado: 30 ÷ 980 = 0,0306, es decir, 3,06 %. Es algo más que el 3 % del nominal porque pagas menos de 1.000 €.",
+          "tol": 0.01,
+          "guia": "g2"
+        },
+        {
+          "id": "kb2-2",
+          "t": "choice",
+          "q": "Tienes un bono que paga un 3 % de cupón. Los tipos de interés del mercado suben al 4 %. ¿Qué le pasa al precio de tu bono en el mercado?",
+          "opts": [
+            "Sube, porque ahora los tipos son más altos",
+            "No cambia, porque su cupón es fijo",
+            "Sube solo si el emisor tiene buena calificación",
+            "Baja, porque uno nuevo paga más cupón"
+          ],
+          "a": 3,
+          "why": "Un bono nuevo paga más cupón, así que el tuyo solo encuentra comprador si baja de precio. Al revés, si bajan los tipos, su precio sube.",
+          "guia": "g3",
+          "porque": [
+            "Los tipos altos hacen más atractivos los bonos nuevos, no los viejos: el tuyo pierde atractivo y baja.",
+            "El cupón es fijo, pero el precio de mercado se ajusta para acercar su rentabilidad a la de los bonos nuevos.",
+            "La calificación influye en el riesgo, pero no evita que el precio baje cuando suben los tipos.",
+            null
+          ]
+        },
+        {
+          "id": "kb2-3",
+          "t": "num",
+          "q": "Tu bono de 1.000 € de nominal paga un 3 % de cupón anual. Los tipos suben y un bono nuevo de 1.000 € paga un 4 %. ¿Cuántos euros más de cupón al año paga el bono nuevo?",
+          "unit": "€",
+          "a": 10,
+          "why": "El nuevo paga 1.000 × 0,04 = 40 € y el tuyo, 30 €: 10 € más al año. Por eso nadie pagará 1.000 € por el tuyo y su precio baja.",
+          "guia": "g3"
+        },
+        {
+          "id": "kb2-4",
+          "t": "choice",
+          "q": "Mantienes hasta el vencimiento un bono de un Estado cuyo precio cayó al subir los tipos. Si el emisor cumple, ¿qué recibes?",
+          "opts": [
+            "El nominal completo y los cupones pactados",
+            "Solo el precio al que cotizaba en su peor día",
+            "El nominal menos la caída que sufrió el precio",
+            "El nominal completo, pero sin los cupones pendientes"
+          ],
+          "a": 0,
+          "why": "La caída del precio solo se convierte en pérdida si vendes antes. Mantenido hasta el vencimiento, el emisor paga los cupones y el nominal si cumple.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "El precio de mercado importa si vendes antes; al vencimiento, el emisor paga el nominal pactado.",
+            "La caída del precio es una pérdida solo si vendes antes. Al vencimiento recibes el nominal entero.",
+            "Los cupones forman parte del contrato: los cobras en sus fechas hasta el vencimiento."
+          ]
+        },
+        {
+          "id": "kb2-5",
+          "t": "choice",
+          "q": "¿Qué ventaja tiene un fondo de renta fija frente a un bono suelto de una empresa?",
+          "opts": [
+            "Garantiza que recuperas el nominal en una fecha fija",
+            "Asegura que su precio nunca baja cuando suben los tipos",
+            "Reparte el riesgo de impago entre muchos emisores",
+            "Evita pagar comisiones de gestión"
+          ],
+          "a": 2,
+          "why": "Un fondo reparte tu dinero entre muchos bonos y así un impago pesa poco. El bono suelto concentra todo el riesgo en un emisor.",
+          "guia": "g4",
+          "porque": [
+            "Un fondo no vence: no hay una fecha en la que te devuelvan el nominal; el bono suelto sí la tiene.",
+            "Los fondos de bonos también pierden valor cuando suben los tipos; solo diversifican el emisor.",
+            null,
+            "Un fondo cobra un TER; el bono suelto solo tiene los gastos de compra y custodia."
+          ]
+        },
+        {
+          "id": "kb2-6",
+          "t": "num",
+          "q": "Tienes 1.000 € en un fondo de renta fija con 200 bonos de igual peso. Uno de ellos cae en impago y pierdes todo ese bono. ¿Cuántos euros pierdes?",
+          "unit": "€",
+          "a": 5,
+          "why": "1.000 ÷ 200 = 5 € por bono. Con un solo bono de 1.000 € el mismo impago te habría costado hasta 1.000 €.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

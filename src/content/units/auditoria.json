@@ -1,0 +1,222 @@
+{
+  "n": 26,
+  "id": "auditoria",
+  "track": "fundamental",
+  "title": "El informe del auditor",
+  "blurb": "Las cuatro opiniones, énfasis frente a salvedad, dudas de continuidad y qué hacer con la tesis.",
+  "revisar": "2027-11",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Las cuatro opiniones",
+      "texto": "El auditor firma una opinión: favorable (las cuentas reflejan la imagen fiel), con salvedades (un problema concreto), desfavorable (errores que distorsionan el conjunto) o denegada (sin pruebas suficientes para opinar).",
+      "ejemplo": "No pudo comprobar un inventario de 2 M€ en una empresa que factura 400 M€: el 0,5 % de las ventas, una salvedad limitada."
+    },
+    {
+      "id": "g2",
+      "titulo": "Énfasis frente a salvedad",
+      "texto": "El párrafo de énfasis llama la atención sobre algo ya recogido en las cuentas, como un litigio, y la opinión sigue siendo favorable. La salvedad sí cambia la opinión. Lee el énfasis y mide su peso.",
+      "ejemplo": "Litigio con posible pérdida de 5 M€ y patrimonio de 300 M€: 5 ÷ 300 = 1,67 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "La empresa en funcionamiento",
+      "texto": "Si el auditor ve dudas serias sobre la continuidad, lo señala en un párrafo propio. Calcula los meses de caja: caja ÷ consumo mensual, y compáralos con lo que vence.",
+      "ejemplo": "Caja de 30 M€ y consumo de 5 M€ al mes: 6 meses. Con una deuda que vence en 4 meses, la alerta es seria."
+    },
+    {
+      "id": "g4",
+      "titulo": "Otras alertas y qué hacer",
+      "texto": "Un cambio de auditor sin explicar o un retraso en las cuentas son alertas. Una salvedad nueva o dudas sobre la continuidad ponen la tesis en revisión: no se añade y se recorta el tamaño hasta aclararlas. Un énfasis se anota como riesgo.",
+      "ejemplo": "Posición del 4 % de una cartera de 40.000 € (1.600 €) con una salvedad nueva: recortar a la mitad, 800 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "gp1",
+      "title": "Leer la opinión del auditor",
+      "ex": [
+        {
+          "id": "gp1-1",
+          "t": "match",
+          "q": "Empareja cada opinión del auditor con su significado.",
+          "pairs": [
+            [
+              "Favorable",
+              "Las cuentas reflejan la imagen fiel de la empresa"
+            ],
+            [
+              "Con salvedades",
+              "Hay un problema concreto, pero el resto de las cuentas es fiable"
+            ],
+            [
+              "Desfavorable",
+              "Los errores distorsionan las cuentas en su conjunto"
+            ],
+            [
+              "Denegada",
+              "El auditor no pudo reunir pruebas suficientes para opinar"
+            ]
+          ],
+          "why": "Con salvedades afecta a un punto concreto; la desfavorable, a las cuentas enteras; la denegada es no poder opinar por falta de pruebas.",
+          "guia": "g1"
+        },
+        {
+          "id": "gp1-2",
+          "t": "choice",
+          "q": "¿Qué diferencia hay entre un párrafo de énfasis y una salvedad?",
+          "opts": [
+            "La salvedad solo destaca un hecho y el énfasis modifica la opinión",
+            "El énfasis destaca algo; la salvedad modifica la opinión",
+            "Los dos modifican la opinión, pero el énfasis es más grave",
+            "El énfasis lo escribe la empresa y la salvedad, el auditor"
+          ],
+          "a": 1,
+          "why": "El énfasis destaca algo ya recogido en las cuentas y deja la opinión favorable. La salvedad es un problema que cambia la opinión.",
+          "guia": "g2",
+          "porque": [
+            "Es al revés: la salvedad cambia la opinión del auditor; el énfasis la deja favorable.",
+            null,
+            "El énfasis no modifica la opinión: sigue siendo favorable y solo señala un asunto ya reflejado en las cuentas.",
+            "Los dos párrafos los redacta el auditor en su informe."
+          ]
+        },
+        {
+          "id": "gp1-3",
+          "t": "num",
+          "q": "Un auditor no pudo comprobar un inventario de 2 M€ en una empresa que factura 400 M€ al año. ¿Qué porcentaje de las ventas anuales representa ese inventario?",
+          "unit": "%",
+          "a": 0.5,
+          "why": "2 ÷ 400 = 0,005, es decir, 0,5 %. Una salvedad por algo pequeño frente a las cuentas pesa menos que una por algo grande.",
+          "tol": 0.01,
+          "guia": "g1"
+        },
+        {
+          "id": "gp1-4",
+          "t": "num",
+          "q": "El informe del auditor de una empresa con 300 M€ de patrimonio incluye un párrafo de énfasis sobre un litigio ya detallado en la memoria, con una posible pérdida de 5 M€. ¿Qué porcentaje del patrimonio es, con dos decimales?",
+          "unit": "%",
+          "a": 1.67,
+          "why": "5 ÷ 300 = 0,01667, es decir, 1,67 % del patrimonio. Calcular el peso te dice cuánto afectaría a tu tesis.",
+          "tol": 0.01,
+          "guia": "g2"
+        },
+        {
+          "id": "gp1-5",
+          "t": "choice",
+          "q": "Una empresa publica cuentas con opinión favorable y un párrafo de énfasis sobre un litigio ya detallado en la memoria, con una posible pérdida de 5 M€ sobre 300 M€ de patrimonio. ¿Cómo lo tratas en tu tesis?",
+          "opts": [
+            "Lo ignoras: con opinión favorable no hay nada que mirar",
+            "Vendes todo, porque un énfasis equivale a una salvedad",
+            "Esperas a que el auditor emita una salvedad el año siguiente",
+            "Lo anotas como riesgo y estimas su peso en el patrimonio"
+          ],
+          "a": 3,
+          "why": "El énfasis pide leer el asunto y medirlo: 5 M€ sobre 300 M€ es el 1,67 % del patrimonio. Se anota como riesgo de la tesis, sin reaccionar de forma automática.",
+          "guia": "g2",
+          "porque": [
+            "El énfasis existe para que lo leas: señala un asunto que puede afectar a la empresa aunque la opinión sea favorable.",
+            "No equivalen: el énfasis no cambia la opinión. Pide valorarlo, no actuar de forma automática.",
+            "No hace falta esperar: puedes medir ya el peso del litigio y anotarlo en la tesis.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "gp2",
+      "title": "Continuidad y señales de alarma",
+      "ex": [
+        {
+          "id": "gp2-1",
+          "t": "num",
+          "q": "Una empresa tiene 30 M€ en caja y consume 5 M€ de caja al mes. ¿Para cuántos meses le da la caja?",
+          "unit": "",
+          "a": 6,
+          "why": "30 ÷ 5 = 6 meses de caja. Es el tiempo que puede seguir operando con su ritmo de consumo actual sin nuevo dinero.",
+          "guia": "g3"
+        },
+        {
+          "id": "gp2-2",
+          "t": "num",
+          "q": "Una empresa tiene 24 M€ en caja y consume 4 M€ al mes. Una deuda de 30 M€ vence dentro de 5 meses y debe pagarla con la caja que le quede. ¿Cuántos M€ le faltan en ese momento?",
+          "unit": "M€",
+          "a": 26,
+          "why": "En 5 meses consume 5 × 4 = 20 M€ y le quedan 24 − 20 = 4 M€. Para pagar 30 M€ le faltan 30 − 4 = 26 M€.",
+          "guia": "g3"
+        },
+        {
+          "id": "gp2-3",
+          "t": "choice",
+          "q": "El auditor de una empresa incluye un párrafo sobre incertidumbre material en la empresa en funcionamiento. ¿Qué significa?",
+          "opts": [
+            "Hay dudas serias de que la empresa siga operando sin ayuda",
+            "La empresa ya ha entrado en concurso y sus acciones no valen nada",
+            "El auditor ha confirmado un fraude en las cuentas de la empresa",
+            "El auditor no ha podido revisar las cuentas de la empresa"
+          ],
+          "a": 0,
+          "why": "Es el aviso más serio sobre la continuidad: la empresa puede necesitar financiación nueva o vender activos para seguir adelante.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "Es una alerta de riesgo, pero no una quiebra declarada: la empresa puede resolverlo con financiación o ventas.",
+            "Un fraude es otro asunto; la incertidumbre habla de la capacidad de seguir operando.",
+            "Eso sería una opinión denegada. Aquí el auditor ha revisado y señala dudas sobre la continuidad."
+          ]
+        },
+        {
+          "id": "gp2-4",
+          "t": "choice",
+          "q": "Una empresa cambia de auditor sin dar explicaciones y retrasa tres meses la publicación de sus cuentas anuales. ¿Cómo lo lees?",
+          "opts": [
+            "Como un trámite administrativo sin importancia para la tesis",
+            "Como una confirmación de que las cuentas son más fiables",
+            "Como alerta: pides datos y no aumentas la posición",
+            "Como una opinión con salvedades que el auditor aún no firma"
+          ],
+          "a": 2,
+          "why": "Un cambio de auditor sin explicar y un retraso en las cuentas son alertas. Hasta que se aclaren, no se añade a la posición.",
+          "guia": "g4",
+          "porque": [
+            "Los dos hechos juntos pueden esconder desacuerdos sobre las cuentas; merecen una pregunta, no una indiferencia.",
+            "Un auditor nuevo no hace más fiables las cuentas; un cambio sin explicar y un retraso son motivos de cautela.",
+            null,
+            "No es una salvedad: el auditor no ha opinado. Es una señal de alerta que hay que aclarar."
+          ]
+        },
+        {
+          "id": "gp2-5",
+          "t": "choice",
+          "q": "Tu posición pesa un 4 % de la cartera y el auditor emite por primera vez una opinión con salvedades sobre los cobros. ¿Qué haces con la tesis y el tamaño?",
+          "opts": [
+            "Aumentas la posición, porque el precio habrá caído por la noticia",
+            "Pones la tesis en revisión y recortas hasta aclarar el motivo",
+            "No haces nada: el auditor solo opina sobre el pasado",
+            "Esperas al stop sin revisar la tesis ni el tamaño"
+          ],
+          "a": 1,
+          "why": "Una salvedad nueva sobre los cobros cuestiona las cifras de la tesis. Se revisa y se recorta el tamaño mientras no se aclare.",
+          "guia": "g4",
+          "porque": [
+            "Una salvedad sobre los cobros puede afectar a las cifras de tu tesis; añadir sin aclararlo es subir el riesgo.",
+            null,
+            "Los cobros dudosos del pasado cuestionan los ingresos y beneficios que usas en la tesis.",
+            "El stop protege el precio, pero la tesis puede estar rota por las cifras antes de que el precio lo refleje."
+          ]
+        },
+        {
+          "id": "gp2-6",
+          "t": "num",
+          "q": "Tienes una cartera de 40.000 € con una posición del 4 %. Por una salvedad nueva decides recortarla a la mitad. ¿Cuántos euros vendes?",
+          "unit": "€",
+          "a": 800,
+          "why": "La posición vale 40.000 × 0,04 = 1.600 €. A la mitad quedan 800 €, así que vendes 800 €.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "n": 22,
+  "id": "tracking",
+  "track": "pasiva",
+  "title": "Por qué un ETF no calca su índice",
+  "blurb": "Diferencia y error de seguimiento, TER, dividendos y réplica: y cómo comparar dos ETF del mismo índice.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Diferencia y error de seguimiento",
+      "texto": "Diferencia de seguimiento = rentabilidad del fondo − la del índice, casi siempre negativa. Error de seguimiento = cuánto oscila esa diferencia de un periodo a otro. Dos fondos con la misma media pueden tener un error muy distinto.",
+      "ejemplo": "Diferencias de −0,20, −0,20 y −0,20: error nulo. Otro fondo: +0,30, −0,70 y −0,20: misma media (−0,20), pero oscila."
+    },
+    {
+      "id": "g2",
+      "titulo": "El TER, un suelo aproximado",
+      "texto": "El índice no paga comisiones y el fondo sí. Antes de otros efectos, la diferencia es aproximadamente igual al TER cambiado de signo.",
+      "ejemplo": "Índice 8,00 % y TER 0,18 %: ETF ≈ 7,82 %. Con 10.000 €: 800 € frente a 782 €, 18 € menos."
+    },
+    {
+      "id": "g3",
+      "titulo": "Dividendos, retenciones y préstamo de valores",
+      "texto": "El índice supone cobrar los dividendos enteros; el fondo puede sufrir retenciones que no recupera. El préstamo de valores (prestar acciones a cambio de una comisión) puede compensar una parte, con riesgo de que no se devuelvan.",
+      "ejemplo": "Dividendos del 2 % con retención no recuperable del 15 %: −0,30. Préstamo: +0,10. Con TER 0,18 %: 0,38 puntos menos."
+    },
+    {
+      "id": "g4",
+      "titulo": "Réplica y cómo elegir entre dos ETF",
+      "texto": "Réplica física completa: todas las acciones. Muestreo: una parte, con más error. Sintética: un contrato con un banco, con riesgo de contraparte. Entre dos ETF del mismo índice, mira la diferencia de varios años, no solo el TER.",
+      "ejemplo": "A: TER 0,07 % y diferencia media de 0,30 puntos. B: TER 0,20 % y 0,12. Mirando cuatro años, el B se separó menos."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ei1",
+      "title": "Diferencia y error de seguimiento",
+      "ex": [
+        {
+          "id": "ei1-1",
+          "t": "num",
+          "q": "Un índice sube un 8,00 % en un año y un ETF que lo replica tiene un TER del 0,18 %. Si el TER fuera su único coste, ¿qué rentabilidad aproximada tendría el ETF, en %?",
+          "unit": "%",
+          "a": 7.82,
+          "why": "8,00 − 0,18 = 7,82 %. El TER es un suelo aproximado de lo que se separa el ETF de su índice: el índice no paga comisiones y el fondo sí.",
+          "tol": 0.01,
+          "guia": "g2"
+        },
+        {
+          "id": "ei1-2",
+          "t": "num",
+          "q": "Inviertes 10.000 € en un ETF con un TER del 0,18 %. El índice rinde un 8,00 % y el TER es el único coste. ¿Cuántos euros menos que el índice ganas en el año?",
+          "unit": "€",
+          "a": 18,
+          "why": "Con el índice, 10.000 × 0,08 = 800 €; con el ETF, 10.000 × 0,0782 = 782 €. Son 18 € menos, es decir, el 0,18 % de 10.000 €.",
+          "guia": "g2"
+        },
+        {
+          "id": "ei1-3",
+          "t": "choice",
+          "q": "¿Qué mide el error de seguimiento de un ETF?",
+          "opts": [
+            "La rentabilidad que el fondo pierde cada año por su TER",
+            "Cuánto varía la diferencia con el índice entre periodos",
+            "El número de acciones del índice que el fondo no llega a comprar",
+            "Lo que cobra el gestor además del TER publicado"
+          ],
+          "a": 1,
+          "why": "La diferencia de seguimiento es la media; el error de seguimiento es cuánto oscila esa diferencia de un periodo a otro.",
+          "guia": "g1",
+          "porque": [
+            "Eso se parece a la diferencia de seguimiento. El error mide lo que oscila esa diferencia de un periodo a otro.",
+            null,
+            "Puede influir en el error, pero no lo mide: el error se calcula con las diferencias de rentabilidad.",
+            "El coste del fondo es el TER; el error de seguimiento no es una comisión."
+          ]
+        },
+        {
+          "id": "ei1-4",
+          "t": "choice",
+          "q": "Dos ETF del mismo índice pierden de media 0,20 puntos al año frente a él. El A pierde cada año entre 0,18 y 0,22; el B, entre 0,00 y 0,50. ¿Cuál tiene mayor error de seguimiento?",
+          "opts": [
+            "El B: su diferencia oscila mucho más cada año",
+            "El A: pierde más puntos en total a lo largo de los años que el B",
+            "Los dos igual, porque la media coincide",
+            "No se puede saber sin conocer el TER de cada uno"
+          ],
+          "a": 0,
+          "why": "La media es la misma (0,20), pero la diferencia del A casi no varía (0,04 de margen) y la del B oscila 0,50: el B tiene más error de seguimiento.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "Los dos pierden 0,20 puntos de media; el error no mide cuánto pierden, sino cuánto varía esa pérdida.",
+            "La media coincide, pero el error depende de la oscilación: en el B es mucho mayor.",
+            "El error se calcula con las diferencias de cada año; con estos rangos ya se ve que el B oscila más."
+          ]
+        },
+        {
+          "id": "ei1-5",
+          "t": "num",
+          "q": "Un ETF se separó de su índice en tres años: −0,20, −0,10 y −0,30 puntos. ¿Cuál es su diferencia de seguimiento media anual, en puntos (en positivo)?",
+          "unit": "",
+          "a": 0.2,
+          "why": "(0,20 + 0,10 + 0,30) ÷ 3 = 0,60 ÷ 3 = 0,20 puntos al año.",
+          "tol": 0.01,
+          "guia": "g1"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "ei2",
+      "title": "Por qué se separa y cuál elegir",
+      "ex": [
+        {
+          "id": "ei2-1",
+          "t": "num",
+          "q": "Un ETF recibe dividendos equivalentes al 2,00 % del valor de su cartera y pierde un 15 % de ellos en una retención que no recupera. ¿Cuántos puntos de rentabilidad pierde por esa retención?",
+          "unit": "",
+          "a": 0.3,
+          "why": "2,00 × 0,15 = 0,30 puntos al año. El índice supone cobrar el dividendo entero; el fondo, no siempre.",
+          "tol": 0.01,
+          "guia": "g3"
+        },
+        {
+          "id": "ei2-2",
+          "t": "num",
+          "q": "Un ETF tiene un TER del 0,18 %, una retención no recuperable que le resta 0,30 puntos y un préstamo de valores que le aporta 0,10 puntos. Aproximadamente, ¿cuántos puntos menos que su índice rinde al año?",
+          "unit": "",
+          "a": 0.38,
+          "why": "0,18 + 0,30 − 0,10 = 0,38 puntos. Los costes suman y el préstamo de valores compensa una parte.",
+          "tol": 0.01,
+          "guia": "g3"
+        },
+        {
+          "id": "ei2-3",
+          "t": "choice",
+          "q": "¿Qué es el préstamo de valores en un ETF?",
+          "opts": [
+            "Pedir dinero prestado para comprar más acciones del índice",
+            "Cobrar una comisión a los inversores por vender sus participaciones",
+            "Prestar parte de sus acciones a terceros a cambio de una comisión",
+            "Vender acciones del índice sin tenerlas para pagar el TER"
+          ],
+          "a": 2,
+          "why": "El fondo presta acciones y cobra una comisión que puede compensar parte del coste, con el riesgo de que el prestatario no las devuelva.",
+          "guia": "g3",
+          "porque": [
+            "Eso sería apalancarse. En el préstamo de valores el fondo presta sus acciones y cobra por ello.",
+            "No es un cobro al inversor: es un ingreso del fondo por prestar sus acciones.",
+            null,
+            "Eso es vender en corto. Aquí el fondo conserva la propiedad de sus acciones y las presta."
+          ]
+        },
+        {
+          "id": "ei2-4",
+          "t": "choice",
+          "q": "En igualdad de condiciones, ¿qué réplica tiene más probabilidad de un error de seguimiento mayor?",
+          "opts": [
+            "La física completa: compra todas las acciones del índice",
+            "La sintética: un banco le entrega la rentabilidad del índice",
+            "Todas por igual, porque el índice es el mismo",
+            "La de muestreo: compra solo una parte de las acciones"
+          ],
+          "a": 3,
+          "why": "Con muestreo el fondo no tiene todas las acciones y su cartera se separa más del índice. La física completa y la sintética lo copian de cerca.",
+          "guia": "g4",
+          "porque": [
+            "Comprar todas las acciones del índice es lo que más se parece a él: suele tener menos error.",
+            "En la sintética el banco entrega la rentabilidad del índice, así que el error suele ser bajo; su riesgo es el de contraparte.",
+            "El índice es el mismo, pero cada réplica lo copia de forma distinta y eso cambia el error.",
+            null
+          ]
+        },
+        {
+          "id": "ei2-5",
+          "t": "num",
+          "q": "Dos ETF replican el mismo índice y esta tabla muestra cuatro años de rentabilidades. ¿Cuál es la diferencia media anual del ETF A frente al índice, en puntos (en positivo)?",
+          "unit": "",
+          "a": 0.3,
+          "why": "Diferencias del A: 0,28, 0,32, 0,32 y 0,28. Suman 1,20 y 1,20 ÷ 4 = 0,30 puntos al año, mucho más que su TER del 0,07 %.",
+          "tol": 0.01,
+          "table": {
+            "cols": [
+              "Año",
+              "Índice",
+              "ETF A",
+              "ETF B"
+            ],
+            "rows": [
+              [
+                "Año 1",
+                "9,50 %",
+                "9,22 %",
+                "9,40 %"
+              ],
+              [
+                "Año 2",
+                "−4,20 %",
+                "−4,52 %",
+                "−4,34 %"
+              ],
+              [
+                "Año 3",
+                "12,10 %",
+                "11,78 %",
+                "11,96 %"
+              ],
+              [
+                "Año 4",
+                "6,80 %",
+                "6,52 %",
+                "6,70 %"
+              ]
+            ],
+            "note": "ETF A: TER 0,07 %. ETF B: TER 0,20 %. Datos ficticios."
+          },
+          "guia": "g4"
+        },
+        {
+          "id": "ei2-6",
+          "t": "choice",
+          "q": "El ETF A tiene un TER del 0,07 % y el B, del 0,20 %. Según la tabla de cuatro años del mismo índice, ¿cuál se ha separado menos de él de media?",
+          "opts": [
+            "El A, porque tiene el TER más bajo de los dos ETF",
+            "El B: 0,12 puntos de media frente a 0,30 del A",
+            "Los dos igual, porque siguen el mismo índice",
+            "El A, porque sus diferencias son más regulares"
+          ],
+          "a": 1,
+          "why": "Diferencias del B: 0,10, 0,14, 0,14 y 0,10, media 0,12. El A, 0,30. Pese a su TER más alto, el B costó menos: mira varios años y no solo el TER.",
+          "table": {
+            "cols": [
+              "Año",
+              "Índice",
+              "ETF A",
+              "ETF B"
+            ],
+            "rows": [
+              [
+                "Año 1",
+                "9,50 %",
+                "9,22 %",
+                "9,40 %"
+              ],
+              [
+                "Año 2",
+                "−4,20 %",
+                "−4,52 %",
+                "−4,34 %"
+              ],
+              [
+                "Año 3",
+                "12,10 %",
+                "11,78 %",
+                "11,96 %"
+              ],
+              [
+                "Año 4",
+                "6,80 %",
+                "6,52 %",
+                "6,70 %"
+              ]
+            ],
+            "note": "ETF A: TER 0,07 %. ETF B: TER 0,20 %. Datos ficticios."
+          },
+          "guia": "g4",
+          "porque": [
+            "El TER es un suelo aproximado, pero la tabla muestra que el A se separa 0,30 puntos de media y el B, 0,12.",
+            null,
+            "Seguir el mismo índice no implica separarse lo mismo: la tabla da 0,30 puntos al A y 0,12 al B.",
+            "Las dos son regulares (el A, 0,28-0,32; el B, 0,10-0,14); lo que cambia es la diferencia media."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

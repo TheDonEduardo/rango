@@ -184,7 +184,8 @@
    "spread de débito",
    "spread vertical",
    "un spread",
-   "spread diagonal"
+   "spread diagonal",
+   "ratio spread"
   ]
  },
  {
@@ -2118,5 +2119,64 @@
  {
   "termino": "deslizamiento",
   "d": "Diferencia entre el precio medio al que se ejecuta una orden y el mejor precio que se veía, por consumir varias ofertas del libro."
+ },
+ {
+  "termino": "rentabilidad por cupón",
+  "d": "Cupón anual de un bono entre el precio que pagas por él. No incluye lo que ganas o pierdes al recibir el nominal."
+ },
+ {
+  "termino": "error de seguimiento",
+  "d": "Cuánto oscila de un periodo a otro la diferencia entre la rentabilidad de un fondo y la de su índice."
+ },
+ {
+  "termino": "préstamo de valores",
+  "d": "Cuando un fondo presta parte de sus acciones a cambio de una comisión. Puede compensar parte de su coste, con el riesgo de que no se devuelvan."
+ },
+ {
+  "termino": "salvedad",
+  "alias": [
+   "salvedades"
+  ],
+  "d": "Punto concreto en el que el auditor no está de acuerdo con las cuentas o no pudo comprobarlas. La opinión pasa a ser «con salvedades»."
+ },
+ {
+  "termino": "párrafo de énfasis",
+  "alias": [
+   "párrafos de énfasis"
+  ],
+  "d": "Párrafo del auditor que destaca un asunto ya reflejado en las cuentas, como un litigio. No cambia la opinión."
+ },
+ {
+  "termino": "empresa en funcionamiento",
+  "d": "Supuesto contable de que la empresa seguirá operando. Si hay dudas serias, el auditor lo señala en su informe."
+ },
+ {
+  "termino": "ADX",
+  "d": "Indicador de 0 a 100 que mide la fuerza de una tendencia, no su dirección. Por convención, sobre 25 hay tendencia y bajo 20, un lateral."
+ },
+ {
+  "termino": "ratio spread",
+  "alias": [
+   "ratio spreads"
+  ],
+  "d": "Estrategia con opciones que compra una call y vende dos de ejercicio más alto y mismo plazo (1×2). Gana más y cuesta menos que un spread vertical, pero pierde sin límite si la acción sube mucho."
+ },
+ {
+  "termino": "mempool",
+  "alias": [
+   "cola pública"
+  ],
+  "d": "Cola pública donde esperan las transacciones antes de entrar en un bloque. Cualquiera puede verla."
+ },
+ {
+  "termino": "ataque sándwich",
+  "alias": [
+   "sándwich"
+  ],
+  "d": "Un bot compra justo antes de tu orden y vende justo después, y se queda la diferencia de precio que provoca."
+ },
+ {
+  "termino": "deslizamiento máximo",
+  "d": "Lo máximo que aceptas que empeore el precio al ejecutarse tu orden. Si lo supera, la orden falla y solo pagas la comisión de red."
  }
 ]
