@@ -7,6 +7,7 @@ import {ses} from '../ui.js';
 import {t} from '../textos.js';
 import {RAPIDAS,RAPIDAS_IDS,rapidaLimpia,rapidaCalc} from '../herramientas.js';
 import {ctrlHTML,volverAct} from './ctrl.js';
+import {ramaFilaHerr} from './rama.js';
 
 // Con signo (el menos tipográfico, como en el resto de la app); nada de «−0,00».
 const con=d=>v=>{const x=Math.round(Math.abs(v)*10**d);return (x>0?(v>0?'+':'−'):'')+fmt(Math.abs(v),d)};
@@ -62,7 +63,7 @@ const RUTAS=[['tamano','tamTitulo','tamExplica'],['dcf','dcfTitulo','dcfExplica'
 const fila=(act,titulo,desc,extra='')=>`<div class="hoy-row"><div><b>${titulo}</b><span>${desc}</span></div><button class="btn line" data-act="${act}"${extra} aria-label="${t.abrir}: ${esc(titulo)}">${t.abrir}</button></div>`;
 export function herramientasHTML(){
   const rapidas=RAPIDAS_IDS.map(id=>fila('rapida',t.rapidas[id].titulo,t.rapidas[id].desc,` data-id="${id}"`)).join('');
-  const rutas=advancedOpen()?RUTAS.map(([a,ti,de])=>fila(a,t[ti],t[de])).join(''):`<p class="note">${t.herrCerradas}</p>`;
+  const rutas=advancedOpen()?RUTAS.map(([a,ti,de])=>fila(a,t[ti],t[de])).join('')+ramaFilaHerr():`<p class="note">${t.herrCerradas}</p>`;
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.herramientas}</p></div>
   <div class="qwrap"><h1 class="q">${t.herrTitulo}</h1><p class="note">${t.herrNota}</p>
   <section class="sim herr" aria-labelledby="herr-r"><h2 id="herr-r">${t.herrRapidas}</h2>${rapidas}</section>

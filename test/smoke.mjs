@@ -1532,6 +1532,262 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   Object.assign(st, {srs: guarda.srs, aprendidos: guarda.ap, stats: guarda.stats, confianza: guarda.conf}); T.goHome();
 }
 
+
+// 12) Casos ramificados: esquema, grafo, todos los caminos con el motor y la partida completa en la vista.
+{
+  const R = await import(pathToFileURL(path.join(root, 'src/ramas.js')).href);
+  const sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
+  const {t: TX} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
+  const rdir = path.join(root, 'src/content/ramas');
+  const rids = JSON.parse(fs.readFileSync(path.join(rdir, 'index.json'), 'utf8'));
+  for (const f of fs.readdirSync(rdir).filter(f => f !== 'index.json')) if (!rids.includes(f.replace(/\.json$/, ''))) errs.push('caso ramificado fuera del índice: ' + f);
+  if (new Set(rids).size !== rids.length) errs.push('ramas: ids repetidos en el índice');
+  const MARCAS = /\b(Apple|Tesla|Microsoft|Amazon|Google|Alphabet|Nvidia|Meta Platforms|Netflix|Inditex|Santander|BBVA|Telef[oó]nica|Iberdrola|Repsol|Endesa|Naturgy|CaixaBank|Mercedes|Volkswagen|Toyota|Intel|AMD|Samsung|Facebook|AAPL|TSLA|MSFT|AMZN|GOOGL?|NVDA|INTC|ITX|SAN|IBE|REP|S&P|Nasdaq)\b/;
+  const palabras = x => x.trim().split(/\s+/).length;
+  const num2 = x => Number(x.replace(/\./g, '').replace(',', '.'));
+  const casosR = [];
+  for (const id of rids) {
+    const f = path.join(rdir, id + '.json');
+    if (!fs.existsSync(f)) { errs.push('ramas: falta el archivo de ' + id); continue; }
+    const c = JSON.parse(fs.readFileSync(f, 'utf8')), w = 'ramas/' + id;
+    casosR.push(c);
+    if (c.id !== id) errs.push(`${w}: el id del archivo no coincide`);
+    for (const k of ['titulo', 'empresa', 'aviso', 'reglas', 'inicio']) if (typeof c[k] !== 'string' || !c[k]) errs.push(`${w}: falta ${k}`);
+    if (c.track !== 'tecnico') errs.push(`${w}: track no válido`);
+    for (const k of ['capital', 'comision', 'riesgoPct', 'pesoMax', 'atr', 'entrada', 'stopPlan']) if (!(Number.isFinite(c[k]) && c[k] > 0)) errs.push(`${w}: ${k} no válido`);
+    if (!/ficticio|ficticia/i.test(c.aviso) || !/no .*recomienda|no es una recomendaci/i.test(c.aviso)) errs.push(`${w}: el aviso debe decir que es ficticio y que no recomienda`);
+    const V = c.velas;
+    if (!Array.isArray(V) || !V.length || !V.every(v => Array.isArray(v) && v.length === 4 && v.every(Number.isFinite) && v[1] >= Math.max(v[0], v[3]) && v[2] <= Math.min(v[0], v[3]) && v[2] > 0)) { errs.push(`${w}: velas mal formadas`); continue; }
+    if (MARCAS.test(JSON.stringify(c))) errs.push(`${w}: contiene una marca o un ticker real: ${JSON.stringify(c).match(MARCAS)[0]}`);
+    const N = c.nodos, ids = Object.keys(N);
+    if (!N[c.inicio]) { errs.push(`${w}: el nodo inicial no existe`); continue; }
+    // Esquema de nodos
+    for (const [nid, n] of Object.entries(N)) {
+      const q = `${w}/${nid}`;
+      if (!['decision', 'fin'].includes(n.tipo)) { errs.push(`${q}: tipo no válido`); continue; }
+      if (!(Number.isInteger(n.hasta) && n.hasta >= 0 && n.hasta < V.length) || !n.alt || /respuesta|correcta/i.test(n.alt)) errs.push(`${q}: hasta o alt no válidos`);
+      if (n.tipo === 'fin') continue;
+      for (const k of ['titulo', 'pregunta', 'situacion']) if (!n[k]) errs.push(`${q}: falta ${k}`);
+      if (!Number.isInteger(n.paso)) errs.push(`${q}: falta paso`);
+      if (!Array.isArray(n.opciones) || n.opciones.length < 2 || n.opciones.length > 4) { errs.push(`${q}: de 2 a 4 opciones`); continue; }
+      if (new Set(n.opciones.map(o => o.id)).size !== n.opciones.length) errs.push(`${q}: ids de opción repetidos`);
+      let maxIdx = n.hasta;
+      for (const o of n.opciones) {
+        const oq = `${q}/${o.id}`;
+        if (!o.label || !['buena', 'aceptable', 'mala'].includes(o.calidad) || !o.motivo) errs.push(`${oq}: faltan label, calidad o motivo`);
+        else if (palabras(o.motivo) > 35) errs.push(`${oq}: motivo de ${palabras(o.motivo)} palabras (máximo 35)`);
+        if (!N[o.next]) errs.push(`${oq}: destino inexistente (${o.next})`);
+        else if (N[o.next].hasta < n.hasta) errs.push(`${oq}: el destino retrocede en el gráfico`);
+        if (!Number.isInteger(o.revela) || o.revela < n.hasta || o.revela >= V.length || (N[o.next] && o.revela > N[o.next].hasta)) errs.push(`${oq}: revela fuera de rango`);
+        else maxIdx = Math.max(maxIdx, o.revela);
+        if (!Array.isArray(o.efectos) || !o.efectos.length) errs.push(`${oq}: sin efectos`);
+        for (const e of o.efectos || []) {
+          if (!['buy', 'sell', 'setStop', 'run', 'trail'].includes(e.op)) errs.push(`${oq}: efecto desconocido ${e.op}`);
+          for (const k of ['price', 'shares', 'fraction', 'dist']) if (e[k] !== undefined && e[k] !== null && !(Number.isFinite(e[k]) && e[k] > 0)) errs.push(`${oq}: ${k} no válido`);
+          if (['run', 'trail'].includes(e.op) && !(Number.isInteger(e.desde) && Number.isInteger(e.hasta) && e.desde >= 0 && e.desde <= e.hasta && e.hasta < V.length && e.hasta <= (N[o.next] || {hasta: V.length}).hasta)) errs.push(`${oq}: velas del efecto fuera de lo que enseña el destino`);
+        }
+      }
+      // Reglas de opciones: longitudes comparables y una sola «buena».
+      for (const o of n.opciones) { const otras = Math.max(...n.opciones.filter(x => x !== o).map(x => x.label.length)); if (o.label.length > 1.25 * otras) errs.push(`${q}/${o.id}: opción demasiado larga frente a la más larga de las demás (${o.label.length} > 1,25 × ${otras})`); }
+      if (n.opciones.filter(o => o.calidad === 'buena').length !== 1) errs.push(`${q}: debe haber exactamente una opción «buena»`);
+      // Cifras de precio de los textos: salen de las velas visibles, de los efectos o del plan.
+      const permitidos = new Set([c.entrada, c.stopPlan, c.objetivo]);
+      V.slice(0, maxIdx + 1).forEach(v => v.forEach(x => permitidos.add(x)));
+      n.opciones.forEach(o => o.efectos.forEach(e => { if (e.price) permitidos.add(e.price); }));
+      const textos = [n.situacion, ...n.opciones.flatMap(o => [o.label, o.motivo, o.suceso || ''])];
+      for (const tx of textos) {
+        for (const m of tx.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2}) €/g)) { const v = num2(m[1]); if (v >= 40 && v <= 100 && !permitidos.has(v)) errs.push(`${q}: precio ${m[1]} € que no sale de las velas visibles ni de los efectos`); }
+        for (const m of tx.matchAll(/sesi[oó]n(?:es)? (\d+)/g)) if (+m[1] > maxIdx + 2 && +m[1] !== c.resultadosSesion) errs.push(`${q}: menciona la sesión ${m[1]}, aún no vista`);
+      }
+    }
+    for (const n of Object.values(N)) if (n.tipo === 'fin' && n.cierre) for (const m of n.cierre.matchAll(/sesi[oó]n(?:es)? (\d+)/g)) if (+m[1] > V.length) errs.push(`${w}: cierre menciona una sesión inexistente`);
+    // Acíclico, todos los nodos alcanzables y todos los caminos terminan en un fin.
+    const estado = {}, vistos = new Set();
+    const dfs = nid => {
+      if (estado[nid] === 1) { errs.push(`${w}: ciclo en ${nid}`); return; }
+      if (estado[nid] === 2) return;
+      estado[nid] = 1; vistos.add(nid);
+      for (const o of N[nid].opciones || []) if (N[o.next]) dfs(o.next);
+      estado[nid] = 2;
+    };
+    dfs(c.inicio);
+    for (const nid of ids) if (!vistos.has(nid)) errs.push(`${w}: nodo inalcanzable ${nid}`);
+    if (errs.some(e => e.startsWith(w))) continue;
+    // ATR de 14 sesiones del primer gráfico y regla de tamaño del plan (independiente del motor).
+    const h0 = N[c.inicio].hasta, trs = [];
+    for (let i = h0 - 13; i <= h0; i++) { const [, h, l] = V[i], pc = V[i - 1][3]; trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc))); }
+    const atr = trs.reduce((a, b) => a + b, 0) / 14;
+    if (Math.abs(atr - c.atr) > 0.005) errs.push(`${w}: el ATR declarado (${c.atr}) no coincide con las velas (${atr.toFixed(3)})`);
+    const nPlan = Math.min(Math.floor(c.capital * c.riesgoPct / 100 / (c.entrada - c.stopPlan)), Math.floor(c.capital * c.pesoMax / 100 / c.entrada));
+    const bPlan = N[c.inicio].opciones.find(o => o.calidad === 'buena');
+    if (bPlan.efectos[0].shares !== nPlan) errs.push(`${w}: el tamaño «bueno» (${bPlan.efectos[0].shares}) no sigue la regla (${nPlan})`);
+    // Todos los caminos con el motor.
+    let P;
+    try { P = R.caminos(c); } catch (e) { errs.push(`${w}: el motor falla en algún camino: ${e.message}`); continue; }
+    if (P.length < 2 || P.length > 64) errs.push(`${w}: ${P.length} caminos (máximo 64)`);
+    for (const p of P) {
+      const nom = p.decisiones.map(d => d.opcion).join(' > '), e = p.estado, r = R.resultado(c, e);
+      if (![e.cash, e.pos, e.costo, e.last, r.neto, r.r].every(Number.isFinite) || e.cash < 0 || e.pos < 0) errs.push(`${w}: camino ${nom} con estado no válido`);
+      p.decisiones.forEach((d, i) => { if (N[d.nodo].paso !== i + 1) errs.push(`${w}: camino ${nom}: paso ${N[d.nodo].paso} en la posición ${i + 1}`); });
+      for (const ev of p.eventos) if (ev.t === 'sell' && !(ev.n > 0)) errs.push(`${w}: camino ${nom}: venta de 0 acciones`);
+      // Ninguna vela queda sin comprobar con el stop mientras se tiene la posición: los tramos (run/trail) son contiguos.
+      { let cub = null;
+        for (const d of p.decisiones) for (const x of c.nodos[d.nodo].opciones.find(o => o.id === d.opcion).efectos) {
+          if (x.op === 'run') { if (cub !== null && x.desde !== cub + 1) errs.push(`${w}: camino ${nom}: velas ${cub + 1}-${x.desde - 1} sin comprobar con el stop`); cub = x.hasta; }
+          if (x.op === 'trail') { if (cub !== null && x.desde !== cub) errs.push(`${w}: camino ${nom}: el seguimiento empieza en la vela ${x.desde}, no en ${cub}`); cub = x.hasta; }
+        } }
+      // Lo que el motor consume del gráfico coincide con lo que la consecuencia enseña (revela).
+      let es = R.estadoInicial(c);
+      for (const d of p.decisiones) {
+        const r = R.elegir(c, es, d.nodo, d.opcion), op = r.opcion, fx = op.efectos.filter(x => ['run', 'trail'].includes(x.op));
+        for (const ev of r.eventos) if (ev.i !== undefined && ev.i > op.revela) errs.push(`${w}/${d.nodo}/${d.opcion}: el stop salta en la vela ${ev.i}, después de lo que revela (${op.revela})`);
+        if (fx.length && !r.eventos.some(ev => ev.i !== undefined) && Math.max(...fx.map(x => x.hasta)) > op.revela) errs.push(`${w}/${d.nodo}/${d.opcion}: se consumen velas que la consecuencia no enseña`);
+        es = r.estado;
+      }
+    }
+    const met = P.filter(p => p.buenas === p.decisiones.length);
+    if (met.length !== 1) errs.push(`${w}: hay ${met.length} caminos con todas las decisiones «buenas» (debe haber 1)`);
+    if (!R.caminoMetodo(c)) errs.push(`${w}: sin camino del método`);
+    const posB = N[c.inicio] && Object.values(N).filter(n => n.tipo === 'decision').map(n => n.opciones.findIndex(o => o.calidad === 'buena'));
+    if (new Set(posB).size < 2) errs.push(`${w}: la opción «buena» está siempre en la misma posición`);
+    // Debe haber un camino de buen proceso con peor resultado que otro de mal proceso (la lección sobre método y resultado).
+    const rn = p => R.resultado(c, p.estado).neto;
+    if (!P.some(a => a.buenas === a.decisiones.length && P.some(b => b.buenas < b.decisiones.length * 0.5 && rn(b) > rn(a)))) errs.push(`${w}: ningún camino de mal proceso supera al del método (falta la lección «bien decidido, peor resultado»)`);
+    // Valores de referencia independientes (caso Brisal: cierres de las velas 40 y 44, salida del seguimiento en 57,40 €).
+    if (id === 'tecnico-brisal-01') {
+      const c2 = x => Math.round(x * 100) / 100;
+      for (const p of P) {
+        const d = Object.fromEntries(p.decisiones.map(x => [x.nodo, x.opcion]));
+        const n = {a100: 100, a66: 66, a40: 40}[d.tamano], stop = {s49: 49, s47: 47, s44: 44}[d.stop];
+        let neto;
+        if (d.stop === 's49') neto = n * (49 - 50) - 2;
+        else if (d.resultados === 'panico') neto = n * (50.1 - 50) - 2;
+        else {
+          const N2 = d.resultados === 'promediar' ? n + 30 : n, costo = 50 * n + (d.resultados === 'promediar' ? 30 * 50.1 : 0), com = d.resultados === 'promediar' ? 2 : 1;
+          if (d.salida === 'todo') neto = N2 * 56 - costo - com - 1;
+          else if (d.salida === 'mitad') { const h = Math.floor(N2 / 2); neto = h * 56 + (N2 - h) * 57.4 - costo - com - 2; }
+          else neto = N2 * 50.8 - costo - com;
+        }
+        const e = p.estado, r = R.resultado(c, e), nom = p.decisiones.map(x => x.opcion).join(' > ');
+        if (Math.abs(r.neto - c2(neto)) > 0.005) errs.push(`ramas: ${nom}: neto ${r.neto} ≠ referencia ${c2(neto)}`);
+        const riesgo = n * (50 - stop);
+        if (Math.abs(r.r - neto / riesgo) > 1e-9) errs.push(`ramas: ${nom}: R ${r.r} ≠ referencia ${neto / riesgo}`);
+      }
+      const m = R.caminoMetodo(c), rm = R.resultado(c, m.estado);
+      if (m.decisiones.map(x => x.opcion).join() !== 'a66,s47,mantener,mitad' || rm.neto !== 439.2 || Math.abs(rm.r - 439.2 / 198) > 1e-9) errs.push('ramas: el camino del método debe dar 439,20 € y 2,2 R: ' + rm.neto);
+      if (P.length !== 45) errs.push('ramas: Brisal debe tener 45 caminos, tiene ' + P.length);
+    }
+  }
+  if (!casosR.length) errs.push('ramas: no hay ningún caso');
+
+  // Motor: valores de referencia con un caso mínimo y casos límite.
+  {
+    const C = {capital: 1000, comision: 1, entrada: 10, velas: [[10, 11, 9.5, 10.5], [10.5, 12, 10.2, 11.8], [9, 9.2, 8, 8.5], [8.5, 14, 8.4, 13.9]], nodos: {}};
+    const A = (e, f) => R.aplicar(C, e, f), e0 = R.estadoInicial(C);
+    const b = A(e0, [{op: 'buy', shares: 20, price: 10}, {op: 'setStop', price: 9}]);
+    if (b.estado.cash !== 799 || b.estado.pos !== 20 || R.riesgoAbierto(b.estado) !== 20 || b.estado.riesgo0 !== 20 || R.precioMedio(b.estado) !== 10) errs.push('motor: compra y stop: ' + JSON.stringify(b.estado));
+    if (e0.pos !== 0 || e0.cash !== 1000) errs.push('motor: modificó el estado de origen');
+    const b2 = A(b.estado, [{op: 'setStop', price: 8}]);
+    if (b2.estado.riesgo0 !== 20 || b2.estado.stop !== 8) errs.push('motor: el riesgo inicial se fija con el primer stop y no cambia si el stop se mueve después');
+    if (A(b.estado, [{op: 'buy', shares: 10, price: 10}]).estado.riesgo0 !== 20 || R.riesgoAbierto(A(b.estado, [{op: 'buy', shares: 10, price: 10}]).estado) !== 30) errs.push('motor: añadir acciones no cambia el riesgo inicial (R) pero sí el riesgo abierto (30)');
+    const v = A(b.estado, [{op: 'sell', fraction: 0.5, price: 12}]);
+    if (v.estado.pos !== 10 || v.estado.cash !== 799 + 120 - 1 || R.precioMedio(v.estado) !== 10) errs.push('motor: venta parcial: ' + JSON.stringify(v.estado));
+    if (A(b.estado, [{op: 'sell', all: true, price: 12}]).estado.pos !== 0) errs.push('motor: venta total');
+    if (A({...b.estado, pos: 99, costo: 990}, [{op: 'sell', fraction: 0.5, price: 12}]).estado.pos !== 50) errs.push('motor: la mitad se redondea hacia abajo (quedan 50 de 99)');
+    const hueco = A(b.estado, [{op: 'run', desde: 2, hasta: 3}]);
+    if (hueco.estado.pos !== 0 || hueco.eventos[hueco.eventos.length - 1].p !== 9 || hueco.eventos[hueco.eventos.length - 1].i !== 2) errs.push('motor: hueco bajo el stop: se vende al stop si abre por encima y a la apertura si abre por debajo (aquí abre en 9, stop 9): ' + JSON.stringify(hueco.eventos));
+    const h2 = A({...b.estado, stop: 9.5}, [{op: 'run', desde: 2, hasta: 3}]);
+    if (h2.eventos[0].p !== 9) errs.push('motor: abrir por debajo del stop vende a la apertura');
+    const gap = A({...b.estado, stop: 9.5}, [{op: 'run', desde: 1, hasta: 2}]);  // la vela 2 es un hueco (abre en 9, bajo el stop de 9,5)
+    if (gap.estado.pos !== 0 || gap.eventos[0].p !== 9 || gap.eventos[0].i !== 2) errs.push('motor: un hueco bajo el stop en la última vela del tramo debe ejecutarse a la apertura');
+    const libre = A(b.estado, [{op: 'run', desde: 0, hasta: 1}]);
+    if (libre.estado.pos !== 20 || libre.estado.last !== 11.8) errs.push('motor: sin tocar el stop se valora al último cierre');
+    const tr = A(b.estado, [{op: 'trail', desde: 1, hasta: 3, dist: 1}]);
+    // máximo 12 → stop 11 (sube desde 9); la vela 2 abre en 9 por debajo: se vende a la apertura (9).
+    if (tr.estado.pos !== 0 || tr.eventos[0].p !== 9 || tr.eventos[0].i !== 2) errs.push('motor: stop de seguimiento con hueco: ' + JSON.stringify(tr.eventos));
+    const tr2 = A(b.estado, [{op: 'trail', desde: 0, hasta: 1, dist: 3}]);
+    if (tr2.estado.pos !== 20 || tr2.estado.stop !== 9 || tr2.estado.last !== 11.8) errs.push('motor: el stop de seguimiento nunca baja ni vende sin tocarse: ' + JSON.stringify(tr2.estado));
+    for (const [f, msg] of [[[{op: 'buy', shares: 1000, price: 10}], 'compra sin efectivo'], [[{op: 'sell', shares: 1, price: 10}], 'venta sin posición'], [[{op: 'buy', shares: 20, price: 10}, {op: 'sell', shares: 21, price: 10}], 'vender más de lo que se tiene'], [[{op: 'sell', all: true, price: 10}], 'vender todo sin posición'], [[{op: 'x'}], 'efecto desconocido']]) {
+      let fallo = false; try { A(e0, f); } catch (e) { fallo = true; }
+      if (!fallo) errs.push('motor: debe rechazar ' + msg);
+    }
+    const rs = R.resultado(C, A(b.estado, [{op: 'sell', all: true, price: 12}]).estado);
+    if (rs.neto !== 38 || rs.r !== 38 / 20 || rs.capital !== 1038) errs.push('motor: resultado: ' + JSON.stringify(rs));
+  }
+
+  // Estado: saneado, copia y fusión.
+  {
+    const ok = {intentos: 2, mejorProceso: 3, mejorEur: 10.5, mejorR: 1.2, fecha: '2026-01-01'};
+    const c = sm.limpiarEscalares({...sm.DEF(), ramas: {a: ok, b: {...ok, intentos: 0}, c: 'x', d: {...ok, mejorEur: 'mucho'}, e: {...ok, fecha: 'ayer'}, f: {...ok, mejorProceso: 1.5}, g: {...ok, extra: 1}}});
+    if (JSON.stringify(Object.keys(c.ramas)) !== '["a","g"]' || 'extra' in c.ramas.g) errs.push('ramas: el saneado debe conservar solo entradas válidas y sus cinco campos: ' + JSON.stringify(c.ramas));
+    if (JSON.stringify(sm.limpiarEscalares({...sm.DEF(), ramas: [1]}).ramas) !== '{}' || JSON.stringify(sm.DEF().ramas) !== '{}') errs.push('ramas: valor por defecto o saneado de un valor que no es colección');
+    const st = T.getState();
+    if (T.leerCopia(JSON.stringify({app: 'rango', v: st.v, fecha: '2026-01-01', estado: {...st, ramas: null}})) !== null) errs.push('ramas: una copia con «ramas» inválido se acepta');
+    const fu = T.fusionar({xp: 1, mod: 1, ramas: {a: {intentos: 2, mejorProceso: 2, mejorEur: 5, mejorR: 1, fecha: '2026-01-02'}}}, {xp: 1, mod: 2, ramas: {a: {intentos: 1, mejorProceso: 4, mejorEur: 9, mejorR: 0.5, fecha: '2026-01-01'}, b: ok}});
+    if (JSON.stringify(fu.ramas.a) !== JSON.stringify({intentos: 2, mejorProceso: 4, mejorEur: 9, mejorR: 1, fecha: '2026-01-02'}) || !fu.ramas.b) errs.push('ramas: la fusión debe tomar el mayor de cada campo: ' + JSON.stringify(fu.ramas));
+  }
+
+  // Partida completa en la vista: entrada en «Hoy» y Herramientas, 30 XP solo la primera vez, proceso y resultado por separado.
+  const c = casosR.find(x => x.id === 'tecnico-brisal-01');
+  if (c) {
+    const st = T.getState(), guarda = {track: st.track, skip: st.skipBasics, xp: st.xp, day: st.day, dayXp: st.dayXp, last: st.last, streak: st.streak, ramas: st.ramas, done: st.done, min: st.stats.min};
+    st.skipBasics = true; T.setTrack('tecnico'); st.xp = 10; st.ramas = {}; T.goHome();
+    let h = T.homeHTML();
+    if (!/class="hoy-row rama-fila"[\s\S]*?<button class="btn line" data-act="rama" data-id="tecnico-brisal-01"/.test(h)) errs.push('ramas: «Hoy» no ofrece el caso como fila secundaria');
+    if ((h.match(/class="btn primary"/g) || []).length > 1) errs.push('ramas: el inicio tiene más de un botón principal');
+    T.setTrack('pasiva'); if (T.homeHTML().includes('data-act="rama"')) errs.push('ramas: el caso solo se ofrece en Técnico'); T.setTrack('tecnico');
+    T.openHerramientas(); if (!app.innerHTML.includes('data-act="rama"')) errs.push('ramas: Herramientas no ofrece el caso'); T.goHome();
+    const jugar = (ops) => {
+      T.act('rama', {id: c.id});
+      if (T.getView() !== 'rama') errs.push('ramas: no se abre la vista');
+      let nodo = c.inicio, guard = 0;
+      for (const op of ops) {
+        const n = c.nodos[nodo], i = n.opciones.findIndex(o => o.id === op);
+        if (!app.innerHTML.includes('data-act="ramaok" disabled') || !app.innerHTML.includes('<svg')) errs.push('ramas: la decisión debe empezar con «Confirmar» desactivado y con gráfico');
+        T.act('ramapick', {i: String(i)}); T.act('ramaok');
+        if (!app.innerHTML.includes(TX.ramaCalidad[n.opciones[i].calidad]) || !app.innerHTML.includes(TX.ramaConsecuencia) || /disabled/.test(app.innerHTML.match(/data-act="ramasig"[^>]*>/)[0])) errs.push(`ramas: ${op}: la consecuencia no muestra el veredicto del método`);
+        T.act('ramasig'); nodo = n.opciones[i].next; if (++guard > 10) break;
+      }
+      return app.innerHTML;
+    };
+    const xp0 = st.xp, dxp0 = st.dayXp;
+    h = jugar(['a66', 's47', 'mantener', 'mitad']);
+    if (!h.includes('Caso completado') || !h.includes('Decisiones del método') || !h.includes('4 de 4') || !h.includes('+439,20 €') || !h.includes('+2,2 R')) errs.push('ramas: el resultado no muestra proceso (4 de 4) y resultado (+439,20 € y +2,2 R) por separado');
+    if (!h.includes('+30 XP por completar') || st.xp - xp0 !== 30 || st.dayXp - dxp0 !== 30) errs.push('ramas: la primera vez da 30 XP (meta diaria incluida): ' + (st.xp - xp0));
+    if (!h.includes(TX.ramaDefR.slice(0, 40))) errs.push('ramas: el resultado debe definir la R');
+    if (!h.includes('no el de más euros')) errs.push('ramas: falta la aclaración de que el camino del método no es el de más euros');
+    if (!h.includes('una buena decisión puede salir mal') && !h.includes('no prueba que la decisión fuera buena')) errs.push('ramas: falta la línea sobre decisión y resultado');
+    if (!h.includes('data-act="home"') || !/class="btn primary" data-act="home"/.test(h) || (h.match(/class="btn primary"/g) || []).length !== 1) errs.push('ramas: el resultado debe tener un solo botón principal');
+    const r1 = JSON.stringify(st.ramas[c.id]);
+    if (st.ramas[c.id].intentos !== 1 || st.ramas[c.id].mejorProceso !== 4 || st.ramas[c.id].mejorEur !== 439.2 || st.ramas[c.id].mejorR !== 2.22) errs.push('ramas: resumen guardado: ' + r1);
+    // Repetir con el peor camino: sin XP, el mejor proceso se conserva y se explica la diferencia con el método.
+    T.act('ramarepetir');
+    h = jugar(['a100', 's49']);
+    if (!h.includes('Ya habías completado') || st.xp - xp0 !== 30) errs.push('ramas: repetir no debe dar XP');
+    if (!h.includes('0 de 2') || !/−\d/.test(h) || !h.includes('Método:')) errs.push('ramas: el camino malo debe mostrar 0 de 2 decisiones del método, pérdida y lo que decía el método');
+    if (st.ramas[c.id].intentos !== 2 || st.ramas[c.id].mejorProceso !== 4 || st.ramas[c.id].mejorEur !== 439.2) errs.push('ramas: repetir no debe empeorar el récord: ' + JSON.stringify(st.ramas[c.id]));
+    // Mal proceso con más euros que el método: se avisa de que el resultado dependió de lo que vino después.
+    T.act('ramarepetir');
+    h = jugar(['a100', 's47', 'promediar', 'mitad']);
+    if (!h.includes(TX.ramaMasQue.slice(0, 30))) errs.push('ramas: falta el aviso cuando un mal proceso gana más que el método');
+    // Buen proceso con menos euros que otro camino.
+    T.act('ramarepetir');
+    h = jugar(['a40', 's47', 'mantener', 'mitad']);
+    if (h.includes(TX.ramaMasQue.slice(0, 30))) errs.push('ramas: aviso de «ganaste más» sin que sea cierto');
+    T.act('home');
+    h = T.homeHTML();
+    if (!/1\s*intento|2\s*intentos|4 intentos/.test(h) || !h.includes('mejor proceso: 4 de 4')) errs.push('ramas: «Hoy» no resume el caso hecho');
+    if (!/data-act="rama"[^>]*>Repetir caso/.test(h)) errs.push('ramas: «Hoy» debe ofrecer repetir');
+    // Salir a mitad no guarda nada.
+    const antes = JSON.stringify(st.ramas);
+    T.act('rama', {id: c.id}); T.act('ramapick', {i: '1'}); T.act('ramaok'); T.act('ramasalir');
+    if (JSON.stringify(st.ramas) !== antes || T.getView() !== 'home') errs.push('ramas: salir a mitad no debe guardar nada y debe volver al inicio');
+    T.openHerramientas(); T.act('rama', {id: c.id}); T.act('ramasalir');
+    if (T.getView() !== 'herramientas') errs.push('ramas: abierto desde Herramientas, «Salir» debe volver allí');
+    Object.assign(st, {skipBasics: guarda.skip, xp: guarda.xp, day: guarda.day, dayXp: guarda.dayXp, last: guarda.last, streak: guarda.streak, ramas: guarda.ramas, done: guarda.done}); st.stats.min = guarda.min; T.setTrack(guarda.track); T.goHome();
+  }
+}
+
 if (errs.length) { console.error('FALLOS:\n- ' + errs.join('\n- ')); process.exit(1); }
 const nc = casos ? Object.values(casos.ex).reduce((n, l) => n + l.length, 0) : 0;
 console.log(`OK: ${T.FLAT.length} lecciones, ${nc} casos reales, XP total ${T.getState().xp}`);

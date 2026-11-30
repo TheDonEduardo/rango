@@ -82,6 +82,8 @@ export function fusionar(a,b){
   r.stats.conf=confLimpia(null);for(const k in r.stats.conf)r.stats.conf[k]=Math.max(confLimpia(a.stats&&a.stats.conf)[k],confLimpia(b.stats&&b.stats.conf)[k]);
   for(const x of [a.stats&&a.stats.ex,b.stats&&b.stats.ex])for(const k in x||{})if(!r.stats.ex[k]||x[k].n>r.stats.ex[k].n)r.stats.ex[k]=x[k];
   for(const c of ['guias','leidas','dominadas','pruebas','sim'])r[c]=Object.assign({},otro[c],r[c]);
+  // Casos ramificados: lo mejor de cada campo por caso.
+  r.ramas={};for(const x of [a.ramas,b.ramas])for(const k in x||{}){const v=x[k],w=r.ramas[k];r.ramas[k]=w?{intentos:Math.max(w.intentos,v.intentos),mejorProceso:Math.max(w.mejorProceso,v.mejorProceso),mejorEur:Math.max(w.mejorEur,v.mejorEur),mejorR:Math.max(w.mejorR,v.mejorR),fecha:w.fecha>v.fecha?w.fecha:v.fecha}:Object.assign({},v)}
   // Racha: la del dispositivo que practicó más recientemente.
   const ra=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.streak||0)>=(b.streak||0))?a:b;
   for(const c of ['streak','last','day','dayXp','protector'])r[c]=ra[c];

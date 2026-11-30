@@ -151,6 +151,13 @@ async function auditar(b, url) {
     ['calculadora de tamaño', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=tamano]'); }],
     ['calculadora de tamaño con ATR y aviso', {...base, track: 'tecnico', tamano: {usarAtr: true, tope: 5}}, async p => { await p.click('[data-act=tamano]'); }],
     ['herramientas', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); }],
+    ['inicio técnico con caso ramificado', {...base, track: 'tecnico', xp: 50}, async p => { if (!(await p.locator('.rama-fila').count())) throw new Error('no sale la fila del caso ramificado'); }],
+    ['caso ramificado: decisión', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); }],
+    ['caso ramificado: decisión con opción elegida', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="1"]'); }],
+    ['caso ramificado: consecuencia', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="1"]'); await p.click('[data-act=ramaok]'); }],
+    ['caso ramificado: consecuencia con fallo', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="0"]'); await p.click('[data-act=ramaok]'); }],
+    ['caso ramificado: resultado', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [1, 2, 0, 1]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
+    ['caso ramificado: resultado con mal proceso', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [0, 0]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
     ['herramientas con rutas cerradas', {legal: 99, track: 'basico', done: {}, srs: {}, placement: {skipped: true}, objetivo: 'basico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['calculadora rápida', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=meta]'); }],
     ['calculadora rápida con aviso', {...base, track: 'tecnico', rapidas: {aportar: {meta: 5000, inicial: 200000}}}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=aportar]'); }],
@@ -504,6 +511,49 @@ async function cargaFallida(b, url) {
   await p.close(); await q.close(); return errs.length;
 }
 
+// Caso ramificado: se juega entero por el camino del método en móvil claro (entrada desde «Hoy», decisión, consecuencia y resultado).
+async function casoRamificado(b, url, dir) {
+  const caso = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/ramas', JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/ramas/index.json'), 'utf8'))[0] + '.json'), 'utf8'));
+  const errs = [], pe = [];
+  const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: 'light'});
+  p.on('pageerror', e => pe.push(e.message));
+  await p.goto(url);
+  await p.evaluate(x => { localStorage.clear(); localStorage.setItem('rango.v1', JSON.stringify(x)); }, {legal: 99, all: true, skipBasics: true, track: 'tecnico', xp: 50, done: {}, placement: {skipped: true}, guias: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, 1]))});
+  await p.reload(); await p.waitForSelector('.home');
+  const ancho = async q => { if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push('desbordamiento horizontal en ' + q); };
+  if (!(await p.locator('.hoy-row.rama-fila .btn.line[data-act=rama]').count())) errs.push('«Hoy» no ofrece el caso como botón secundario');
+  await p.click('.hoy-row.rama-fila [data-act=rama]');
+  let nodo = caso.inicio, k = 0;
+  while (caso.nodos[nodo].tipo === 'decision') {
+    const n = caso.nodos[nodo], i = n.opciones.findIndex(o => o.calidad === 'buena');
+    await p.waitForSelector('[data-act=ramaok]');
+    if (!(await p.locator('[data-act=ramaok]').isDisabled())) errs.push(`${nodo}: «Confirmar» debe estar desactivado hasta elegir`);
+    if ((await p.locator('.opt').count()) !== n.opciones.length) errs.push(`${nodo}: número de opciones`);
+    await ancho(nodo);
+    if (dir) await p.screenshot({path: path.join(dir, `rama-${k + 1}-decision.png`), fullPage: true});
+    await p.click(`[data-act=ramapick][data-i="${i}"]`);
+    if ((await p.locator('.opt.sel').count()) !== 1 || await p.locator('[data-act=ramaok]').isDisabled()) errs.push(`${nodo}: elegir no activa «Confirmar»`);
+    await p.click('[data-act=ramaok]'); await p.waitForSelector('[data-act=ramasig]');
+    if (!(await p.locator('.fb.good').innerText()).includes('Acorde al método') || !(await p.locator('.rama-cons').count())) errs.push(`${nodo}: la consecuencia no muestra el veredicto del método`);
+    await ancho(nodo + ' (consecuencia)');
+    if (dir) await p.screenshot({path: path.join(dir, `rama-${k + 1}-consecuencia.png`), fullPage: true});
+    await p.click('[data-act=ramasig]'); nodo = n.opciones[i].next; k++;
+  }
+  await p.waitForSelector('.rama-fin');
+  const f = norm(await p.locator('.rama-fin').innerText());
+  for (const x of ['4 de 4', '+439,20 €', '+2,2 R', 'Decisiones del método', '+30 XP']) if (!f.includes(x)) errs.push('el resultado no muestra «' + x + '»');
+  if ((await p.locator('.rama-fin .btn.primary').count()) !== 1) errs.push('el resultado debe tener un solo botón principal');
+  await ancho('resultado');
+  if (dir) await p.screenshot({path: path.join(dir, 'rama-final.png'), fullPage: true});
+  const xp = await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).xp);
+  if (xp !== 80) errs.push('XP tras el caso: ' + xp + ' (esperado 80)');
+  await p.click('[data-act=ramarepetir]'); await p.waitForSelector('[data-act=ramaok]');
+  await p.click('[data-act=ramasalir]'); await p.waitForSelector('.home');
+  if (pe.length) errs.push('errores de página: ' + pe.join(' | '));
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  await p.close(); return errs.length;
+}
+
 (async () => {
   const s = await servidor(), url = `http://127.0.0.1:${s.address().port}/`;
   const b = await chromium.launch();
@@ -527,6 +577,7 @@ async function cargaFallida(b, url) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Teoría (XP, «Ver teoría», fila de «Hoy»):'); fallos += await teoria(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Estadísticas (destrezas y recordatorio):'); fallos += await estadisticas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición, curva de pago y DCF):'); fallos += await herramientas(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Caso ramificado (camino del método):'); fallos += await casoRamificado(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Carga y fallo de carga:'); fallos += await cargaFallida(b, url); }

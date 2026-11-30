@@ -7,8 +7,8 @@ export function toast(msg){
   toastT=setTimeout(()=>{$toast.hidden=true},Math.max(2400,msg.length*60));
 }
 // view: pantalla actual · run: lección en curso · lastRes: resultado que se muestra · homeY: scroll del inicio
-// goCur: al volver, centrar la lección actual · abiertas: unidades completadas desplegadas · simDraft: plan en edición
-export const ses={view:'home',run:null,lastRes:null,homeY:0,goCur:false,resetArm:false,installEvt:null,abiertas:new Set(),simDraft:null,guia:null,copia:null,glosDesde:null,herrDesde:false,rapida:null};
+// goCur: al volver, centrar la lección actual · abiertas: unidades completadas desplegadas · simDraft: plan en edición · rama: caso ramificado en curso (nodo, camino, estado)
+export const ses={view:'home',run:null,lastRes:null,homeY:0,goCur:false,resetArm:false,installEvt:null,abiertas:new Set(),simDraft:null,guia:null,copia:null,glosDesde:null,herrDesde:false,rapida:null,rama:null};
 // Región aria-live persistente (fuera de #app, que se redibuja entera): los lectores de pantalla anuncian su texto al cambiar.
 const $anuncio=document.createElement?document.createElement('div'):null;
 if($anuncio&&document.body){$anuncio.className='sr-only';$anuncio.setAttribute('role','status');$anuncio.setAttribute('aria-live','polite');document.body.appendChild($anuncio)}

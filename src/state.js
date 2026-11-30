@@ -8,7 +8,7 @@ import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.j
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia()},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,respaldo:{fecha:null,n:0,oculto:null},mod:0});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia()},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},respaldo:{fecha:null,n:0,oculto:null},mod:0});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 const MIGRAR={
@@ -36,6 +36,9 @@ function limpiarColecciones(s){
   s.done=filtrar(s.done,v=>obj(v)&&num(v.acc)&&v.acc>=0&&v.acc<=1);
   for(const k in s.srs)if(s.srs[k].seguro!==true)delete s.srs[k].seguro;  // prioridad del repaso: solo `true`
   s.aprendidos=filtrar(s.aprendidos,fechaValida);
+  // Casos ramificados: por id de caso, solo el resumen (intentos, mejor proceso en decisiones acordes al método, mayor resultado y fecha).
+  s.ramas=filtrar(s.ramas,v=>obj(v)&&Number.isInteger(v.intentos)&&v.intentos>=1&&v.intentos<=1e6&&Number.isInteger(v.mejorProceso)&&v.mejorProceso>=0&&v.mejorProceso<=99&&num(v.mejorEur)&&Math.abs(v.mejorEur)<=1e9&&num(v.mejorR)&&Math.abs(v.mejorR)<=1e6&&fechaValida(v.fecha));
+  for(const k in s.ramas)s.ramas[k]={intentos:s.ramas[k].intentos,mejorProceso:s.ramas[k].mejorProceso,mejorEur:s.ramas[k].mejorEur,mejorR:s.ramas[k].mejorR,fecha:s.ramas[k].fecha};
   const st=obj(s.stats)?s.stats:{};
   s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf)});
 }
@@ -104,7 +107,7 @@ export function leerCopia(texto){
     const j=JSON.parse(texto),e=j&&j.estado,obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
     if(!j||j.app!=='rango'||!obj(e)||typeof e.xp!=='number'||!obj(e.done))return null;
     // Los campos que sean colecciones tienen que serlo (una copia retocada con null rompería la app).
-    if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas'].some(k=>k in e&&!obj(e[k]))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
+    if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas','ramas'].some(k=>k in e&&!obj(e[k]))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
     // Copia hecha con una versión más nueva de Rango: no se puede convertir hacia atrás.
     if((e.v||1)>STATE_V)return 'nueva';
     const estado=completar(JSON.parse(JSON.stringify(j.estado)));

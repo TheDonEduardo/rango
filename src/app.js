@@ -24,6 +24,7 @@ import {legalHTML,privacidadHTML,LEGAL_V} from './views/legal.js';
 import {statsHTML,statRecord,confRecord,STATS_L,flojos,icsRecordatorio} from './views/stats.js';
 import {guiaHTML,abrirGuia,guiaPendiente,guiaVista} from './views/guia.js';
 import {glosarioHTML,listaGlosario} from './views/glosario.js';
+import {ramaHTML,ramaIniciar,ramaElegir,ramaConfirmar,ramaSiguiente} from './views/rama.js';
 import {herramientasHTML,rapidaHTML,rapidaCtrl,rapidaOutHTML,rapidaResumen} from './views/calculadoras.js';
 import {RAPIDAS_IDS} from './herramientas.js';
 import {itinerariosHTML} from './views/itinerarios.js';
@@ -40,7 +41,7 @@ const MERCADO_L={id:'mercado',title:t.mercadoTitulo,kind:'mercado'};
 const TEST_L={id:'test',title:t.testNivel,kind:'test'};
 const TEST_PASS=10;
 
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML};
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,rama:ramaHTML};
 function render(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
@@ -54,6 +55,8 @@ function render(){
   if(ses.view==='lesson'&&!run.checked){const T=TIPOS[run.queue[0].t];if(T.focus)T.focus()}
   // Guía: el foco va al botón principal, así el teclado y los lectores de pantalla siguen la tarjeta nueva.
   if(ses.view==='guia'){const b=$app.querySelector('.gnav .btn.primary');if(b&&b.focus)b.focus({preventScroll:true})}
+  // Caso ramificado: el foco va al título de cada paso (lector de pantalla) o, tras decidir, al botón de continuar.
+  if(ses.view==='rama'&&ses.rama){const b=ses.rama.fase==='decidir'?$app.querySelector('h1'):$app.querySelector('.btn.primary');if(b){if(b.tagName==='H1')b.setAttribute('tabindex','-1');b.focus({preventScroll:true})}}
 }
 // Redibuja la misma vista conservando el scroll y devolviendo el foco al botón pulsado (data-act), para ajustes en estadísticas.
 function renderAqui(act){
@@ -236,13 +239,25 @@ const ACCIONES={
   next,
   retry(){startRun(ses.run.L)},
   quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
-  home(){const deSim=['sim','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida'].includes(ses.view);ses.simDraft=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
+  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida'].includes(ses.view);ses.simDraft=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;ir('sim')},
   calc(){ir('calc')},
   tamano(){ir('tamano')},
   pago(){ir('pago')},
   dcf(){ir('dcf')},
   herramientas(){ir('herramientas')},
+  // Casos ramificados: jugar, elegir, confirmar, seguir, repetir y salir (vuelve a Herramientas si se abrió desde allí).
+  rama(b){if(ramaIniciar(b.dataset.id))ir('rama')},
+  ramapick(b){
+    const R=ses.rama;if(!R||R.fase!=='decidir')return;
+    ramaElegir(+b.dataset.i);
+    $app.querySelectorAll('.rama .opt').forEach(x=>{const on=+x.dataset.i===R.sel;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',String(on))});
+    const c=$app.querySelector('[data-act=ramaok]');if(c)c.disabled=false;
+  },
+  ramaok(){if(ramaConfirmar())render()},
+  ramasig(){if(ramaSiguiente())render()},
+  ramarepetir(){if(ses.rama&&ramaIniciar(ses.rama.caso.id))render()},
+  ramasalir(){ses.rama=null;ACCIONES.herrvolver()},
   rapida(b){if(!RAPIDAS_IDS.includes(b.dataset.id))return;ses.rapida=b.dataset.id;ir('rapida')},
   herrvolver(){if(ses.herrDesde){ses.herrDesde=false;ses.view='herramientas';render()}else ACCIONES.home()},
   dcfmodo(b){if(ses.view!=='dcf'||!['directo','inverso'].includes(b.dataset.modo))return;S.dcf.modo=b.dataset.modo;save();render();const c=$app.querySelector(`[data-modo=${b.dataset.modo}]`);if(c)c.focus({preventScroll:true})},
@@ -478,7 +493,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
 // API mínima para tests (test/smoke.mjs)
 export const api={icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,CASOS,SEMANA,MERCADO,PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
-  openStats:()=>{ses.view='stats';render()},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
+  openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
   acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),retoHoy,ordenFijo,fusionar,configurar,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
   homeHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};

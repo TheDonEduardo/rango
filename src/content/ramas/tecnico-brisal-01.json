@@ -1,0 +1,388 @@
+{
+ "id": "tecnico-brisal-01",
+ "track": "tecnico",
+ "titulo": "La ruptura de Brisal",
+ "empresa": "Brisal Componentes",
+ "aviso": "Empresa, precios y resultados ficticios. Ejercicio de formación: no valora ninguna operación real ni recomienda comprar o vender.",
+ "reglas": "Cuenta de 20.000 €. Riesgo máximo por operación: el 1 % de la cuenta (200 €). Posición de como mucho el 20 % de la cuenta (4.000 €). Comisión: 1 € por orden. Las órdenes se ejecutan al precio indicado, sin deslizamiento.",
+ "capital": 20000,
+ "comision": 1,
+ "riesgoPct": 1,
+ "pesoMax": 20,
+ "atr": 1.5,
+ "entrada": 50,
+ "stopPlan": 47,
+ "objetivo": 56,
+ "resultadosSesion": 34,
+ "inicio": "tamano",
+ "velas": [
+  [49,49.8,48.2,49.5],
+  [49.5,50,48.6,48.9],
+  [48.9,49.7,48.3,49.4],
+  [49.4,50,48.5,49.1],
+  [49.1,49.6,48,48.9],
+  [48.9,49.4,47.9,48.5],
+  [48.5,49.3,48.1,49],
+  [49,49.8,48.6,49.5],
+  [49.5,50,48.8,49.1],
+  [49.1,49.7,48.3,48.6],
+  [48.6,49.2,47.6,48],
+  [48,48.9,47.8,48.7],
+  [48.7,49.5,48.4,49.3],
+  [49.3,50,48.7,49.6],
+  [49.6,50,48.5,48.9],
+  [48.9,49.4,48,49.2],
+  [49.2,49.9,48.4,48.6],
+  [48.6,49.6,47.9,49.3],
+  [49.3,50,48.7,48.8],
+  [48.8,49.7,48.5,49.5],
+  [49.5,50,48.6,48.7],
+  [48.7,49.5,48,49.4],
+  [49.4,50,48.7,48.9],
+  [48.9,49.8,48.3,49.6],
+  [49.6,50,48.5,49],
+  [49,49.9,48.3,49.7],
+  [49.7,50,48.7,49.2],
+  [49.2,50,48.4,49.8],
+  [49.8,50,48.6,49.4],
+  [49.4,50.8,48.6,50.5],
+  [50,50.3,48.3,50.2],
+  [50.2,51.1,49.9,50.8],
+  [50.8,51.7,50.4,51.4],
+  [51.4,52.2,50.9,51.8],
+  [48.9,50.3,48.4,50.1],
+  [50.1,51.2,49.9,51],
+  [51,52.1,50.7,51.9],
+  [51.9,53.3,51.6,53],
+  [53,54.6,52.8,54.4],
+  [54.4,55.6,54.1,55.3],
+  [55.3,56.3,55.1,56],
+  [56.1,57.6,55.8,57.4],
+  [57.4,59.2,57,58.9],
+  [58.9,60.4,58.2,59.8],
+  [59.8,60,56.9,57.3],
+  [57.3,57.6,55.4,55.9],
+  [55.9,56.2,53.8,54.2],
+  [54.2,54.6,51.9,52.3],
+  [52.3,52.7,50.2,50.8]
+ ],
+ "nodos": {
+  "tamano": {
+   "tipo": "decision",
+   "paso": 1,
+   "titulo": "Tamaño de la posición",
+   "hasta": 29,
+   "lineas": [
+    {
+     "y": 50,
+     "label": "Resistencia"
+    },
+    {
+     "y": 47.6,
+     "label": "Mínimo de la base"
+    }
+   ],
+   "alt": "Gráfico de velas ficticio de Brisal Componentes: veintinueve sesiones laterales entre 47,60 y 50,00 euros y una última sesión que cierra por encima de 50,00.",
+   "situacion": "Brisal Componentes lleva 29 sesiones en una base entre 47,60 € y 50,00 €. La sesión 30 cierra en 50,50 €, sobre el techo. Plan: orden de compra a 50,00 €, que se ejecuta en la apertura de la sesión 31; stop previsto en 47,00 € (2 ATR; ATR de 14 sesiones: 1,50 €); objetivo en 56,00 € (2 R). Brisal publica resultados tras el cierre de la sesión 34, dentro de 4 sesiones: el tamaño se comprueba con un hueco plausible del 6 %, 3,00 € por acción.",
+   "pregunta": "¿Cuántas acciones compras?",
+   "opciones": [
+    {
+     "id": "a100",
+     "label": "100 acciones: 5.000 € en la posición",
+     "calidad": "mala",
+     "motivo": "100 acciones arriesgan 300 € (1,5 %) hasta el stop y en un hueco del 6 %, y pesan el 25 %: superan el riesgo del 1 % y el tope del 20 %.",
+     "efectos": [
+      {
+       "op": "buy",
+       "shares": 100,
+       "price": 50
+      }
+     ],
+     "revela": 29,
+     "next": "stop"
+    },
+    {
+     "id": "a66",
+     "label": "66 acciones: 3.300 € en la posición",
+     "calidad": "buena",
+     "motivo": "Cada acción arriesga 3,00 € hasta el stop y en un hueco del 6 %: 200 € ÷ 3,00 € = 66,7, hacia abajo. Un hueco así cuesta 198 € (0,99 %); pesa 16,5 %.",
+     "efectos": [
+      {
+       "op": "buy",
+       "shares": 66,
+       "price": 50
+      }
+     ],
+     "revela": 29,
+     "next": "stop"
+    },
+    {
+     "id": "a40",
+     "label": "40 acciones: 2.000 € en la posición",
+     "calidad": "aceptable",
+     "motivo": "40 acciones arriesgan 120 € (0,6 %), también con un hueco del 6 %, y pesan el 10 %: respetan los límites, pero usan solo parte del riesgo permitido.",
+     "efectos": [
+      {
+       "op": "buy",
+       "shares": 40,
+       "price": 50
+      }
+     ],
+     "revela": 29,
+     "next": "stop"
+    }
+   ]
+  },
+  "stop": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Dónde poner el stop",
+   "hasta": 29,
+   "lineas": [
+    {
+     "y": 50,
+     "label": "Entrada"
+    },
+    {
+     "y": 47.6,
+     "label": "Mínimo de la base"
+    }
+   ],
+   "alt": "Gráfico de velas ficticio de Brisal Componentes con la base lateral entre 47,60 y 50,00 euros y la línea de entrada en 50,00.",
+   "situacion": "Las acciones se compran a 50,00 € en la apertura de la sesión 31. Antes de esa sesión colocas el stop. El ATR de 14 sesiones es 1,50 € y el mínimo de la base es 47,60 €.",
+   "pregunta": "¿Dónde colocas el stop?",
+   "opciones": [
+    {
+     "id": "s49",
+     "label": "Stop en 49,00 €, a 1,00 € de la entrada",
+     "calidad": "mala",
+     "motivo": "A 49,00 € el stop queda a 0,67 ATR de la entrada y dentro de la base: una sesión normal, con un rango diario de 1,50 €, puede saltarlo sin que la idea esté rota.",
+     "efectos": [
+      {
+       "op": "setStop",
+       "price": 49
+      },
+      {
+       "op": "run",
+       "desde": 30,
+       "hasta": 33
+      }
+     ],
+     "revela": 30,
+     "next": "fin_stop",
+     "suceso": "En la sesión 31 el precio baja hasta 48,30 € antes de cerrar en 50,20 €. Tu stop de 49,00 € salta con la mecha."
+    },
+    {
+     "id": "s44",
+     "label": "Stop en 44,00 €, a 6,00 € de la entrada",
+     "calidad": "mala",
+     "motivo": "44,00 € queda a 4 ATR y duplica el riesgo por acción previsto (6,00 € frente a 3,00 €) con las acciones ya compradas. La estructura no pide un stop tan lejos.",
+     "efectos": [
+      {
+       "op": "setStop",
+       "price": 44
+      },
+      {
+       "op": "run",
+       "desde": 30,
+       "hasta": 33
+      }
+     ],
+     "revela": 33,
+     "next": "resultados",
+     "suceso": "Las sesiones 31 a 34 son alcistas pese a la mecha inicial hasta 48,30 €: el precio cierra en 51,80 € sin tocar tu stop."
+    },
+    {
+     "id": "s47",
+     "label": "Stop en 47,00 €, bajo la base y a 2 ATR",
+     "calidad": "buena",
+     "motivo": "47,00 € está 0,60 € bajo el mínimo de la base (47,60 €) y a 2 ATR de la entrada: solo salta si la estructura se rompe y deja espacio al ruido normal.",
+     "efectos": [
+      {
+       "op": "setStop",
+       "price": 47
+      },
+      {
+       "op": "run",
+       "desde": 30,
+       "hasta": 33
+      }
+     ],
+     "revela": 33,
+     "next": "resultados",
+     "suceso": "Las sesiones 31 a 34 son alcistas pese a la mecha inicial hasta 48,30 €: el precio cierra en 51,80 € sin tocar tu stop."
+    }
+   ]
+  },
+  "resultados": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "Hueco tras los resultados",
+   "hasta": 34,
+   "lineas": [
+    {
+     "y": 50,
+     "label": "Entrada"
+    }
+   ],
+   "alt": "Gráfico de velas ficticio de Brisal Componentes: tras varias sesiones al alza, una vela con un hueco a la baja que cierra algo por encima de la línea de entrada.",
+   "situacion": "Brisal publicó resultados tras el cierre de la sesión 34. La sesión 35 abre con un hueco a la baja, de 51,80 € a 48,90 €, toca 48,40 € y cierra en 50,10 €: por encima del nivel de la ruptura (50,00 €) y del stop. Tu stop no ha saltado.",
+   "pregunta": "¿Qué haces con la posición?",
+   "opciones": [
+    {
+     "id": "mantener",
+     "label": "Mantener la posición con su stop: el plan sigue vigente",
+     "calidad": "buena",
+     "motivo": "El cierre (50,10 €) queda sobre la ruptura y el stop no se ha tocado: la ruptura no ha fallado, que exigiría cerrar de nuevo dentro de la base. El plan sigue vigente.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 34,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "salida",
+     "suceso": "El precio sube en seis sesiones hasta cerrar en 56,00 € en la sesión 41."
+    },
+    {
+     "id": "panico",
+     "label": "Vender todo a 50,10 € para evitar una caída mayor",
+     "calidad": "mala",
+     "motivo": "El cierre sigue sobre la ruptura (50,00 €) y el stop intacto: no se da la señal de fallo, cerrar dentro de la base. Vender por miedo cambia la regla del plan por una emoción.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 34,
+       "hasta": 34
+      },
+      {
+       "op": "sell",
+       "all": true,
+       "price": 50.1
+      }
+     ],
+     "revela": 34,
+     "next": "fin_panico"
+    },
+    {
+     "id": "promediar",
+     "label": "Comprar 30 acciones más a 50,10 € tras el hueco",
+     "calidad": "mala",
+     "motivo": "Añadir 30 acciones al plan de 66 subiría el riesgo a 291 € (1,5 %) y el peso al 24 %, sobre los límites, sin señal del plan. Comprar tras el hueco no estaba previsto.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 34,
+       "hasta": 34
+      },
+      {
+       "op": "buy",
+       "shares": 30,
+       "price": 50.1
+      },
+      {
+       "op": "run",
+       "desde": 35,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "salida",
+     "suceso": "El precio sube en seis sesiones hasta cerrar en 56,00 € en la sesión 41."
+    }
+   ]
+  },
+  "salida": {
+   "tipo": "decision",
+   "paso": 4,
+   "titulo": "La salida en 2 R",
+   "hasta": 40,
+   "lineas": [
+    {
+     "y": 50,
+     "label": "Entrada"
+    }
+   ],
+   "alt": "Gráfico de velas ficticio de Brisal Componentes: recuperación tras el hueco a la baja hasta cerrar en 56,00 euros, por encima de la línea de entrada.",
+   "situacion": "Sesión 41: Brisal cierra en 56,00 €, el objetivo de tu plan: 6,00 € sobre la entrada, 2 R medidos con el stop previsto de 47,00 €.",
+   "pregunta": "¿Cómo sales?",
+   "opciones": [
+    {
+     "id": "todo",
+     "label": "Vender todo a 56,00 € y cerrar la operación",
+     "calidad": "aceptable",
+     "motivo": "Cerrar todo en el objetivo cumple el plan y asegura el beneficio. Es válido, pero renuncia a que una tendencia fuerte siga ayudando; ninguna regla lo exige.",
+     "efectos": [
+      {
+       "op": "sell",
+       "all": true,
+       "price": 56
+      }
+     ],
+     "revela": 40,
+     "next": "fin"
+    },
+    {
+     "id": "mitad",
+     "label": "Vender la mitad a 56,00 € y seguir el resto con un stop de 3,00 € bajo cada máximo",
+     "calidad": "buena",
+     "motivo": "En el objetivo del plan se asegura la mitad y el resto sigue con un stop fijo de 3,00 € (2 ATR medidos al entrar) bajo cada máximo, que solo sube: el beneficio queda protegido.",
+     "efectos": [
+      {
+       "op": "sell",
+       "fraction": 0.5,
+       "price": 56
+      },
+      {
+       "op": "trail",
+       "desde": 40,
+       "hasta": 48,
+       "dist": 3
+      }
+     ],
+     "revela": 44,
+     "next": "fin",
+     "suceso": "El precio sigue subiendo hasta un máximo de 60,40 € en la sesión 44 y después retrocede: el stop de seguimiento salta en la sesión 45 a 57,40 €."
+    },
+    {
+     "id": "sinplan",
+     "label": "Quitar el objetivo y el stop, y mantener todo esperando más subida",
+     "calidad": "mala",
+     "motivo": "Quitar objetivo y stop deja una ganancia abierta sin ninguna salida definida: ya no hay riesgo medido ni criterio para cerrar, solo la esperanza de que siga subiendo.",
+     "efectos": [
+      {
+       "op": "setStop",
+       "price": null
+      },
+      {
+       "op": "run",
+       "desde": 41,
+       "hasta": 48
+      }
+     ],
+     "revela": 48,
+     "next": "fin",
+     "suceso": "El precio sube hasta 60,40 € en la sesión 44 y después cae hasta cerrar en 50,80 € en la sesión 49. No hay ningún stop que salte."
+    }
+   ]
+  },
+  "fin_stop": {
+   "tipo": "fin",
+   "hasta": 48,
+   "alt": "Gráfico de velas ficticio completo de Brisal Componentes, con la posición cerrada por el stop en la sesión 31 y la evolución posterior del precio.",
+   "cierre": "Tu stop saltó en la sesión 31 y la posición se cerró. La parte del gráfico posterior a esa salida no cambia el resultado: se muestra para comparar el stop con el ruido normal del valor."
+  },
+  "fin_panico": {
+   "tipo": "fin",
+   "hasta": 48,
+   "alt": "Gráfico de velas ficticio completo de Brisal Componentes, con la posición vendida en la sesión 35 y la evolución posterior del precio.",
+   "cierre": "Vendiste en la sesión 35 con el stop sin tocar. La parte del gráfico posterior a tu venta no estaba disponible al decidir: se muestra para ver el coste de salir fuera del plan."
+  },
+  "fin": {
+   "tipo": "fin",
+   "hasta": 48,
+   "alt": "Gráfico de velas ficticio completo de Brisal Componentes, con la operación entera y la evolución posterior del precio."
+  }
+ }
+}
