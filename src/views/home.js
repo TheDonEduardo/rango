@@ -9,6 +9,7 @@ import {ses} from '../ui.js';
 import {simCardHTML} from './sim.js';
 import {t} from '../textos.js';
 import {itinActual} from '../itinerarios.js';
+import {ramaFilaHoy} from './rama.js';
 import {plusActivo,puede} from '../plus.js';
 import {guiaSinLeer,guiaLeida,LEER_XP} from './guia.js';
 
@@ -107,6 +108,7 @@ function hoyHTML(st,TF,dx){
     h+=m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(m.ok,m.total)}</span></div></div>`
       :`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoExplica(MERCADO.ex.length,esc(MERCADO.hasta))}</span></div><button class="btn line" data-act="mercado">${t.responderMercado}</button></div>`;
   }
+  h+=ramaFilaHoy();
   const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
   if(teoria)h+=`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`;
   if(due)h+=`<div class="hoy-row srs"><div><b>${t.repasoDia}</b><span>${t.repasoPendiente(due)}${(n=>n?` · ${t.aprendidos(n)}`:'')(srsResumen().aprendidos)}</span></div><button class="btn ${cls('srs')}" data-act="srs">${t.repasar}</button></div>`;
