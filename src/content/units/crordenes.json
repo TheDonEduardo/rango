@@ -50,7 +50,7 @@
     {
       "id": "g4",
       "titulo": "Coste de entrar y salir",
-      "texto": "Entrar y salir a mercado cuesta la horquilla (completa en la ida y vuelta), el deslizamiento y dos comisiones. Una limitada maker no paga horquilla ni deslizamiento y paga menos comisión, pero puede no ejecutarse.",
+      "texto": "Entrar y salir a mercado cuesta la horquilla completa, el deslizamiento y dos comisiones. Una limitada maker no cruza la horquilla, no tiene deslizamiento y paga menos comisión, pero puede no ejecutarse.",
       "ejemplo": "10.000 € a mercado: 0,40 % × 2 + 0,20 % = 1,0 %, 100 €. Entrada a mercado (0,40 % de comisión y 0,20 % de deslizamiento) y salida maker (0,20 %): 0,8 %."
     }
   ],
