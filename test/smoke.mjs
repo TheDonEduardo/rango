@@ -1597,7 +1597,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       const textos = [n.situacion, ...n.opciones.flatMap(o => [o.label, o.motivo, o.suceso || ''])];
       for (const tx of textos) {
         for (const m of tx.matchAll(/(\d{1,3}(?:\.\d{3})*,\d{2}) €/g)) { const v = num2(m[1]); if (v >= 40 && v <= 100 && !permitidos.has(v)) errs.push(`${q}: precio ${m[1]} € que no sale de las velas visibles ni de los efectos`); }
-        for (const m of tx.matchAll(/sesi[oó]n(?:es)? (\d+)/g)) if (+m[1] > maxIdx + 2 && +m[1] !== c.resultadosSesion) errs.push(`${q}: menciona la sesión ${m[1]}, aún no vista`);
+        for (const m of tx.matchAll(/sesi[oó]n(?:es)? (\d+)/g)) if (+m[1] > maxIdx + 2) errs.push(`${q}: menciona la sesión ${m[1]}, aún no vista`);
       }
     }
     for (const n of Object.values(N)) if (n.tipo === 'fin' && n.cierre) for (const m of n.cierre.matchAll(/sesi[oó]n(?:es)? (\d+)/g)) if (+m[1] > V.length) errs.push(`${w}: cierre menciona una sesión inexistente`);
