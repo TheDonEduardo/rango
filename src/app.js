@@ -50,7 +50,17 @@ function cerrarMenu(foco){
   p.remove();b.setAttribute('aria-expanded','false');if(foco)b.focus({preventScroll:true});
   return true;
 }
+// Si una pantalla falla al dibujarse (p. ej. un estado guardado con datos raros), en vez de dejar la app en blanco se
+// muestra una pantalla de recuperación con el error en la consola.
 function render(){
+  try{pintar()}
+  catch(e){
+    console.error('Rango: error al dibujar la pantalla «'+ses.view+'»',e);
+    $app.innerHTML=`<div class="lesson"><div class="qwrap"><h1 class="q">${t.errPantallaTitulo}</h1><p class="intro">${t.errPantallaTexto}</p></div><div class="row"><button class="btn primary" data-act="home">${t.volverInicio}</button><button class="btn line" data-act="exportar">${t.errPantallaCopia}</button></div></div>`;
+    window.scrollTo(0,0);
+  }
+}
+function pintar(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
   $app.innerHTML=VISTAS[ses.view]();
@@ -322,7 +332,7 @@ const ACCIONES={
   // «Ahora no» del aviso de copia: se oculta 30 días.
   norespaldo(){S.respaldo=Object.assign({},S.respaldo,{oculto:today()});save();ses.homeY=window.scrollY;render()},
   importar(){const i=$app.querySelector('#imp-file');if(i)i.click()},
-  impok(){if(!ses.copia)return;importar(ses.copia.estado);ses.copia=null;render();toast(t.copiaHecha)},
+  impok(){if(!ses.copia)return;if(!importar(ses.copia.estado)){toast(t.copiaNoGuardada);return}ses.copia=null;render();toast(t.copiaHecha)},
   impno(){ses.copia=null;render()},
   guianext(){ses.guia.i++;guiaVista();render()},
   guiaprev(){ses.guia.i--;guiaVista();render()},
@@ -355,7 +365,7 @@ const ACCIONES={
   cuentacerrar(){cerrarSesion().then(()=>{toast(t.cuentaCerrada);render()})},
   cuentaborrar(){
     if(!ses.borrarArm){ses.borrarArm=true;render();setTimeout(()=>{if(ses.borrarArm){ses.borrarArm=false;if(ses.view==='stats')render()}},4000);return}
-    ses.borrarArm=false;borrarCuenta().then(()=>{toast(t.cuentaBorrada);render()},()=>{toast(t.cuentaBorrarError);render()});
+    ses.borrarArm=false;borrarCuenta().then(()=>{toast(t.cuentaBorrada);render()},e=>{toast(e&&e.sinSesion?t.cuentaBorrarSinSesion:t.cuentaBorrarError);render()});
   },
   conf(b){
     const run=ses.run;if(!run||run.checked)return;
@@ -482,7 +492,7 @@ render();
 // Solo se vuelve a dibujar si cambió algo y no hay una lección en curso.
 const redibujar=c=>{if(c&&['home','stats'].includes(ses.view)){if(ses.view==='home')ses.homeY=window.scrollY;render()}};
 if(cuentaActiva()&&typeof location!=='undefined'){
-  leerRetorno(location.hash,()=>history.replaceState(null,'',location.pathname+location.search),m=>confirm(m))
+  leerRetorno(location.hash,()=>{const q=new URLSearchParams(location.search);q.delete('n');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:''))},m=>confirm(m),location.search)
     .then(nueva=>{if(nueva==='rechazado')toast(t.cuentaAjena);else if(nueva)toast(t.cuentaHecha);return sesion()?sincronizar():false})
     .then(c=>redibujar(c||ses.view==='stats'),()=>{if(ses.view==='stats')render()});
   // Al volver a la app se baja, fusiona y sube (otro dispositivo pudo cambiar el progreso); al ocultarla o cerrarla, se intenta subir lo pendiente.

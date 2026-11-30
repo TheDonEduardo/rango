@@ -585,7 +585,7 @@ if (fs.existsSync(semPath)) {
 // Copia de seguridad: se exporta, se lee y se recupera igual; un archivo ajeno se rechaza sin tocar nada.
 {
   const st = T.getState(), copia = T.exportar(), c = T.leerCopia(copia);
-  if (!c || c.resumen.xp !== st.xp || JSON.stringify(c.estado) !== JSON.stringify(st)) errs.push('la copia de seguridad no recupera el mismo progreso');
+  if (!c || c.resumen.xp !== st.xp || JSON.stringify(c.estado) !== JSON.stringify(st)) errs.push('la copia de seguridad no recupera el mismo progreso' + (process.env.DBG ? ' ' + Object.keys(st).filter(k => JSON.stringify(c && c.estado[k]) !== JSON.stringify(st[k])).map(k => k + ':' + JSON.stringify(c && c.estado[k]).slice(0, 150) + ' vs ' + JSON.stringify(st[k]).slice(0, 150)).join(' | ') : ''));
   if (T.leerCopia('{"xp":5}') || T.leerCopia('no es json') || T.leerCopia(JSON.stringify({app: 'rango', estado: {xp: 'mucho'}}))) errs.push('se acepta una copia no válida');
   if (T.leerCopia(JSON.stringify({app: 'rango', estado: {xp: 1, done: {}, srs: null}})) || T.leerCopia(JSON.stringify({app: 'rango', estado: {xp: 1, done: null}}))) errs.push('se acepta una copia con colecciones nulas');
   if (T.leerCopia(JSON.stringify({app: 'rango', estado: {v: 99, xp: 1, done: {}}})) !== 'nueva') errs.push('se acepta una copia de una versión más nueva');
@@ -1101,27 +1101,41 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   };
   T.configurar({url: 'https://x.supabase.co/', anon: 'ANON'});
   await T.enviarEnlace('a@b.es', 'https://rango.app/');
-  if (!llamadas[0][1].startsWith('/auth/v1/otp?redirect_to=https%3A%2F%2Frango.app%2F') || llamadas[0][2].apikey !== 'ANON') errs.push('cuenta: el enlace no se pide bien');
-  if (!store['rango.pendiente']) errs.push('cuenta: enviar el enlace no deja la marca de petición pendiente');
+  if (!llamadas[0][1].startsWith('/auth/v1/otp?redirect_to=https%3A%2F%2Frango.app%2F%3Fn%3D') || llamadas[0][2].apikey !== 'ANON') errs.push('cuenta: el enlace no se pide bien (redirect_to con nonce)');
+  if (!/^\d+:[0-9a-f]{32}$/.test(store['rango.pendiente'] || '')) errs.push('cuenta: enviar el enlace no deja la marca de petición pendiente con su nonce');
+  const nonce = (store['rango.pendiente'] || ':').split(':')[1];
+  if (!llamadas[0][1].includes('%3Fn%3D' + nonce)) errs.push('cuenta: el nonce guardado no es el del redirect_to');
+  await T.enviarEnlace('a@b.es', 'https://rango.app/?x=1');
+  if (!llamadas[1][1].includes('%3Fx%3D1%26n%3D')) errs.push('cuenta: el nonce no se añade a una dirección con query');
+  if ((store['rango.pendiente'] || ':').split(':')[1] === nonce) errs.push('cuenta: el nonce se repite entre peticiones');
+  const nonce2 = store['rango.pendiente'].split(':')[1], q = '?n=' + nonce2, pend = (ms = 0, n = nonce2) => { store['rango.pendiente'] = (Date.now() - ms) + ':' + n; };
   let limpio = false;
   const ret = '#access_token=T1&refresh_token=R1&expires_in=3600&token_type=bearer';
   // Sin marca (enlace ajeno): se rechaza, se limpia la dirección y no hay sesión.
   const marca = store['rango.pendiente']; delete store['rango.pendiente'];
-  if ((await T.leerRetorno(ret, () => { limpio = true; })) !== 'rechazado' || !limpio || T.sesion()) errs.push('cuenta: un retorno sin marca abre sesión o no limpia la dirección');
+  if ((await T.leerRetorno(ret, () => { limpio = true; }, null, q)) !== 'rechazado' || !limpio || T.sesion()) errs.push('cuenta: un retorno sin marca abre sesión o no limpia la dirección');
   // Marca de hace más de una hora: rechazada y gastada.
-  store['rango.pendiente'] = String(Date.now() - 3600001);
-  if ((await T.leerRetorno(ret)) !== 'rechazado' || T.sesion() || store['rango.pendiente']) errs.push('cuenta: se acepta una marca caducada');
-  // Marca reciente: aceptada y borrada; un segundo uso se rechaza.
+  pend(3600001);
+  if ((await T.leerRetorno(ret, null, null, q)) !== 'rechazado' || T.sesion() || store['rango.pendiente']) errs.push('cuenta: se acepta una marca caducada');
+  // Nonce: sin él, con otro o con la marca antigua (solo hora) se rechaza y la marca se gasta.
+  pend(); if ((await T.leerRetorno(ret, null, null, '')) !== 'rechazado' || T.sesion() || store['rango.pendiente']) errs.push('cuenta: se acepta un retorno sin nonce (fijación de sesión)');
+  pend(); if ((await T.leerRetorno(ret, null, null, '?n=' + '0'.repeat(32))) !== 'rechazado' || T.sesion() || store['rango.pendiente']) errs.push('cuenta: se acepta un retorno con otro nonce');
+  store['rango.pendiente'] = String(Date.now()); if ((await T.leerRetorno(ret, null, null, q)) !== 'rechazado' || T.sesion()) errs.push('cuenta: se acepta una marca sin nonce');
+  pend(0, ''); if ((await T.leerRetorno(ret, null, null, '?n=')) !== 'rechazado' || T.sesion()) errs.push('cuenta: se acepta un nonce vacío');
+  // Marca reciente y nonce correcto: aceptada y borrada; un segundo uso se rechaza.
   store['rango.pendiente'] = marca; limpio = false;
-  if ((await T.leerRetorno(ret, () => { limpio = true; })) !== true || !limpio || T.sesion().user.id !== 'u1' || store['rango.pendiente']) errs.push('cuenta: no se lee la sesión al volver del correo');
-  if ((await T.leerRetorno(ret)) !== 'rechazado') errs.push('cuenta: la marca se puede usar dos veces');
-  if (await T.leerRetorno('#otra=cosa')) errs.push('cuenta: un fragmento cualquiera abre sesión');
+  if ((await T.leerRetorno(ret, () => { limpio = true; }, null, q)) !== true || !limpio || T.sesion().user.id !== 'u1' || store['rango.pendiente']) errs.push('cuenta: no se lee la sesión al volver del correo');
+  if ((await T.leerRetorno(ret, null, null, q)) !== 'rechazado') errs.push('cuenta: la marca se puede usar dos veces');
+  if (await T.leerRetorno('#otra=cosa', null, null, q)) errs.push('cuenta: un fragmento cualquiera abre sesión');
   // Sesión de otro usuario: no se sustituye sin confirmar.
   { const prev = T.sesion(); store['rango.sesion'] = JSON.stringify({...prev, user: {id: 'u0', email: 'otro@b.es'}});
-    store['rango.pendiente'] = String(Date.now());
-    if ((await T.leerRetorno(ret, null, () => false)) !== 'rechazado' || T.sesion().user.id !== 'u0') errs.push('cuenta: se cambia de cuenta sin confirmar');
-    store['rango.pendiente'] = String(Date.now());
-    if ((await T.leerRetorno(ret, null, () => true)) !== true || T.sesion().user.id !== 'u1') errs.push('cuenta: no se cambia de cuenta al confirmar'); }
+    let msg = '';
+    pend();
+    if ((await T.leerRetorno(ret, null, () => false, q)) !== 'rechazado' || T.sesion().user.id !== 'u0') errs.push('cuenta: se cambia de cuenta sin confirmar');
+    pend();
+    if ((await T.leerRetorno(ret, null, m => { msg = m; return true; }, q)) !== true || T.sesion().user.id !== 'u1') errs.push('cuenta: no se cambia de cuenta al confirmar');
+    if (!msg.includes('otro@b.es') || !msg.includes('aparte') || msg.includes('se unirá')) errs.push('cuenta: el texto de confirmación del cambio de cuenta no dice que el progreso queda aparte: ' + msg);
+    delete store['rango.dueno']; }
   const xpLocal = st.xp, cambio = await T.sincronizar(), S2 = T.getState();
   if (!cambio || S2.xp !== 99999 || !S2.done.zz || Object.keys(copia.done).some(k => !S2.done[k])) errs.push('cuenta: la sincronización no fusiona lo local con lo guardado');
   if (!guardado || guardado.xp !== 99999 || !guardado.done.zz) errs.push('cuenta: no se sube el estado fusionado');
@@ -1132,7 +1146,20 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (await T.sincronizar() || T.getState().xp === 1) errs.push('cuenta: se aplica una copia de una versión más nueva');
   await T.borrarCuenta();
   if (T.sesion() || guardado !== null || T.getState().xp !== 99999) errs.push('cuenta: el borrado no cierra la sesión o borra el progreso local');
+  // Sin sesión válida el borrado falla (no se da por hecho) y no toca nada.
+  { let e = null, rpc = 0; const f0 = globalThis.fetch; globalThis.fetch = async (u, o) => { if (String(u).includes('borrar_cuenta')) rpc++; return f0(u, o); };
+    try { await T.borrarCuenta(); } catch (x) { e = x; }
+    if (!e || !e.sinSesion || rpc) errs.push('cuenta: borrar sin sesión debe lanzar un error y no llamar al servidor');
+    // Con sesión pero el servidor rechaza: error y la sesión sigue.
+    store['rango.sesion'] = JSON.stringify({access_token: 'T1', refresh_token: 'R1', expires_at: Date.now() + 3600000, user: {id: 'u1', email: 'a@b.es'}});
+    globalThis.fetch = async (u, o) => String(u).includes('borrar_cuenta') ? {ok: false, status: 500, text: async () => ''} : f0(u, o);
+    e = null; try { await T.borrarCuenta(); } catch (x) { e = x; }
+    if (!e || !T.sesion()) errs.push('cuenta: un fallo del servidor al borrar debe lanzar error y conservar la sesión');
+    globalThis.fetch = f0; delete store['rango.sesion']; }
+  { const tx = (await import(pathToFileURL(path.join(root, 'src/textos.js')))).t;
+    if (!tx.cuentaBorrarError || !tx.cuentaBorrarSinSesion) errs.push('cuenta: faltan los textos de error de borrado'); }
   // Deja el estado como estaba para el resto del test.
+  delete store['rango.dueno']; delete store['rango.pendiente'];
   T.importar(copia); st.xp = xpLocal; T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
 }
 
@@ -1180,6 +1207,49 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (f2.reto.fecha !== hoy || f2.reto.ok !== false) errs.push('fusión: un reto antiguo gana al de hoy');
 }
 
+// Saneado completo (M1): sim, guías, pruebas, objetivo y placement malformados se descartan, con la versión actual y en la carga;
+// una pantalla que falla muestra la recuperación (no se queda en blanco); importar sin poder guardar no cambia el progreso (B4).
+{
+  const sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
+  const ok = {entry: 10, stop: 9, target: 13}, res = {estado: 'stop', r: -1, nombre: 'Meta', sesiones: 5};
+  const malo = sm.completar({v: sm.STATE_V, xp: 1, done: {}, objetivo: 'hacker', placement: 'x',
+    sim: {'2026-W01': {plan: ok, res, fecha: '2026-01-05', ticker: 'META'}, '2026-W02': {res}, '2026-W03': {plan: {entry: 'a', stop: 1, target: 2}, res}, '2026-W04': null, '2026-W05': {plan: ok, res: {estado: 'raro', r: 1, nombre: 'x', sesiones: 1}},
+      '2026-W06': {plan: {entry: 5, stop: 9, target: 13}, res}, '2026-W07': {plan: ok, res: {...res, r: NaN}}, constructor: {plan: ok, res}, '__proto__': {plan: ok, res}, 'x<img>': {plan: ok, res}},
+    guias: {u1: 1, u2: true, u3: 'hoy', u4: {}, constructor: 1, prototype: 1}, leidas: {u1: '2026-01-02', u2: 5, u3: 'ayer', prototype: '2026-01-01'},
+    dominadas: {u1: '2026-01-02', 'a b': '2026-01-02', constructor: '2026-01-01'}, pruebas: {tecnico: {unidades: 3, date: '2026-01-01'}, pasiva: {saltada: true}, cripto: {unidades: 'x', date: 'y'}, derivados: null}});
+  if (Object.keys(malo.sim).join() !== '2026-W01' || malo.sim['2026-W01'].ticker !== 'META') errs.push('M1: sim no descarta las entradas malformadas: ' + Object.keys(malo.sim));
+  if (Object.keys(malo.guias).join() !== 'u1,u2' || Object.keys(malo.leidas).join() !== 'u1' || Object.keys(malo.dominadas).join() !== 'u1') errs.push('M1: guias/leidas/dominadas no descartan valores o claves raras');
+  if (Object.keys(malo.pruebas).sort().join() !== 'pasiva,tecnico') errs.push('M1: pruebas no descarta las entradas malformadas: ' + Object.keys(malo.pruebas));
+  if (malo.objetivo !== null || malo.placement !== null) errs.push('M1: objetivo fuera de la lista o placement malformado no se descartan');
+  if (sm.completar({v: sm.STATE_V, objetivo: 'ninguno', placement: {skipped: true}}).objetivo !== 'ninguno' || sm.completar({v: sm.STATE_V, placement: {score: 9, total: 12, date: '2026-01-01'}}).placement.score !== 9 || sm.completar({v: sm.STATE_V, objetivo: 'tecnico'}).objetivo !== 'tecnico') errs.push('M1: el saneado rechaza valores válidos de objetivo o placement');
+  // Un estado guardado con sim: null (que antes rompía el inicio) se carga y la app dibuja.
+  const KEY = 'rango.v1', antes = store[KEY];
+  for (const raro of [{sim: null}, {sim: {'2026-W48': {ticker: 'X'}}}, {guias: null, leidas: 5, dominadas: [], pruebas: 'x'}]) {
+    store[KEY] = JSON.stringify({v: sm.STATE_V, xp: 3, done: {}, ...raro});
+    const m = await import(pathToFileURL(path.join(root, 'src/state.js')).href + '?raro' + Math.random());
+    if (typeof m.S.sim !== 'object' || !m.S.sim || Array.isArray(m.S.sim) || Object.keys(m.S.sim).length || !m.S.guias || !m.S.pruebas || !m.S.dominadas || !m.S.leidas) errs.push('M1: una colección malformada en lo guardado no vuelve a {}: ' + JSON.stringify(raro));
+  }
+  if (antes === undefined) delete store[KEY]; else store[KEY] = antes;
+  // Copias con límite de entradas.
+  const gorda = {app: 'rango', estado: {xp: 1, done: {}, stats: {ex: Object.fromEntries(Array.from({length: 20001}, (_, i) => ['e' + i, {n: 1, f: 0, u: 1}]))}}};
+  if (sm.leerCopia(JSON.stringify(gorda)) !== null) errs.push('copia: no se limita el número de entradas');
+  // Pantalla de recuperación: si dibujar falla, hay h1, texto y los dos botones.
+  const st = T.getState(), hecho = st.done, ce = console.error; let logs = 0; console.error = () => { logs++; };
+  try {
+    T.goHome(); st.done = null; T.render();
+    const h = app.innerHTML;
+    if (!h.includes('<h1') || !h.includes('data-act="home"') || !h.includes('data-act="exportar"') || !h.includes('Volver al inicio') || !h.includes('Descargar copia del progreso') || !logs) errs.push('render: sin pantalla de recuperación o sin registro del error');
+  } finally { st.done = hecho; console.error = ce; T.goHome(); }
+  // B4: si no se puede guardar, importar no sustituye el progreso en memoria.
+  const gs = localStorage.setItem, xp0 = st.xp, antesMod = st.mod;
+  localStorage.setItem = () => { const e = new Error('cuota'); e.name = 'QuotaExceededError'; throw e; };
+  let r4; try { r4 = T.importar({...sm.DEF(), xp: 123456}); } finally { localStorage.setItem = gs; }
+  if (r4 !== false || T.getState() !== st || T.getState().xp !== xp0 || T.getState().mod !== antesMod) errs.push('B4: importar sin poder guardar sustituye el progreso en memoria');
+  const tx = (await import(pathToFileURL(path.join(root, 'src/textos.js')))).t;
+  if (!tx.copiaNoGuardada) errs.push('B4: falta el texto copiaNoGuardada');
+  const cp = JSON.parse(JSON.stringify(st)); if (T.importar(cp) !== true || T.getState() !== cp) errs.push('B4: importar con espacio debe devolver true y sustituir'); T.importar(st);
+}
+
 // Subida: antes de subir se baja el remoto y se fusiona (no se pisa lo de otro dispositivo); lo pendiente se marca y se borra al subir.
 {
   const st = T.getState(), copia = JSON.parse(JSON.stringify(st));
@@ -1200,7 +1270,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (!gets || !guardado.done.remoto1 || !guardado.done.local1) errs.push('cuenta: la subida programada no baja y fusiona antes de subir');
   if (!T.getState().done.remoto1) errs.push('cuenta: lo bajado no se aplica en local');
   if (store['rango.subirPendiente']) errs.push('cuenta: la marca de subida pendiente no se borra tras subir');
-  delete store['rango.sesion']; delete store['rango.subirPendiente'];
+  delete store['rango.sesion']; delete store['rango.subirPendiente']; delete store['rango.dueno'];
   T.importar(copia); T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
 }
 
@@ -1239,10 +1309,10 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Cambio de cuenta confirmado: se reinicia lo fusionado y la marca pendiente.
   store['rango.sesion'] = sesionDe('u1', Date.now() + 3600000);
   await T.sincronizar(); st.xp += 1; T.importar(st);
-  store['rango.pendiente'] = String(Date.now());
+  store['rango.pendiente'] = Date.now() + ':abc123';
   const antesU = globalThis.fetch;
   globalThis.fetch = async (url, o = {}) => url.includes('/auth/v1/user') ? {ok: true, status: 200, text: async () => JSON.stringify({id: 'u9', email: 'u9@b.es'})} : antesU(url, o);
-  await T.leerRetorno('#access_token=T9&refresh_token=R9&expires_in=3600', null, () => true);
+  await T.leerRetorno('#access_token=T9&refresh_token=R9&expires_in=3600', null, () => true, '?n=abc123');
   globalThis.fetch = antesU;
   if (T.sesion().user.id !== 'u9' || store['rango.subirPendiente']) errs.push('cuenta: cambiar de cuenta no limpia la marca de subida pendiente');
   // Refresco concurrente: una sola petición aunque varias llamadas lo pidan a la vez.
@@ -1259,7 +1329,78 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   store['rango.sesion'] = sesionDe('u1', Date.now() + 1000); refrescoEstado = 500;
   try { await T.sincronizar(); } catch (e) {}
   if (!T.sesion()) errs.push('cuenta: un fallo 500 del refresco cierra la sesión');
-  delete store['rango.sesion']; delete store['rango.subirPendiente']; delete store['rango.pendiente'];
+  delete store['rango.sesion']; delete store['rango.subirPendiente']; delete store['rango.pendiente']; delete store['rango.dueno'];
+  T.importar(copia); T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
+}
+
+// Varias cuentas en el mismo navegador (C1): el progreso de una no pasa a la siguiente; se recupera al volver.
+{
+  const st0 = T.getState(), copia = JSON.parse(JSON.stringify(st0));
+  const filas = {}, posts = [];
+  const fetchAntes = globalThis.fetch;
+  globalThis.fetch = async (url, o = {}) => {
+    const ok = (d, s = 200) => ({ok: s < 300, status: s, text: async () => d == null ? '' : JSON.stringify(d)});
+    const m = /user_id=eq\.([\w-]+)/.exec(url);
+    if (url.includes('/rest/v1/progreso?select')) return ok(filas[m[1]] ? [{estado: filas[m[1]]}] : []);
+    if (url.endsWith('/rest/v1/progreso')) { const b = JSON.parse(o.body); filas[b.user_id] = b.estado; posts.push(b); return ok(null, 201); }
+    if (url.includes('/auth/v1/logout')) return ok(null, 204);
+    return ok(null, 404);
+  };
+  const ses = id => JSON.stringify({access_token: 'T' + id, refresh_token: 'R' + id, expires_at: Date.now() + 3600000, user: {id, email: id + '@b.es'}});
+  T.configurar({url: 'https://x.supabase.co/', anon: 'ANON', espera: 60000});
+  const limpiar = () => { for (const k of Object.keys(store)) if (k.startsWith('rango.v1.aparcado.')) delete store[k]; delete store['rango.dueno']; delete store['rango.sesion']; delete store['rango.subirPendiente']; };
+  limpiar();
+  // A empieza sin cuenta (sin dueño), entra y sube: se fusiona con lo local como siempre.
+  const sa = T.getState(); sa.xp = 4242; sa.done = {a1: {acc: 1}, a2: {acc: 1}};
+  T.importar(sa);
+  store['rango.sesion'] = ses('uA'); await T.sincronizar();
+  if (store['rango.dueno'] !== 'uA' || !filas.uA || filas.uA.xp !== 4242 || !filas.uA.done.a1) errs.push('C1: el progreso sin dueño no se fusiona y sube con la primera cuenta');
+  // Cierra sesión: el progreso se queda y sigue siendo de A.
+  await T.cerrarSesion();
+  if (store['rango.dueno'] !== 'uA' || T.getState().xp !== 4242) errs.push('C1: cerrar sesión borra el progreso o pierde su dueño');
+  // B entra: no hereda nada de A.
+  store['rango.sesion'] = ses('uB'); await T.sincronizar();
+  const fb = filas.uB, sb = T.getState();
+  if (!fb || fb.xp === 4242 || fb.done.a1 || fb.done.a2 || Object.keys(fb.done).length) errs.push('C1: la fila de B contiene el progreso de A: ' + JSON.stringify(fb && {xp: fb.xp, done: Object.keys(fb.done)}));
+  if (sb.xp === 4242 || sb.done.a1 || store['rango.dueno'] !== 'uB') errs.push('C1: B ve el progreso de A o no es su dueño');
+  if (!store['rango.v1.aparcado.uA'] || JSON.parse(store['rango.v1.aparcado.uA']).xp !== 4242) errs.push('C1: el progreso de A no queda aparcado');
+  if (filas.uA.xp !== 4242) errs.push('C1: la fila de A cambió al entrar B');
+  // B progresa, cierra; A vuelve: recupera lo suyo y no ve nada de B.
+  sb.xp = 77; sb.done = {b1: {acc: 1}}; T.importar(sb);
+  await T.sincronizar(); await T.cerrarSesion();
+  store['rango.sesion'] = ses('uA'); await T.sincronizar();
+  const sa2 = T.getState();
+  if (sa2.xp !== 4242 || !sa2.done.a1 || !sa2.done.a2 || sa2.done.b1 || store['rango.dueno'] !== 'uA') errs.push('C1: A no recupera su progreso (o ve el de B): ' + JSON.stringify({xp: sa2.xp, done: Object.keys(sa2.done)}));
+  if (filas.uA.done.b1 || filas.uA.xp !== 4242) errs.push('C1: la fila de A recibió el progreso de B');
+  if (!filas.uB.done.b1 || filas.uB.done.a1) errs.push('C1: la fila de B se mezcló al volver A');
+  if (store['rango.v1.aparcado.uA']) errs.push('C1: el progreso aparcado de A no se retira al recuperarlo');
+  if (!store['rango.v1.aparcado.uB'] || JSON.parse(store['rango.v1.aparcado.uB']).xp !== 77) errs.push('C1: el progreso de B no queda aparcado al volver A');
+  // Sin sesión previa y con progreso de otro dueño, entrar con enlace pide confirmación y, si se rechaza, no abre sesión.
+  await T.cerrarSesion();
+  store['rango.pendiente'] = Date.now() + ':zz9';
+  const f1 = globalThis.fetch; globalThis.fetch = async (u, o) => String(u).includes('/auth/v1/user') ? {ok: true, status: 200, text: async () => JSON.stringify({id: 'uC', email: 'c@b.es'})} : f1(u, o);
+  let pregunta = '';
+  if ((await T.leerRetorno('#access_token=TC&refresh_token=RC&expires_in=3600', null, m => { pregunta = m; return false; }, '?n=zz9')) !== 'rechazado' || T.sesion() || !pregunta.includes('aparte')) errs.push('C1: entrar con progreso local de otra cuenta debe pedir confirmación (y avisar de que queda aparte)');
+  globalThis.fetch = f1;
+  limpiar(); T.importar(copia); T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
+}
+
+// Límite de tamaño de la subida (M2): un estado de más de ~900 KB no se sube.
+{
+  const st0 = T.getState(), copia = JSON.parse(JSON.stringify(st0));
+  let posts = 0; const fetchAntes = globalThis.fetch, warn = console.warn; let avisos = 0; console.warn = () => { avisos++; };
+  globalThis.fetch = async (url, o = {}) => {
+    const ok = (d, s = 200) => ({ok: s < 300, status: s, text: async () => d == null ? '' : JSON.stringify(d)});
+    if (url.includes('/rest/v1/progreso?select')) return ok([]);
+    if (url.endsWith('/rest/v1/progreso')) { posts++; return ok(null, 201); }
+    return ok(null, 404);
+  };
+  T.configurar({url: 'https://x.supabase.co/', anon: 'ANON', espera: 60000});
+  store['rango.sesion'] = JSON.stringify({access_token: 'T1', refresh_token: 'R1', expires_at: Date.now() + 3600000, user: {id: 'uG', email: 'g@b.es'}});
+  const g = T.getState(); g.stats.ex = {}; for (let i = 0; i < 12000; i++) g.stats.ex['x' + i + '-' + 'y'.repeat(60)] = {n: 1, f: 0, u: 1};
+  T.importar(g); await T.sincronizar();
+  if (posts !== 0 || !avisos) errs.push('M2: se sube (o no avisa) un estado de más de 900 KB (POST ' + posts + ')');
+  console.warn = warn; delete store['rango.sesion']; delete store['rango.dueno']; delete store['rango.subirPendiente'];
   T.importar(copia); T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
 }
 
@@ -1843,10 +1984,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Con PLUS apagado, todo está abierto.
   const lp = tr('cripto').slice(-1)[0];
   if (!P.puede(lp.id, st) || !P.puede('casos', st) || !P.accesoPlus(st)) errs.push('plus: con PLUS=false puede() debe ser siempre true');
-  // Saneado de S.plus.
+  // S.plus nunca se acepta (localStorage, copias y estado remoto): siempre null.
   const L = x => sm.limpiarEscalares({...sm.DEF(), plus: x}).plus;
-  if (sm.DEF().plus !== null || L({hasta: '2999-01-01', x: 1}).hasta !== '2999-01-01' || Object.keys(L({hasta: '2999-01-01', x: 1})).length !== 1) errs.push('plus: saneado de S.plus (válido)');
-  for (const m of [{hasta: 'mañana'}, 'si', 5, [], {hasta: 20300101}, {}]) if (L(m) !== null) errs.push('plus: S.plus inválido debe quedar en null: ' + JSON.stringify(m));
+  if (sm.DEF().plus !== null) errs.push('plus: DEF().plus debe ser null');
+  for (const m of [{hasta: '2999-01-01', x: 1}, {hasta: 'mañana'}, 'si', 5, [], {hasta: 20300101}, {}]) if (L(m) !== null) errs.push('plus: S.plus de usuario debe quedar en null: ' + JSON.stringify(m));
+  if (P.plusLimpio({hasta: '2999-01-01'}) !== null) errs.push('plus: plusLimpio debe devolver siempre null');
   // Con PLUS simulado: una lección de pago abre «plus»; la gratis, no; con suscripción vigente, sí; vencida, no.
   const guarda = st.plus, pago = U('hipoteca'), gratis = tr('basico')[0], conCaso = T.FLAT.find(l => l.kind === 'lesson' && l.casos.length && P.esGratis(l) === false);
   T.plusParaTest(true);
@@ -1861,12 +2003,23 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     for (const a of ['sim', 'tamano', 'dcf', 'pago', 'calc']) { T.goHome(); T.act(a); if (T.getView() !== 'plus') errs.push(`plus: ${a} sin acceso debe abrir plus`); }
     T.goHome(); T.act('open', {id: gratis.id}); if (T.getView() === 'plus') errs.push('plus: una lección gratis no debe abrir plus');
     T.startRun(conCaso); if (T.getRun().queue.length !== conCaso.ex.length) errs.push('plus: sin acceso no se añade el caso real');
+    // Lo que escribe el usuario en su estado no da acceso.
     st.plus = {hasta: '2999-12-31'}; T.goHome();
-    T.act('open', {id: pago.id}); if (T.getView() === 'plus') errs.push('plus: con suscripción vigente la lección de pago debe abrirse');
+    T.act('open', {id: pago.id}); if (T.getView() !== 'plus') errs.push('plus: S.plus editado a mano no debe dar acceso');
+    if (P.accesoPlus(st)) errs.push('plus: accesoPlus(S) no debe mirar S.plus');
+    // Copia importada con plus: se sanea y no da acceso.
+    { const cp = T.leerCopia(JSON.stringify({app: 'rango', v: sm.STATE_V, estado: {...JSON.parse(JSON.stringify(st)), plus: {hasta: '2099-01-01'}}}));
+      if (!cp || cp.estado.plus !== null) errs.push('plus: una copia importada con plus no se sanea');
+      const f = T.fusionar({...JSON.parse(JSON.stringify(st)), plus: {hasta: '2099-01-01'}}, {...JSON.parse(JSON.stringify(st)), plus: {hasta: '2099-01-01'}});
+      if (f.plus !== null) errs.push('plus: fusionar no debe propagar plus'); }
+    // El acceso llega solo del servidor (fijarAcceso).
+    st.plus = null; P.fijarAcceso({hasta: '2999-12-31'}); T.goHome();
+    T.act('open', {id: pago.id}); if (T.getView() === 'plus') errs.push('plus: con acceso del servidor la lección de pago debe abrirse');
     T.startRun(conCaso); if (T.getRun().queue.length !== conCaso.ex.length + 1) errs.push('plus: con acceso se añade el caso real');
-    st.plus = {hasta: '2000-01-01'}; T.goHome();
+    P.fijarAcceso({hasta: '2000-01-01'}); T.goHome();
     T.act('open', {id: pago.id}); if (T.getView() !== 'plus') errs.push('plus: una suscripción vencida no da acceso');
-  } finally { T.plusParaTest(false); st.plus = guarda; T.goHome(); }
+    P.fijarAcceso('basura'); if (P.accesoPlus(st)) errs.push('plus: un acceso del servidor inválido da acceso');
+  } finally { T.plusParaTest(false); P.fijarAcceso(null); st.plus = guarda; T.goHome(); }
   T.act('open', {id: pago.id}); if (T.getView() === 'plus') errs.push('plus: con PLUS=false nada abre plus');
   T.goHome();
 }

@@ -4,10 +4,15 @@
 // por usuario, protegida para que cada uno lea y escriba solo la suya. Sin conexión primero: localStorage manda
 // y se sube unos segundos después de cada cambio; al entrar desde otro dispositivo, los dos estados se fusionan.
 import {SUPABASE_URL,SUPABASE_ANON} from './config.js';
-import {S,STATE_V,completar,confLimpia,reemplazar,soloLectura,alGuardar} from './state.js';
+import {S,STATE_V,DEF,completar,confLimpia,reemplazar,soloLectura,alGuardar} from './state.js';
+import {KEY} from './util.js';
 import {t} from './textos.js';
 
 const CLAVE='rango.sesion', PENDIENTE='rango.pendiente', SUBIR='rango.subirPendiente', VALIDEZ=3600000;
+// De quién es el progreso de este dispositivo: id del usuario con el que se sincronizó (o cerró sesión) por última vez.
+// Sin dueño = nunca se sincronizó (se fusiona con la primera cuenta, como siempre). Con otro dueño NO se fusiona:
+// se aparca (`rango.v1.aparcado.<uid>`) y la cuenta nueva empieza con lo suyo; al volver el dueño, se recupera.
+const DUENO='rango.dueno', APARCADO=KEY+'.aparcado.', MAX_SUBIDA=900*1024, UID=/^[\w-]{1,64}$/;
 let cfg={url:SUPABASE_URL.replace(/\/$/,''),anon:SUPABASE_ANON}, temporizador=null, espera=5000;
 export const cuentaActiva=()=>!!(cfg.url&&cfg.anon);
 export function configurar(c){cfg={url:c.url.replace(/\/$/,''),anon:c.anon};if(c.espera!=null)espera=c.espera}  // para los tests
@@ -24,33 +29,57 @@ async function pedir(ruta,{method='GET',body,token,headers={}}={}){
 }
 
 // Envía el enlace de acceso; al pulsarlo, Supabase vuelve a esta página con la sesión en el fragmento (#access_token=…).
-// Deja una marca de petición pendiente (en localStorage, porque el enlace se abre en otra pestaña): sin ella,
-// al volver no se acepta ninguna sesión, así un enlace con los tokens de otra cuenta no sirve.
+// Deja una marca de petición pendiente (en localStorage, porque el enlace se abre en otra pestaña) con un valor
+// aleatorio (nonce) que también viaja en el `redirect_to` (?n=…): al volver solo se acepta la sesión si la marca es
+// reciente y el nonce de la dirección coincide, así un enlace con los tokens de otra cuenta (fijación de sesión) no sirve.
+const nuevoNonce=()=>{
+  const c=globalThis.crypto;if(!c||typeof c.getRandomValues!=='function')throw new Error('sin generador aleatorio seguro');
+  return Array.from(c.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+};
 export async function enviarEnlace(email,volver){
-  await pedir('/auth/v1/otp?redirect_to='+encodeURIComponent(volver),{method:'POST',body:{email,create_user:true}});
-  try{localStorage.setItem(PENDIENTE,String(Date.now()))}catch(e){}
+  const nonce=nuevoNonce(),destino=volver+(volver.includes('?')?'&':'?')+'n='+nonce;
+  await pedir('/auth/v1/otp?redirect_to='+encodeURIComponent(destino),{method:'POST',body:{email,create_user:true}});
+  try{localStorage.setItem(PENDIENTE,Date.now()+':'+nonce)}catch(e){}
 }
 // Lee la sesión que trae la dirección al volver del correo y limpia el fragmento. Solo la acepta si este
-// navegador pidió el enlace hace menos de una hora (lo que dura el enlace de Supabase); la marca se gasta siempre.
+// navegador pidió el enlace hace menos de una hora (lo que dura el enlace de Supabase) y el nonce de `busqueda`
+// (location.search) es el de la petición; la marca se gasta siempre.
 // Devuelve true (sesión guardada), false (nada que leer) o 'rechazado' (enlace ajeno, caducado o sin confirmar).
-// confirmar(mensaje) decide si se cambia una sesión de otro usuario; sin ella, no se cambia.
-export async function leerRetorno(hash,limpiar,confirmar){
+// confirmar(mensaje) decide si se cambia de cuenta (sesión de otro usuario o progreso de otro dueño); sin ella, no se cambia.
+export async function leerRetorno(hash,limpiar,confirmar,busqueda){
   const p=new URLSearchParams((hash||'').replace(/^#/,''));
   if(!p.get('access_token')||!p.get('refresh_token'))return false;
-  let marca=0;
-  try{marca=+localStorage.getItem(PENDIENTE)||0;localStorage.removeItem(PENDIENTE)}catch(e){}
+  let marca=0,nonce='';
+  try{const [m,n]=(localStorage.getItem(PENDIENTE)||'').split(':');marca=+m||0;nonce=n||'';localStorage.removeItem(PENDIENTE)}catch(e){}
+  const recibido=new URLSearchParams((busqueda||'').replace(/^\?/,'')).get('n')||'';
   if(limpiar)limpiar();
   const ahora=Date.now();
-  if(!marca||marca>ahora+60000||ahora-marca>VALIDEZ)return 'rechazado';
+  if(!marca||marca>ahora+60000||ahora-marca>VALIDEZ||!nonce||recibido!==nonce)return 'rechazado';
   const token=p.get('access_token'),u=await pedir('/auth/v1/user',{token});
-  const previa=leerSesion();
+  if(!u||typeof u.id!=='string'||!UID.test(u.id))throw new Error('usuario no válido');
+  const previa=leerSesion(),dueno=leerDueno();
   if(previa&&previa.user&&previa.user.id!==u.id){
     if(!(confirmar&&confirmar(t.cuentaCambiar(previa.user.email,u.email))))return 'rechazado';
+    if(!dueno&&UID.test(previa.user.id))fijarDueno(previa.user.id);  // lo de este dispositivo era de la cuenta anterior
     limpiarSync();  // otra cuenta: nada de lo pendiente ni de lo fusionado de la anterior vale para esta
+  }else if(!previa&&dueno&&dueno!==u.id&&hayProgreso()){
+    // Sin sesión, pero el progreso de este dispositivo es de otra cuenta: se aparcará, no se mezclará.
+    if(!(confirmar&&confirmar(t.cuentaOtroDueno(u.email))))return 'rechazado';
   }
   guardarSesion({access_token:token,refresh_token:p.get('refresh_token'),expires_at:ahora+(+p.get('expires_in')||3600)*1000,user:{id:u.id,email:u.email}});
   return true;
 }
+// Dueño del progreso local y progreso aparcado de otras cuentas (ver DUENO).
+const leerDueno=()=>{try{const d=localStorage.getItem(DUENO);return d&&UID.test(d)?d:null}catch(e){return null}};
+const fijarDueno=id=>{try{id?localStorage.setItem(DUENO,id):localStorage.removeItem(DUENO)}catch(e){}};
+const hayProgreso=()=>S.xp>0||Object.keys(S.done).length>0;
+function aparcar(id,estado){
+  try{localStorage.setItem(APARCADO+id,JSON.stringify(estado));return localStorage.getItem(APARCADO+id)!==null}catch(e){return false}
+}
+function leerAparcado(id){
+  try{const c=localStorage.getItem(APARCADO+id);return c?completar(JSON.parse(c)):null}catch(e){return null}
+}
+const borrarAparcado=id=>{try{localStorage.removeItem(APARCADO+id)}catch(e){}};
 // Token válido, renovándolo si caduca en menos de un minuto.
 // El refresco es único aunque lo pidan varios a la vez (el refresh_token rota: el segundo fallaría). Si el servidor
 // lo rechaza (400/401/403: caducado o revocado), se cierra la sesión local, sin tocar el progreso, y devuelve null.
@@ -64,7 +93,7 @@ async function token(){
 async function renovar(s){
   let r;
   try{r=await pedir('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh_token}})}
-  catch(e){if([400,401,403].includes(e.status)){guardarSesion(null);estadoCuenta.ultima=null;limpiarSync();return null}throw e}
+  catch(e){if([400,401,403].includes(e.status)){if(!leerDueno()&&UID.test(s.user.id))fijarDueno(s.user.id);guardarSesion(null);estadoCuenta.ultima=null;limpiarSync();return null}throw e}
   const n=Object.assign(s,{access_token:r.access_token,refresh_token:r.refresh_token,expires_at:Date.now()+(r.expires_in||3600)*1000});
   guardarSesion(n);return n;
 }
@@ -98,6 +127,7 @@ export function fusionar(a,b){
   r.skipBasics=!!(a.skipBasics||b.skipBasics);r.legal=Math.max(a.legal||0,b.legal||0);
   r.placement=r.placement||otro.placement||null;r.objetivo=r.objetivo||otro.objetivo||null;
   r.mod=Math.max(a.mod||0,b.mod||0);
+  r.plus=null;  // el acceso de pago no sale de ningún estado guardado (plus.js)
   return r;
 }
 
@@ -124,10 +154,18 @@ async function sincronizarUna(){
     const filas=await pedir('/rest/v1/progreso?select=estado&user_id=eq.'+s.user.id,{token:s.access_token});
     const remoto=filas&&filas[0]&&filas[0].estado;
     if(remoto&&(remoto.v||1)>STATE_V){estadoCuenta.error=true;return false}  // copia de una versión más nueva: no tocar
-    const antes=JSON.stringify(S),nuevo=remoto?fusionar(S,completar(remoto)):S;
-    const cambio=JSON.stringify(nuevo)!==antes;
+    // Progreso local de otra cuenta: se aparca y esta cuenta parte de lo suyo (aparcado de antes, si lo hay, o vacío).
+    const dueno=leerDueno(),otra=!!dueno&&dueno!==s.user.id;
+    let base=S;
+    if(otra){
+      if(!aparcar(dueno,S))throw new Error('no se pudo aparcar el progreso de la otra cuenta');
+      base=leerAparcado(s.user.id)||DEF();
+    }
+    const antes=JSON.stringify(S),nuevo=remoto?fusionar(base,completar(remoto)):base;
+    const cambio=otra||JSON.stringify(nuevo)!==antes;
     const actual=leerSesion();if(!actual||actual.user.id!==s.user.id)return false;  // se cerró la sesión mientras bajaba
     if(cambio)reemplazar(nuevo);  // conserva `mod` (el máximo de ambos) y no programa otra subida
+    fijarDueno(s.user.id);if(otra)borrarAparcado(s.user.id);
     fusionado=true;
     // Solo se sube si hace falta: sin remoto, con cambios locales pendientes o si lo fusionado difiere de lo guardado.
     if(!remoto||pendiente()||canon(S)!==canon(remoto))await subir(s);
@@ -137,9 +175,18 @@ async function sincronizarUna(){
 }
 const pendiente=()=>{try{return localStorage.getItem(SUBIR)==='1'}catch(e){return false}};
 const marcar=b=>{try{b?localStorage.setItem(SUBIR,'1'):localStorage.removeItem(SUBIR)}catch(e){}};
+// Cuerpo de la subida, o null si no toca subir: el estado pesa demasiado (la tabla lo limita a 1 MB) o el progreso
+// local es de otra cuenta.
+function cuerpoSubida(s){
+  const d=leerDueno();if(d&&d!==s.user.id)return null;
+  const c={user_id:s.user.id,estado:S,actualizado:new Date().toISOString()},texto=JSON.stringify(c);
+  if(texto.length>MAX_SUBIDA){console.warn('Rango: el progreso pesa '+Math.round(texto.length/1024)+' KB y no se sube (máximo '+Math.round(MAX_SUBIDA/1024)+' KB).');return null}
+  return texto;
+}
 async function subir(s){
   s=s||await token();if(!s||soloLectura())return;
   const v=version;
+  if(cuerpoSubida(s)===null){estadoCuenta.error=true;return}
   await pedir('/rest/v1/progreso',{method:'POST',token:s.access_token,headers:{Prefer:'resolution=merge-duplicates'},
     body:{user_id:s.user.id,estado:S,actualizado:new Date().toISOString()}});
   if(v===version)marcar(false);  // si se guardó algo mientras subía, sigue pendiente
@@ -151,8 +198,9 @@ export function subirAlSalir(){
   const s=cuentaActiva()?leerSesion():null;
   if(!s||!fusionado||!pendiente()||soloLectura()||!(s.expires_at>Date.now()))return;
   try{
+    const cuerpo=cuerpoSubida(s);if(cuerpo===null)return;
     fetch(cfg.url+'/rest/v1/progreso',{method:'POST',keepalive:true,headers:{apikey:cfg.anon,'Content-Type':'application/json',Authorization:'Bearer '+s.access_token,Prefer:'resolution=merge-duplicates'},
-      body:JSON.stringify({user_id:s.user.id,estado:S,actualizado:new Date().toISOString()})}).then(r=>{if(r.ok)marcar(false)},()=>{});
+      body:cuerpo}).then(r=>{if(r.ok)marcar(false)},()=>{});
   }catch(e){}
 }
 export const hayPendiente=()=>!!sesion()&&pendiente();
@@ -167,13 +215,23 @@ function programar(){
 alGuardar.add(programar);
 
 export async function cerrarSesion(){
-  const s=leerSesion();guardarSesion(null);estadoCuenta.ultima=null;limpiarSync();
+  const s=leerSesion();
+  // El progreso local se queda, marcado con su dueño: la cuenta siguiente no lo hereda.
+  if(s&&s.user&&!leerDueno()&&UID.test(s.user.id))fijarDueno(s.user.id);
+  guardarSesion(null);estadoCuenta.ultima=null;limpiarSync();
   if(s)try{await pedir('/auth/v1/logout',{method:'POST',token:s.access_token})}catch(e){}
 }
-// Borra la cuenta y su progreso en el servidor (función borrar_cuenta de docs/supabase.sql). El progreso local se queda.
+// Borra la cuenta y su progreso en el servidor (función borrar_cuenta de docs/supabase.sql). El progreso local se queda
+// (y deja de tener dueño: es de quien usa este dispositivo). Sin sesión válida o si el servidor falla, lanza un error:
+// nunca se da por borrada una cuenta que no se ha borrado.
 export async function borrarCuenta(){
+  const habia=pendiente();
   limpiarSync();
-  const s=await token();if(!s)return;
-  await pedir('/rest/v1/rpc/borrar_cuenta',{method:'POST',token:s.access_token,body:{}});
+  try{
+    const s=await token();
+    if(!s){const e=new Error('sin sesión válida');e.sinSesion=true;throw e}
+    await pedir('/rest/v1/rpc/borrar_cuenta',{method:'POST',token:s.access_token,body:{}});
+    borrarAparcado(s.user.id);if(leerDueno()===s.user.id)fijarDueno(null);
+  }catch(e){if(habia&&sesion())marcar(true);throw e}
   guardarSesion(null);estadoCuenta.ultima=null;limpiarSync();
 }
