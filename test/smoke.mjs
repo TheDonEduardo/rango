@@ -1076,6 +1076,10 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (!falta.length && T.privacidadHTML().includes('(pendiente de completar)')) errs.push('la política marca como pendiente un dato del titular ya relleno');
   if (LEGAL_V < 2) errs.push('LEGAL_V debe ser 2 o más: el aviso legal ahora incluye al titular');
   if (!T.legalHTML(false).includes('Titular')) errs.push('el aviso legal no incluye al titular');
+  // «./?legal»: bienvenida enlaza a él y app.js abre la vista de lectura (sin botón de aceptar), no la de aceptación.
+  if (!fs.readFileSync(path.join(root, 'bienvenida.html'), 'utf8').includes('<a href="./?legal">Aviso legal</a>')) errs.push('el pie de bienvenida.html no enlaza a ./?legal');
+  if (!/\[\?&\]legal\\b[\s\S]{0,120}ses\.view='legal'/.test(fs.readFileSync(path.join(root, 'src/app.js'), 'utf8'))) errs.push('app.js no abre el aviso legal con ?legal');
+  if (T.legalHTML(false).includes('data-act="legalok"') || !T.legalHTML(false).includes('data-act="home"')) errs.push('el aviso legal en lectura no debe pedir aceptar y debe tener «Volver»');
   if (falta.length) console.warn('AVISO: faltan datos del titular en src/config.js (TITULAR): ' + falta.join(', ') + '. Rellénalos antes de publicar.');
 }
 
@@ -2137,6 +2141,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   for (const l of T.FLAT.filter(l => l.unit.track === 'basico' && l.kind === 'review')) exp(l.id, true, l.id);
   for (const id of fin) { exp(U(id).id, true, id); exp(id + '-rev', true, id + '-rev'); }
   exp(U('hipoteca').id, false, 'hipoteca'); exp('hipoteca-rev', false, 'hipoteca-rev');
+  for (const id of ['rentabilidad', 'vacios', 'inmohipoteca', 'preciorenta', 'fiscalalquiler', 'flip', 'pisosocimi', 'inmoriesgos', 'turistico', 'inmocaso']) { exp(U(id).id, false, id); exp(id + '-rev', false, id + '-rev'); }
   for (const r of ['pasiva', 'materias', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
     const L = tr(r); if (!L.length) continue; // ruta sin unidades: nada que comprobar
     const u0 = L[0].unit;

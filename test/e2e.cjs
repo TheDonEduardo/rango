@@ -201,6 +201,7 @@ async function auditar(b, url) {
     ['diario cerrar con plan no', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=diaeditar][data-cerrar]'); await p.fill('#d-salida', '22'); await p.click('[data-act=diaplan][data-v=no]'); }],
     ['glosario', {...base, track: 'basico'}, async p => { await p.click('[data-act=glosario]'); }],
     ['privacidad', {...base, track: 'basico'}, async p => { await p.click('[data-act=privacidad]'); }],
+    ['aviso legal en lectura', {...base, track: 'basico'}, async p => { await p.click('[data-act=legal]'); }],
     ['guía con figura', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=guia][data-id=velas]'); }],
     ['inicio con teoría pendiente en Hoy', {...base, track: 'basico', xp: 50, guias: {}}, null],
     ['inicio con teoría leída', {...base, track: 'basico', xp: 50, leidas: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, '2026-01-01']))}, null],
@@ -509,6 +510,20 @@ async function privacidadDirecta(b, url) {
   await p.close(); return errs.length;
 }
 
+// Enlace directo al aviso legal (bienvenida.html): «./?legal» lo abre en lectura sin aceptarlo; «Volver» lleva al inicio, que lo pide.
+async function legalDirecto(b, url) {
+  const p = await b.newPage({viewport: {width: 390, height: 844}}), errs = [];
+  await p.goto(url + '?legal');
+  await p.waitForSelector('.legal', {timeout: 5000}).catch(() => errs.push('?legal no abre nada'));
+  if (!(await p.locator('h1').innerText()).includes('Aviso legal')) errs.push('?legal no abre el aviso legal');
+  if (await p.locator('[data-act=legalok]').count()) errs.push('?legal pide aceptar en modo lectura');
+  if (p.url().includes('legal')) errs.push('?legal no limpia la dirección');
+  await p.click('[data-act=home]');
+  if (!(await p.locator('h1').innerText()).includes('Antes de empezar')) errs.push('tras el aviso, un usuario nuevo no ve la pantalla de aceptación');
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  await p.close(); return errs.length;
+}
+
 // Estadísticas: destrezas con datos simulados, práctica de una destreza y recordatorio (.ics) descargado sin errores.
 async function estadisticas(b, url, dir) {
   const errs = [], p = await b.newPage({viewport: {width: 390, height: 844}, acceptDownloads: true});
@@ -744,6 +759,7 @@ async function diario(b, url, dir) {
   }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Aviso legal directo:'); fallos += await legalDirecto(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Carga y fallo de carga:'); fallos += await cargaFallida(b, url); }
   if (!has('--sin-axe') && !has('--lecciones') && !has('--todas')) { console.log('Accesibilidad:'); fallos += await auditar(b, url); }

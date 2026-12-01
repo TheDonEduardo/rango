@@ -505,6 +505,12 @@ $app.addEventListener('pointerup',e=>{
 // Enlace directo a la política de privacidad (desde bienvenida.html): «./?privacidad» la abre sin pedir antes el aviso legal.
 // «Volver» lleva al inicio, que sí pide aceptar el aviso. Va en la query, no en el fragmento, que usa el retorno de la cuenta.
 if(typeof location!=='undefined'&&/[?&]privacidad\b/.test(location.search||'')){ses.view='privacidad';ses.privDesde='home'}
+// Igual con «./?legal»: abre el aviso legal en modo lectura (sin botón de aceptar) y limpia el parámetro de la dirección.
+if(typeof location!=='undefined'&&/[?&]legal\b/.test(location.search||'')){
+  ses.view='legal';
+  const q=new URLSearchParams(location.search);q.delete('legal');const r=q.toString();
+  history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
+}
 render();
 
 // Cuenta: al volver del enlace del correo se guarda la sesión; con sesión, se fusiona con lo guardado en el servidor.
