@@ -5,13 +5,13 @@ import {t} from './textos.js';
 //  - cuerpos-<ruta>.json, los ejercicios y las guías completos de cada ruta: se descargan en segundo plano (primero la
 //    ruta guardada) y se funden EN SU SITIO en los mismos objetos (así FLAT, EXBYID y UNITS no cambian de identidad).
 // Quien necesite el texto de un ejercicio o de una guía (jugar, abrir una guía) pide antes `cuerpos(rutas)`.
-const get=async f=>(await fetch(new URL('./content/'+f,import.meta.url))).json();
+const get=async f=>{const r=await fetch(new URL('./content/'+f,import.meta.url));if(!r.ok)throw new Error(f+': '+r.status);return r.json()};
 // En paralelo: casos.json (generado por tools/casos.py) es opcional; si falta, las lecciones funcionan igual.
 // semana.json (tools/semana.py) es la «Operación de la semana» (retrospectiva: gráfico + `despues`); opcional. Con el formato antiguo (sin `despues`) se ignora.
 // historico.json (tools/historico.py): rentabilidades anuales reales para el simulador de cartera; opcional.
 // mercado.json (tools/mercado.py): «Mercado de la semana», preguntas con lo que pasó de verdad; opcional.
 // ramas/: casos ramificados (src/content/ramas/index.json lista los ids; cada caso es <id>.json); opcionales.
-export const [UNITS,CASOS,SEMANA,GLOSARIO,HISTORICO,MERCADO,RAMAS]=await Promise.all([get('units.json'),get('casos.json').catch(()=>null),get('semana.json').then(w=>w&&Array.isArray(w.despues)&&w.despues.length?w:null).catch(()=>null),get('glosario.json').catch(()=>[]),get('historico.json').catch(()=>null),get('mercado.json').catch(()=>null),get('ramas/index.json').then(ids=>Promise.all(ids.map(i=>get('ramas/'+i+'.json')))).catch(()=>[])]);
+export const [UNITS,CASOS,SEMANA,GLOSARIO,HISTORICO,MERCADO,RAMAS]=await Promise.all([get('units.json'),get('casos.json').catch(()=>null),get('semana.json').then(w=>w&&Array.isArray(w.despues)&&w.despues.length?w:null).catch(()=>null),get('glosario.json').catch(()=>[]),get('historico.json').catch(()=>null),get('mercado.json').catch(()=>null),get('ramas/index.json').then(ids=>Promise.all(ids.map(i=>get('ramas/'+i+'.json').catch(()=>null)))).then(l=>l.filter(Boolean)).catch(()=>[])]);
 // La ruta «basico» es el primer nivel: desbloquea las demás (o se salta desde el inicio).
 // Orden del selector. Una ruta sin unidades (p. ej. «materias» mientras no tenga contenido) no se muestra.
 export const TRACKS=['basico','personal','pasiva','materias','fundamental','tecnico','derivados','cripto'].filter(id=>UNITS.some(u=>(u.track||'tecnico')===id)).map(id=>({id,title:t.rutas[id]}));
@@ -36,7 +36,10 @@ UNITS.forEach(u=>{
 });
 // Examen de la unidad: EXAMEN_N ejercicios al azar de sus lecciones (o todos, si hay menos).
 export const EXAMEN_N=8;
-export const exCount=l=>l.kind==='review'?Math.min(EXAMEN_N,l.unit.lessons.reduce((a,x)=>a+x.ex.length,0)):l.ex.length+(l.casos.length?1:0);
+// ¿Se añade un caso real al final de la lección? Lo fija app.js con Plus (los casos son de pago); content.js no importa plus.js (ciclo).
+let casosIncluidos=()=>true;
+export const fijarCasosIncluidos=f=>{casosIncluidos=f};
+export const exCount=l=>l.kind==='review'?Math.min(EXAMEN_N,l.unit.lessons.reduce((a,x)=>a+x.ex.length,0)):l.ex.length+(l.casos.length&&casosIncluidos()?1:0);
 
 // Cuerpos por ruta. `cargarRuta` descarga y funde una ruta (una sola vez; si falla, se puede reintentar).
 // `cuerpos(rutas)` devuelve una promesa con esas rutas (sin argumento, todas) o null si ya están, para no esperar en el camino normal.
@@ -58,5 +61,6 @@ export const cuerpos=rs=>{const falta=(rs||TRACKS.map(r=>r.id)).filter(r=>!hecha
 // Segundo plano: tras el primer pintado, una ruta tras otra (la guardada primero) para no competir con el arranque.
 export function cargarEnSegundoPlano(primera){
   const orden=[primera,...TRACKS.map(r=>r.id).filter(r=>r!==primera)].filter(r=>TRACKS.some(x=>x.id===r));
-  return orden.reduce((p,r)=>p.then(()=>cargarRuta(r)),Promise.resolve()).catch(()=>{});  // sin red: se reintenta al pedirla
+  // Una ruta que falla no aborta las siguientes; sin red, se reintenta al pedirla.
+  return orden.reduce((p,r)=>p.then(()=>cargarRuta(r).catch(()=>{})),Promise.resolve());
 }

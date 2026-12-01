@@ -72,7 +72,9 @@ function placementLimpio(v){
 function limpiarColecciones(s){
   s.srs=filtrar(s.srs,v=>obj(v)&&Number.isInteger(v.step)&&v.step>=0&&fechaValida(v.due));
   s.done=filtrar(s.done,v=>obj(v)&&num(v.acc)&&v.acc>=0&&v.acc<=1);
-  for(const k in s.srs)if(s.srs[k].seguro!==true)delete s.srs[k].seguro;  // prioridad del repaso: solo `true`
+  // Cada entrada se reconstruye con solo sus campos conocidos (nada de propiedades ajenas).
+  for(const k in s.done){const v=s.done[k],o={acc:v.acc};if(v.test===true)o.test=true;s.done[k]=o}
+  for(const k in s.srs){const v=s.srs[k],o={step:v.step,due:v.due};if(v.seguro===true)o.seguro=true;s.srs[k]=o}
   s.aprendidos=filtrar(s.aprendidos,fechaValida);
   s.sim=simLimpia(s.sim);
   s.guias=mapaFechas(s.guias,true);s.leidas=mapaFechas(s.leidas);s.dominadas=mapaFechas(s.dominadas);
@@ -85,11 +87,16 @@ function limpiarColecciones(s){
     o.fecha=v.fecha;s.ramas[k]=o}
   const st=obj(s.stats)?s.stats:{};
   s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf)});
+  for(const k in s.stats.ex){const v=s.stats.ex[k];s.stats.ex[k]={n:v.n,f:v.f,u:v.u}}
 }
 // Los escalares de una copia o de un estado remoto acaban en el HTML: solo se aceptan valores de su tipo y rango;
 // lo demás vuelve al valor por defecto (como calcLimpio en views/calc.js).
-const FECHA=/^\d{4}-\d{2}-\d{2}$/;
-export const fechaValida=v=>typeof v==='string'&&FECHA.test(v);
+const FECHA=/^(\d{4})-(\d{2})-(\d{2})$/;
+export const fechaValida=v=>{
+  const m=typeof v==='string'&&FECHA.exec(v);if(!m)return false;
+  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));  // calendario real: 2026-02-31 no existe
+  return d.getUTCFullYear()===+m[1]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];
+};
 export function limpiarEscalares(s){
   const d=DEF(),ent=(v,max)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&(max==null||v<=max);
   for(const k of ['xp','streak','dayXp','legal','mod'])if(!ent(s[k]))s[k]=d[k];
@@ -97,6 +104,11 @@ export function limpiarEscalares(s){
   for(const k of ['last','day'])if(s[k]!==null&&!fechaValida(s[k]))s[k]=d[k];
   if(!TRACKS.some(r=>r.id===s.track))s.track=d.track;
   if(!META_OPC.includes(s.meta))s.meta=d.meta;
+  for(const k of ['all','skipBasics','medir'])if(s[k]!==true)s[k]=d[k];  // booleanos estrictos: solo `true` cuenta
+  if(typeof s.itin!=='string'||!ID.test(s.itin))s.itin=d.itin;  // id de itinerario (la vista ignora los que no existen)
+  const mc=s.mercado;
+  s.mercado=obj(mc)&&typeof mc.semana==='string'&&/^\d{4}-W\d{2}$/.test(mc.semana)&&ent(mc.ok,999)&&ent(mc.total,999)&&mc.ok<=mc.total?{semana:mc.semana,ok:mc.ok,total:mc.total}:d.mercado;
+  s.reto=obj(s.reto)&&fechaValida(s.reto.fecha)&&typeof s.reto.ok==='boolean'?{fecha:s.reto.fecha,ok:s.reto.ok}:d.reto;
   if(typeof s.sonido!=='boolean')s.sonido=d.sonido;
   if(typeof s.confianza!=='boolean')s.confianza=d.confianza;
   s.diario=diarioLimpio(s.diario);  // diario de operaciones: solo operaciones válidas (cifras finitas, stop del lado correcto), como mucho 500

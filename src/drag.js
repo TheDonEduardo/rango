@@ -31,7 +31,8 @@ function planSet(g,v){
 function planMove(e){
   const g=drag.g,svg=g.ownerSVGElement,d=svg.dataset,pt=svg.createSVGPoint();
   pt.x=e.clientX;pt.y=e.clientY;
-  const sy=pt.matrixTransform(svg.getScreenCTM().inverse()).y;
+  const m=svg.getScreenCTM();if(!m)return;
+  const sy=pt.matrixTransform(m.inverse()).y;
   planSet(g,+d.hi-(sy-+d.top)/+d.ph*(+d.hi-+d.lo));
 }
 $app.addEventListener('pointerdown',e=>{

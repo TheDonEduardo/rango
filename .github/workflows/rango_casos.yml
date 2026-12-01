@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Una sola ejecución a la vez (sin cancelar la que está publicando).
+concurrency:
+  group: rango-casos
+  cancel-in-progress: false
+
 jobs:
   generar:
     runs-on: ubuntu-latest
@@ -58,6 +63,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - uses: actions/download-artifact@v4
         with:
           name: contenido-generado
@@ -74,4 +83,6 @@ jobs:
           git add src/content/casos.json src/content/semana.json src/content/mercado.json
           git commit -m "Rango: actualiza casos reales, operación y mercado de la semana ($(date -u +%F))"
           git pull --rebase
+          # Tras el rebase puede haber cambiado el contenido o el código: se vuelve a validar antes de publicar.
+          npm test
           git push

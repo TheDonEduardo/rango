@@ -10,8 +10,8 @@ import {today} from './util.js';
 
 // Unidades de Finanzas que se quedan gratis (el resto de Finanzas es de pago).
 export const FINANZAS_GRATIS=['nomina','banco','facturas','irregulares','pagardeudas','objetivofecha','sueldoreal','iabase'];
-// Siempre gratis: reto, repaso espaciado, mercado, glosario, calculadoras rápidas y las pruebas de nivel.
-const SIEMPRE=new Set(['reto','srs','mercado','glosario','rapida','test','weak','nivel']);
+// Siempre gratis: reto, repaso espaciado, mercado, glosario, calculadoras rápidas y el test de nivel. La prueba por unidades NO está aquí: es gratis solo sobre unidades gratuitas (`pruebaGratis`).
+const SIEMPRE=new Set(['reto','srs','mercado','glosario','rapida','test','weak']);
 // De pago: casos reales, Operación de la semana y herramientas de ruta.
 const DE_PAGO=new Set(['casos','sim','tamano','dcf','pago','calc']);
 
@@ -44,6 +44,9 @@ export function esGratis(cosa){
   }
   return unidadGratis(x);  // una unidad: gratis solo si lo es entera
 }
+// Prueba por unidades (kind 'nivel'): gratis solo sobre unidades gratuitas. Una unidad (objeto) entra en la prueba
+// gratis si lo es entera (Básico y las 8 de Finanzas); la primera lección suelta de una ruta avanzada no basta.
+export const pruebaGratis=u=>!!u&&!!u.id&&unidadGratis(u);
 // La guía de una unidad: gratis en las unidades gratis y en la primera de cada ruta avanzada.
 export const guiaGratis=u=>!!u&&(unidadGratis(u)||primeraAvanzada(u));
 

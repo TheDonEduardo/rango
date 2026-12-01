@@ -44,7 +44,7 @@ export function pagoResumen(){
 }
 export function pagoOutHTML(){
   const p=S.pago,r=pagoEstrategia(p.est,p);
-  if(!r.ok)return `<p class="aviso-h" role="alert">${r.motivo==='debito'?t.pagoDebito:t.pagoOrden[p.est]}</p>`;
+  if(!r.ok)return `<p class="aviso-h" role="alert">${r.motivo==='debitoAncho'?t.pagoDebitoAncho:r.motivo==='debito'?t.pagoDebito:t.pagoOrden[p.est]}</p>`;
   const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
   const eq=r.equilibrios.length?r.equilibrios.map(e=>fmt(e,dec(e))+' $').join(t.yEq):t.ninguno;
   return `<dl class="simk calck">${k(t.pagoPerdida,r.perdidaMax===Infinity?t.ilimitada:'−'+usd(r.perdidaMax))}${k(t.pagoGanancia,r.gananciaMax===Infinity?t.ilimitada:'+'+usd(r.gananciaMax))}${k(t.pagoEquilibrio(r.equilibrios.length),eq)}${k(t.pagoAlPrecio,(r.alPrecio>0?'+':r.alPrecio<0?'−':'')+usd(Math.abs(r.alPrecio)))}</dl>

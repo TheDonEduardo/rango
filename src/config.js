@@ -8,6 +8,9 @@ export const OPINION='';
 // LISTA_ESPERA: dirección de un formulario que acepte envíos POST con un campo «email» (Formspree, Tally,
 // un formulario de Google…), para la lista de espera de bienvenida.html. Vacío: se usa CONTACTO o no se muestra.
 export const LISTA_ESPERA='';
+// LISTA_PROVEEDOR: nombre del proveedor que gestiona ese formulario (Formspree, Tally…). Se muestra en la política de privacidad
+// y bajo el formulario; vacío: «el proveedor del formulario». Rellénalo al fijar LISTA_ESPERA.
+export const LISTA_PROVEEDOR='';
 // MEDICION_URL: dirección que recibe los eventos de uso anónimos (ver src/medicion.js). Vacío: no se mide nada.
 // Si la pones, añade su dominio a «connect-src» de la política de seguridad (meta Content-Security-Policy de index.html).
 export const MEDICION_URL='';

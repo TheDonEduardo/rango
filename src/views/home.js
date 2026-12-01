@@ -84,7 +84,9 @@ function avisoHTML(TF,hoyPrimary){
   if(!libre(S.track)&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
   if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.objetivos.basico[0]}</button></div></section>`;
   // Prueba de nivel de las rutas avanzadas: para quien aún no ha hecho ninguna lección de la ruta.
-  if(S.track!=='basico'&&!S.pruebas[S.track]&&!TF.some(l=>S.done[l.id]))return `<section class="test" aria-label="${t.pruebaNivel}"><div><b>${t.nivelPregunta}</b><span>${t.nivelExplica}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="nivel" data-track="${esc(S.track)}">${t.hacerPrueba}</button><button class="btn ghost" data-act="nonivel" data-track="${esc(S.track)}">${t.objetivos.basico[0]}</button></div></section>`;
+  // Con Plus activo y sin acceso, la prueba solo cubre unidades gratuitas: si la ruta no tiene ninguna, no se ofrece.
+  const hayPrueba=!plusActivo()||UNITS.some(u=>trackOf(u)===S.track&&u.lessons&&puede(u,S));
+  if(S.track!=='basico'&&hayPrueba&&!S.pruebas[S.track]&&!TF.some(l=>S.done[l.id]))return `<section class="test" aria-label="${t.pruebaNivel}"><div><b>${t.nivelPregunta}</b><span>${t.nivelExplica}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="nivel" data-track="${esc(S.track)}">${t.hacerPrueba}</button><button class="btn ghost" data-act="nonivel" data-track="${esc(S.track)}">${t.objetivos.basico[0]}</button></div></section>`;
   return '';
 }
 
@@ -114,7 +116,7 @@ function hoyHTML(st,TF,dx){
     :`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoExplica}</span></div><button class="btn ${cls('reto')}" data-act="reto">${t.responder}</button></div>`;
   if(MERCADO){
     const m=S.mercado&&S.mercado.semana===MERCADO.semana?S.mercado:null;
-    h+=m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(m.ok,m.total)}</span></div></div>`
+    h+=m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(Number(m.ok)||0,Number(m.total)||0)}</span></div></div>`
       :`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoExplica(MERCADO.ex.length,esc(MERCADO.hasta))}</span></div><button class="btn line" data-act="mercado">${t.responderMercado}</button></div>`;
   }
   h+=ramaFilaHoy();

@@ -16,7 +16,7 @@ export default {
     return '<div class="opts">'+orden(ex,run).map(i=>{
       let c='';
       if(run.checked){if(i===ex.a)c='good';else if(i===run.sel)c='bad'}else if(i===run.sel)c='sel';
-      return `<button class="opt ${c}" data-act="pick" data-i="${i}"${run.checked?' disabled':''}>${tx(ex.opts[i])}</button>`;
+      return `<button class="opt ${c}" data-act="pick" data-i="${i}" aria-pressed="${i===run.sel}"${run.checked?' disabled':''}>${tx(ex.opts[i])}</button>`;
     }).join('')+'</div>';
   },
   ready:(ex,run)=>run.sel!==null,
@@ -25,5 +25,5 @@ export default {
   answer:ex=>ex.opts[ex.a],
   // Por qué no es correcta la opción elegida (porque[i], null en la correcta), si el ejercicio lo trae.
   fallo:(ex,run)=>ex.porque&&run.sel!==ex.a&&ex.porque[run.sel]?`<p class="porque"><b>${t.porQueNo(tx(ex.opts[run.sel]))}</b> ${glos(tx(ex.porque[run.sel]))}</p>`:'',
-  act:{pick(b,run){const i=+b.dataset.i;run.sel=i;$app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',+x.dataset.i===i));setCheck(true)}},
+  act:{pick(b,run){const i=+b.dataset.i;run.sel=i;$app.querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',+x.dataset.i===i);x.setAttribute('aria-pressed',String(+x.dataset.i===i))});setCheck(true)}},
 };

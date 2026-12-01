@@ -55,6 +55,7 @@ export const t={
   desbloquear:'Desbloquear todo', rebloquear:'Volver a bloquear', reiniciar:'Reiniciar progreso', reiniciarConfirma:'Pulsa otra vez para borrar todo tu progreso de este dispositivo',
 
   // Carga y errores
+  repasoVacio:'No quedan repasos para hoy: los fallados vuelven mañana.',
   cargandoContenido:'Cargando el contenido…', contenidoError:'No se ha podido descargar el contenido. Revisa tu conexión e inténtalo de nuevo.',
   cargaError:'No se ha podido cargar Rango', cargaErrorNota:'No hemos podido descargar el contenido. Revisa tu conexión y pulsa «Reintentar». Si ya usabas Rango, tu progreso sigue en este dispositivo.', reintentarCarga:'Reintentar',
   errorInesperado:'Algo no ha funcionado. Recarga la página para seguir.',
@@ -72,7 +73,7 @@ export const t={
   teoriaMarca:'Guía leída', guiasLeidasT:(a,b)=>`Guías leídas: ${a} de ${b}`,
   glosario:'Glosario', glosarioTitulo:'Glosario', glosarioBuscar:'Buscar un término', glosarioNada:q=>`Ningún término coincide con «${q}». Prueba otra palabra o borra la búsqueda.`, cerrarDef:'Cerrar la definición', verGlosario:'Ver todo el glosario',
   compartir:'Compartir', compartirProgreso:'Compartir mi progreso', compartirTexto:'Aprendo a invertir con Rango.',
-  compartirPie:(xp,d)=>`${xp} XP · ${d} ${d===1?'unidad dominada':'unidades dominadas'}`, compartirDescargado:'Imagen descargada.',
+  compartirPie:(xp,d)=>`${xp} XP · ${d} ${d===1?'unidad dominada':'unidades dominadas'}`, compartirDescargado:'Imagen descargada.', compartirError:'No se pudo crear la imagen. Inténtalo de nuevo.',
   logroLeccion:'Lección completada', logroRacha:'Mi racha en Rango', logroDominada:'Unidad dominada',
   porQueNo:o=>`«${o}» no es correcta:`,
   verError:'¿Ves un error?', opinion:'Danos tu opinión', opinionAsunto:'Opinión sobre Rango', reporteAsunto:id=>`Error en Rango: ${id}`,
@@ -142,14 +143,14 @@ export const t={
 
   // Política de privacidad en dos capas (borrador: revísala con un profesional antes de publicar).
   // Los plazos y textos de aquí son propuestas del desarrollo que debe confirmar el titular.
-  privacidad:'Privacidad', privTitulo:'Política de privacidad', privPendiente:'(pendiente de completar)',
+  privacidad:'Privacidad', privTitulo:'Política de privacidad', privPendiente:'(pendiente de completar)', privProveedorVacio:'el proveedor del formulario',
   titularLinea:(n,id,d,c)=>`${n}, NIF ${id}, ${d}. Correo: ${c}`,
   privCapa1:'Lo esencial',
-  privResumen:(titular,c)=>[
+  privResumen:(titular,c,prov)=>[
     `<b>Responsable:</b> ${titular}.`,
     '<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
     '<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).',
-    '<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare y el del correo. No vendemos ni cedemos tus datos.',
+    `<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare, el del correo y, si te apuntas a la lista de espera, ${prov}, que gestiona ese formulario. No vendemos ni cedemos tus datos.`,
     `<b>Tus derechos:</b> acceder, rectificar, borrar, llevarte tus datos, oponerte y limitar su uso, escribiendo a ${c}. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).`,
     'Sin cuenta, tus datos no salen de tu dispositivo. Debajo tienes la información completa, tratamiento por tratamiento.',
   ],
@@ -177,7 +178,8 @@ export const t={
     ]],
     ['Lista de espera',[
       '<b>Datos:</b> tu correo, si lo dejas en la página de presentación.',
-      '<b>Para qué y base jurídica:</b> avisarte del lanzamiento en las tiendas de aplicaciones, con tu consentimiento.',
+      '<b>Para qué y base jurídica:</b> avisarte del lanzamiento en las tiendas de aplicaciones, con tu consentimiento (casilla que debes marcar para apuntarte).',
+      '<b>Quién lo gestiona:</b> el formulario lo gestiona un proveedor externo, {proveedor}, indicado en la configuración de la web, que recibe tu correo como encargado del tratamiento.',
       '<b>Conservación:</b> hasta el lanzamiento o hasta que pidas la baja.',
     ]],
     ['Proveedores y transferencias',[
@@ -314,6 +316,7 @@ export const t={
   pagoPerdida:'Pérdida máxima', pagoGanancia:'Ganancia máxima', pagoEquilibrio:n=>n===1?'Punto de equilibrio':'Puntos de equilibrio',
   pagoAlPrecio:'Si el precio no se mueve', ilimitada:'Ilimitada', ninguno:'Ninguno', yEq:' y ',
   pagoOrden:{spread:'El ejercicio de la call comprada tiene que ser menor que el de la vendida.',collar:'El ejercicio de la put comprada tiene que ser menor que el de la call vendida.',condor:'Los cuatro ejercicios van de menor a mayor: put comprada, put vendida, call vendida y call comprada.'},
+  pagoDebitoAncho:'Lo que pagas por el spread (prima comprada menos vendida) iguala o supera la distancia entre los ejercicios: no puede dar ganancia y pierdes siempre. Revisa las primas.',
   pagoDebito:'La call comprada (ejercicio menor) tiene que costar más que la vendida: revisa las primas.',
   pagoLeyCurva:'Resultado por contrato, en $', pagoLeyEj:'Ejercicios y precio actual',
   pagoAlt:n=>`Curva de resultado al vencimiento de ${n} según el precio de la acción`, pagoHoy:'Hoy', pagoEj:'Ej.',

@@ -73,26 +73,29 @@ const FUN={
 };
 const ORDEN={spread:['k1','k2'],collar:['k1','k2'],condor:['k1','k2','k3','k4']};
 // Resultado en $ por contrato (100 acciones) al vencimiento. Devuelve {ok:false, motivo} si las cifras no forman la estrategia
-// ('orden': los ejercicios no están en el orden debido; 'debito': en el spread vertical alcista la prima comprada ha de superar a la vendida).
+// ('orden': los ejercicios no están en el orden debido; 'debito': en el spread vertical alcista la prima comprada ha de superar a la vendida; 'debitoAncho': el débito iguala o supera la distancia entre ejercicios, no puede ganar).
 // perdidaMax y gananciaMax son positivos o Infinity; equilibrios, la lista de precios donde el resultado es 0.
 export function pagoEstrategia(est,p){
   const f=FUN[est];if(!f)return {ok:false,motivo:'estrategia'};
   const ks=ORDEN[est]||['k1'];
   for(let i=1;i<ks.length;i++)if(!(p[ks[i-1]]<p[ks[i]]))return {ok:false,motivo:'orden'};
   if(est==='spread'&&!(p.p1>p.p2))return {ok:false,motivo:'debito'};
+  // Débito igual o mayor que la distancia entre ejercicios: la ganancia máxima sería 0 o negativa (se pierde siempre).
+  if(est==='spread'&&r6((p.p1-p.p2)-(p.k2-p.k1))>=0)return {ok:false,motivo:'debitoAncho'};
   const g=s=>r6(f(s,p)*100);
   const bps=[0,...ks.map(k=>p[k])];  // puntos donde cambia la pendiente
   const vals=bps.map(g),ult=bps[bps.length-1],pend=g(ult+1)-g(ult);
   const max=pend>0?Infinity:Math.max(...vals),min=pend<0?-Infinity:Math.min(...vals);
   const eq=[];
   const poner=x=>{if(!eq.some(y=>Math.abs(y-x)<1e-6))eq.push(r6(x))};
+  // Un valor 0 en un punto de quiebre solo es equilibrio si al lado hay pérdida (un tramo plano en cero, sin pérdida, no lo es).
   for(let i=0;i<bps.length-1;i++){
     const a=vals[i],b=vals[i+1];
-    if(a===0)poner(bps[i]);
+    if(a===0){if(b<0||(i>0&&vals[i-1]<0))poner(bps[i])}
     else if(a*b<0)poner(bps[i]+(bps[i+1]-bps[i])*(-a/(b-a)));
   }
   const v=vals[vals.length-1];
-  if(v===0)poner(ult);else if(pend!==0&&v*pend<0)poner(ult-v/pend);
+  if(v===0){if(pend<0||vals[vals.length-2]<0)poner(ult)}else if(pend!==0&&v*pend<0)poner(ult-v/pend);
   eq.sort((a,b)=>a-b);
   return {ok:true,f:g,bps,perdidaMax:Math.max(0,-min),gananciaMax:Math.max(0,max),equilibrios:eq,alPrecio:g(p.precio)};
 }

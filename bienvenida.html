@@ -56,6 +56,9 @@ h2{font:700 26px/1.2 var(--font-display);margin:48px 0 16px}
 .espera form{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .espera label{flex:1 1 220px;display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
 .espera input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.espera label.chk{flex:1 1 100%;display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.espera label.chk input{margin-top:2px;width:18px;height:18px;padding:0;accent-color:var(--up)}
+.espera label.chk a{color:var(--up-ink);text-decoration:underline}
 .espera .priv{margin:12px 0 0;font-size:13px;color:var(--ink-2)}
 .espera .priv a{color:var(--up-ink);text-decoration:underline}
 .espera button,.espera a.btn{font:inherit;font-weight:700;padding:12px 20px;border-radius:12px;border:0;background:var(--up);color:#fff;cursor:pointer;align-self:end;text-decoration:none}
@@ -106,9 +109,10 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
       <p>Deja tu correo y te avisamos cuando Rango esté en Google Play y en la App Store. Solo lo usamos para eso.</p>
       <form id="espera-form" method="post">
         <label>Correo electrónico<input type="email" name="email" required autocomplete="email"></label>
+        <label class="chk"><input type="checkbox" name="consentimiento" required><span>Acepto que Rango use mi correo solo para avisarme del lanzamiento. <a href="./?privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</span></label>
         <button type="submit">Avísame</button>
       </form>
-      <p class="priv" id="espera-priv">El responsable es <span id="espera-resp"></span>. Usaremos tu correo solo para avisarte del lanzamiento; puedes darte de baja y pedir que lo borremos cuando quieras. <a href="./?privacidad">Política de privacidad</a>.</p>
+      <p class="priv" id="espera-priv">El responsable es <span id="espera-resp"></span>. El formulario lo gestiona <span id="espera-prov"></span>, que recibe tu correo. Usaremos tu correo solo para avisarte del lanzamiento; puedes darte de baja y pedir que lo borremos cuando quieras. <a href="./?privacidad">Política de privacidad</a>.</p>
       <p id="espera-correo" hidden><a class="btn" id="espera-mailto" href="#">Escríbenos para apuntarte</a></p>
     </div>
   </section>

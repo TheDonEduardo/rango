@@ -3,6 +3,7 @@
 import {UNITS,FLAT,TRACKS,trackOf} from './content.js';
 import {S,streakNow} from './state.js';
 import {t} from './textos.js';
+import {toast} from './ui.js';
 
 const C={bg:'#12202F',ink:'#F2F6FA',ink2:'#9AA9BA',up:'#2BC48A',acc:'#F5B82E',line:'#26364A'};
 const fuente=(peso,px)=>`${peso} ${px}px "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif`;
@@ -19,23 +20,26 @@ export function lienzoLogro(titulo){
   const sk=streakNow();
   g.fillStyle=C.ink;g.font=fuente(800,220);g.fillText(String(sk),96,560);
   g.fillStyle=C.ink2;g.font=fuente(600,48);g.fillText(t.diasRacha(sk),96,630);
-  // Progreso por ruta.
-  let y=740;
-  TRACKS.forEach(r=>{
+  // Progreso por ruta: dos columnas (hasta 8 rutas en 4 filas); el nombre se reduce hasta caber en su columna.
+  const X0=96,COLW=420,GAP=48,Y0=724,FILA=70;
+  TRACKS.slice(0,8).forEach((r,i)=>{
+    const col=i%2,x=X0+col*(COLW+GAP),y=Y0+Math.floor(i/2)*FILA;
     const ls=FLAT.filter(l=>l.kind==='lesson'&&trackOf(l.unit)===r.id),h=ls.filter(l=>S.done[l.id]).length;
-    g.fillStyle=C.ink;g.font=fuente(600,36);g.fillText(r.title,96,y);
-    g.fillStyle=C.line;g.fillRect(420,y-24,560,20);
-    g.fillStyle=C.up;g.fillRect(420,y-24,560*h/ls.length,20);
-    y+=72;
+    let px=32;g.font=fuente(600,px);
+    while(px>20&&g.measureText(r.title).width>COLW){px-=1;g.font=fuente(600,px)}
+    g.fillStyle=C.ink;g.fillText(r.title,x,y);
+    g.fillStyle=C.line;g.fillRect(x,y+14,COLW,14);
+    g.fillStyle=C.up;g.fillRect(x,y+14,ls.length?COLW*h/ls.length:0,14);
   });
   g.fillStyle=C.ink2;g.font=fuente(500,32);
-  g.fillText(t.compartirPie(S.xp,UNITS.filter(u=>S.dominadas[u.id]).length),96,1030);
+  g.fillText(t.compartirPie(S.xp,UNITS.filter(u=>S.dominadas[u.id]).length),96,1036);
   return cv;
 }
 
 export async function compartirLogro(titulo){
   const cv=lienzoLogro(titulo);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  if(!blob){toast(t.compartirError);return 'error'}
   const archivo=new File([blob],'rango-logro.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[archivo]})){
     try{await navigator.share({files:[archivo],title:'Rango',text:t.compartirTexto});return 'compartido'}catch(e){if(e&&e.name==='AbortError')return 'cancelado'}

@@ -1,7 +1,7 @@
 // Arranque, navegación entre pantallas, flujo de una lección y eventos.
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc,opinionEnlace} from './util.js';
-import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,alCargar,cargarEnSegundoPlano} from './content.js';
+import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,alCargar,cargarEnSegundoPlano,fijarCasosIncluidos} from './content.js';
 import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
 import {$app,toast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
@@ -76,6 +76,7 @@ function pintar(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
   const mov=movimiento(),dir=mov&&ses.pintada&&ses.pintada!==ses.view?dirVista(ses.pintada,ses.view):null;
+  if(ses.pintada!==ses.view)ses.reqId++;
   ses.pintada=ses.view;
   if(mov){clearTimeout(vaT);if(dir){$app.dataset.va=dir;vaT=setTimeout(()=>{delete $app.dataset.va},320)}else delete $app.dataset.va}
   $app.innerHTML=VISTAS[ses.view]();
@@ -130,8 +131,10 @@ const ir=v=>{if(ses.view==='home'){ses.homeY=window.scrollY;ses.herrDesde=false}
 // Se prefieren preguntas de elegir o calcular (las de gráfico dependen más del dibujo que del concepto).
 const preguntaNivel=l=>l.ex.find(e=>e.t==='choice'||e.t==='num')||l.ex[0];
 const idsNivel=u=>u.lessons.slice(0,2).map(l=>preguntaNivel(l).id);
+// Con Plus activo y sin acceso, la prueba solo usa unidades gratuitas (con PLUS=false, todas).
+const unidadesNivel=track=>UNITS.filter(u=>trackOf(u)===track&&u.lessons&&(!plusActivo()||puede(u,S)));
 function preguntasNivel(track){
-  return UNITS.filter(u=>trackOf(u)===track&&u.lessons).flatMap(u=>u.lessons.slice(0,2).map(preguntaNivel));
+  return unidadesNivel(track).flatMap(u=>u.lessons.slice(0,2).map(preguntaNivel));
 }
 // Unidad superada en una prueba: todas sus lecciones y su examen quedan completados (si no lo estaban).
 const marcarUnidad=u=>FLAT.filter(l=>l.unit===u).forEach(l=>{if(!S.done[l.id])S.done[l.id]={acc:1,test:true}});
@@ -145,21 +148,28 @@ const conVariante=e=>{
 };
 // Los ejercicios y las guías completos llegan en segundo plano (content.js); antes de jugar o abrir una guía se espera a
 // las rutas que hagan falta. Devuelve true si ha tenido que esperar (y repetirá `f` al llegar); sin espera, false y sigue.
+// Cada petición lleva un token (ses.reqId): una nueva sustituye a la anterior y cambiar de pantalla (pintar) invalida las pendientes,
+// así una descarga que llega tarde no abre nada.
 function esperar(rutas,f){
   const p=cuerpos(rutas);if(!p)return false;
-  if(ses.esperando)return true;
-  ses.esperando=true;toast(t.cargandoContenido);
-  p.then(()=>{ses.esperando=false;f()},()=>{ses.esperando=false;toast(t.contenidoError)});
+  const id=++ses.reqId;toast(t.cargandoContenido);
+  p.then(()=>{if(id===ses.reqId)f()},()=>{if(id===ses.reqId)toast(t.contenidoError)});
   return true;
 }
-function startRun(L){
-  if(esperar(L.unit?[trackOf(L.unit)]:L.kind==='nivel'?[L.track]:L.kind==='test'?['basico']:L.kind==='mercado'?[]:null,()=>startRun(L)))return;
+// Rutas de un grupo de ejercicios (el esqueleto ya dice a qué lección y unidad pertenece cada uno).
+const rutasDe=ex=>[...new Set(ex.map(e=>{const l=FLAT.find(x=>x.id===e.lesson);return l?trackOf(l.unit):null}).filter(Boolean))];
+function startRun(L,pre){
+  let sel=pre;
+  if(!sel)sel=L.kind==='srs'?(d=>shuffle(d.filter(srsPrioritario)).concat(shuffle(d.filter(e=>!srsPrioritario(e)))))(srsDue()).slice(0,SRS_MAX)
+    :L.kind==='weak'?shuffle(flojos(SRS_MAX,L.destreza))
+    :L.kind==='reto'?[retoHoy()].filter(Boolean):null;
+  if(esperar(sel?rutasDe(sel):L.unit?[trackOf(L.unit)]:L.kind==='nivel'?[L.track]:L.kind==='test'?['basico']:L.kind==='mercado'?[]:null,()=>startRun(L,sel)))return;
   const ex=L.kind==='test'?shuffle(PLACEMENT.map(u=>EXBYID.get(u)))
     :L.kind==='nivel'?preguntasNivel(L.track)
-    :L.kind==='srs'?(d=>shuffle(d.filter(srsPrioritario)).concat(shuffle(d.filter(e=>!srsPrioritario(e)))))(srsDue()).slice(0,SRS_MAX).map(conVariante)
-    :L.kind==='reto'?[retoHoy()].filter(Boolean)
+    :L.kind==='srs'?sel.map(conVariante)
+    :L.kind==='reto'?sel
     :L.kind==='mercado'?(MERCADO?MERCADO.ex.slice():[])
-    :L.kind==='weak'?shuffle(flojos(SRS_MAX,L.destreza)).map(conVariante)
+    :L.kind==='weak'?sel.map(conVariante)
     :L.kind==='review'?shuffle(L.unit.lessons.flatMap(l=>l.ex)).slice(0,EXAMEN_N).map(conVariante)
     :shuffle(L.ex).concat(puede('casos',S)?shuffle(L.casos).slice(0,1):[]);
   if(!ex.length){ses.view='home';render();return}
@@ -203,13 +213,14 @@ function next(){
 }
 function finishNivel(){
   const run=ses.run,track=run.L.track,res=run.res,superadas=[];
-  for(const u of UNITS.filter(u=>trackOf(u)===track&&u.lessons)){
+  const unidades=unidadesNivel(track);
+  for(const u of unidades){
     if(!idsNivel(u).every(x=>res[x]))break;
     superadas.push(u.title);marcarUnidad(u);
   }
   S.pruebas[track]={unidades:superadas.length,date:today()};
   save();
-  ses.lastRes={nivel:true,track,superadas,total:UNITS.filter(u=>trackOf(u)===track&&u.lessons).length,title:run.L.title};
+  ses.lastRes={nivel:true,track,superadas,total:unidades.length,title:run.L.title};
   ses.view='result';render();
 }
 function finishTest(){
@@ -267,6 +278,7 @@ function cerrarTermino(volver){
 }
 
 // Líneas arrastrables: el ejercicio «plan» en una lección o el plan de la Operación de la semana.
+fijarCasosIncluidos(()=>puede('casos',S));
 setPlanCtx(()=>{
   if(ses.view==='sim'&&ses.simDraft)return {place:SIM_PLACE,step:SEMANA.step,vals:ses.simDraft,after:simInfo};
   const run=ses.run;
@@ -278,6 +290,14 @@ function accionEjercicio(a,b){
   const run=ses.run;if(ses.view!=='lesson'||!run||run.checked)return false;
   const ex=run.queue[0],f=TIPOS[ex.t].act&&TIPOS[ex.t].act[a];
   if(!f)return false;f(b,run,ex);return true;
+}
+// Abre una lección sin mirar los bloqueos de su ruta (itinerarios: el orden lo da el itinerario), con su guía pendiente.
+function abrirSinBloqueo(L){
+  if(plusActivo()&&!puede(L,S)){abrirPlus();return}
+  if(esperar([trackOf(L.unit)],()=>abrirSinBloqueo(L)))return;
+  ses.homeY=window.scrollY;
+  if(guiaPendiente(L)){abrirGuia(L.unit,'inicio',{L});ses.view='guia';render();return}
+  startRun(L);
 }
 const ACCIONES={
   open(b){
@@ -293,19 +313,19 @@ const ACCIONES={
   itinerarios(){ir('itinerarios')},
   itinsel(b){if(ITINERARIOS.some(x=>x.id===b.dataset.id)){S.itin=b.dataset.id;if(!S.objetivo)S.objetivo='ninguno';save();ses.view='home';ses.goCur=false;ses.homeY=0;render()}},
   itindejar(){S.itin=null;save();render()},
-  itinsig(){
-    const a=itinActual();if(!a||!a.sig)return;
-    if(plusActivo()&&!puede(a.sig,S)){abrirPlus();return}
-    if(esperar([trackOf(a.sig.unit)],()=>ACCIONES.itinsig()))return;
-    ses.homeY=window.scrollY;
-    if(guiaPendiente(a.sig)){abrirGuia(a.sig.unit,'inicio',{L:a.sig});ses.view='guia';render();return}
-    startRun(a.sig);
-  },
+  itinsig(){const a=itinActual();if(a&&a.sig)abrirSinBloqueo(a.sig)},
   // «Siguiente lección» del resultado: abre el destino calculado al terminar (con su guía pendiente, como desde el inicio).
-  siguiente(b){const r=ses.lastRes;if(!r||!r.sig||b.dataset.id!==r.sig.id)return ACCIONES.home();ACCIONES.open({dataset:{id:r.sig.id}})},
+  siguiente(b){
+    const r=ses.lastRes;if(!r||!r.sig||b.dataset.id!==r.sig.id)return ACCIONES.home();
+    if(r.sig.itin){const L=FLAT.find(l=>l.id===r.sig.id);if(L)return abrirSinBloqueo(L)}
+    ACCIONES.open({dataset:{id:r.sig.id}})},
   check(b){if(!b.disabled)check()},
   next,
-  retry(){startRun(ses.run.L)},
+  retry(){
+    const L=ses.run.L;
+    if(L.kind==='srs'&&!srsDue().length){toast(t.repasoVacio);ses.simDraft=null;ses.view='home';ses.goCur=false;render();return}
+    startRun(L)
+  },
   quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
   home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;irHerr('sim')},
@@ -347,7 +367,7 @@ const ACCIONES={
   herrvolver(){if(ses.herrDesde){ses.herrDesde=false;ses.view='herramientas';render()}else ACCIONES.home()},
   dcfmodo(b){if(ses.view!=='dcf'||!['directo','inverso'].includes(b.dataset.modo))return;S.dcf.modo=b.dataset.modo;save();render();const c=$app.querySelector(`[data-modo=${b.dataset.modo}]`);if(c)c.focus({preventScroll:true})},
   // − / + de un control de las herramientas (tamaño, curva de pago y DCF).
-  ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],estHerr(b.dataset.ns)[c[0]]+(+b.dataset.d)*c[4]);save();$app.querySelector(`#ctl-${b.dataset.ns}-${c[0]}`).focus({preventScroll:true})}},
+  ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],estHerr(b.dataset.ns)[c[0]]+(+b.dataset.d)*c[4]);save();if(b.focus)b.focus({preventScroll:true})}},
   stats(){ir('stats')},
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
   guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guia(b)))return;abrirGuia(u,'consulta');ir('guia')},
@@ -553,7 +573,11 @@ $app.addEventListener('pointerup',e=>{
 
 // Enlace directo a la política de privacidad (desde bienvenida.html): «./?privacidad» la abre sin pedir antes el aviso legal.
 // «Volver» lleva al inicio, que sí pide aceptar el aviso. Va en la query, no en el fragmento, que usa el retorno de la cuenta.
-if(typeof location!=='undefined'&&/[?&]privacidad\b/.test(location.search||'')){ses.view='privacidad';ses.privDesde='home'}
+if(typeof location!=='undefined'&&/[?&]privacidad\b/.test(location.search||'')){
+  ses.view='privacidad';ses.privDesde='home';
+  const q=new URLSearchParams(location.search);q.delete('privacidad');const r=q.toString();
+  history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
+}
 // Igual con «./?legal»: abre el aviso legal en modo lectura (sin botón de aceptar) y limpia el parámetro de la dirección.
 if(typeof location!=='undefined'&&/[?&]legal\b/.test(location.search||'')){
   ses.view='legal';

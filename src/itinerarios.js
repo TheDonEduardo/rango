@@ -25,11 +25,11 @@ export const itinActual=()=>{const it=ITINERARIOS.find(x=>x.id===S.itin);return 
 
 // Siguiente paso tras completar una lección normal: el del itinerario activo si la lección es uno de sus pasos;
 // si no, la siguiente lección (o el examen de la unidad) de la misma ruta, solo si ya está desbloqueada.
-// Devuelve {id, examen} o null (volver al inicio: caso final, sin siguiente o bloqueada).
+// Devuelve {id, examen, itin?} (itin: viene del itinerario activo, se abre sin bloqueos de ruta) o null (volver al inicio: caso final, sin siguiente o bloqueada).
 export function siguientePaso(L){
   if(!L||L.kind!=='lesson'||L.unit.caso)return null;
   const a=itinActual();
-  if(a&&a.it.pasos.includes(L.id))return a.sig&&a.sig.id!==L.id?{id:a.sig.id,examen:false}:null;
+  if(a&&a.it.pasos.includes(L.id))return a.sig&&a.sig.id!==L.id?{id:a.sig.id,examen:false,itin:true}:null;
   const i=FLAT.indexOf(L),r=trackOf(L.unit),st=statuses();
   for(let k=i+1;k<FLAT.length;k++){
     const n=FLAT[k];if(trackOf(n.unit)!==r)break;

@@ -7,11 +7,12 @@ import {t} from '../textos.js';
 export function pista(ex,val){
   const v=parseNum(val),a=ex.a,tol=ex.tol==null?0.005:ex.tol;
   if(v===null||!(v>0)||!(a>0))return '';
-  const cerca=(x,y,m)=>Math.abs(x-y)<=m;
-  if(cerca(v,a/100,tol)||cerca(v,a*100,tol*100))return t.pistaDecimal;
+  const cerca=(x,y,m)=>Math.abs(x-y)<=m+1e-12;
+  // Porcentaje frente a decimal: solo tiene sentido en preguntas de % o sin unidad (no en euros ni dólares).
+  if((!ex.unit||ex.unit==='%')&&(cerca(v,a/100,tol/100)||cerca(v,a*100,tol*100)))return t.pistaDecimal;
   const d=Math.abs(v-a);
   if(d>tol&&d<=10*tol)return t.pistaRedondeo;
-  if(cerca(v,a/1000,tol)||cerca(v,a*1000,tol*1000))return t.pistaMiles;
+  if(cerca(v,a/1000,tol/1000)||cerca(v,a*1000,tol*1000))return t.pistaMiles;
   return '';
 }
 export default {

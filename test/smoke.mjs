@@ -13,7 +13,7 @@ const def = (k, v) => Object.defineProperty(globalThis, k, {value: v, configurab
 def('document', {getElementById: id => id === 'app' ? app : el(), addEventListener(){}, querySelector(){return null}});
 def('window', {scrollTo(){}, scrollY: 0});
 def('localStorage', {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; }});
-def('fetch', async u => ({json: async () => JSON.parse(fs.readFileSync(fileURLToPath(u), 'utf8'))}));
+def('fetch', async u => ({ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(fileURLToPath(u), 'utf8'))}));
 
 const errs = [];
 const C = createRequire(import.meta.url)('./contenido.cjs');
@@ -866,6 +866,11 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   // Casos que no forman la estrategia.
   if (T.pagoEstrategia('spread', {...H.pagoPreset('spread'), k1: 110, k2: 100}).motivo !== 'orden' || T.pagoEstrategia('spread', {...H.pagoPreset('spread'), p1: 1, p2: 2}).motivo !== 'debito'
     || T.pagoEstrategia('condor', {...H.pagoPreset('condor'), k2: 80}).motivo !== 'orden' || T.pagoEstrategia('collar', {...H.pagoPreset('collar'), k1: 120}).motivo !== 'orden') errs.push('pagoEstrategia acepta cifras que no forman la estrategia');
+  // Débito igual o mayor que la anchura: no se disfraza la ganancia máxima negativa.
+  if (T.pagoEstrategia('spread', {...H.pagoPreset('spread'), p1: 12, p2: 2}).motivo !== 'debitoAncho' || T.pagoEstrategia('spread', {...H.pagoPreset('spread'), p1: 13, p2: 2}).motivo !== 'debitoAncho' || !T.pagoEstrategia('spread', {...H.pagoPreset('spread'), p1: 9.9, p2: 0}).ok) errs.push('pagoEstrategia: spread con débito ≥ anchura debe dar motivo debitoAncho');
+  // Tramos planos en cero: una call comprada sin prima nunca pierde y no tiene equilibrio; con prima, uno.
+  { const r0 = T.pagoEstrategia('callc', {...H.pagoPreset('callc'), p1: 0}); if (!r0.ok || r0.equilibrios.length !== 0 || r0.perdidaMax !== 0) errs.push('pagoEstrategia: callc con prima 0 no debe tener equilibrios: ' + JSON.stringify(r0.equilibrios));
+    const r1 = T.pagoEstrategia('putc', {...H.pagoPreset('putc'), p1: 0}); if (!r1.ok || r1.equilibrios.length !== 0) errs.push('pagoEstrategia: putc con prima 0 no debe tener equilibrios: ' + JSON.stringify(r1.equilibrios)); }
   const pl = H.pagoLimpio({est: '<b>', precio: 1e9, k1: 'x', p1: -3});
   if (pl.est !== 'callc' || pl.precio !== 300 || pl.k1 !== 100 || pl.p1 !== 0) errs.push('pagoLimpio no sanea: ' + JSON.stringify(pl));
   if (H.pagoCambiar({precio: 120}, 'collar').precio !== 120 || H.pagoCambiar({precio: 120}, 'x').est !== 'callc') errs.push('pagoCambiar');
@@ -1529,6 +1534,17 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (T.getView() !== 'result' || !/data-act="siguiente" data-id="[^"]+">(Siguiente lección|Examen de la unidad)</.test(h) || !h.includes('btn ghost" data-act="home">Volver al inicio') || (h.match(/btn primary/g) || []).length !== 1) errs.push('el resultado no ofrece «Siguiente lección» como único botón principal');
   T.act('siguiente', {id: N.id});
   if (!['lesson', 'guia'].includes(T.getView())) errs.push('«Siguiente lección» no abre la lección siguiente');
+  // Itinerario activo con ABIERTO=false: «Siguiente lección» abre el paso del itinerario aunque su ruta lo tenga bloqueado.
+  st.itin = 'cartera'; st.done = {}; st.track = 'basico';
+  if (T.statuses().bb1 !== 'locked') errs.push('itinerario: se esperaba bb1 bloqueada con ba1 sin hacer en una cuenta nueva');
+  T.startRun(F.find(l => l.id === 'ba1')); g = 0;
+  while (g++ < 30 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+  if (!sesUi.lastRes || !sesUi.lastRes.sig || sesUi.lastRes.sig.id !== 'bb1' || sesUi.lastRes.sig.itin !== true) errs.push('itinerario: el resultado de ba1 no propone bb1 como paso del itinerario: ' + JSON.stringify(sesUi.lastRes && sesUi.lastRes.sig));
+  else {
+    T.act('siguiente', {id: 'bb1'});
+    if (!['lesson', 'guia'].includes(T.getView()) || (T.getView() === 'lesson' && T.getRun().L.id !== 'bb1')) errs.push('itinerario: «Siguiente lección» no abre bb1 con ABIERTO=false (' + T.getView() + ')');
+  }
+  st.itin = null; st.done = {[L0.id]: {acc: 1}}; T.goHome();
   // Repaso del día y reto: «Continuar» al inicio.
   st.done = {[L0.id]: {acc: 1}}; st.srs = {}; T.startReto();
   g = 0; while (g++ < 5 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
@@ -1562,6 +1578,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   caso({a: 1.06, tol: 0.005}, '1060', t.pistaMiles, 'factor 1000');
   caso({a: 1060, tol: 0.5}, '1,06', t.pistaMiles, 'factor 1000 al revés');
   caso({a: 7.36, tol: 0.005}, '42', '', 'sin pista');
+  caso({a: 0.5, tol: 0.005}, '0,01', '', 'tol escalada: 0,01 no es 0,5 ÷ 100');
+  caso({a: 450, unit: '€', tol: 0.5}, '4,5', '', 'sin pista de porcentaje en euros');
+  caso({a: 5, unit: '%', tol: 0.05}, '0,05', t.pistaDecimal, 'porcentaje con unidad %');
   caso({a: 7.36}, 'abc', '', 'texto no numérico');
   caso({a: 7.36}, '', '', 'vacío');
   caso({a: 0, tol: 0.005}, '3', '', 'respuesta 0');
@@ -2235,6 +2254,26 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Con PLUS apagado, todo está abierto.
   const lp = tr('cripto').slice(-1)[0];
   if (!P.puede(lp.id, st) || !P.puede('casos', st) || !P.accesoPlus(st)) errs.push('plus: con PLUS=false puede() debe ser siempre true');
+  // Prueba por unidades: gratis solo sobre unidades gratuitas; el resto, de pago.
+  for (const [id, v] of [[U('nomina').unit.id, true], [tr('basico')[0].unit.id, true], [U('hipoteca').unit.id, false], [tr('tecnico')[0].unit.id, false], [tr('pasiva')[0].unit.id, false]]) if (P.pruebaGratis(T.FLAT.find(l => l.unit.id === id).unit) !== v) errs.push(`plus: pruebaGratis(${id}) debería ser ${v}`);
+  if (P.pruebaGratis(null) !== false) errs.push('plus: pruebaGratis(null) debe ser false');
+  // Saneado de escalares y colecciones (copias y estado remoto).
+  {
+    const Z = o => sm.limpiarEscalares({...sm.DEF(), ...o});
+    if (Z({all: 'false'}).all !== false || Z({skipBasics: 1}).skipBasics !== false || Z({medir: 'true'}).medir !== false) errs.push('estado: all/skipBasics/medir deben ser booleanos estrictos');
+    if (Z({all: true}).all !== true) errs.push('estado: all:true debe conservarse');
+    if (Z({mercado: {semana: '2026-W48', ok: '<b>x</b>', total: 6}}).mercado !== null) errs.push('estado: mercado con ok no numérico debe descartarse');
+    if (Z({mercado: {semana: '2026-W48', ok: 7, total: 6}}).mercado !== null) errs.push('estado: mercado con ok > total debe descartarse');
+    if (Z({mercado: {semana: '2026-W48', ok: 4, total: 6}}).mercado?.ok !== 4) errs.push('estado: mercado válido debe conservarse');
+    if (Z({reto: {fecha: '2026-99-99', ok: true}}).reto !== null || Z({reto: {fecha: '2026-02-31', ok: true}}).reto !== null) errs.push('estado: reto con fecha imposible debe descartarse');
+    if (Z({reto: {fecha: '2026-11-30', ok: true, x: 1}}).reto?.x !== undefined) errs.push('estado: reto con propiedades extra');
+    if (Z({itin: '<img>'}).itin !== null) errs.push('estado: itin con caracteres raros debe descartarse');
+    if (sm.fechaValida('2026-99-99') || sm.fechaValida('2026-02-29') || !sm.fechaValida('2028-02-29')) errs.push('estado: fechaValida debe comprobar el calendario real');
+    const e = Z({srs: {'a-1': {step: 1, due: '2026-12-01', extra: '<b>', seguro: 'x'}}, done: {'a': {acc: 1, test: true, mala: 1}}, stats: {ex: {'a-1': {n: 1, f: 0, u: 1, zz: 2}}, min: 0}});
+    if (JSON.stringify(e.srs['a-1']) !== '{"step":1,"due":"2026-12-01"}') errs.push('estado: srs debe reconstruirse sin propiedades extra');
+    if (JSON.stringify(e.done.a) !== '{"acc":1,"test":true}') errs.push('estado: done debe reconstruirse sin propiedades extra');
+    if (JSON.stringify(e.stats.ex['a-1']) !== '{"n":1,"f":0,"u":1}') errs.push('estado: stats.ex debe reconstruirse sin propiedades extra');
+  }
   // S.plus nunca se acepta (localStorage, copias y estado remoto): siempre null.
   const L = x => sm.limpiarEscalares({...sm.DEF(), plus: x}).plus;
   if (sm.DEF().plus !== null) errs.push('plus: DEF().plus debe ser null');
@@ -2254,6 +2293,13 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     for (const a of ['sim', 'tamano', 'dcf', 'pago', 'calc']) { T.goHome(); T.act(a); if (T.getView() !== 'plus') errs.push(`plus: ${a} sin acceso debe abrir plus`); }
     T.goHome(); T.act('open', {id: gratis.id}); if (T.getView() === 'plus') errs.push('plus: una lección gratis no debe abrir plus');
     T.startRun(conCaso); if (T.getRun().queue.length !== conCaso.ex.length) errs.push('plus: sin acceso no se añade el caso real');
+    { const C = await import(pathToFileURL(path.join(root, 'src/content.js')).href);
+      if (C.exCount(conCaso) !== conCaso.ex.length) errs.push('plus: sin acceso la cifra de ejercicios no debe contar el caso real'); }
+    // Prueba por unidades con Plus y sin acceso: solo unidades gratuitas (Básico); una ruta avanzada no tiene ninguna.
+    T.goHome(); T.startNivel('tecnico'); if (T.getView() === 'lesson') errs.push('plus: la prueba por unidades de una ruta avanzada no debe usar unidades de pago');
+    T.setTrack('tecnico'); if (T.homeHTML().includes('data-act="nivel"')) errs.push('plus: sin unidades gratuitas no debe ofrecerse la prueba por unidades');
+    T.goHome(); T.startNivel('basico'); if (T.getView() !== 'lesson' || T.getRun().queue.length < 2) errs.push('plus: la prueba por unidades de Básico (gratis) debe funcionar');
+    T.goHome();
     // Lo que escribe el usuario en su estado no da acceso.
     st.plus = {hasta: '2999-12-31'}; T.goHome();
     T.act('open', {id: pago.id}); if (T.getView() !== 'plus') errs.push('plus: S.plus editado a mano no debe dar acceso');
@@ -2267,6 +2313,8 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     st.plus = null; P.fijarAcceso({hasta: '2999-12-31'}); T.goHome();
     T.act('open', {id: pago.id}); if (T.getView() === 'plus') errs.push('plus: con acceso del servidor la lección de pago debe abrirse');
     T.startRun(conCaso); if (T.getRun().queue.length !== conCaso.ex.length + 1) errs.push('plus: con acceso se añade el caso real');
+    { const C = await import(pathToFileURL(path.join(root, 'src/content.js')).href);
+      if (C.exCount(conCaso) !== conCaso.ex.length + 1) errs.push('plus: con acceso la cifra de ejercicios cuenta el caso real'); }
     P.fijarAcceso({hasta: '2000-01-01'}); T.goHome();
     T.act('open', {id: pago.id}); if (T.getView() !== 'plus') errs.push('plus: una suscripción vencida no da acceso');
     P.fijarAcceso('basura'); if (P.accesoPlus(st)) errs.push('plus: un acceso del servidor inválido da acceso');

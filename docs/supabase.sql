@@ -6,10 +6,10 @@ create table if not exists public.progreso (
   estado jsonb not null,
   actualizado timestamptz not null default now(),
   -- La app no sube más de ~900 KB; el servidor corta en 1 MiB para que nadie use la tabla como almacén.
-  constraint progreso_tamano check (pg_column_size(estado) <= 1048576)
+  constraint progreso_tamano check (octet_length(estado::text) <= 1048576)
 );
 -- Si la tabla ya existía sin la restricción:
---   alter table public.progreso add constraint progreso_tamano check (pg_column_size(estado) <= 1048576);
+--   alter table public.progreso add constraint progreso_tamano check (octet_length(estado::text) <= 1048576);
 
 -- La hora de «actualizado» la pone el servidor (el cliente no puede falsearla).
 create or replace function public.progreso_actualizado()
@@ -28,7 +28,9 @@ create trigger progreso_actualizado
   for each row execute function public.progreso_actualizado();
 
 -- Sin sesión (rol anon) no se toca esta tabla: solo el rol authenticated, y con la política de abajo.
-revoke all on public.progreso from anon;
+revoke all on public.progreso from anon, authenticated;
+-- RLS no cubre TRUNCATE (ni otros permisos de tabla): se concede solo lo que la app usa.
+grant select, insert, update, delete on public.progreso to authenticated;
 
 -- Cada usuario solo puede leer y escribir su propia fila.
 alter table public.progreso enable row level security;
