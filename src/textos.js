@@ -403,6 +403,7 @@ export const t={
   ramaMasQue:'Superaste al camino del método en euros o en R con decisiones que se apartan de él: el resultado dependió del precio posterior, no de una regla que puedas repetir. Ni los euros ni la R recogen el riesgo extra que asumiste.',
   ramaMenosQue:'Seguiste el método y otros caminos obtuvieron más euros o más R. Pasa: una buena decisión puede salir mal y una mala puede salir bien. El método se juzga repitiéndolo muchas veces, no por una operación.',
   ramaMasQuePct:'Superaste al camino del método en euros o en % con decisiones que se apartan de él: el resultado dependió del precio posterior, no de una regla que puedas repetir. Ni los euros ni el % recogen el riesgo extra que asumiste.',
+  ramaMasQuePctSolo:'Tu % es mayor porque aportaste menos; en euros quedaste por debajo del método. Ese % no recoge el riesgo que asumiste ni el dinero que dejaste de invertir.',
   ramaMenosQuePct:'Seguiste el método y otros caminos obtuvieron más euros o un % mayor. Pasa: una buena decisión puede salir mal y una mala puede salir bien. El método se juzga repitiéndolo muchas veces, no por un solo caso.',
   ramaDefPct:'Resultado en % = ganancia o pérdida ÷ total aportado (capital inicial más todas las aportaciones). Es una medida simple: no pondera cuándo aportaste cada euro.',
   ramaCapitalPct:(a,b)=>`Aportaste ${a} en total y tu cartera vale ${b}.`,

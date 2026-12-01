@@ -5,7 +5,7 @@
  "empresa": "Fondo Mundo Índice",
  "medida": "pct",
  "aviso": "Fondo, precios y cifras ficticios. Ejercicio de formación: no valora ninguna inversión real ni recomienda comprar o vender.",
- "reglas": "Cartera de 15.000 €: 12.000 € en el fondo y 3.000 € en liquidez (80 % y 20 %). Aportación del plan: 250 € al mes, 200 € al fondo y 50 € a liquidez. Rebalanceas una vez al año y, entre medias, solo si el peso del fondo sale de la banda del 75 % al 85 %. Sin comisiones; la liquidez no rinde. Cada vela es un mes y cada precio, el cierre del mes.",
+ "reglas": "Cartera de 15.000 €: 12.000 € en el fondo y 3.000 € en liquidez (80 % y 20 %). Aportación del plan: 250 € al mes, 200 € al fondo y 50 € a liquidez. Rebalanceaste al 80 % al cumplir el primer año (mes 12); desde entonces, solo si el peso del fondo sale de la banda del 75 % al 85 %. Sin comisiones; la liquidez no rinde. Cada vela es un mes y cada precio, el cierre del mes.",
  "capital": 15000,
  "liquidez": 3000,
  "comision": 0,
@@ -360,7 +360,7 @@
      ],
      "revela": 20,
      "next": "caida30",
-     "suceso": "El fondo sigue bajando cuatro meses más y cierra el mes 21 en 84,00 €."
+     "suceso": "El fondo sigue bajando cinco meses más y cierra el mes 21 en 84,00 €."
     },
     {
      "id": "seguir",
@@ -381,13 +381,13 @@
      ],
      "revela": 20,
      "next": "caida30",
-     "suceso": "El fondo sigue bajando cuatro meses más y cierra el mes 21 en 84,00 €."
+     "suceso": "El fondo sigue bajando cinco meses más y cierra el mes 21 en 84,00 €."
     },
     {
      "id": "mitad",
      "label": "Vender la mitad del fondo para dormir más tranquilo",
      "calidad": "mala",
-     "motivo": "Vender fija la pérdida del 15 % en esa mitad y te deja fuera de un posible rebote, que casi nunca avisa. Si el riesgo te quita el sueño, revisa el reparto con calma.",
+     "motivo": "Vender deja en definitiva la caída del 15 % desde el máximo en esa mitad y te saca de un posible rebote, que casi nunca avisa. Si te quita el sueño, revisa el reparto.",
      "efectos": [
       {
        "op": "desinvertir",
@@ -396,7 +396,8 @@
       },
       {
        "op": "aporte",
-       "importe": 0
+       "importe": 250,
+       "aFondo": 0.8
       },
       {
        "op": "avanzar",
@@ -406,7 +407,7 @@
      ],
      "revela": 20,
      "next": "caida30",
-     "suceso": "El fondo sigue bajando cuatro meses más y cierra el mes 21 en 84,00 €."
+     "suceso": "El fondo sigue bajando cinco meses más y cierra el mes 21 en 84,00 €."
     }
    ]
   },
@@ -443,9 +444,9 @@
     },
     {
      "id": "todo",
-     "label": "Vender todo el fondo y esperar a que pase la tormenta",
+     "label": "Vender todo el fondo y dejar de aportar hasta que pase la tormenta",
      "calidad": "mala",
-     "motivo": "Convierte la caída del 30 % en pérdida definitiva y exige acertar dos veces: cuándo salir y cuándo volver. Te quedas sin bolsa justo antes de un posible rebote.",
+     "motivo": "Convierte en definitiva la caída desde el máximo y exige acertar dos veces: cuándo salir y cuándo volver. Además dejas de aportar y te quedas sin bolsa justo antes de un posible rebote.",
      "efectos": [
       {
        "op": "desinvertir",
@@ -595,7 +596,7 @@
     }
    ],
    "alt": "Gráfico de velas mensuales ficticio del Fondo Mundo Índice: caída hasta 84,00 euros, recuperación y último cierre algo por encima de 120,00.",
-   "situacion": "El fondo cierra el mes 41 en 121,80 €: supera por primera vez el máximo de 120,00 € del mes 12, 29 meses después. En las redes se oye «ya pasó lo peor» y también «ahora toca otra caída».",
+   "situacion": "El fondo cierra el mes 41 en 121,80 €: supera por primera vez el máximo de cierre de 120,00 € del mes 12, 29 meses después. En las redes se oye «ya pasó lo peor» y también «ahora toca otra caída».",
    "pregunta": "¿Qué haces con el plan?",
    "opciones": [
     {
@@ -628,7 +629,7 @@
      "id": "plan",
      "label": "Seguir con el plan: aportar 250 € y rebalancear solo fuera de banda",
      "calidad": "buena",
-     "motivo": "El plan sigue igual en máximos que en mínimos: aportas 250 € al mes y rebalancear solo con el peso fuera de la banda evita costes y decisiones por ánimo.",
+     "motivo": "El plan sigue igual en máximos que en mínimos: aportas 250 € al mes y rebalancear solo con el peso fuera de la banda evita operar por ánimo y mantiene el riesgo que elegiste.",
      "efectos": [
       {
        "op": "aporte",
@@ -688,7 +689,7 @@
     }
    ],
    "alt": "Gráfico de velas mensuales ficticio completo del Fondo Mundo Índice: subida, caída del 30 % hasta 84,00 euros y recuperación hasta 125,00.",
-   "cierre": "Cada decisión se tomó sin conocer los meses siguientes, que aquí se ven completos solo para comparar. Desde el máximo hasta el mínimo pasaron nueve meses y el fondo tardó 29 en superar su máximo."
+   "cierre": "Cada decisión se tomó sin conocer los meses siguientes, que aquí se ven completos solo para comparar. Desde el máximo hasta el mínimo pasaron nueve meses y el fondo tardó 29 meses en superar su máximo."
   }
  }
 }

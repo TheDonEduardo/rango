@@ -158,7 +158,8 @@ function finalHTML(R){
   }).join('');
   const all=F.buenas===M;
   const m2=x=>x==null?null:esPct(c)?x.pct:x.r;
-  const extra=all&&(F.res.neto<F.maxEur-0.005||m2(F.res)<F.maxR-0.005)?(esPct(c)?t.ramaMenosQuePct:t.ramaMenosQue):!all&&F.metodo&&(F.res.neto>F.metodo.neto+0.005||m2(F.res)>m2(F.metodo)+0.005)?(esPct(c)?t.ramaMasQuePct:t.ramaMasQue):'';
+  // Sin stop se decide por euros: un % mayor con menos euros viene de haber aportado menos.
+  const extra=all&&(F.res.neto<F.maxEur-0.005||m2(F.res)<F.maxR-0.005)?(esPct(c)?t.ramaMenosQuePct:t.ramaMenosQue):!all&&F.metodo&&(F.res.neto>F.metodo.neto+0.005||m2(F.res)>m2(F.metodo)+0.005)?(esPct(c)?(F.res.neto>F.metodo.neto+0.005?t.ramaMasQuePct:t.ramaMasQuePctSolo):t.ramaMasQue):'';
   const rec=S.ramas[c.id],cls=F.res.neto>0.004?'up':F.res.neto<-0.004?'dn':'';
   return `<div class="res rama-fin"><div class="res-main"><div class="res-top">${glyph('done',F.buenas/M,84,108)}<div><h1 tabindex="-1">${t.ramaFinTitulo}</h1><p>${esc(c.titulo)}</p></div></div>
   <div class="rama-dos"><div><span>${t.ramaProcesoEtq}</span><b>${t.ramaDecisionesMetodo(F.buenas,M)}</b></div><div><span>${t.ramaResultadoEtq}</span><b class="${cls}">${eurs(F.res.neto)}</b><small class="${cls}">${medida(c,F.res)}</small></div></div>

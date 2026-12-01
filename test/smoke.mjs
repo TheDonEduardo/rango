@@ -1744,7 +1744,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
         w.a15 = peso(15);
         if (d.caida15 === 'seguir') meses(16, 20);
         else if (d.caida15 === 'pausar') { ap = 0; meses(16, 20); }
-        else { const m = val(15) / 2; part /= 2; liq += m; ap = 0; meses(16, 20); }
+        else { const m = val(15) / 2; part /= 2; liq += m; ap = 250; meses(16, 20); }
         w.a20 = peso(20);
         if (d.caida30 === 'reb') aObjetivo(20);
         else if (d.caida30 === 'todo') { vender(20); ap = 0; }
@@ -1957,6 +1957,10 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       T.act('ramarepetir');
       hp = jugarP(['mitad', 'reb', 'colchon', 'cien']);
       if (!hp.includes(TX.ramaMasQue.slice(0, 30))) errs.push('ramas: falta el aviso cuando un mal proceso supera al método sin stop');
+      if (hp.includes(TX.ramaMasQuePctSolo.slice(0, 30))) errs.push('ramas: si el mal proceso gana más euros no debe salir la línea de «% mayor por aportar menos»');
+      T.act('ramarepetir');
+      hp = jugarP(['pausar', 'nada', 'colchon', 'cien']);   // 20,06 % frente a 18,81 %, pero 4.865,49 € frente a 5.032,65 €
+      if (!hp.includes(TX.ramaMasQuePctSolo.slice(0, 30)) || hp.includes(TX.ramaMasQuePct.slice(0, 30))) errs.push('ramas: un % mayor con menos euros debe explicar que se aportó menos, no «superaste al método»');
       T.act('home'); hp = T.homeHTML();
       if (!hp.includes('data-id="pasiva-caida-01"') || !/Repetir caso/.test(hp)) errs.push('ramas: «Hoy» de Pasiva debe resumir y ofrecer repetir');
     }
