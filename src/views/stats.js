@@ -9,6 +9,7 @@ import {ses} from '../ui.js';
 import {medicionDisponible} from '../medicion.js';
 import {cuentaActiva,sesion,estadoCuenta} from '../sync.js';
 import {guiasLeidas} from './guia.js';
+import {logrosHTML} from './logros.js';
 import {t} from '../textos.js';
 
 export const STATS_L={id:'weak',title:t.debilesTitulo,kind:'weak'};
@@ -114,6 +115,7 @@ export function statsHTML(){
   <div class="qwrap"><h1 class="q">${t.tuProgreso}</h1>
   <dl class="simk"><div><dt>${t.xp}</dt><dd>${S.xp}</dd></div><div><dt>${t.rachaM}</dt><dd>${t.dias(streakNow())}</dd></div>
   <div><dt>${t.aciertoPrimera}</dt><dd>${n?fmt((n-f)/n*100,0)+' %':'—'}</dd></div><div><dt>${t.tiempoEstudio}</dt><dd>${t.tiempo(S.stats.min||0)}</dd></div></dl>
+  ${logrosHTML()}
   <h2 class="sub">${t.metaDiaria}</h2><div class="meta-opc" role="group" aria-label="${t.metaDiaria}">${META_OPC.map(m=>`<button type="button" class="btn line" data-act="meta" data-m="${m}" aria-pressed="${S.meta===m}">${t.metaXP(m)}</button>`).join('')}</div>
   <h2 class="sub">${t.sonidos}</h2><p class="note">${t.sonidosNota}</p><button type="button" class="switch" role="switch" data-act="sonido" aria-checked="${S.sonido!==false}"><span>${t.sonidosBtn}</span><span class="switch-track" aria-hidden="true"></span></button>
 <h2 class="sub">${t.confTitulo}</h2><p class="note">${t.confNota}</p><button type="button" class="switch" role="switch" data-act="confianza" aria-checked="${S.confianza!==false}"><span>${t.confBtn}</span><span class="switch-track" aria-hidden="true"></span></button>

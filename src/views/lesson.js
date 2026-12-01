@@ -7,6 +7,7 @@ import {CASOS,MERCADO} from '../content.js';
 import {ses,movimiento} from '../ui.js';
 import {TIPOS} from '../exercises/index.js';
 import {glos} from '../glosario.js';
+import {hitosLogrosHTML} from './logros.js';
 import {t} from '../textos.js';
 
 // Línea discreta bajo «Caso real: …»: fuente y fecha de los datos y que es formación.
@@ -80,10 +81,11 @@ function velasSuben(){
 function hitosHTML(r,sk){
   const l=[];
   if(r.perfecta)l.push(`<li>${icoOk}${t.hitoPerfecta}</li>`);
-  if(r.meta)l.push(`<li class="meta"><svg class="anillo" viewBox="0 0 24 24" aria-hidden="true"><circle class="pista" cx="12" cy="12" r="9"/><circle class="llena" cx="12" cy="12" r="9" pathLength="100"/></svg>${t.hitoMeta}</li>`);
+  if(r.meta)l.push(`<li class="meta"><svg class="anillo" viewBox="0 0 24 24" aria-hidden="true"><circle class="pista" cx="12" cy="12" r="9"/><circle class="llena" cx="12" cy="12" r="9" pathLength="100"/><path class="ok" d="M8 12.3l2.8 2.8 5.2-5.6"/></svg>${t.hitoMeta}</li>`);
   if(r.rachaNueva)l.push(`<li>${icoOk}${t.hitoRacha(sk)}</li>`);
   if(r.unidadHecha)l.push(`<li>${icoOk}${t.hitoUnidad}</li>`);
-  return l.length?`<ul class="hitos" aria-label="${t.hitosLista}">${l.join('')}</ul>`:'';
+  const lg=hitosLogrosHTML(r.logros);
+  return l.length||lg?`<ul class="hitos" aria-label="${t.hitosLista}">${l.join('')}${lg}</ul>`:'';
 }
 export function resultHTML(){
   const r=ses.lastRes,sk=streakNow();

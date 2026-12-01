@@ -33,6 +33,8 @@ import {plusActivo,plusParaTest,puede,puedeGuia} from './plus.js';
 import {itinerariosHTML} from './views/itinerarios.js';
 import {ITINERARIOS,itinActual,siguientePaso} from './itinerarios.js';
 import {termino,glos} from './glosario.js';
+import {registrarLogros,contextoLogros} from './logros.js';
+import {textoLogros} from './views/logros.js';
 import {t} from './textos.js';
 
 const SRS_L={id:'srs',title:t.repasoDia,kind:'srs'};
@@ -261,13 +263,18 @@ function finish(){
   if(dominada)S.dominadas[run.L.unit.id]=today();
   if(run.L.kind==='reto')S.reto={fecha:hoy,ok:run.firstWrong===0};
   if(run.L.kind==='mercado')S.mercado={semana:MERCADO.semana,ok:right,total:run.total};
+  // Logros: contadores (lecciones perfectas y repasos del día) y niveles que suben con esta sesión.
+  if(perfecta&&lec)S.stats.perfectas=(S.stats.perfectas||0)+1;
+  if(run.L.kind==='srs')S.stats.repasos=(S.stats.repasos||0)+1;
+  const logros=registrarLogros(S,contextoLogros(),hoy);
   // Tiempo dedicado (minutos, para las estadísticas): se cuenta como mucho media hora por sesión.
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-run.t0)/60000);
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha};
+  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,logros};
   ses.view='result';render();
+  if(logros.length)anunciar(textoLogros(logros));
 }
 
 let termOrigen=null;
@@ -369,6 +376,7 @@ const ACCIONES={
   // − / + de un control de las herramientas (tamaño, curva de pago y DCF).
   ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],estHerr(b.dataset.ns)[c[0]]+(+b.dataset.d)*c[4]);save();if(b.focus)b.focus({preventScroll:true})}},
   stats(){ir('stats')},
+  logrosver(){ses.logrosTodos=!ses.logrosTodos;const y=window.scrollY;render();window.scrollTo(0,y)},
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
   guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guia(b)))return;abrirGuia(u,'consulta');ir('guia')},
   // «Teoría de la unidad» en «Hoy»: abre la guía de la lección actual (consulta: al cerrar vuelve al inicio).

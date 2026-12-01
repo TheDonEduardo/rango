@@ -108,6 +108,7 @@ async function recorrer(b, url, ids, modos, dir) {
       if (!(await p.locator('text=Lección completada').count())) errs.push('no se completa ' + id);
       else {
         // El resultado propone el siguiente paso (si lo hay y está abierto) y su botón abre esa lección; Enter activa el principal.
+        if (!(await p.locator('.res .logro-hito').count())) errs.push(id + ': el resultado no celebra el primer logro');
         const sig = p.locator('.res [data-act=siguiente]');
         if (dir && tag.startsWith('m')) await p.screenshot({path: `${dir}/${tag}-${id}-resultado.png`, fullPage: true});
         if (await sig.count()) {
@@ -187,6 +188,14 @@ async function auditar(b, url) {
     ['curva de pago', {...base, track: 'derivados'}, async p => { await p.click('[data-act=pago]'); }],
     ['curva de pago iron condor', {...base, track: 'derivados', pago: {est: 'condor', k1: 85, k2: 90, k3: 110, k4: 115, p1: 2, precio: 100}}, async p => { await p.click('[data-act=pago]'); }],
     ['estadísticas', {...base, track: 'tecnico'}, async p => { if (await p.locator('[data-act=stats]').count()) await p.click('[data-act=stats]'); }],
+    ['estadísticas con logros', {...base, track: 'tecnico', xp: 1200, streak: 5, done: Object.fromEntries(lecciones.slice(0, 12).map(l => [l.id, {acc: 1}])), stats: {ex: ESTAT, min: 20, perfectas: 6, rachaMax: 8}}, async p => {
+      if (await p.locator('[data-act=stats]').count()) await p.click('[data-act=stats]');
+      await p.waitForSelector('.logros .insignia');
+    }],
+    ['estadísticas con todos los logros', {...base, track: 'tecnico', xp: 1200, streak: 5, done: Object.fromEntries(lecciones.slice(0, 12).map(l => [l.id, {acc: 1}])), stats: {ex: ESTAT, min: 20, perfectas: 6, rachaMax: 8}}, async p => {
+      if (await p.locator('[data-act=stats]').count()) await p.click('[data-act=stats]');
+      await p.click('[data-act=logrosver]'); await p.waitForSelector('.logros .logro:nth-child(10)');
+    }],
     ['estadísticas con destrezas y recordatorio', {...base, track: 'tecnico', stats: {ex: ESTAT, min: 20}}, async p => {
       if (await p.locator('[data-act=stats]').count()) await p.click('[data-act=stats]');
       await p.waitForSelector('.destrezas');

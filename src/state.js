@@ -5,13 +5,14 @@ import {plusLimpio} from './plus.js';
 import {ABIERTO} from './config.js';
 import {diarioLimpio} from './diario.js';
 import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.js';
+import {logrosLimpios} from './logros.js';
 
 // Versión del formato guardado. Cada cambio de formato añade un paso a MIGRAR (de la versión n a la n+1),
 // así el progreso de quien ya usa la app se convierte en vez de perderse.
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia()},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0},logros:{},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 const MIGRAR={
@@ -68,6 +69,7 @@ function placementLimpio(v){
   if(Number.isInteger(v.score)&&v.score>=0&&v.score<=999&&Number.isInteger(v.total)&&v.total>=0&&v.total<=999&&fechaValida(v.date))return {score:v.score,total:v.total,date:v.date};
   return null;
 }
+const cont=v=>Number.isInteger(v)&&v>=0&&v<=1e6?v:0;  // contadores de logros (lecciones perfectas, repasos, racha máxima)
 // Saneado común de las colecciones que la app recorre al arrancar (load, leerCopia y estado remoto pasan por aquí).
 function limpiarColecciones(s){
   s.srs=filtrar(s.srs,v=>obj(v)&&Number.isInteger(v.step)&&v.step>=0&&fechaValida(v.due));
@@ -86,7 +88,8 @@ function limpiarColecciones(s){
     if(num(v.mejorR)&&Math.abs(v.mejorR)<=1e6)o.mejorR=v.mejorR;if(num(v.mejorPct)&&Math.abs(v.mejorPct)<=1e6)o.mejorPct=v.mejorPct;
     o.fecha=v.fecha;s.ramas[k]=o}
   const st=obj(s.stats)?s.stats:{};
-  s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf)});
+  s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf),perfectas:cont(st.perfectas),repasos:cont(st.repasos),rachaMax:cont(st.rachaMax)});
+  s.logros=logrosLimpios(s.logros,fechaValida);
   for(const k in s.stats.ex){const v=s.stats.ex[k];s.stats.ex[k]={n:v.n,f:v.f,u:v.u}}
 }
 // Los escalares de una copia o de un estado remoto acaban en el HTML: solo se aceptan valores de su tipo y rango;
@@ -168,7 +171,7 @@ export function leerCopia(texto){
     const j=JSON.parse(texto),e=j&&j.estado,obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
     if(!j||j.app!=='rango'||!obj(e)||typeof e.xp!=='number'||!obj(e.done))return null;
     // Los campos que sean colecciones tienen que serlo (una copia retocada con null rompería la app).
-    if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas','ramas'].some(k=>k in e&&!obj(e[k]))||('diario' in e&&!Array.isArray(e.diario))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
+    if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas','ramas','logros'].some(k=>k in e&&!obj(e[k]))||('diario' in e&&!Array.isArray(e.diario))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
     // Una copia real tiene unos cientos de entradas por colección: miles de miles no es de Rango.
     if(['srs','sim','guias','leidas','aprendidos','dominadas','pruebas','ramas','done'].some(k=>obj(e[k])&&Object.keys(e[k]).length>COPIA_ENTRADAS)||(obj(e.stats)&&obj(e.stats.ex)&&Object.keys(e.stats.ex).length>COPIA_ENTRADAS)||(Array.isArray(e.diario)&&e.diario.length>COPIA_ENTRADAS))return null;
     // Copia hecha con una versión más nueva de Rango: no se puede convertir hacia atrás.

@@ -10,6 +10,7 @@ img{max-width:100%}
   --down:#D3404B; --down-bg:#FBE3E5; --down-ink:#A82A34;
   --accent:#F2B01E; --accent-ink:#2E2200; --accent-edge:#C98F0A;
   --sel:#2D5BE3; --sel-bg:#E5ECFF; --locked:#AEB9C6; --ma:#B07800;
+  --n1:#B0642A; --n2:#7B8A9B; --n3:#D99A0B; --n4:#2D5BE3;
   --banner-bg:#12202F; --banner-fg:#F2F6FA;
 }
 @media (prefers-color-scheme: dark){
@@ -19,6 +20,7 @@ img{max-width:100%}
     --down:#F06A73; --down-bg:#3D1E24; --down-ink:#FF9AA1;
     --accent:#F5B82E; --accent-ink:#2E2200; --accent-edge:#B98710;
     --sel:#8AA7FF; --sel-bg:#1B2B52; --locked:#3A4A5E; --ma:#F5B82E;
+    --n1:#D98A4E; --n2:#B9C5D3; --n3:#F5B82E; --n4:#8AA7FF;
     --banner-bg:#1B2D43; --banner-fg:#F2F6FA;
     color-scheme:dark;
   }
@@ -29,6 +31,7 @@ img{max-width:100%}
   --down:#F06A73; --down-bg:#3D1E24; --down-ink:#FF9AA1;
   --accent:#F5B82E; --accent-ink:#2E2200; --accent-edge:#B98710;
   --sel:#8AA7FF; --sel-bg:#1B2B52; --locked:#3A4A5E; --ma:#F5B82E;
+  --n1:#D98A4E; --n2:#B9C5D3; --n3:#F5B82E; --n4:#8AA7FF;
   --banner-bg:#1B2D43; --banner-fg:#F2F6FA;
   color-scheme:dark;
 }
@@ -601,10 +604,11 @@ ul.itin-l{list-style:'✓  '}
 .hitos{list-style:none;margin:-12px 0 0;padding:0;display:grid;gap:6px;font-size:15px;font-weight:600;color:var(--up-ink)}
 .hitos li{display:flex;align-items:center;gap:8px}
 .hitos .ico{width:16px;height:16px}
-.hitos .anillo{width:18px;height:18px;flex:none;transform:rotate(-90deg)}
-.anillo circle{fill:none;stroke-width:3.5}
+.hitos .anillo{width:18px;height:18px;flex:none}
+.anillo circle{fill:none;stroke-width:3.5;transform:rotate(-90deg);transform-origin:12px 12px}
+.anillo .ok{fill:none;stroke:var(--up-ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .anillo .pista{stroke:var(--line)}
-.anillo .llena{stroke:var(--up);stroke-linecap:round;stroke-dasharray:100}
+.anillo .llena{stroke:var(--up);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0}
 .lbar{position:relative}
 .combo{position:absolute;left:52px;top:100%;margin-top:3px;font:700 12px/1 var(--font-display);color:var(--up-ink);font-variant-numeric:tabular-nums}
 
@@ -702,3 +706,28 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 .dia-borrar{justify-self:start;color:var(--down-ink)}
 .dia>.row{display:flex;gap:10px}.dia>.row .btn{flex:1}
 .dia-graf .svg{max-height:240px;margin:0 auto}
+
+/* Logros: insignias de velas (una vela por nivel posible; las alcanzadas toman el color del nivel, sin degradados) */
+.insignia{width:56px;height:49px;flex:none;overflow:visible}
+.insignia .placa{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.insignia .on line{stroke:var(--c);stroke-width:2;stroke-linecap:round} .insignia .on rect{fill:var(--c)}
+.insignia .off line{stroke:var(--locked);stroke-width:2;stroke-linecap:round} .insignia .off rect{fill:var(--bg);stroke:var(--locked);stroke-width:2}
+.insignia.n1{--c:var(--n1)} .insignia.n2{--c:var(--n2)} .insignia.n3{--c:var(--n3)} .insignia.n4{--c:var(--n4)}
+.insignia:is(.n1,.n2,.n3,.n4) .placa{stroke:var(--c)}
+.insignia.peq{width:34px;height:30px}
+.logros{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.logro{display:grid;grid-template-columns:auto;gap:8px;align-content:start;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.logro b{display:block;font:700 15px/1.25 var(--font-display);color:var(--ink)}
+.logro span,.logro small{display:block;line-height:1.35}
+.logro small{margin-top:6px}
+.logro .bar{height:6px;margin-top:8px}
+.logro:not(.lograda) .insignia{opacity:.85}
+.hitos li.logro-hito{gap:12px;margin-top:6px}
+.logros+.btn{margin-top:10px}
+.logro-mas{color:var(--ink-2);font-weight:500}
+@media (max-width:379px){.logros{grid-template-columns:1fr}}
+@media (min-width:960px){.logros{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:no-preference){
+  .logro-hito .insignia{animation:insignia .5s cubic-bezier(.3,1.4,.5,1) .55s backwards}
+  @keyframes insignia{from{opacity:0;transform:scale(.5)}}
+}

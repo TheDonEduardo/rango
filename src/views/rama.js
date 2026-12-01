@@ -6,6 +6,7 @@ import {candlesSVG,glyph} from '../charts.js';
 import {RAMAS} from '../content.js';
 import {S,save,sumarRacha,advancedOpen} from '../state.js';
 import {ses,toast} from '../ui.js';
+import {avisarLogros} from './logros.js';
 import {t} from '../textos.js';
 import {estadoInicial,elegir,resultado,precioMedio,riesgoAbierto,caminos,caminoMetodo,sesionN,esPct,valorFondo,valorTotal,pesoFondo} from '../ramas.js';
 
@@ -75,7 +76,7 @@ function ramaFinalizar(){
   // Con stop se guarda la mejor R; sin stop (medida «pct») el mejor % sobre lo aportado, nunca R.
   S.ramas[c.id]={intentos:(prev?prev.intentos:0)+1,mejorProceso:Math.max(prev?prev.mejorProceso:0,buenas),mejorEur:prev?Math.max(prev.mejorEur,eurN):eurN,[mk]:prev&&prev[mk]!=null?Math.max(prev[mk],rN):rN,fecha:hoy};
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-R.t0)/60000);
-  save();
+  save();avisarLogros();
   R.fin={res,buenas,xp,primera,metodo:A.metodo?resultado(c,A.metodo.estado):null,maxEur:Math.max(...A.todos.map(x=>resultado(c,x.estado).neto)),maxR:Math.max(...A.todos.map(x=>esPct(c)?resultado(c,x.estado).pct:resultado(c,x.estado).r))};
 }
 

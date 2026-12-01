@@ -11,6 +11,7 @@ import {UNITS} from '../content.js';
 import {S,save,sumarRacha} from '../state.js';
 import {ses,toast} from '../ui.js';
 import {today} from '../util.js';
+import {avisarLogros} from './logros.js';
 import {t} from '../textos.js';
 
 // Abre la guía de una unidad en la tarjeta indicada. L: lección que empieza al terminar (modo inicio).
@@ -32,7 +33,7 @@ export function guiaVista(){
   if(S.day!==hoy){S.day=hoy;S.dayXp=0}
   S.xp+=LEER_XP;S.dayXp+=LEER_XP;S.leidas[g.unit.id]=hoy;save();
   g.ganado=true;
-  toast(t.teoriaXP(LEER_XP));
+  if(!avisarLogros(t.teoriaXP(LEER_XP)).length)toast(t.teoriaXP(LEER_XP));
 }
 export const guiasLeidas=()=>{const c=UNITS.filter(u=>u.guia&&u.guia.length);return {leidas:c.filter(u=>S.leidas[u.id]).length,total:c.length}};
 // La guía sale sola antes de la primera lección de una unidad que aún no se ha visto.

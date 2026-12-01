@@ -2429,6 +2429,75 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   for (const m of D.MOTIVOS) if (!TX.diarioMotivos[m]) errs.push('textos: falta diarioMotivos.' + m);
 }
 
+// Logros: umbrales exactos, saneado, fusión y registro una sola vez al terminar una lección.
+{
+  const LG = await import(pathToFileURL(path.join(root, 'src/logros.js')).href), sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
+  const {t: TX} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
+  const ids = n => Array.from({length: n}, (_, i) => 'l' + i);
+  const ctx = {lecciones: ids(200), rutas: [ids(2), ['x1', 'x2']], metodo: [{id: 'r1', total: 4}]};
+  const base = (o = {}) => ({...sm.DEF(), ...o});
+  const doneN = n => Object.fromEntries(ids(n).map(i => [i, {acc: 1}]));
+  const nv = (s, id) => LG.logrosDe(s, ctx)[id];
+  // Frontera de cada umbral: justo debajo no cuenta, justo en él sí.
+  const casos = [
+    ['lecciones', n => base({done: doneN(n)}), [[0, 0], [1, 1], [9, 1], [10, 2], [49, 2], [50, 3], [149, 3], [150, 4], [200, 4]]],
+    ['racha', n => base({streak: n}), [[2, 0], [3, 1], [6, 1], [7, 2], [29, 2], [30, 3], [99, 3], [100, 4]]],
+    ['perfectas', n => base({stats: {ex: {}, min: 0, perfectas: n}}), [[4, 0], [5, 1], [24, 1], [25, 2], [99, 2], [100, 3]]],
+    ['dominadas', n => base({dominadas: Object.fromEntries(ids(n).map(i => [i, '2026-12-01']))}), [[0, 0], [1, 1], [4, 1], [5, 2], [19, 2], [20, 3]]],
+    ['guias', n => base({leidas: Object.fromEntries(ids(n).map(i => [i, '2026-12-01']))}), [[4, 0], [5, 1], [24, 1], [25, 2], [99, 2], [100, 3]]],
+    ['repasos', n => base({stats: {ex: {}, min: 0, repasos: n}}), [[9, 0], [10, 1], [49, 1], [50, 2], [199, 2], [200, 3]]],
+    ['xp', n => base({xp: n}), [[999, 0], [1000, 1], [4999, 1], [5000, 2], [19999, 2], [20000, 3]]],
+    ['semanas', n => base({sim: Object.fromEntries(Array.from({length: n}, (_, i) => ['2026-W' + String(i + 1).padStart(2, '0'), {}]))}), [[0, 0], [1, 1], [3, 1], [4, 2], [11, 2], [12, 3]]],
+  ];
+  for (const [id, mk, filas] of casos) for (const [n, esperado] of filas) if (nv(mk(n), id) !== esperado) errs.push(`logros: ${id} con ${n} debería dar nivel ${esperado} y da ${nv(mk(n), id)}`);
+  if (nv(base({done: {l0: {acc: 1}, x1: {acc: 1}}}), 'rutas') !== 0 || nv(base({done: {x1: {acc: 1}, x2: {acc: 1}}}), 'rutas') !== 1) errs.push('logros: una ruta cuenta solo con todas sus lecciones hechas');
+  if (LG.medidas(base({done: {...doneN(2), x1: {acc: 1}, x2: {acc: 1}}}), ctx).rutas !== 2) errs.push('logros: dos rutas completas suman 2');
+  if (nv(base({ramas: {r1: {mejorProceso: 3}}}), 'metodo') !== 0 || nv(base({ramas: {r1: {mejorProceso: 4}}}), 'metodo') !== 1) errs.push('logros: el caso ramificado pide todas las decisiones del método');
+  // Racha máxima: se conserva aunque la racha actual vuelva a 1; los niveles guardados no bajan.
+  if (nv(base({streak: 1, stats: {ex: {}, min: 0, rachaMax: 30}}), 'racha') !== 3) errs.push('logros: la racha máxima guardada cuenta');
+  if (nv(base({logros: {lecciones: {nivel: 3, fecha: '2026-12-01'}}}), 'lecciones') !== 3) errs.push('logros: un nivel guardado no baja');
+  // registrarLogros devuelve solo lo que sube y no repite.
+  { const e = base({xp: 1200, streak: 4}), a = LG.registrarLogros(e, ctx, '2026-12-01'), b = LG.registrarLogros(e, ctx, '2026-12-02');
+    if (a.map(x => x.id).sort().join() !== 'racha,xp' || b.length || e.logros.xp.fecha !== '2026-12-01' || e.stats.rachaMax !== 4) errs.push('logros: registrarLogros devuelve lo nuevo una sola vez: ' + JSON.stringify([a, b])); }
+  // Saneado: ids ajenos, niveles fuera de rango, fechas imposibles, tipos raros y claves peligrosas.
+  { const basura = JSON.parse('{"racha":{"nivel":2,"fecha":"2026-12-01"},"lecciones":{"nivel":99,"fecha":"2026-12-01"},"xp":{"nivel":1,"fecha":"2026-02-31"},"guias":{"nivel":1.5,"fecha":"2026-12-01"},"falso":{"nivel":1,"fecha":"2026-12-01"},"perfectas":"x","__proto__":{"nivel":1,"fecha":"2026-12-01"},"metodo":{"nivel":3,"fecha":"2026-12-01"}}');
+    const c = sm.limpiarEscalares({...sm.DEF(), logros: basura, stats: {ex: {}, min: 0, perfectas: -3, repasos: 2.5, rachaMax: 'a'}});
+    if (JSON.stringify(c.logros) !== JSON.stringify({racha: {nivel: 2, fecha: '2026-12-01'}})) errs.push('logros: saneado de S.logros: ' + JSON.stringify(c.logros));
+    if (c.stats.perfectas !== 0 || c.stats.repasos !== 0 || c.stats.rachaMax !== 0) errs.push('logros: los contadores basura vuelven a 0');
+    for (const v of ['texto', [1], null, 5]) if (JSON.stringify(sm.limpiarEscalares({...sm.DEF(), logros: v}).logros) !== '{}') errs.push('logros: S.logros no objeto → {}');
+    const copia = JSON.stringify({app: 'rango', v: sm.STATE_V, fecha: '2026-12-01', estado: {...sm.DEF(), logros: [1]}});
+    if (T.leerCopia(copia) !== null) errs.push('logros: una copia con logros que no es un objeto se rechaza'); }
+  // Fusión: el mayor nivel de cada logro, en cualquier orden.
+  { const A = {xp: 1, mod: 1, logros: {racha: {nivel: 2, fecha: '2026-11-01'}, xp: {nivel: 1, fecha: '2026-11-05'}}, stats: {ex: {}, min: 0, perfectas: 7, repasos: 0, rachaMax: 9}},
+      B = {xp: 1, mod: 2, logros: {racha: {nivel: 3, fecha: '2026-12-01'}, lecciones: {nivel: 1, fecha: '2026-12-01'}}, stats: {ex: {}, min: 0, perfectas: 3, repasos: 4, rachaMax: 2}};
+    const f = T.fusionar(A, B), g = T.fusionar(B, A);
+    if (f.logros.racha.nivel !== 3 || f.logros.xp.nivel !== 1 || f.logros.lecciones.nivel !== 1 || Object.keys(f.logros).length !== 3) errs.push('logros: fusión con el mayor nivel: ' + JSON.stringify(f.logros));
+    if (JSON.stringify(Object.entries(f.logros).sort()) !== JSON.stringify(Object.entries(g.logros).sort())) errs.push('logros: la fusión depende del orden');
+    if (f.stats.perfectas !== 7 || f.stats.repasos !== 4 || f.stats.rachaMax !== 9) errs.push('logros: la fusión conserva el mayor contador'); }
+  // Textos: cada logro tiene título, descripción por nivel y progreso; hay nombre para cada nivel.
+  for (const l of LG.LOGROS) { const x = TX.logros[l.id]; if (!x || !x.titulo || !l.umbrales.every(u => x.d(u) && x.prog(0, u))) errs.push('textos: faltan los de logros.' + l.id); if (l.umbrales.length > TX.logroNiveles.length) errs.push('logros: más niveles que nombres en ' + l.id); }
+  // Al terminar una lección que cruza un umbral: se registra, se celebra una vez y no se repite al repetirla.
+  const st = T.getState(), copia = JSON.parse(JSON.stringify(st));
+  try {
+    const lecs = T.FLAT.filter(l => l.kind === 'lesson');
+    st.done = Object.fromEntries(lecs.slice(0, 9).map(l => [l.id, {acc: 1}])); st.logros = {}; st.xp = 0; st.streak = 0; st.last = null; st.stats.perfectas = 0; st.stats.rachaMax = 0; st.stats.repasos = 0;
+    const jugar = L => { T.startRun(L); let g = 0; while (g++ < 40 && !app.innerHTML.includes('Lección completada')) { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); } };
+    jugar(lecs[9]);
+    if (!st.logros.lecciones || st.logros.lecciones.nivel !== 2 || st.stats.perfectas !== 1) errs.push('logros: la lección 10 debe dar el nivel 2 de Lecciones y contar una perfecta: ' + JSON.stringify([st.logros, st.stats.perfectas]));
+    if (!app.innerHTML.includes('class="logro-hito"') || !app.innerHTML.includes(TX.hitoLogro(TX.logros.lecciones.titulo, 'Plata'))) errs.push('logros: el resultado no celebra el logro nuevo');
+    st.logros.lecciones.fecha = '2026-01-01';
+    jugar(lecs[9]);
+    if (app.innerHTML.includes('class="logro-hito"') && app.innerHTML.includes(TX.logros.lecciones.titulo)) errs.push('logros: el mismo nivel se celebra dos veces');
+    if (st.logros.lecciones.fecha !== '2026-01-01' || st.logros.lecciones.nivel !== 2 || st.stats.perfectas !== 2) errs.push('logros: repetir una lección no debe reescribir el logro ni dejar de contar la perfecta');
+    T.openStats();
+    if (!app.innerHTML.includes('class="logros"') || !app.innerHTML.includes('aria-label="10 de 50 lecciones"') || !app.innerHTML.includes(TX.logrosVerTodos(LG.LOGROS.length))) errs.push('logros: la sección de estadísticas no muestra el progreso hacia el siguiente nivel');
+    if (app.innerHTML.includes('undefined') || app.innerHTML.includes('NaN')) errs.push('logros: HTML roto en estadísticas');
+    const nFilas = () => (app.innerHTML.match(/<li class="logro/g) || []).length;
+    if (nFilas() >= LG.LOGROS.length) errs.push('logros: la sección debe salir plegada');
+    T.act('logrosver'); if (nFilas() !== LG.LOGROS.length) errs.push('logros: «Ver todos» muestra todos'); T.act('logrosver');
+  } finally { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, copia); T.goHome(); }
+}
+
 if (errs.length) { console.error('FALLOS:\n- ' + errs.join('\n- ')); process.exit(1); }
 const nc = casos ? Object.values(casos.ex).reduce((n, l) => n + l.length, 0) : 0;
 console.log(`OK: ${T.FLAT.length} lecciones, ${nc} casos reales, XP total ${T.getState().xp}`);

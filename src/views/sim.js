@@ -7,6 +7,7 @@ import {SEMANA} from '../content.js';
 import {S,save} from '../state.js';
 import {$app,ses} from '../ui.js';
 import {fineHTML} from '../drag.js';
+import {avisarLogros} from './logros.js';
 import {t} from '../textos.js';
 
 export const SIM_PLACE=[{id:'entry',label:t.entrada},{id:'stop',label:t.stop},{id:'target',label:t.objetivo}];
@@ -15,7 +16,7 @@ export function simSave(){
   const k=SEMANA.semana;if(S.sim[k])return S.sim[k];
   const plan=Object.assign({},ses.simDraft),r=simulate(plan,SEMANA.despues);
   S.sim[k]={ticker:SEMANA.ticker,plan,fecha:today(),res:{estado:r.estado,r:Math.round(r.r*100)/100,nombre:SEMANA.nombre,sesiones:SEMANA.despues.length}};
-  save();return S.sim[k];
+  save();avisarLogros();return S.sim[k];
 }
 // Simula un plan de compra en ruptura sobre las sesiones posteriores. Reglas conservadoras:
 // la entrada se activa al tocarla (si abre por encima con hueco, a la apertura); el stop y el objetivo igual;
