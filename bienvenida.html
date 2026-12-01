@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rango · Aprende a invertir en cinco minutos al día</title>
+<title>Rango: aprende bolsa e inversión en cinco minutos al día</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; form-action 'self' https:; base-uri 'self'; object-src 'none'">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rango">
@@ -13,11 +13,13 @@
 <meta property="og:image" content="icons/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rango: aprende a invertir en cinco minutos al día, con un gráfico de velas japonesas que sube">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Aprende a invertir con lecciones de cinco minutos: conceptos básicos, inversión pasiva, análisis fundamental y técnico. En español, con ejercicios y datos reales.">
+<meta name="description" content="Aprende a invertir con lecciones de cinco minutos: bolsa, inversión pasiva, fundamental y técnico. En español, con ejercicios, gráficos y datos reales.">
 <meta name="theme-color" content="#EDF1F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1622" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="preload" href="fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fuentes.css">
@@ -44,11 +46,11 @@ h1{font:800 clamp(34px,7vw,56px)/1.05 var(--font-display);letter-spacing:-.02em;
 h2{font:700 26px/1.2 var(--font-display);margin:48px 0 16px}
 .rutas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0;padding:0;list-style:none}
 .rutas li{background:var(--banner-bg);color:var(--banner-fg);border-radius:16px;padding:16px 18px}
-.rutas b{display:block;font:700 20px var(--font-display);margin-bottom:4px}
+.rutas h3{display:block;font:700 20px/1.3 var(--font-display);margin:0 0 4px}
 .rutas span{font-size:15px;opacity:.85}
 .puntos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0;padding:0;list-style:none}
 .puntos li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.puntos b{display:block;margin-bottom:2px}
+.puntos h3{display:block;font:700 17px/1.4 var(--font-body);margin:0 0 2px}
 .puntos span{color:var(--ink-2);font-size:15px}
 .espera{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
 .espera form{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
@@ -59,6 +61,7 @@ h2{font:700 26px/1.2 var(--font-display);margin:48px 0 16px}
 .espera button,.espera a.btn{font:inherit;font-weight:700;padding:12px 20px;border-radius:12px;border:0;background:var(--up);color:#fff;cursor:pointer;align-self:end;text-decoration:none}
 footer{margin-top:48px;color:var(--ink-2);font-size:14px}
 footer a{color:inherit}
+footer nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
 </style>
 </head>
 <body>
@@ -67,7 +70,7 @@ footer a{color:inherit}
   <div class="hero">
     <div>
       <h1>Aprende a invertir en cinco minutos al día</h1>
-      <p class="lead">Lecciones cortas con ejercicios, teoría con dibujos y casos con datos reales. Desde qué es una acción hasta cómo colocar un stop.</p>
+      <p class="lead">Aprende cómo funciona la bolsa con lecciones cortas, ejercicios, teoría con dibujos y casos con datos reales. Desde qué es una acción hasta cómo colocar un stop.</p>
       <a class="cta" href="./">Empezar gratis</a>
       <p class="sub">Funciona en el navegador y se puede instalar en el móvil. Sin registro.</p>
     </div>
@@ -79,18 +82,18 @@ footer a{color:inherit}
 
   <h2>Ocho rutas, 281 unidades</h2>
   <ul class="rutas">
-    <li><b>Básico</b><span>Qué es una acción, riesgo, ETF, impuestos en España, deudas y cómo evitar estafas.</span></li>
-    <li><b>Inversión pasiva</b><span>Fondos indexados, reparto de activos, rebalanceo, carteras modelo y jubilación.</span></li>
-    <li><b>Análisis fundamental</b><span>Crecimiento del beneficio, valoración, balance, calidad del negocio y descuento de flujos.</span></li>
-    <li><b>Análisis técnico</b><span>Velas, fases de Weinstein, tamaño de posición, VCP, Wyckoff, ondas de Elliott, salidas y backtesting.</span></li>
+    <li><h3>Básico</h3><span>Qué es una acción, riesgo, ETF, impuestos en España, deudas y cómo evitar estafas.</span></li>
+    <li><h3>Inversión pasiva</h3><span>Fondos indexados, reparto de activos, rebalanceo, carteras modelo y jubilación.</span></li>
+    <li><h3>Análisis fundamental</h3><span>Crecimiento del beneficio, valoración, balance, calidad del negocio y descuento de flujos.</span></li>
+    <li><h3>Análisis técnico</h3><span>Velas, fases de Weinstein, tamaño de posición, VCP, Wyckoff, ondas de Elliott, salidas y backtesting.</span></li>
   </ul>
 
   <h2>Cómo aprendes</h2>
   <ul class="puntos">
-    <li><b>Más de 500 ejercicios</b><span>Elegir, calcular, tocar el gráfico, arrastrar el stop o marcar un rango.</span></li>
-    <li><b>Teoría corta con dibujos</b><span>Cuatro tarjetas por unidad y un glosario a un toque.</span></li>
-    <li><b>Repaso espaciado</b><span>Lo que fallas vuelve hasta que lo aprendes.</span></li>
-    <li><b>Datos reales</b><span>Casos con cifras de empresas y una operación simulada cada semana.</span></li>
+    <li><h3>Más de 500 ejercicios</h3><span>Elegir, calcular, tocar el gráfico, arrastrar el stop o marcar un rango.</span></li>
+    <li><h3>Teoría corta con dibujos</h3><span>Cuatro tarjetas por unidad y un glosario a un toque.</span></li>
+    <li><h3>Repaso espaciado</h3><span>Lo que fallas vuelve hasta que lo aprendes.</span></li>
+    <li><h3>Datos reales</h3><span>Casos con cifras de empresas y una operación simulada cada semana.</span></li>
   </ul>
 
   <section id="espera" hidden>
@@ -108,6 +111,7 @@ footer a{color:inherit}
 
   <footer>
     <p>Rango es una herramienta de formación. Nada de lo que ves es asesoramiento financiero ni una recomendación de inversión. Invertir conlleva riesgo de perder parte o todo el capital.</p>
+    <nav aria-label="Información legal"><a href="./">Aviso legal</a> <a href="./?privacidad">Política de privacidad</a></nav>
   </footer>
 </main>
 <script type="module" src="src/bienvenida.js"></script>

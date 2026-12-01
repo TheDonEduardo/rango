@@ -61,3 +61,14 @@ Comprueba requisitos, cuotas y comisiones en las páginas oficiales antes de emp
 ## 5. Idiomas
 
 Los textos de la interfaz están en `src/textos.js`: para traducir la interfaz basta otro archivo con las mismas claves. El contenido es más trabajo: unas 550 preguntas fijas, las plantillas de `tools/casos.py` y unas 20 unidades específicas de España (fiscalidad, bróker, CNMV, FOGAIN, SOCIMI) que habría que adaptar por país, no traducir. Recomendación: validar primero en España, después Latinoamérica con módulos fiscales por país, y el inglés si los datos lo justifican.
+
+## SEO al tener dominio
+
+Hecho sin dominio: títulos y descripciones de `index.html` y `bienvenida.html` (el test comprueba longitudes, `lang`, un solo `h1` en la portada, `og:image` e imágenes con `alt`, `width` y `height`), `og:image:alt`, favicon PNG, `id` del manifiesto y pie con aviso legal y privacidad. Pendiente al tener dominio:
+
+- `og:image` y `og:url` absolutas (muchas redes no resuelven rutas relativas) y `<link rel="canonical">` en cada página indexable.
+- `robots.txt` y `sitemap.xml` en la raíz (añadirlos a `PRECACHE` solo si hace falta; no son parte de la app).
+- JSON-LD (`<script type="application/ld+json">`; el test ya lo admite si es JSON válido): `WebSite` y `SoftwareApplication`, con la oferta según `PLUS` (gratis, o 6,99 €/mes y 49,99 €/año). Sin `Organization` hasta completar `TITULAR` en `src/config.js`.
+- Decidir la portada: `bienvenida.html` en la raíz y la app en `/app/`. Implica cambiar `start_url`, `scope` e `id` del manifiesto, `sw.js` (alcance y `PRECACHE`), la CSP, los enlaces `./` y `./?privacidad` de la bienvenida y las rutas relativas del contenido.
+- Páginas estáticas indexables, generadas desde el contenido: glosario y guías de las unidades gratuitas (Básico y las 8 unidades gratuitas de Finanzas). Nunca contenido de pago.
+- Palabras clave con oportunidad clara (una página o sección para cada una): «app para aprender a invertir», «calculadora rentabilidad anualizada», «calculadora tamaño de posición acciones», «stop loss ATR», «método Weinstein», «Minervini VCP» y «Wyckoff en español», «test de conocimientos de inversión» y «PER bajo trampa».

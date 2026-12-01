@@ -171,7 +171,20 @@ if (!man.icons.some(i => i.purpose === 'maskable')) errs.push('falta icono maska
 for (const f of ['index.html', 'bienvenida.html']) {
   const h = fs.readFileSync(path.join(root, f), 'utf8');
   if (!/http-equiv="Content-Security-Policy"[^>]*script-src 'self'/.test(h)) errs.push(f + ': falta la política de seguridad de contenido');
-  if (/<script(?![^>]*\bsrc=)[^>]*>/.test(h) || /\son\w+="/.test(h)) errs.push(f + ': script en línea o manejador en un atributo (la política de seguridad los bloquea)');
+  // Los bloques de datos `application/ld+json` no se ejecutan: se admiten (futuro JSON-LD) si su contenido es JSON válido.
+  for (const m of h.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+    if (/type="application\/ld\+json"/.test(m[1])) { try { JSON.parse(m[2]); } catch { errs.push(f + ': JSON-LD no válido'); } }
+    else errs.push(f + ': script en línea (la política de seguridad lo bloquea)');
+  }
+  if (/\son\w+="/.test(h)) errs.push(f + ': manejador en un atributo (la política de seguridad los bloquea)');
+  // SEO básico: idioma, título y descripción con longitud útil, un solo h1 en la portada e imágenes con alt y tamaño.
+  if (!/<html lang="es"/.test(h)) errs.push(f + ': falta lang="es"');
+  const ti = (h.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+  if (ti.length < 30 || ti.length > 60) errs.push(f + ': el título mide ' + ti.length + ' caracteres (30-60)');
+  const de = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
+  if (de.length < 120 || de.length > 160) errs.push(f + ': la descripción mide ' + de.length + ' caracteres (120-160)');
+  if (f === 'bienvenida.html' && (h.match(/<h1[\s>]/g) || []).length !== 1) errs.push(f + ': debe tener exactamente un h1');
+  for (const m of h.matchAll(/<img\b[^>]*>/g)) if (!/\balt="[^"]+"/.test(m[0]) || !/\bwidth="\d+"/.test(m[0]) || !/\bheight="\d+"/.test(m[0])) errs.push(f + ': imagen sin alt, width o height: ' + m[0].slice(0, 60));
   if (!h.includes('property="og:image"')) errs.push(f + ': faltan los metadatos para compartir el enlace');
 }
 // Fuentes propias: ninguna página pide recursos a Google (privacidad) y el service worker las precarga.
