@@ -1,13 +1,13 @@
 // Arranque, navegación entre pantallas, flujo de una lección y eventos.
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
-import {today,yest,shuffle,esc} from './util.js';
+import {today,yest,shuffle,esc,opinionEnlace} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,alCargar,cargarEnSegundoPlano} from './content.js';
 import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
-import {$app,toast,ses,anunciar} from './ui.js';
+import {$app,toast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
 import {ordenFijo} from './exercises/choice.js';
-import {CONTACTO} from './config.js';
+import {CONTACTO,OPINION} from './config.js';
 import {cuentaActiva,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir} from './sync.js';
 import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
@@ -62,10 +62,24 @@ function render(){
     window.scrollTo(0,0);
   }
 }
+// Transición entre pantallas: solo cuando cambia la vista (no en redibujos de la misma), con entrada CSS en #app (data-va) en
+// vez de startViewTransition: este la ejecuta de forma asíncrona y muchas acciones leen el DOM justo después de render().
+// Profundidad: inicio 0, pantallas de primer nivel 1, el resto 2. Más hondo: entra desde la derecha; más arriba: desde la izquierda.
+const NIVEL_VISTA={home:0,herramientas:1,stats:1,itinerarios:1,glosario:1,legal:1,privacidad:1,plus:1};
+function dirVista(de,a){
+  if(a==='result')return 'escala';
+  const x=NIVEL_VISTA[de]??2,y=NIVEL_VISTA[a]??2;
+  return y<x||(y===x&&de==='guia'&&a==='lesson')?'vuelve':'avanza';
+}
+let vaT=0;
 function pintar(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
+  const mov=movimiento(),dir=mov&&ses.pintada&&ses.pintada!==ses.view?dirVista(ses.pintada,ses.view):null;
+  ses.pintada=ses.view;
+  if(mov){clearTimeout(vaT);if(dir){$app.dataset.va=dir;vaT=setTimeout(()=>{delete $app.dataset.va},320)}else delete $app.dataset.va}
   $app.innerHTML=VISTAS[ses.view]();
+  if(ses.view==='home')contarChip($app.querySelector('[data-hasta]'));
   if(ses.view==='home'){
     if(ses.goCur){const n=$app.querySelector('.node.current');if(n)n.scrollIntoView({block:'center'});ses.goCur=false}
     else window.scrollTo(0,ses.homeY);
@@ -92,6 +106,16 @@ function contar(el){
     if(k<1)requestAnimationFrame(paso);
   };
   if(fin>0)requestAnimationFrame(paso);
+}
+// Inicio tras una lección: la píldora de XP cuenta desde el valor anterior (data-de) hasta el nuevo (data-hasta).
+function contarChip(el){
+  if(!el||typeof requestAnimationFrame!=='function'||!movimiento())return;
+  const de=+el.dataset.de,fin=+el.dataset.hasta,t0=performance.now(),paso=ahora=>{
+    if(!el.isConnected)return;
+    const k=Math.min(1,(ahora-t0)/600);el.textContent=Math.round(de+(fin-de)*(1-(1-k)*(1-k)));
+    if(k<1)requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
 }
 // herrDesde: la calculadora se abrió desde Herramientas (su «Volver» regresa allí); desde el inicio, vuelve al inicio.
 // Rango Plus (solo con PLUS activado): lo de pago, sin acceso, abre la pantalla «Rango Plus» en vez de su contenido.
@@ -213,9 +237,14 @@ function finish(){
   const racha=sumarRacha();
   if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
   if(S.day!==hoy){S.day=hoy;S.dayXp=0}
+  const xpAntes=S.xp,dayAntes=S.dayXp;
   S.xp+=xp;S.dayXp+=xp;
   const lec=run.L.kind==='lesson'||run.L.kind==='review';
-  if(lec){const prev=S.done[run.L.id];S.done[run.L.id]={acc:Math.max(acc,prev?prev.acc:0)}}
+  const prev=lec?S.done[run.L.id]:null;
+  if(lec)S.done[run.L.id]={acc:Math.max(acc,prev?prev.acc:0)};
+  // Hitos para celebrar en el resultado: lección perfecta, meta diaria cruzada, racha que sube hoy y unidad completada con esta lección.
+  const perfecta=run.total>1&&run.firstWrong===0,meta=dayAntes<S.meta&&S.dayXp>=S.meta,rachaNueva=racha.usado!==undefined;
+  const unidadHecha=lec&&!prev&&!!run.L.unit&&FLAT.filter(l=>l.unit===run.L.unit).every(l=>S.done[l.id]);
   // Examen de la unidad sin un solo fallo a la primera: unidad dominada.
   const dominada=run.L.kind==='review'&&run.firstWrong===0;
   if(dominada)S.dominadas[run.L.unit.id]=today();
@@ -224,7 +253,9 @@ function finish(){
   // Tiempo dedicado (minutos, para las estadísticas): se cuenta como mucho media hora por sesión.
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-run.t0)/60000);
   save();
-  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,dominada,sig:siguientePaso(run.L)};
+  // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
+  ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
+  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha};
   ses.view='result';render();
 }
 
@@ -347,6 +378,12 @@ const ACCIONES={
     const cb=navigator.clipboard;
     if(cb&&cb.writeText)cb.writeText(cuerpo).then(()=>toast(t.reporteCopiado),()=>toast(t.reporteId(id)));else toast(t.reporteId(id));
   },
+  // «Danos tu opinión»: el formulario en una pestaña nueva, o un correo a CONTACTO.
+  opinion(){
+    const u=opinionEnlace(OPINION,CONTACTO,t.opinionAsunto);
+    if(!u)return;
+    if(OPINION)window.open(u,'_blank','noopener');else location.href=u;
+  },
   // Compartir logros: imagen generada en el dispositivo (menú del sistema o descarga).
   compartir(){
     const r=ses.lastRes,titulo=ses.view==='result'&&r?(r.dominada?t.logroDominada:r.test||r.nivel?r.title:t.logroLeccion):t.logroRacha;
@@ -364,8 +401,8 @@ const ACCIONES={
   importar(){const i=$app.querySelector('#imp-file');if(i)i.click()},
   impok(){if(!ses.copia)return;if(!importar(ses.copia.estado)){toast(t.copiaNoGuardada);return}ses.copia=null;render();toast(t.copiaHecha)},
   impno(){ses.copia=null;render()},
-  guianext(){ses.guia.i++;guiaVista();render()},
-  guiaprev(){ses.guia.i--;guiaVista();render()},
+  guianext(){ses.guia.i++;ses.guiaDir='sig';guiaVista();render()},
+  guiaprev(){ses.guia.i--;ses.guiaDir='ant';guiaVista();render()},
   guiafin(){const g=ses.guia;if(g.modo==='inicio'||g.ganado)medir('guia',{unidad:g.unit.id,tarjeta:g.i+1,de:g.unit.guia.length,completa:g.vistas.size===g.unit.guia.length});ses.guia=null;if(g.modo==='inicio')startRun(g.L);else if(g.modo==='repaso'){ses.view='lesson';render();const b=$app.querySelector('[data-act=next],[data-act=guiarepaso]');if(b&&b.focus)b.focus({preventScroll:true})}else{ses.view='home';render()}},
   weak(){ses.homeY=0;startRun(STATS_L)},
   weakd(b){ses.homeY=0;startRun(Object.assign({},STATS_L,{destreza:b.dataset.d}))},
@@ -376,7 +413,7 @@ const ACCIONES={
     a.download='rango-recordatorio.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast(t.recDescargado);
   },
   simsave(){if(ses.simDraft&&simValid(ses.simDraft)){simSave();ses.simDraft=null;ses.view='sim';render()}},
-  unfold(b){const id=b.dataset.id,ab=ses.abiertas;ab.has(id)?ab.delete(id):ab.add(id);ses.homeY=window.scrollY;render();const nb=$app.querySelector(`[data-act=unfold][data-id="${id}"]`);if(nb)nb.focus({preventScroll:true})},
+  unfold(b){const id=b.dataset.id,ab=ses.abiertas;if(ab.has(id))ab.delete(id);else{ab.add(id);ses.unidadNueva=id}ses.homeY=window.scrollY;render();const nb=$app.querySelector(`[data-act=unfold][data-id="${id}"]`);if(nb)nb.focus({preventScroll:true})},
   legal(){ir('legal')},
   privacidad(){ses.privDesde=ses.view==='stats'?'stats':'home';ir('privacidad')},
   privvolver(){ses.view=ses.privDesde||'home';ses.privDesde=null;render()},

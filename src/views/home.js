@@ -1,11 +1,12 @@
 // Inicio: cabecera, selector de ruta, un aviso como mucho, «Hoy» (meta, siguiente lección y repaso), la herramienta de la ruta y el camino.
-import {RH,OFFS,esc} from '../util.js';
+import {RH,OFFS,esc,opinionEnlace} from '../util.js';
+import {CONTACTO,OPINION} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
 import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente} from '../state.js';
 import {cuentaActiva,sesion} from '../sync.js';
-import {ses} from '../ui.js';
+import {ses,movimiento} from '../ui.js';
 import {simCardHTML} from './sim.js';
 import {t} from '../textos.js';
 import {itinActual} from '../itinerarios.js';
@@ -18,7 +19,11 @@ const DEV=typeof location!=='undefined'&&/[?&]dev\b/.test(location.search||'');
 
 export function homeHTML(){
   const st=statuses(),sk=streakNow(),dx=dayXpNow();
-  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp" aria-label="${t.xpTotal(S.xp)}">${ico('bolt')}<b>${S.xp}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-controls="menu-p" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
+  // Movimiento al volver de una lección: la píldora de XP cuenta desde el valor anterior y late; la vela recién hecha crece y la actual rebota.
+  // Las velas entran escalonadas solo la primera vez que se pinta el inicio en la sesión. Sin movimiento (o con «reducir»), nada de esto.
+  const A=ses.anim,mov=movimiento(),anima=mov&&A&&A.xpDe<S.xp,entra=mov&&!ses.inicioVisto,nueva=mov?ses.unidadNueva:null;
+  ses.anim=null;ses.unidadNueva=null;ses.inicioVisto=true;
+  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" aria-label="${t.xpTotal(S.xp)}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${anima?A.xpDe:S.xp}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-controls="menu-p" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
   h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${S.track===r.id}">${r.title}</button>`).join('')}</nav>`;
   const TF=FLAT.filter(l=>trackOf(l.unit)===S.track),eligiendo=!S.objetivo&&!Object.keys(S.done).length;
   // Orden fijo: como mucho un aviso (objetivo, ruta cerrada, test o prueba de nivel), después «Hoy» y la herramienta de la ruta.
@@ -39,7 +44,7 @@ export function homeHTML(){
     const pliegue=completa||lejana?`<button class="btn ghost unfold" data-act="unfold" data-id="${u.id}" aria-expanded="${abierta}">${abierta?t.plegar:t.verLecciones}</button>`:'';
     h+=`<section class="unit${completa?' hecha':''}${u.caso?' final':''}" aria-label="${t.unidadN(u.n)}: ${u.title}"><div class="ban"><div><div class="u">${u.caso?`<span class="fin">${t.casoFinal}</span> · `:''}${t.unidadN(u.n)}</div><h2>${u.title}</h2><p>${u.blurb}</p>${u.guia?`<button class="btn ghost unfold" data-act="guia" data-id="${u.id}" aria-label="${t.verGuia(esc(u.title))}">${t.guia}</button>${guiaLeida(u)?`<span class="leida">${icoOk}${t.teoriaMarca}</span>`:''}`:''}${pliegue}</div><span class="cnt">${S.dominadas[u.id]?`<span class="dom">${ico('star')} ${t.dominada}</span>`:completa?t.completada:`${doneN} / ${items.length}`}</span>${completa?'':`<i class="uprog" aria-hidden="true" style="--p:${Math.round(doneN/items.length*100)}%"></i>`}</div>`;
     if((completa||lejana)&&!abierta){h+='</section>';return}
-    h+=`<div class="path" style="--n:${items.length}"><svg class="route" viewBox="0 0 100 ${items.length*RH}" preserveAspectRatio="none" aria-hidden="true">`;
+    h+=`<div class="path${nueva===u.id?' abre':''}" style="--n:${items.length}"><svg class="route" viewBox="0 0 100 ${items.length*RH}" preserveAspectRatio="none" aria-hidden="true">`;
     for(let k=0;k<items.length-1;k++){
       const gi=TF.indexOf(items[k]),x1=50+OFFS[gi%OFFS.length],x2=50+OFFS[(gi+1)%OFFS.length];
       const y1=k*RH+44,y2=(k+1)*RH+44,ym=(y1+y2)/2;
@@ -51,19 +56,23 @@ export function homeHTML(){
       const sub=s==='done'?(rec.test?t.superadaTest:t.precision(Math.round((rec.acc||0)*100))):s==='locked'?t.bloqueada:t.nEjercicios(exCount(l));
       const pago=plusActivo()&&!puede(l,S),sub2=pago?`${icoLock}${t.plusSub}`:sub;
       const stx=t.estadoNodo[s]+(pago?', '+t.plusCandado:''),vis=s==='current'&&eligiendo?'calma':s;  // sin objetivo ni progreso, la tarjeta de objetivo es la única acción ámbar
-      h+=`<button class="node ${vis}" style="--i:${k};--off:${off}" data-act="open" data-id="${l.id}" aria-label="${esc(l.title)}, ${stx}"${s==='locked'?' aria-disabled="true"':''}><span class="g">${glyph(vis,rec?rec.acc:null)}</span><span class="nt">${esc(l.title)}</span><span class="ns">${sub2}</span></button>`;
+      const fx=(entra?' ent':'')+(mov&&A&&A.hecho===l.id&&s==='done'?' crece':'')+(mov&&A&&s==='current'?' rebote':'');
+      h+=`<button class="node ${vis}${fx}" style="--i:${k};--off:${off}" data-act="open" data-id="${l.id}" aria-label="${esc(l.title)}, ${stx}"${s==='locked'?' aria-disabled="true"':''}><span class="g">${glyph(vis,rec?rec.acc:null)}</span><span class="nt">${esc(l.title)}</span><span class="ns">${sub2}</span></button>`;
     });
     h+='</div></section>';
   });
   if(S.track==='fundamental'&&CASOS)h+=`<p class="src">${t.fuenteCasos(esc(CASOS.fuente),esc(CASOS.fecha))}</p>`;
-  h+=`</div></div><footer class="foot-home"><p>${t.pie} <button class="link" data-act="legal">${t.avisoLegal}</button> · <button class="link" data-act="privacidad">${t.privacidad}</button> · <button class="link" data-act="glosario">${t.glosario}</button> · <button class="link" data-act="itinerarios">${t.itinerarios}</button> · <button class="link" data-act="herramientas">${t.herramientas}</button></p>${installHTML()}${DEV?`<div class="row"><button class="btn ghost" data-act="unlock">${S.all?t.rebloquear:t.desbloquear}</button><button class="btn ghost" data-act="reset">${ses.resetArm?t.reiniciarConfirma:t.reiniciar}</button></div>`:''}</footer>`;
+  h+=`</div></div><footer class="foot-home"><p>${t.pie} <button class="link" data-act="legal">${t.avisoLegal}</button> · <button class="link" data-act="privacidad">${t.privacidad}</button> · <button class="link" data-act="glosario">${t.glosario}</button> · <button class="link" data-act="itinerarios">${t.itinerarios}</button> · <button class="link" data-act="herramientas">${t.herramientas}</button>${opinionBtn('link',' · ')}</p>${installHTML()}${DEV?`<div class="row"><button class="btn ghost" data-act="unlock">${S.all?t.rebloquear:t.desbloquear}</button><button class="btn ghost" data-act="reset">${ses.resetArm?t.reiniciarConfirma:t.reiniciar}</button></div>`:''}</footer>`;
   return h;
 }
+
+// «Danos tu opinión»: solo si hay formulario o correo de contacto configurado.
+const opinionBtn=(cls='',pre='')=>opinionEnlace(OPINION,CONTACTO,t.opinionAsunto)?`${pre}<button class="${cls}" data-act="opinion">${t.opinion}</button>`:'';
 
 // Menú de la cabecera: reutiliza las acciones del pie. Solo está en el DOM mientras está abierto (acción `menu` en app.js), para no duplicar las acciones del pie.
 export function menuHTML(){
   const it=(a,x,cls='')=>`<li><button class="${cls}" data-act="${a}">${x}</button></li>`;
-  return `<nav class="menu-p" id="menu-p" aria-label="${t.menu}"><ul>${it('herramientas',t.herramientas)}${it('itinerarios',t.itinerarios)}${it('glosario',t.glosario)}${it('stats',t.menuProgreso)}</ul><ul class="menu-sec">${it('legal',t.avisoLegal)}${it('privacidad',t.privacidad)}</ul></nav>`;
+  return `<nav class="menu-p" id="menu-p" aria-label="${t.menu}"><ul>${it('herramientas',t.herramientas)}${it('itinerarios',t.itinerarios)}${it('glosario',t.glosario)}${it('stats',t.menuProgreso)}</ul><ul class="menu-sec">${it('legal',t.avisoLegal)}${it('privacidad',t.privacidad)}${opinionBtn()?it('opinion',t.opinion):''}</ul></nav>`;
 }
 
 // Decisiones de quien empieza: solo la primera que aplique, para no apilar tarjetas.

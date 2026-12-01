@@ -526,7 +526,87 @@ ul.itin-l{list-style:'✓  '}
   @keyframes vela{from{transform:scale(.6);opacity:0}}
   .res .metrics>div{animation:entra .3s ease-out backwards}
   .res .metrics>div:nth-child(2){animation-delay:.08s}.res .metrics>div:nth-child(3){animation-delay:.16s}
+
+  /* Cambio de pantalla (app.js, pintar): data-va en #app durante ~300 ms. La cabecera del inicio (.top) se queda quieta. */
+  #app[data-va]{overflow-x:clip}
+  #app[data-va=avanza]>:not(.top){animation:vaAvanza .24s cubic-bezier(.2,.8,.3,1)}
+  #app[data-va=vuelve]>:not(.top){animation:vaVuelve .24s cubic-bezier(.2,.8,.3,1)}
+  #app[data-va=escala]>*{animation:vaEscala .28s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes vaAvanza{from{opacity:0;transform:translateX(28px)}}
+  @keyframes vaVuelve{from{opacity:0;transform:translateX(-28px)}}
+  @keyframes vaEscala{from{opacity:0;transform:scale(.96)}}
+
+  /* Pulsación con relieve: la opción o el botón se hunden y su borde inferior se reduce; sin cambiar el tamaño de la fila. */
+  .btn,.opt{transition:background-color .13s,border-color .13s,color .13s,box-shadow .13s,transform .13s}
+  .opt:not([disabled]):active{transform:translateY(2px);border-bottom-width:2px;margin-bottom:2px}
+  .btn.line,.btn.ghost{box-shadow:0 2px 0 var(--line)}
+  .btn.line[aria-pressed="true"],.btn.ghost[aria-pressed="true"]{box-shadow:0 2px 0 var(--sel)}
+  .ban .btn.unfold{box-shadow:0 2px 0 color-mix(in srgb,currentColor 35%,transparent)}
+  .btn.line:not([disabled]):active,.btn.ghost:not([disabled]):active,.ban .btn.unfold:active{transform:translateY(2px);box-shadow:0 0 0 transparent}
+  .node .g{transition:transform .15s ease-out}
+  @media (hover:hover){
+    .btn.line:not([disabled],[aria-pressed="true"]):hover,.btn.ghost:not(.unfold,[aria-pressed="true"]):hover{border-color:var(--ink-2)}
+    .btn.primary:not([disabled]):hover{filter:brightness(1.05)}
+    .node:hover .g{transform:translateY(-2px)}
+  }
+  .node:active .g{transform:translateY(3px) scale(.95)}
+
+  /* Camino vivo: velas que entran escalonadas (solo al primer pintado), la recién hecha crece de doji a vela y la actual rebota. */
+  .node.ent{animation:nodoEntra .3s ease-out backwards;animation-delay:calc(min(var(--i),6)*35ms)}
+  @keyframes nodoEntra{from{opacity:0;transform:translateX(-50%) translateY(10px)}}
+  .node.crece .glyph rect{transform-box:fill-box;transform-origin:center;animation:cuerpo .55s cubic-bezier(.2,.9,.3,1.2) .1s backwards}
+  @keyframes cuerpo{from{transform:scaleY(.25);fill:var(--locked)}}
+  .node.crece .glyph .ck{animation:aparece .3s ease-out .5s backwards}
+  @keyframes aparece{from{opacity:0}}
+  .node.rebote .g{animation:rebote .5s cubic-bezier(.3,1.4,.5,1) .5s backwards}
+  @keyframes rebote{from{opacity:0;transform:translateY(10px) scale(.85)}}
+  .chip.xp.sube{animation:late .4s ease-out .45s}
+  @keyframes late{40%{transform:scale(1.18)}}
+  .path.abre{overflow:hidden;animation:abre .25s ease-out}
+  @keyframes abre{from{height:0;opacity:0}}
+
+  /* Hitos del resultado: velas verdes que suben (≤1,2 s, una vez), anillo de la meta que se llena y racha que late. */
+  .velas-sube svg{animation:velaSube .7s ease-out forwards;animation-delay:calc(.25s + var(--k)*.05s)}
+  @keyframes velaSube{0%{opacity:0;transform:translateY(0) scale(.7)}20%{opacity:.9}100%{opacity:0;transform:translateY(-84px) scale(1)}}
+  .hitos li{animation:sube .3s ease-out .3s backwards}
+  .hitos li:nth-child(2){animation-delay:.38s}.hitos li:nth-child(3){animation-delay:.46s}.hitos li:nth-child(4){animation-delay:.54s}
+  .anillo .llena{animation:anillo .8s ease-out .4s backwards}
+  @keyframes anillo{from{stroke-dashoffset:100}}
+  .metrics>div.late b{transform-origin:left center;animation:late .5s ease-out .5s}
+
+  /* Combo: brillo breve de la barra y contador que aparece */
+  .prog.brilla i[style]{animation:crece .4s ease-out,brillo .5s ease-out}
+  @keyframes brillo{40%{filter:brightness(1.3) saturate(1.2)}}
+  .combo.pop{animation:comboPop .3s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes comboPop{from{opacity:0;transform:translateY(4px) scale(.8)}}
+
+  /* Aviso con entrada y salida, y tarjetas de la guía que entran desde el lado al que se avanza */
+  .toast{animation:toastEntra .22s cubic-bezier(.2,.8,.3,1)}
+  .toast.sale{animation:toastSale .2s ease-in forwards}
+  @keyframes toastEntra{from{opacity:0;transform:translate(-50%,14px)}}
+  @keyframes toastSale{to{opacity:0;transform:translate(-50%,10px)}}
+  .guia{overflow-x:clip}
+  .qwrap.tarj-sig{animation:tarjSig .24s cubic-bezier(.2,.8,.3,1)}
+  .qwrap.tarj-ant{animation:tarjAnt .24s cubic-bezier(.2,.8,.3,1)}
+  @keyframes tarjSig{from{opacity:0;transform:translateX(28px)}}
+  @keyframes tarjAnt{from{opacity:0;transform:translateX(-28px)}}
 }
+
+/* Hitos, contador de combo y velas de celebración (el movimiento va en el bloque de arriba) */
+.res-top{position:relative}
+.velas-sube{position:absolute;inset:0;pointer-events:none}
+.velas-sube svg{position:absolute;left:var(--x);bottom:50%;opacity:0;overflow:visible}
+.velas-sube line{stroke:var(--up);stroke-width:1.5;stroke-linecap:round}
+.velas-sube rect{fill:var(--up)}
+.hitos{list-style:none;margin:-12px 0 0;padding:0;display:grid;gap:6px;font-size:15px;font-weight:600;color:var(--up-ink)}
+.hitos li{display:flex;align-items:center;gap:8px}
+.hitos .ico{width:16px;height:16px}
+.hitos .anillo{width:18px;height:18px;flex:none;transform:rotate(-90deg)}
+.anillo circle{fill:none;stroke-width:3.5}
+.anillo .pista{stroke:var(--line)}
+.anillo .llena{stroke:var(--up);stroke-linecap:round;stroke-dasharray:100}
+.lbar{position:relative}
+.combo{position:absolute;left:52px;top:100%;margin-top:3px;font:700 12px/1 var(--font-display);color:var(--up-ink);font-variant-numeric:tabular-nums}
 
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .destrezas .dz-btn{margin-top:8px;padding:8px 14px;font-size:14px}
@@ -580,7 +660,7 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 .menu-p button:focus-visible{outline:2px solid var(--sel);outline-offset:-2px}
 .menu-p .menu-sec{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .menu-p .menu-sec button{min-height:40px;font-weight:400;font-size:14px;color:var(--ink-2)}
-@media (prefers-reduced-motion:no-preference){.menu-p{animation:menuin .15s ease-out}@keyframes menuin{from{opacity:0}to{opacity:1}}}
+@media (prefers-reduced-motion:no-preference){.menu-p{animation:menuin .15s ease-out}@keyframes menuin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
 
 /* Diario de operaciones */
 .dia .qwrap{display:grid;gap:14px}

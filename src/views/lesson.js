@@ -4,7 +4,7 @@ import {P,icoX,icoOk} from '../icons.js';
 import {candlesSVG,lineSVG,glyph} from '../charts.js';
 import {S,streakNow} from '../state.js';
 import {CASOS,MERCADO} from '../content.js';
-import {ses} from '../ui.js';
+import {ses,movimiento} from '../ui.js';
 import {TIPOS} from '../exercises/index.js';
 import {glos} from '../glosario.js';
 import {t} from '../textos.js';
@@ -41,7 +41,9 @@ const confHTML=(run,listo)=>`<div class="conf${listo?'':' off'}" role="group" ar
 export function lessonHTML(){
   const run=ses.run,ex=run.queue[0],T=TIPOS[ex.t],pct=Math.round(run.done/run.total*100);
   let hearts='';for(let i=0;i<3;i++)hearts+=`<svg class="heart ${i<run.lives?'on':'off'}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}" fill="currentColor"/></svg>`;
-  let h=`<div class="lesson"><div class="lbar"><button class="x" data-act="quit" aria-label="${t.salirLeccion}">${icoX}</button><div class="prog${run.checked&&run.ok?' pulso':''}" role="progressbar" aria-label="${t.progresoLeccion}" aria-valuemin="0" aria-valuemax="${run.total}" aria-valuenow="${run.done}"><i style="width:${pct}%;--de:${run.pctVisto==null?pct:run.pctVisto}%"></i></div>${run.L.kind==='test'||run.L.kind==='nivel'?'':`<div class="lives" role="img" aria-label="${t.vidas(run.lives)}">${hearts}</div>`}</div>`;
+  // Combo: con 3 aciertos a la primera seguidos o más, brillo breve en la barra y «×N» discreto bajo ella (absoluto: no mueve nada).
+  const combo=run.racha>=3,nuevo=combo&&run.checked&&run.ok&&run.primero;
+  let h=`<div class="lesson"><div class="lbar"><button class="x" data-act="quit" aria-label="${t.salirLeccion}">${icoX}</button><div class="prog${run.checked&&run.ok?' pulso':''}${nuevo?' brilla':''}" role="progressbar" aria-label="${t.progresoLeccion}" aria-valuemin="0" aria-valuemax="${run.total}" aria-valuenow="${run.done}"><i style="width:${pct}%;--de:${run.pctVisto==null?pct:run.pctVisto}%"></i></div>${run.L.kind==='test'||run.L.kind==='nivel'?'':`<div class="lives" role="img" aria-label="${t.vidas(run.lives)}">${hearts}</div>`}${combo?`<span class="combo${nuevo?' pop':''}"><span aria-hidden="true">${t.comboN(run.racha)}</span><span class="sr-only">${t.comboAria(run.racha)}</span></span>`:''}</div>`;
   run.pctVisto=pct;
   h+=`<div class="qwrap${run.checked?'':' entra'}"><p class="kind">${ex.caso?t.casoReal(esc(ex.caso)):''}${t.tipos[ex.t]}</p>${fuenteHTML(ex,run)}<h1 class="q">${glos(tx(ex.q))}</h1>${chartHTML(ex,run)}${tableHTML(ex)}${T.html?T.html(ex,run):''}</div>`;
   if(!run.checked){
@@ -67,12 +69,28 @@ function nivelResultHTML(r){
   <p class="note">${nota}</p></div>
   <div class="stack"><button class="btn primary" data-act="home">${t.volverInicio}</button><button class="btn line" data-act="compartir">${t.compartir}</button></div></div>`;
 }
+// Celebración de una lección perfecta o una unidad hecha: seis velas verdes pequeñas suben y se desvanecen (CSS, una sola vez,
+// ≤1,2 s). Decoración: aria-hidden. Sin movimiento no se dibuja nada.
+function velasSuben(){
+  if(!movimiento())return '';
+  const v=[[8,16,10],[22,22,14],[38,14,8],[60,20,12],[76,24,16],[90,16,10]];  // [x %, alto, cuerpo]
+  return `<span class="velas-sube" aria-hidden="true">${v.map(([x,h,c],i)=>`<svg viewBox="0 0 12 ${h}" width="12" height="${h}" style="--x:${x}%;--k:${i}"><line x1="6" x2="6" y1="1" y2="${h-1}"/><rect x="2" y="${(h-c)/2}" width="8" height="${c}" rx="2"/></svg>`).join('')}</span>`;
+}
+// Una línea por hito (lección perfecta, meta diaria con su anillo, racha que sube, unidad completada).
+function hitosHTML(r,sk){
+  const l=[];
+  if(r.perfecta)l.push(`<li>${icoOk}${t.hitoPerfecta}</li>`);
+  if(r.meta)l.push(`<li class="meta"><svg class="anillo" viewBox="0 0 24 24" aria-hidden="true"><circle class="pista" cx="12" cy="12" r="9"/><circle class="llena" cx="12" cy="12" r="9" pathLength="100"/></svg>${t.hitoMeta}</li>`);
+  if(r.rachaNueva)l.push(`<li>${icoOk}${t.hitoRacha(sk)}</li>`);
+  if(r.unidadHecha)l.push(`<li>${icoOk}${t.hitoUnidad}</li>`);
+  return l.length?`<ul class="hitos" aria-label="${t.hitosLista}">${l.join('')}</ul>`:'';
+}
 export function resultHTML(){
   const r=ses.lastRes,sk=streakNow();
   if(r.test)return testResultHTML(r);
   if(r.nivel)return nivelResultHTML(r);
-  return `<div class="res"><div class="res-main"><div class="res-top">${glyph('done',r.acc,84,108)}<div><h1>${r.kind==='mercado'?t.mercadoCompletado:r.kind==='reto'?t.retoCompletado:r.srs?t.repasoCompletado:t.leccionCompletada}</h1><p>${esc(r.title)}</p></div></div>
-  <div class="metrics"><div><b data-cuenta="${r.xp}">+${r.xp}</b><span>${t.xpGanados}</span></div><div><b>${Math.round(r.acc*100)} %</b><span>${t.precisionM}</span></div><div><b>${sk}</b><span>${t.diasRacha(sk)}</span></div></div>
+  return `<div class="res"><div class="res-main"><div class="res-top">${r.perfecta||r.unidadHecha?velasSuben():''}${glyph('done',r.acc,84,108)}<div><h1>${r.kind==='mercado'?t.mercadoCompletado:r.kind==='reto'?t.retoCompletado:r.srs?t.repasoCompletado:t.leccionCompletada}</h1><p>${esc(r.title)}</p></div></div>
+  <div class="metrics"><div><b data-cuenta="${r.xp}">+${r.xp}</b><span>${t.xpGanados}</span></div><div><b>${Math.round(r.acc*100)} %</b><span>${t.precisionM}</span></div><div${r.rachaNueva?' class="late"':''}><b>${sk}</b><span>${t.diasRacha(sk)}</span></div></div>${hitosHTML(r,sk)}
   <p class="note">${r.dominada?`<b>${t.dominadaNota}</b> `:r.kind==='review'?`${t.examenNota} `:''}${r.kind==='mercado'?t.notaMercado(esc(MERCADO.fuente),esc(MERCADO.fecha)):r.kind==='reto'?t.notaReto(r.acc===1):r.kind==='weak'?t.notaDebiles:r.srs?t.notaRepaso:t.notaVela(r.acc)}</p></div>
   <div class="stack">${sigHTML(r)}<button class="btn line" data-act="compartir">${t.compartir}</button>${r.sig?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:''}</div></div>`;
 }

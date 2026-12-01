@@ -1102,6 +1102,17 @@ for (const u of units) {
 }
 if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (normas o datos que pueden haber cambiado):\n- ' + caducados.join('\n- '));
 
+// «Danos tu opinión»: sin formulario ni correo no hay botón; con cualquiera de los dos, sí, y el formulario manda.
+{
+  const {opinionEnlace} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
+  if (opinionEnlace('', '', 'x') !== '') errs.push('opinión: sin destino debería ser vacío');
+  if (opinionEnlace('https://example.com/f', 'a@b.es', 'x') !== 'https://example.com/f') errs.push('opinión: el formulario debe mandar sobre el correo');
+  if (opinionEnlace('', 'a@b.es', 'Opinión sobre Rango') !== 'mailto:a@b.es?subject=Opini%C3%B3n%20sobre%20Rango') errs.push('opinión: mailto mal formado');
+  const {t: TX} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
+  if (!TX.opinion || !TX.opinionAsunto) errs.push('opinión: faltan textos');
+  if (T.homeHTML().includes('data-act="opinion"') || T.menuHTML().includes('data-act="opinion"')) errs.push('opinión: sin OPINION ni CONTACTO no debe haber botón');
+}
+
 // Política de privacidad: enlazada en el pie; «Volver» regresa al inicio o a Tu progreso, según desde dónde se abrió.
 {
   if (!T.homeHTML().includes('data-act="privacidad"')) errs.push('falta el enlace a la política de privacidad en el inicio');
@@ -1503,9 +1514,18 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (T.siguientePaso(F.find(l => l.id === 'zt2')) !== null) errs.push('siguiente paso: itinerario terminado debe volver al inicio');
   // Resultado real: botón principal «Siguiente lección», «Volver al inicio» aparte, y el botón abre la lección.
   st.itin = null; st.done = {}; st.track = 'basico';
+  const {ses: sesUi} = await import(pathToFileURL(path.join(root, 'src/ui.js')).href);
+  const dia0 = {day: st.day, dayXp: st.dayXp, last: st.last, streak: st.streak, xp: st.xp, meta: st.meta};
+  st.day = null; st.dayXp = 0; st.last = null; st.streak = 0; sesUi.anim = null;
   T.startRun(L0);
   let g = 0; while (g++ < 30 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
   const h = T.resultHTML();
+  // Hitos: primera lección del día sin fallos = perfecta, cruza la meta (si da XP de sobra), racha nueva y su unidad aún no está completa.
+  { const r1 = sesUi.lastRes;
+    if (r1.perfecta !== true || r1.meta !== (r1.xp >= st.meta) || r1.rachaNueva !== true || r1.unidadHecha !== false) errs.push('hitos: lección perfecta del día mal calculada: ' + JSON.stringify(r1));
+    if (!h.includes('class="hitos"') || !h.includes('Lección perfecta') || !h.includes('Empiezas una racha') || (h.match(/btn primary/g) || []).length !== 1) errs.push('hitos: el resultado no muestra sus líneas o añade un segundo botón principal');
+    if (r1.meta && !h.includes('Meta diaria cumplida')) errs.push('hitos: falta la línea de la meta diaria');
+    if (h.includes('velas-sube') || sesUi.anim.hecho !== L0.id || sesUi.anim.xpDe !== dia0.xp) errs.push('hitos: sin movimiento no deben salir velas, y el inicio debe guardar la vela hecha y el XP anterior: ' + JSON.stringify(sesUi.anim)); }
   if (T.getView() !== 'result' || !/data-act="siguiente" data-id="[^"]+">(Siguiente lección|Examen de la unidad)</.test(h) || !h.includes('btn ghost" data-act="home">Volver al inicio') || (h.match(/btn primary/g) || []).length !== 1) errs.push('el resultado no ofrece «Siguiente lección» como único botón principal');
   T.act('siguiente', {id: N.id});
   if (!['lesson', 'guia'].includes(T.getView())) errs.push('«Siguiente lección» no abre la lección siguiente');
@@ -1513,6 +1533,20 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   st.done = {[L0.id]: {acc: 1}}; st.srs = {}; T.startReto();
   g = 0; while (g++ < 5 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
   if (T.getView() === 'result' && (!T.resultHTML().includes('data-act="home">Volver al inicio') || T.resultHTML().includes('data-act="siguiente"'))) errs.push('el reto no termina con «Volver al inicio»');
+  // Segunda lección del mismo día con un fallo a la primera: ni perfecta, ni meta (ya cruzada), ni racha nueva. Si completa su unidad, lo marca.
+  st.done = {}; T.startRun(L0);
+  let primera = true; g = 0;
+  while (g++ < 30 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, primera ? wrong(ex) : right(ex)); primera = false; T.check(); T.next(); }
+  { const r2 = sesUi.lastRes;
+    if (T.getView() !== 'result' || r2.perfecta !== false || r2.meta !== false || r2.rachaNueva !== false || r2.unidadHecha !== false) errs.push('hitos: segunda lección con fallo mal calculada: ' + JSON.stringify(r2)); }
+  st.done = {}; for (const l of F.filter(l => l.unit === L0.unit && l !== L0)) st.done[l.id] = {acc: 1};
+  T.startRun(L0); g = 0;
+  while (g++ < 30 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+  if (sesUi.lastRes.unidadHecha !== true || !T.resultHTML().includes('Unidad completada')) errs.push('hitos: la última lección pendiente de la unidad no marca «unidad completada»');
+  T.startRun(L0); g = 0;  // repetirla (ya hecha) no vuelve a celebrar la unidad
+  while (g++ < 30 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+  if (sesUi.lastRes.unidadHecha !== false) errs.push('hitos: repetir una lección ya hecha celebra de nuevo la unidad');
+  Object.assign(st, dia0); sesUi.anim = null;
   Object.assign(st, {done: guarda.done, itin: guarda.itin, all: guarda.all, skipBasics: guarda.skip, track: guarda.track, guias: guarda.guias, xp: guarda.xp, objetivo: guarda.objetivo});
   T.act('home');
 }

@@ -75,7 +75,7 @@ export const t={
   compartirPie:(xp,d)=>`${xp} XP · ${d} ${d===1?'unidad dominada':'unidades dominadas'}`, compartirDescargado:'Imagen descargada.',
   logroLeccion:'Lección completada', logroRacha:'Mi racha en Rango', logroDominada:'Unidad dominada',
   porQueNo:o=>`«${o}» no es correcta:`,
-  verError:'¿Ves un error?', reporteAsunto:id=>`Error en Rango: ${id}`,
+  verError:'¿Ves un error?', opinion:'Danos tu opinión', opinionAsunto:'Opinión sobre Rango', reporteAsunto:id=>`Error en Rango: ${id}`,
   reporteCuerpo:(id,q,r)=>`Ejercicio o tarjeta: ${id}\n${q}\n${r?`Respuesta de la app: ${r}\n`:''}\nQué está mal:\n`,
   reporteCopiado:'Aviso copiado. Pégalo en un correo o mensaje para avisar del error.', reporteId:id=>`No se ha podido copiar. Envía este código a quien mantiene Rango: ${id}`,
 
@@ -126,6 +126,10 @@ export const t={
   // Resultados
   leccionCompletada:'Lección completada', repasoCompletado:'Repaso completado', xpGanados:'XP ganados', precisionM:'Precisión',
   diasRacha:n=>pl(n,'día de racha','días de racha'),
+  // Hitos del resultado (una línea por hito) y contador de aciertos seguidos junto a la barra.
+  hitoPerfecta:'Lección perfecta: ningún fallo a la primera.', hitoMeta:'Meta diaria cumplida.', hitoUnidad:'Unidad completada.',
+  hitoRacha:n=>n<=1?'Empiezas una racha.':`Racha en marcha: ${n} días seguidos.`, hitosLista:'Hitos de esta lección',
+  comboN:n=>`×${n}`, comboAria:n=>`${n} aciertos seguidos`,
   notaDebiles:'Los acertados salen de tus puntos débiles. Los fallados siguen y vuelven mañana en el repaso.',
   notaRepaso:'Los que has acertado volverán dentro de unos días; los que has fallado, mañana.',
   notaVela:acc=>`El cuerpo de tu vela es proporcional a tu precisión. ${acc===1?'Vela llena: sin un solo fallo.':'Repite la lección para llenarla.'}`,
@@ -169,6 +173,7 @@ export const t={
       '<b>Datos:</b> si nos escribes desde «¿Ves un error?», recibimos tu correo, lo que pongas en el mensaje y el código del ejercicio.',
       '<b>Base jurídica:</b> el interés legítimo en corregir el contenido.',
       '<b>Conservación:</b> hasta resolver el aviso y, como máximo, 12 meses.',
+      '<b>Opiniones:</b> lo que nos envíes desde «Danos tu opinión», por el formulario o por correo, lo recibe el titular y se trata igual que un aviso de error.',
     ]],
     ['Lista de espera',[
       '<b>Datos:</b> tu correo, si lo dejas en la página de presentación.',

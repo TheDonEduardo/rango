@@ -41,10 +41,11 @@ export const guiaPendiente=L=>L.kind==='lesson'&&L.unit.guia&&L.unit.guia.length
 export function guiaHTML(){
   const g=ses.guia,u=g.unit,c=u.guia[g.i],n=u.guia.length,ultima=g.i===n-1;
   const fin=g.modo==='inicio'?t.empezarLeccion:g.modo==='repaso'?t.volverLeccion:t.cerrar;
+  const dirT=ses.guiaDir;ses.guiaDir=null;  // la tarjeta entra desde el lado al que se avanza (solo al pasar de tarjeta)
   const sp=c.chart,graf=sp?`<figure class="chart">${sp.type==='line'?lineSVG(sp):candlesSVG(sp,null)}</figure>`:'';
   return `<div class="lesson guia"><div class="lbar"><button class="x" data-act="guiafin" aria-label="${g.modo==='inicio'?t.saltarGuia:t.cerrarGuia}">${icoX}</button><div class="prog" role="progressbar" aria-label="${t.progresoGuia}" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${g.i+1}"><i style="width:${(g.i+1)/n*100}%"></i></div>${g.modo==='inicio'?`<button class="btn ghost saltar" data-act="guiafin">${t.saltar}</button>`:''}</div>
   ${g.modo==='inicio'&&g.i===0?`<p class="note gnota">${t.guiaNota(LEER_XP)}</p>`:''}
-  <div class="qwrap"><p class="kind">${t.guiaDe(u.title)} · ${g.i+1} / ${n}</p><h1 class="q">${tx(c.titulo)}</h1><p class="gtexto">${glos(tx(c.texto))}</p>${c.figura?`<figure class="chart gfig">${figuraSVG(c.figura)}</figure>`:''}
+  <div class="qwrap${dirT?' tarj-'+dirT:''}"><p class="kind">${t.guiaDe(u.title)} · ${g.i+1} / ${n}</p><h1 class="q">${tx(c.titulo)}</h1><p class="gtexto">${glos(tx(c.texto))}</p>${c.figura?`<figure class="chart gfig">${figuraSVG(c.figura)}</figure>`:''}
   ${c.ejemplo?`<div class="gej"><b>${t.ejemplo}</b><p>${glos(tx(c.ejemplo))}</p></div>`:''}${graf}<button class="link reporte" data-act="reportar">${t.verError}</button></div>
   ${g.ganado&&ultima?`<p class="note gleida" role="status">${t.teoriaLeida(LEER_XP)}</p>`:''}<div class="row gnav">${g.i>0?`<button class="btn line" data-act="guiaprev">${t.anterior}</button>`:''}<button class="btn primary" data-act="${ultima?'guiafin':'guianext'}">${ultima?fin:t.siguiente}</button></div></div>`;
 }

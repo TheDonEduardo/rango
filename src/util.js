@@ -13,6 +13,8 @@ export function parseNum(s){
   return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):null;
 }
 // Ejercicio «plan»: tolerancia de cada línea y paso al arrastrar (por defecto 0,10).
+// Destino del botón «Danos tu opinión»: el formulario si lo hay; si no, un correo a CONTACTO; si no, '' (sin botón).
+export const opinionEnlace=(opinion,contacto,asunto)=>opinion||(contacto?`mailto:${contacto}?subject=${encodeURIComponent(asunto)}`:'');
 export const planTol=p=>p.tol==null?0.1:p.tol;
 export const planStep=ex=>ex.step||0.1;
 // Texto de ejercicio: escapa y une cada número con su unidad (26,00 €, 12 %, 3R…) para que no se separen al saltar de línea.

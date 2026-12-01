@@ -586,6 +586,33 @@ async function bienvenidaPrivacidad(b, url) {
   return errs.length;
 }
 
+// «Danos tu opinión»: sin OPINION ni CONTACTO no hay botón; con formulario abre una pestaña nueva; con correo, un mailto.
+async function opinion(b, url) {
+  const errs = [];
+  for (const [nom, extra, esperado] of [['sin destino', null, 0], ['con formulario', ['OPINION', 'https://example.com/f'],  1], ['con correo', ['CONTACTO', 'hola@example.com'],  1]]) {
+    const p = await b.newPage({viewport: {width: 390, height: 844}});
+    if (extra) await p.route('**/src/config.js', async r => {
+      const resp = await r.fetch(), txt = (await resp.text()).replace(`export const ${extra[0]}='';`, `export const ${extra[0]}='${extra[1]}';`);
+      await r.fulfill({response: resp, body: txt});
+    });
+    p.on('pageerror', e => errs.push(nom + ': error de página: ' + e.message));
+    await p.goto(url);
+    await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, skipBasics: true, track: 'tecnico', objetivo: 'tecnico', xp: 50})));
+    await p.reload(); await p.waitForSelector('#menu-b');
+    await p.click('#menu-b'); await p.waitForSelector('#menu-p');
+    const n = await p.locator('#menu-p [data-act=opinion]').count(), pie = await p.locator('.foot-home [data-act=opinion]').count();
+    if (pie !== n) errs.push(nom + ': el pie y el menú no coinciden');
+    if (n !== (esperado ? 1 : 0)) errs.push(`${nom}: botones «opinión» ${n}, esperados ${esperado}`);
+    if (extra && extra[0] === 'OPINION') {
+      const [pop] = await Promise.all([p.waitForEvent('popup', {timeout: 3000}).catch(() => null), p.click('#menu-p [data-act=opinion]')]);
+      if (!pop) errs.push(nom + ': no abre una pestaña nueva'); else await pop.close();
+    }
+    await p.close();
+  }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
+}
+
 // Carga: mientras llega el contenido se ve la pantalla de carga; si no llega, un mensaje con «Reintentar» que funciona.
 async function cargaFallida(b, url) {
   const p = await b.newPage({viewport: {width: 390, height: 844}}), errs = [];
@@ -599,7 +626,9 @@ async function cargaFallida(b, url) {
   await q.goto(url, {waitUntil: 'commit'}); await q.waitForSelector('.carga', {timeout: 3000}).catch(() => errs.push('no se ve la pantalla de carga'));
   await q.waitForSelector('.legal, .top', {timeout: 5000}).catch(() => errs.push('la app no arranca tras la carga lenta'));
   // El inicio se pinta solo con el esqueleto: si los ejercicios (cuerpos) no llegan, abrir una lección avisa y, al volver la red, funciona.
-  const w = await b.newPage({viewport: {width: 390, height: 844}});
+  // Sin service worker: sus peticiones no pasan por p.route y, si llega a controlar la página (según cuánto tarde el primer clic,
+  // p. ej. esperando a que acabe la animación de entrada de las velas), el fallo simulado de los cuerpos no se produce.
+  const w = await b.newPage({viewport: {width: 390, height: 844}, serviceWorkers: 'block'});
   let sinCuerpos = true;
   await w.route('**/cuerpos-*.json', r => sinCuerpos ? r.abort() : r.continue());
   await w.addInitScript(() => { if (!localStorage.getItem('rango.v1')) localStorage.setItem('rango.v1', JSON.stringify({legal: 99, xp: 50, track: 'basico', done: {}, placement: {skipped: true}, objetivo: 'basico', guias: {}, all: true})); });
@@ -772,6 +801,7 @@ async function diario(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Aviso legal directo:'); fallos += await legalDirecto(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Danos tu opinión:'); fallos += await opinion(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Carga y fallo de carga:'); fallos += await cargaFallida(b, url); }
   if (!has('--sin-axe') && !has('--lecciones') && !has('--todas')) { console.log('Accesibilidad:'); fallos += await auditar(b, url); }
   await b.close(); s.close();
