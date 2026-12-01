@@ -1,0 +1,240 @@
+{
+  "n": 6,
+  "id": "cobre",
+  "track": "materias",
+  "title": "Cobre y metales industriales",
+  "blurb": "Ciclo económico, electrificación, existencias y el retraso de la oferta.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Ciclo y electrificación",
+      "texto": "El cobre se usa en construcción, redes eléctricas y transporte. Su demanda sigue el ciclo económico y crece con la electrificación (redes y coches eléctricos).",
+      "ejemplo": "Demanda de 20 millones de t: redes 6, transporte 3, construcción 8, resto 3. Electrificación: 9, un 45 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Existencias",
+      "texto": "Las existencias en almacenes, en días de consumo, son una señal: pocas indican escasez a corto plazo y suelen apoyar el precio; muchas, holgura. No garantizan el precio.",
+      "ejemplo": "400 mil t con consumo de 20.000 mil t al año: 400 ÷ 20.000 × 365 = 7,3 días."
+    },
+    {
+      "id": "g3",
+      "titulo": "Oferta lenta",
+      "texto": "Una mina nueva tarda muchos años en producir. Con el precio alto, la oferta no llega a tiempo; luego llega de golpe y el precio cae. Así nacen los ciclos de los metales.",
+      "ejemplo": "Con demanda creciendo 0,6 millones de t al año y 12 años de espera, se piden 7,2 millones de t más antes de la mina."
+    },
+    {
+      "id": "g4",
+      "titulo": "Indicador, no predicción",
+      "texto": "El cobre suele moverse con la producción industrial y amplificarla. Úsalo como contexto: la relación pasada puede romperse y no sustituye a existencias y costes.",
+      "ejemplo": "Producción industrial −3 % y cobre −9 %: el cobre cayó 3 veces más."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp11",
+      "title": "Demanda y existencias",
+      "ex": [
+        {
+          "id": "mp11-1",
+          "t": "num",
+          "q": "La demanda de cobre, en millones de t: redes eléctricas 6, transporte 3, construcción 8 y resto 3. Si electrificación = redes + transporte, ¿qué % de la demanda es electrificación?",
+          "unit": "%",
+          "a": 45,
+          "why": "6 + 3 = 9 de 20 millones de t: 9 ÷ 20 = 0,45, un 45 %.",
+          "table": {
+            "cols": [
+              "Uso del cobre",
+              "Demanda (millones de t)"
+            ],
+            "rows": [
+              [
+                "Redes eléctricas",
+                "6"
+              ],
+              [
+                "Transporte",
+                "3"
+              ],
+              [
+                "Construcción",
+                "8"
+              ],
+              [
+                "Resto",
+                "3"
+              ]
+            ],
+            "note": "Datos ficticios. Electrificación = redes eléctricas + transporte."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "mp11-2",
+          "t": "num",
+          "q": "La demanda de cobre, en millones de t: redes eléctricas 6, transporte 3, construcción 8 y resto 3. Si la electrificación (redes + transporte) crece un 10 % y lo demás no cambia, ¿cuántos millones de t más se piden?",
+          "unit": "",
+          "a": 0.9,
+          "why": "Electrificación: 9 millones de t; 10 % de 9 = 0,9 millones de t más.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Uso del cobre",
+              "Demanda (millones de t)"
+            ],
+            "rows": [
+              [
+                "Redes eléctricas",
+                "6"
+              ],
+              [
+                "Transporte",
+                "3"
+              ],
+              [
+                "Construcción",
+                "8"
+              ],
+              [
+                "Resto",
+                "3"
+              ]
+            ],
+            "note": "Datos ficticios. Electrificación = redes eléctricas + transporte."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "mp11-3",
+          "t": "choice",
+          "q": "¿Por qué la demanda de cobre tiene un componente cíclico?",
+          "opts": [
+            "El cobre se agota en cada recesión y hay que esperar a que se renueve",
+            "Construcción e industria compran menos si la economía se enfría y más si se recupera",
+            "Un organismo internacional fija cada año cuánto cobre se puede comprar",
+            "La electrificación se detiene en cuanto empiezan los años de crecimiento"
+          ],
+          "a": 1,
+          "why": "Una parte de la demanda (construcción, industria) sigue el ritmo de la economía; la electrificación añade una tendencia de fondo.",
+          "guia": "g1",
+          "porque": [
+            "El cobre no se agota por ciclos económicos.",
+            null,
+            "No hay ningún organismo que limite cada año la compra de cobre.",
+            "La electrificación es una tendencia de fondo, no se frena con el crecimiento."
+          ]
+        },
+        {
+          "id": "mp11-4",
+          "t": "num",
+          "q": "Hay 400 mil toneladas de cobre en almacenes y el consumo mundial es de 20.000 mil toneladas al año. ¿Para cuántos días de consumo alcanzan? (Un año = 365 días)",
+          "unit": "",
+          "a": 7.3,
+          "why": "400 ÷ 20.000 × 365 = 7,3 días. Pocos días de existencias dejan poco colchón ante un susto de oferta.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "mp11-5",
+          "t": "choice",
+          "q": "Las existencias de cobre en los almacenes caen durante meses hasta mínimos de varios años. ¿Cómo se interpreta?",
+          "opts": [
+            "Como garantía de que el precio subirá en las próximas semanas",
+            "Como señal de exceso de oferta que presiona el precio a la baja",
+            "Como escasez a corto plazo que suele presionar el precio al alza, sin garantizarlo",
+            "Como un dato sin relación con el precio, porque el cobre no se guarda en almacenes"
+          ],
+          "a": 2,
+          "why": "Pocas existencias dejan menos colchón y suelen apoyar el precio, pero no lo garantizan: la demanda también cuenta.",
+          "guia": "g2",
+          "porque": [
+            "Las existencias bajas apuntan a escasez, pero no garantizan nada.",
+            "Con menos existencias hay menos oferta disponible, no exceso.",
+            null,
+            "El cobre se almacena y las existencias influyen en el precio."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp12",
+      "title": "Oferta lenta e indicador",
+      "ex": [
+        {
+          "id": "mp12-1",
+          "t": "num",
+          "q": "La demanda de cobre crece 0,6 millones de t al año y una mina nueva tarda 12 años en producir. ¿Cuántos millones de t más se piden al cabo de esos 12 años?",
+          "unit": "",
+          "a": 7.2,
+          "why": "0,6 × 12 = 7,2 millones de t más de demanda antes de que llegue la producción de la mina.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "mp12-2",
+          "t": "choice",
+          "q": "¿Por qué la oferta de cobre tarda en reaccionar a un precio alto?",
+          "opts": [
+            "Abrir una mina exige años de exploración, permisos y construcción",
+            "Las minas existentes no pueden producir más ni un solo día",
+            "La ley prohíbe producir cuando el precio supera cierto nivel",
+            "Los productores prefieren esperar a que suba aún más"
+          ],
+          "a": 0,
+          "why": "Una mina nueva puede tardar una década o más en producir. Mientras tanto, la oferta casi no responde y el precio puede mantenerse alto.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "Las minas existentes pueden aumentar algo su producción.",
+            "No hay ninguna ley que prohíba producir con precios altos.",
+            "Esperar no es la razón: lo que tarda es la construcción."
+          ]
+        },
+        {
+          "id": "mp12-3",
+          "t": "order",
+          "q": "Ordena el ciclo del cobre desde que la demanda supera a la oferta.",
+          "items": [
+            "La demanda supera a la oferta y el precio sube con fuerza",
+            "Se anuncian y construyen minas nuevas durante años",
+            "Llega mucha oferta nueva al mercado",
+            "El precio cae y se frenan nuevos proyectos"
+          ],
+          "why": "Por el retraso de la oferta, un precio alto atrae inversión que llega años después, cuando ya sobra oferta: de ahí los ciclos.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp12-4",
+          "t": "num",
+          "q": "El año pasado la producción industrial cayó un 3 % y el precio del cobre cayó un 9 %. ¿Cuántas veces mayor fue la caída del cobre?",
+          "unit": "",
+          "a": 3,
+          "why": "9 ÷ 3 = 3: el cobre cayó el triple. El cobre suele amplificar el ciclo industrial.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp12-5",
+          "t": "choice",
+          "q": "¿Cómo debe usarse la relación entre el precio del cobre y la producción industrial?",
+          "opts": [
+            "Como señal que predice con exactitud el precio del mes siguiente",
+            "Como indicador de contexto que puede fallar, no como predicción segura",
+            "Como una ley que el cobre cumple cada año sin excepción",
+            "Como sustituto del análisis de existencias y costes"
+          ],
+          "a": 1,
+          "why": "La relación ha sido frecuente pero puede romperse. Sirve para leer el contexto, junto con existencias y costes.",
+          "guia": "g4",
+          "porque": [
+            "Un indicador no predice con exactitud.",
+            null,
+            "Una relación pasada no es una ley y puede fallar.",
+            "Existencias y costes siguen siendo necesarios."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

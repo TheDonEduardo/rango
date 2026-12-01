@@ -1,0 +1,241 @@
+{
+  "n": 2,
+  "id": "mpcomo",
+  "track": "materias",
+  "title": "Cómo se invierte",
+  "blurb": "Metal físico, ETC, futuros, mineras y fondos: costes y riesgos de cada vía.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Cinco vías",
+      "texto": "Hay cinco formas de invertir: metal físico, ETC respaldado por metal, futuros, acciones de productoras y fondos diversificados. En Europa, los productos cotizados de una sola materia prima suelen ser ETC y no ETF. Cada vía cambia costes y riesgos.",
+      "ejemplo": "Para el oro: lingote, ETC, futuro, acción de una minera o fondo de materias primas."
+    },
+    {
+      "id": "g2",
+      "titulo": "Metal físico",
+      "texto": "Al comprar metal pagas una prima sobre el contado (el precio de hoy); al vender, recibes algo menos. Suma la custodia anual. Con el precio plano, el coste de ida y vuelta es una pérdida.",
+      "ejemplo": "5 unidades a 100 € con prima del 4 %: 520 €. Vendidas a 99 €: 495 €. Pierdes 25 €. 5.000 € a 5 años cuestan 350 € (7 %)."
+    },
+    {
+      "id": "g3",
+      "titulo": "ETC y fondos",
+      "texto": "Un ETC respaldado guarda el metal por ti y cotiza como una acción. Cobra un TER anual y mantiene riesgo del emisor y del custodio. Un fondo diversificado reparte entre varias materias primas con TER mayor.",
+      "ejemplo": "En 5 años, sobre 5.000 €: ETC, 2,4 % (120 €); fondo, 4,6 % (230 €); físico, 7 % (350 €)."
+    },
+    {
+      "id": "g4",
+      "titulo": "Futuros y mineras",
+      "texto": "Un futuro usa margen: depositas una parte y controlas un valor mayor. Pérdida en % del margen = caída × apalancamiento. Una productora depende además de sus costes, deuda y gestión.",
+      "ejemplo": "Contrato de 100 unidades a 80 $ (8.000 $) con margen de 800 $: apalancamiento de 10. Una caída del 5 % (400 $) se come la mitad del margen."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp3",
+      "title": "Metal físico y ETC",
+      "ex": [
+        {
+          "id": "mp3-1",
+          "t": "choice",
+          "q": "¿Qué ventaja ofrece un ETC respaldado por metal frente a comprar y guardar el metal?",
+          "opts": [
+            "Elimina por completo el riesgo del emisor y del custodio",
+            "No cobra ninguna comisión anual por mantenerlo",
+            "Se compra y se vende en bolsa como una acción, sin guardar el metal",
+            "Entrega un lingote en tu casa cada vez que compras"
+          ],
+          "a": 2,
+          "why": "Un ETC cotiza como una acción, así que no hay que guardar ni asegurar el metal. Mantiene riesgos de emisor y custodio, y cobra un TER anual.",
+          "guia": "g3",
+          "porque": [
+            "El emisor y el custodio siguen siendo un riesgo, aunque el metal esté guardado.",
+            "Cobra un TER cada año, por ejemplo un 0,4 %.",
+            null,
+            "Un ETC cotiza en bolsa: no entrega lingotes por cada compra."
+          ]
+        },
+        {
+          "id": "mp3-2",
+          "t": "num",
+          "q": "Compras 5 unidades de un metal cuyo precio al contado es 100 € cada una, con una prima del 4 % sobre el contado. ¿Cuánto pagas en total, en €?",
+          "unit": "€",
+          "a": 520,
+          "why": "5 × 100 = 500 €; 500 × 1,04 = 520 €. La prima es lo que pagas de más sobre el precio al contado.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp3-3",
+          "t": "num",
+          "q": "Compras 5 unidades de un metal a 100 € de precio al contado, con una prima del 4 %. Más tarde las vendes con un descuento del 1 % bajo el contado, que no ha cambiado. ¿Cuántos € pierdes?",
+          "unit": "€",
+          "a": 25,
+          "why": "Pagas 520 € y recibes 5 × 99 = 495 €: pierdes 25 € (4,8 %) con el precio plano, sin contar la custodia.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp3-4",
+          "t": "num",
+          "q": "Con la tabla, ¿cuántos € cuesta mantener 5.000 € en metal físico durante 5 años (entrada + salida + 5 años de coste anual, en suma simple)?",
+          "unit": "€",
+          "a": 350,
+          "why": "4 % + 1 % + 5 × 0,4 % = 7 %; 7 % de 5.000 € = 350 €.",
+          "table": {
+            "cols": [
+              "Opción",
+              "Entrada",
+              "Salida",
+              "Coste anual"
+            ],
+            "rows": [
+              [
+                "Metal físico",
+                "4 %",
+                "1 %",
+                "0,4 %"
+              ],
+              [
+                "ETC respaldado por metal",
+                "0,2 %",
+                "0,2 %",
+                "0,4 %"
+              ],
+              [
+                "Fondo diversificado",
+                "0,3 %",
+                "0,3 %",
+                "0,8 %"
+              ]
+            ],
+            "note": "Costes ficticios sobre lo invertido. Suma simple, sin rentabilidad."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp3-5",
+          "t": "choice",
+          "q": "Con la tabla y 5.000 € mantenidos 5 años (suma simple de costes), ¿qué opción sale más barata?",
+          "opts": [
+            "ETC respaldado por metal",
+            "Metal físico",
+            "Fondo diversificado",
+            "Las tres cuestan lo mismo si el precio no cambia"
+          ],
+          "a": 0,
+          "why": "ETC: 0,2 % + 0,2 % + 5 × 0,4 % = 2,4 % (120 €). Fondo: 4,6 % (230 €). Metal físico: 7 % (350 €).",
+          "table": {
+            "cols": [
+              "Opción",
+              "Entrada",
+              "Salida",
+              "Coste anual"
+            ],
+            "rows": [
+              [
+                "Metal físico",
+                "4 %",
+                "1 %",
+                "0,4 %"
+              ],
+              [
+                "ETC respaldado por metal",
+                "0,2 %",
+                "0,2 %",
+                "0,4 %"
+              ],
+              [
+                "Fondo diversificado",
+                "0,3 %",
+                "0,3 %",
+                "0,8 %"
+              ]
+            ],
+            "note": "Costes ficticios sobre lo invertido. Suma simple, sin rentabilidad."
+          },
+          "guia": "g3",
+          "porque": [
+            null,
+            "El físico suma 7 % de costes: el más caro de los tres.",
+            "El fondo suma 4,6 %: más que el ETC (2,4 %).",
+            "Los costes de la tabla son distintos en cada opción."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp4",
+      "title": "Futuros, mineras y fondos",
+      "ex": [
+        {
+          "id": "mp4-1",
+          "t": "num",
+          "q": "Un contrato de futuros cubre 100 unidades de un metal a 80 $ y exige un margen de 800 $. ¿Cuántas veces es mayor el valor del contrato que el margen?",
+          "unit": "",
+          "a": 10,
+          "why": "100 × 80 = 8.000 $; 8.000 ÷ 800 = 10. Ese es el apalancamiento: controlas 10 veces lo depositado.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp4-2",
+          "t": "num",
+          "q": "Un contrato de futuros cubre 100 unidades de un metal a 80 $, con un margen de 800 $. Si el precio baja a 76 $, ¿cuántos $ pierdes?",
+          "unit": "$",
+          "a": 400,
+          "why": "(80 − 76) × 100 = 400 $: la mitad del margen de 800 $ con una caída del 5 %.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp4-3",
+          "t": "num",
+          "q": "Un futuro tiene un apalancamiento de 10 veces sobre el margen depositado. Si el precio cae un 12 %, ¿qué % del margen pierdes?",
+          "unit": "%",
+          "a": 120,
+          "why": "12 % × 10 = 120 %: pierdes más que el margen y la plataforma te exige reponerlo.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp4-4",
+          "t": "choice",
+          "q": "¿Qué distingue comprar acciones de una productora de un metal frente a comprar el propio metal?",
+          "opts": [
+            "La acción reproduce exactamente el precio del metal, sin otros factores",
+            "Su valor depende también de los costes, la deuda y la gestión de la empresa",
+            "La acción da derecho a recibir metal físico cuando lo pides",
+            "La acción no pierde valor si el metal sube"
+          ],
+          "a": 1,
+          "why": "Una productora gana según el precio del metal, pero también según sus costes, deuda y gestión. Puede amplificar el movimiento del metal o ir contra él.",
+          "guia": "g4",
+          "porque": [
+            "Otros factores de la empresa también mueven la acción.",
+            null,
+            "La acción da derechos de accionista, no un canje por metal.",
+            "Una productora puede perder valor aunque el metal suba, por sus costes o su deuda."
+          ]
+        },
+        {
+          "id": "mp4-5",
+          "t": "choice",
+          "q": "Quieres exposición a varias materias primas con una sola compra. ¿Qué producto encaja mejor?",
+          "opts": [
+            "Un lingote de oro guardado en casa",
+            "Un futuro sobre un único metal",
+            "Acciones de una sola minera",
+            "Un ETC diversificado de materias primas"
+          ],
+          "a": 3,
+          "why": "Un ETC o fondo diversificado reparte la exposición entre varias materias primas con una sola compra.",
+          "guia": "g1",
+          "porque": [
+            "Un lingote da exposición a un solo metal.",
+            "Un futuro sigue una sola materia prima y con apalancamiento.",
+            "Una minera depende de su propio negocio, no de varias materias primas.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

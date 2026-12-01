@@ -1,0 +1,208 @@
+{
+  "n": 3,
+  "id": "mpcurva",
+  "track": "materias",
+  "title": "Futuros y la curva",
+  "blurb": "Contado, contango y backwardation: por qué un producto de futuros puede perder con el precio quieto.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Contado y futuros",
+      "texto": "El precio al contado es el de hoy; el de futuros, el pactado para entregar en una fecha. Si los plazos lejanos son más caros, hay contango; si son más baratos, backwardation.",
+      "ejemplo": "Curva en contango: 1 mes, 70 $; 2 meses, 72 $; 3 meses, 74 $. Con 1 mes a 70 $ y 2 meses a 68 $, sería backwardation."
+    },
+    {
+      "id": "g2",
+      "titulo": "Rolar",
+      "texto": "Un fondo de futuros no recibe la mercancía: antes de vencer vende el contrato y compra el siguiente (rolar). Rendimiento del roll = (precio vendido − precio comprado) ÷ precio comprado. En contango es negativo.",
+      "ejemplo": "Vende a 70 $ y compra a 72 $: (70 − 72) ÷ 72 = −2,8 %. Con 100 unidades, 200 $ por roll."
+    },
+    {
+      "id": "g3",
+      "titulo": "Contango extremo",
+      "texto": "Con almacenes llenos y demanda floja, el contango se dispara y rolar cuesta mucho. En casos extremos, un contrato cercano ha cotizado a precio negativo: recibir mercancía sin dónde guardarla cuesta dinero.",
+      "ejemplo": "Contado 70 $, 1 mes 70 $, 2 meses 77 $: el roll pierde 9,1 %. Con un 10 % por roll, 100 € quedan en 90 € y luego en 81 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Leer la curva",
+      "texto": "Antes de comprar un producto de futuros, mira la curva: contango resta en cada roll; backwardation suma. Un producto con respaldo físico no rola. Ni uno ni otro predicen el precio al contado.",
+      "ejemplo": "Producto A, en contango del 2,8 % por roll. Producto B, con respaldo físico y TER del 0,4 %: no tiene roll."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp5",
+      "title": "Contado, contango y roll",
+      "ex": [
+        {
+          "id": "mp5-1",
+          "t": "choice",
+          "q": "La curva de futuros de un metal es: 1 mes, 70 $; 2 meses, 72 $; 3 meses, 74 $. ¿Qué situación describe?",
+          "opts": [
+            "Backwardation: los plazos más lejanos cuestan menos",
+            "Contango: los plazos más lejanos cuestan más",
+            "Una curva plana: el precio es el mismo en todos los plazos",
+            "Un roll: el contrato pasa al precio al contado"
+          ],
+          "a": 1,
+          "why": "Cada plazo es más caro que el anterior (70, 72, 74 $): es contango. En backwardation los plazos lejanos son más baratos.",
+          "guia": "g1",
+          "porque": [
+            "Backwardation sería 70, 68, 66 $: plazos lejanos más baratos.",
+            null,
+            "Los precios suben con el plazo; una curva plana repetiría 70 $.",
+            "El roll es el cambio de un contrato por otro, no una forma de curva."
+          ]
+        },
+        {
+          "id": "mp5-2",
+          "t": "match",
+          "q": "Empareja cada término de las materias primas con su significado.",
+          "pairs": [
+            [
+              "Precio al contado",
+              "El precio para entregar hoy"
+            ],
+            [
+              "Contango",
+              "Futuros lejanos más caros que los cercanos"
+            ],
+            [
+              "Backwardation",
+              "Futuros lejanos más baratos que los cercanos"
+            ]
+          ],
+          "why": "El contado es el precio de hoy; contango y backwardation describen si los futuros lejanos son más caros o más baratos que los cercanos.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp5-3",
+          "t": "num",
+          "q": "Un fondo vende un contrato a 1 mes a 70 $ y compra el de 2 meses a 72 $ por unidad. El contrato es de 100 unidades. ¿Cuánto cuesta ese cambio, en $?",
+          "unit": "$",
+          "a": 200,
+          "why": "(72 − 70) × 100 = 200 $: comprar el siguiente contrato cuesta 2 $ más por unidad que lo que se cobra por el que vence.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp5-4",
+          "t": "num",
+          "q": "Un fondo vende el contrato a 1 mes a 70 $ y compra el de 2 meses a 72 $. ¿Qué % del precio de compra pierde en ese cambio? Redondea a un decimal.",
+          "unit": "%",
+          "a": 2.8,
+          "why": "2 ÷ 72 = 0,0278: un 2,8 % por roll. Es el rendimiento del roll negativo del contango.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "mp5-5",
+          "t": "choice",
+          "q": "El precio al contado de un metal no cambia en todo el año, pero el fondo de futuros que lo sigue pierde valor. ¿Qué lo explica?",
+          "opts": [
+            "Con contango, cada roll compra el contrato siguiente más caro que el que vence",
+            "El fondo cobra su comisión en metal físico, que se va agotando",
+            "Los inversores venden el fondo por pánico y lo hunden sin motivo",
+            "Los futuros no pueden seguir al contado y el fondo cae por definición"
+          ],
+          "a": 0,
+          "why": "Cada mes el fondo vende el contrato que vence y compra otro más caro. Esa diferencia (2,8 % en el ejemplo) es una pérdida aunque el contado no se mueva.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "Un fondo de futuros no guarda metal ni cobra en metal.",
+            "Las ventas por pánico no explican una pérdida con contado plano.",
+            "Los futuros convergen al contado; la pérdida viene de la diferencia entre contratos."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp6",
+      "title": "Contango extremo y cómo leer la curva",
+      "ex": [
+        {
+          "id": "mp6-1",
+          "t": "num",
+          "q": "La curva de un metal: contado 70 $, 1 mes 70 $, 2 meses 77 $. Un fondo vende el contrato a 1 mes y compra el de 2 meses. ¿Qué % del precio de compra pierde en ese roll? Redondea a un decimal.",
+          "unit": "%",
+          "a": 9.1,
+          "why": "(77 − 70) ÷ 77 = 0,0909: un 9,1 %. Con un contango tan fuerte, cada roll resta casi un décimo.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "mp6-2",
+          "t": "choice",
+          "q": "Los almacenes de un metal están llenos y la demanda es floja. ¿Qué suele ocurrir con la curva de futuros?",
+          "opts": [
+            "Pasa a backwardation fuerte, porque nadie quiere esperar para recibir el metal",
+            "La curva se queda plana y el precio al contado se dispara de golpe",
+            "El contango aumenta: almacenar el sobrante cuesta y los plazos lejanos se encarecen",
+            "Los futuros lejanos dejan de cotizar hasta que se vacían los almacenes"
+          ],
+          "a": 2,
+          "why": "Con almacenes llenos, guardar el sobrante cuesta y quien compra hoy para entregar más tarde exige un precio mayor: el contango sube.",
+          "guia": "g3",
+          "porque": [
+            "El backwardation aparece con escasez, no con almacenes llenos.",
+            "Con exceso de oferta y demanda floja el contado no se dispara.",
+            null,
+            "Los futuros lejanos siguen cotizando en un mercado organizado."
+          ]
+        },
+        {
+          "id": "mp6-3",
+          "t": "choice",
+          "q": "En situaciones extremas, un contrato de futuros cercano ha llegado a cotizar a precio negativo. ¿Qué lo explica?",
+          "opts": [
+            "Los futuros no están sujetos a la oferta y la demanda del mercado",
+            "Quien debía recibir la mercancía no tenía dónde guardarla y pagaba por evitarlo",
+            "Un organismo fija un precio mínimo negativo para vaciar los almacenes",
+            "Al vencer, los contratos regalan margen a quien los compra"
+          ],
+          "a": 1,
+          "why": "Si no hay dónde almacenar, recibir la mercancía cuesta dinero: algunos prefieren pagar para no recibirla y el precio cercano puede ser negativo.",
+          "guia": "g3",
+          "porque": [
+            "Los futuros se rigen por la oferta y la demanda, como el resto.",
+            null,
+            "No existe un organismo que fije precios negativos para vaciar almacenes.",
+            "No hay ningún regalo de margen: es el coste de no tener dónde guardar."
+          ]
+        },
+        {
+          "id": "mp6-4",
+          "t": "num",
+          "q": "En un contango extremo, un fondo de futuros pierde el 10 % de su valor en cada roll y el precio al contado no cambia. Si empezó con 100 €, ¿cuánto vale tras 2 rolls, en €?",
+          "unit": "€",
+          "a": 81,
+          "why": "100 × 0,90 = 90 €; 90 × 0,90 = 81 €. Las pérdidas se acumulan aunque el contado esté quieto.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp6-5",
+          "t": "choice",
+          "q": "Quieres seguir el precio de un metal durante años y dudas entre un producto que usa futuros y uno con respaldo físico. ¿Qué miras antes en la curva de futuros?",
+          "opts": [
+            "Si el contango anuncia una subida del contado en los próximos meses",
+            "El nombre del emisor, porque el roll no depende de la curva",
+            "El precio de ayer del contrato más cercano, que fija el de mañana",
+            "Si hay contango, porque el roll resta rentabilidad aunque el contado no cambie"
+          ],
+          "a": 3,
+          "why": "En contango, un producto de futuros pierde en cada roll. Ni el contango ni el backwardation predicen el precio: solo describen el coste o el premio de rolar.",
+          "guia": "g4",
+          "porque": [
+            "La curva describe el coste de rolar, no predice el contado.",
+            "El roll depende justo de la diferencia entre contratos de la curva.",
+            "El precio de ayer no fija el de mañana.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

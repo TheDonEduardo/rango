@@ -2248,5 +2248,57 @@
    "flips"
   ],
   "d": "Comprar un inmueble, reformarlo y venderlo en poco tiempo con margen. Se gana con el precio, no con la renta."
+ },
+ {
+  "termino": "contango",
+  "d": "Situación en que los futuros de plazo más lejano cuestan más que los cercanos. Rolar contratos en contango resta rentabilidad."
+ },
+ {
+  "termino": "backwardation",
+  "d": "Situación en que los futuros de plazo más lejano cuestan menos que los cercanos. Rolar contratos así suma rentabilidad."
+ },
+ {
+  "termino": "rendimiento del roll",
+  "d": "Ganancia o pérdida al sustituir el contrato de futuros que vence por el siguiente: (precio vendido − precio comprado) ÷ precio comprado. Es negativo en contango."
+ },
+ {
+  "termino": "curva de futuros",
+  "alias": [
+   "curvas de futuros"
+  ],
+  "d": "Precios de los contratos de futuros de una materia prima según su vencimiento. Si suben con el plazo, hay contango; si bajan, backwardation."
+ },
+ {
+  "termino": "contrato de futuros",
+  "alias": [
+   "contratos de futuros"
+  ],
+  "d": "Acuerdo para comprar o vender una cantidad de una materia prima a un precio fijado hoy y en una fecha futura. Se opera con margen, lo que apalanca."
+ },
+ {
+  "termino": "precio al contado",
+  "alias": [
+   "precio spot"
+  ],
+  "d": "Precio de una materia prima para entregarla hoy, frente al de los futuros, que se entregan más adelante."
+ },
+ {
+  "termino": "prima sobre el contado",
+  "d": "Lo que pagas de más sobre el precio al contado al comprar metal físico, por fabricación, transporte y margen del vendedor."
+ },
+ {
+  "termino": "ratio oro/plata",
+  "d": "Precio del oro dividido entre el de la plata: cuántas unidades de plata cuesta una de oro. Compara dos precios y no predice."
+ },
+ {
+  "termino": "coste marginal de producción",
+  "d": "Coste de producir una unidad en la mina más cara que hace falta para cubrir la demanda. Funciona como un suelo aproximado del precio."
+ },
+ {
+  "termino": "tipo real",
+  "alias": [
+   "tipos reales"
+  ],
+  "d": "Tipo de interés menos inflación: lo que rinde el dinero una vez descontada la subida de precios."
  }
 ]

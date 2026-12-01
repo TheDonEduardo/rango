@@ -1,0 +1,285 @@
+{
+  "n": 1,
+  "id": "mpbase",
+  "track": "materias",
+  "title": "Qué son las materias primas",
+  "blurb": "Cuatro familias, por qué no tienen PER y qué sostiene su precio.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Cuatro familias",
+      "texto": "Las materias primas son bienes que se compran y venden en bruto. Hay cuatro familias: energía (petróleo, gas), metales preciosos (oro, plata), metales industriales (cobre, aluminio) y agrícolas (trigo, café).",
+      "ejemplo": "El cobre es un metal industrial; el oro, un metal precioso; el trigo, un producto agrícola."
+    },
+    {
+      "id": "g2",
+      "titulo": "Sin beneficios, sin PER",
+      "texto": "Una acción da beneficios y dividendos; una materia prima no paga nada. Por eso no tiene PER ni DCF: su precio sale de la oferta y la demanda, y solo ganas si sube.",
+      "ejemplo": "Un metal comprado a 80 $ y vendido a 92 $ rinde 12 ÷ 80 = 15 %. Una acción de 40 € con 1,60 € de dividendo da un 4 % extra."
+    },
+    {
+      "id": "g3",
+      "titulo": "Coste marginal",
+      "texto": "El coste marginal de producción es lo que cuesta producir una unidad en la mina más cara que hace falta. Si el precio baja de ahí, esas minas pierden y recortan: es un suelo aproximado que puede tardar años en actuar.",
+      "ejemplo": "Con el precio a 60 $ y minas de 40, 55, 70 y 85 $, la C pierde 10 $ por unidad y la D, 25 $."
+    },
+    {
+      "id": "g4",
+      "titulo": "Existencias",
+      "texto": "Las existencias son lo almacenado. Se miden en días de consumo: existencias ÷ consumo diario. Con pocos días, un susto de oferta mueve mucho el precio; con muchos, el almacén lo absorbe.",
+      "ejemplo": "Con un consumo de 50 unidades al día, 1.000 almacenadas dan 20 días; 250 darían 5 días."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp1",
+      "title": "Familias y valor",
+      "ex": [
+        {
+          "id": "mp1-1",
+          "t": "choice",
+          "q": "¿A qué familia de materias primas pertenece el cobre?",
+          "opts": [
+            "Energía",
+            "Metales preciosos",
+            "Metales industriales",
+            "Agrícolas"
+          ],
+          "a": 2,
+          "why": "El cobre se usa en cables, tuberías y máquinas: es un metal industrial. El oro y la plata son los metales preciosos.",
+          "guia": "g1",
+          "porque": [
+            "La energía agrupa petróleo y gas, no metales.",
+            "Los metales preciosos son el oro y la plata; el cobre se usa sobre todo en la industria.",
+            null,
+            "Las agrícolas son cultivos, como el trigo o el café."
+          ]
+        },
+        {
+          "id": "mp1-2",
+          "t": "match",
+          "q": "Empareja cada familia de materias primas con un ejemplo.",
+          "pairs": [
+            [
+              "Energía",
+              "Petróleo y gas"
+            ],
+            [
+              "Metales preciosos",
+              "Oro y plata"
+            ],
+            [
+              "Metales industriales",
+              "Cobre y aluminio"
+            ],
+            [
+              "Agrícolas",
+              "Trigo y café"
+            ]
+          ],
+          "why": "Son las cuatro familias: energía, metales preciosos, metales industriales y agrícolas.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp1-3",
+          "t": "choice",
+          "q": "¿Por qué no se valora una materia prima con el PER?",
+          "opts": [
+            "No da beneficio por acción: no hay beneficio entre el que dividir el precio",
+            "Porque el PER solo puede calcularse con precios en dólares, y no en euros",
+            "Porque su precio es fijo y no cambia, así que no hay nada que comparar",
+            "Porque no cotiza en ningún mercado organizado y no tiene precio"
+          ],
+          "a": 0,
+          "why": "Una materia prima no tiene beneficios ni dividendos. Sin beneficio no hay PER ni DCF: su precio sale de la oferta y la demanda.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "El PER se puede calcular en cualquier divisa; el problema es que falta el beneficio.",
+            "Su precio cambia cada día con la oferta y la demanda.",
+            "Cotiza en mercados organizados y tiene precio visible a diario."
+          ]
+        },
+        {
+          "id": "mp1-4",
+          "t": "num",
+          "q": "Compras una unidad de un metal a 80 $ y la vendes un año después a 92 $. No paga intereses ni dividendos y no tiene costes. ¿Qué rentabilidad has obtenido, en %?",
+          "unit": "%",
+          "a": 15,
+          "why": "92 − 80 = 12 $; 12 ÷ 80 = 0,15: un 15 %. Toda la ganancia viene del cambio de precio.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp1-5",
+          "t": "num",
+          "q": "Una acción cotiza a 40 € y paga 1,60 € de dividendo al año. Un metal cuesta 40 $ y no paga nada. Si los dos acaban el año al mismo precio al que se compraron, ¿cuánta rentabilidad más ha dado la acción, en %?",
+          "unit": "%",
+          "a": 4,
+          "why": "1,60 ÷ 40 = 0,04: un 4 % por dividendo. El metal, sin rentas, solo gana si el precio sube.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp2",
+      "title": "Coste de producción e inventarios",
+      "ex": [
+        {
+          "id": "mp2-1",
+          "t": "choice",
+          "q": "Un metal cotiza a 60 $ por unidad. Las minas A, B, C y D cuestan 40, 55, 70 y 85 $ por unidad producida. ¿Qué minas pierden dinero con ese precio?",
+          "opts": [
+            "La D",
+            "La C y la D",
+            "La A y la B",
+            "Las cuatro minas"
+          ],
+          "a": 1,
+          "why": "Pierde la mina cuyo coste supera el precio: C (70 $) y D (85 $) cuestan más de 60 $. A y B aún ganan.",
+          "table": {
+            "cols": [
+              "Mina",
+              "Coste por unidad"
+            ],
+            "rows": [
+              [
+                "A",
+                "40 $"
+              ],
+              [
+                "B",
+                "55 $"
+              ],
+              [
+                "C",
+                "70 $"
+              ],
+              [
+                "D",
+                "85 $"
+              ]
+            ],
+            "note": "Metal ficticio: coste de producir una unidad en cada mina."
+          },
+          "guia": "g3",
+          "porque": [
+            "Además de la D, la C también cuesta más (70 $) que el precio de 60 $.",
+            null,
+            "A (40 $) y B (55 $) cuestan menos que 60 $: ganan dinero.",
+            "A y B cuestan menos de 60 $: no pierden."
+          ]
+        },
+        {
+          "id": "mp2-2",
+          "t": "num",
+          "q": "Un metal cotiza a 60 $ por unidad y la mina C produce a 70 $ por unidad. ¿Cuántos $ pierde la mina C por cada unidad que produce?",
+          "unit": "$",
+          "a": 10,
+          "why": "70 − 60 = 10 $ por unidad. Con pérdidas durante meses, minas así tienden a recortar producción.",
+          "table": {
+            "cols": [
+              "Mina",
+              "Coste por unidad"
+            ],
+            "rows": [
+              [
+                "A",
+                "40 $"
+              ],
+              [
+                "B",
+                "55 $"
+              ],
+              [
+                "C",
+                "70 $"
+              ],
+              [
+                "D",
+                "85 $"
+              ]
+            ],
+            "note": "Metal ficticio: coste de producir una unidad en cada mina."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp2-3",
+          "t": "choice",
+          "q": "Un metal cae durante meses por debajo del coste de las minas más caras. ¿Qué suele ocurrir con la producción?",
+          "opts": [
+            "Las minas más baratas cierran primero y la oferta baja, lo que acelera la caída",
+            "La producción sube en todas las minas a la vez para compensar la caída",
+            "La producción se mantiene intacta durante años, sin reaccionar al precio",
+            "Las minas más caras recortan o cierran, la oferta baja y eso tiende a frenar la caída"
+          ],
+          "a": 3,
+          "why": "Las minas con coste superior al precio pierden dinero y son las primeras en recortar. Menos oferta tiende a frenar la caída, aunque no lo garantiza.",
+          "table": {
+            "cols": [
+              "Mina",
+              "Coste por unidad"
+            ],
+            "rows": [
+              [
+                "A",
+                "40 $"
+              ],
+              [
+                "B",
+                "55 $"
+              ],
+              [
+                "C",
+                "70 $"
+              ],
+              [
+                "D",
+                "85 $"
+              ]
+            ],
+            "note": "Metal ficticio: coste de producir una unidad en cada mina."
+          },
+          "guia": "g3",
+          "porque": [
+            "Las minas baratas ganan dinero con ese precio: son las últimas en cerrar.",
+            "Producir más con pérdidas por unidad aumenta las pérdidas totales.",
+            "Las minas que pierden dinero acaban recortando; mantener todo años sin reaccionar no es sostenible.",
+            null
+          ]
+        },
+        {
+          "id": "mp2-4",
+          "t": "num",
+          "q": "El consumo de un metal es de 50 unidades al día y hay 1.000 unidades almacenadas. ¿Para cuántos días de consumo alcanzan las existencias?",
+          "unit": "",
+          "a": 20,
+          "why": "1.000 ÷ 50 = 20 días. Con pocas existencias, un susto de oferta mueve mucho el precio.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp2-5",
+          "t": "choice",
+          "q": "Un incendio corta una semana el 10 % de la oferta de dos metales. El A tiene existencias para 5 días de consumo y el B para 40 días. ¿Cuál suele reaccionar más en precio?",
+          "opts": [
+            "El A: con pocas existencias no hay colchón para cubrir la oferta que falta",
+            "El B: tener más existencias lo hace más sensible a cualquier noticia",
+            "Los dos igual: las existencias no influyen en la reacción del precio",
+            "Ninguno: el precio solo depende de la demanda y no de la oferta"
+          ],
+          "a": 0,
+          "why": "Con 5 días de existencias, la falta de oferta se nota enseguida. Con 40 días, el almacén absorbe el susto.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Más existencias amortiguan: el B tiene colchón para 40 días.",
+            "Las existencias son justo lo que amortigua o amplifica el efecto.",
+            "El precio depende de la oferta y de la demanda a la vez."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

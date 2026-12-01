@@ -1,0 +1,190 @@
+{
+  "n": 4,
+  "id": "oro",
+  "track": "materias",
+  "title": "Oro",
+  "blurb": "Qué lo mueve, cuánto puede tardar en recuperarse y qué papel y divisa tiene en una cartera.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué lo mueve",
+      "texto": "El oro no paga intereses. Si los tipos reales (tipo menos inflación) suben, rinde menos en comparación y suele pesar sobre su precio; con un dólar fuerte, se encarece en otras divisas. Son tendencias, no reglas ni predicciones.",
+      "ejemplo": "Depósito al 4 % con inflación del 3 %: tipo real del 1 %. Con inflación del 5 %, sería −1 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Bancos centrales y crisis",
+      "texto": "Los bancos centrales compran oro para diversificar sus reservas: es demanda que no busca beneficio rápido. En crisis, el oro a veces sube y a veces cae junto a las acciones.",
+      "ejemplo": "De 4.000 toneladas de demanda, 400 son de bancos centrales: un 10 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Caídas largas",
+      "texto": "El oro puede tardar años en recuperar un máximo. Tras caer, hay que subir más de lo caído: subida necesaria = (máximo − precio) ÷ precio.",
+      "ejemplo": "De 100 a 55 es −45 %. Para volver a 100 hay que subir 45 ÷ 55 = 81,8 %: con un 4 % anual, unos 15 años."
+    },
+    {
+      "id": "g4",
+      "titulo": "Peso y divisa",
+      "texto": "Referencia orientativa: entre un 5 % y un 10 % de la cartera, rebalanceando. El precio en euros = precio en dólares ÷ tipo de cambio (dólares por euro).",
+      "ejemplo": "Cartera de 20.000 € con 1.600 € (8 %) en oro. Sube un 25 %: pesa 9,8 %. Vendes 368 €. Con 100 $ y 1,25 $ por euro, vale 80 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp7",
+      "title": "Qué mueve el oro",
+      "ex": [
+        {
+          "id": "mp7-1",
+          "t": "num",
+          "q": "Un depósito paga un 4 % al año y la inflación es del 3 %. ¿Cuál es el tipo real aproximado, en %?",
+          "unit": "%",
+          "a": 1,
+          "why": "4 − 3 = 1 %: el tipo real es el tipo de interés menos la inflación.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp7-2",
+          "t": "choice",
+          "q": "Si los tipos reales suben con fuerza y el dólar se aprecia, ¿qué suele ocurrir con el precio del oro, como tendencia y no como regla?",
+          "opts": [
+            "Sube de forma automática, porque con tipos más altos el oro paga más intereses",
+            "No se ve afectado, porque el oro no depende de los tipos ni del dólar, que le son ajenos",
+            "Se duplica en pocos meses, porque los dos factores le favorecen",
+            "Tiende a presionarlo a la baja: no paga intereses y se encarece en otras divisas"
+          ],
+          "a": 3,
+          "why": "Con tipos reales altos, el oro (sin intereses) rinde menos en comparación; con un dólar fuerte, es más caro para quien usa otras divisas. Es una tendencia, no una regla.",
+          "guia": "g1",
+          "porque": [
+            "El oro no paga intereses: no se beneficia de que suban los tipos.",
+            "Los tipos reales y el dólar son dos de los factores que más se vigilan.",
+            "Ambos factores suelen jugar en contra; no hay duplicación automática.",
+            null
+          ]
+        },
+        {
+          "id": "mp7-3",
+          "t": "num",
+          "q": "Los bancos centrales compraron 400 toneladas de oro de un total de 4.000 toneladas de demanda. ¿Qué % de la demanda representan?",
+          "unit": "%",
+          "a": 10,
+          "why": "400 ÷ 4.000 = 0,10: un 10 %. Es demanda que busca diversificar reservas, no un beneficio rápido.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp7-4",
+          "t": "choice",
+          "q": "¿Qué se puede afirmar del comportamiento del oro en una crisis bursátil?",
+          "opts": [
+            "A veces sube y a veces cae junto a las acciones: no sigue una regla fija",
+            "Sube en las crisis bursátiles y por eso elimina el riesgo de la cartera",
+            "Cae cuando caen las acciones, porque ambos están ligados por contrato",
+            "Deja de cotizar mientras dura la crisis, hasta que se calma el mercado"
+          ],
+          "a": 0,
+          "why": "El oro ha subido en algunas crisis y ha caído en otras. Ayuda a diversificar, pero no elimina el riesgo de la cartera.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "Que suba en algunas crisis no lo convierte en una cobertura total.",
+            "No hay ningún contrato que ligue el oro a las acciones.",
+            "El oro cotiza todos los días de mercado, también en crisis."
+          ]
+        },
+        {
+          "id": "mp7-5",
+          "t": "match",
+          "q": "Empareja cada factor con su efecto habitual sobre el oro.",
+          "pairs": [
+            [
+              "Tipos reales al alza",
+              "Presión bajista habitual"
+            ],
+            [
+              "Dólar al alza",
+              "Oro más caro en otras divisas"
+            ],
+            [
+              "Compras de bancos centrales",
+              "Demanda que no busca beneficio"
+            ],
+            [
+              "Crisis bursátil",
+              "Comportamiento variable, sin regla fija"
+            ]
+          ],
+          "why": "Son tendencias descritas en la guía: ninguna es una regla ni una predicción.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp8",
+      "title": "Caídas largas, peso y divisa",
+      "ex": [
+        {
+          "id": "mp8-1",
+          "t": "num",
+          "q": "Un oro ficticio cae de un máximo de 100 a 55. ¿Qué % tiene que subir desde 55 para volver a 100? Redondea a un decimal.",
+          "unit": "%",
+          "a": 81.8,
+          "why": "(100 − 55) ÷ 55 = 0,818: un 81,8 %. Tras caer un 45 %, hace falta subir bastante más para recuperar.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "mp8-2",
+          "t": "num",
+          "q": "Un oro ficticio ha caído de 100 a 55 y, desde ahí, sube un 4 % al año. ¿Cuántos años tarda en volver a 100? Redondea a años enteros.",
+          "unit": "",
+          "a": 15,
+          "why": "100 ÷ 55 = 1,818; 1,04^15 = 1,80 y 1,04^16 = 1,87: unos 15 años. Una caída profunda puede tardar décadas en recuperarse.",
+          "tol": 0.5,
+          "guia": "g3"
+        },
+        {
+          "id": "mp8-3",
+          "t": "num",
+          "q": "Una cartera de 20.000 € tiene un 8 % en oro (1.600 €). El oro sube un 25 % y el resto no cambia. ¿Cuántos € de oro vendes para volver al 8 %?",
+          "unit": "€",
+          "a": 368,
+          "why": "Oro: 2.000 €; cartera: 20.400 €; el 8 % son 1.632 €. 2.000 − 1.632 = 368 €. Rebalancear devuelve el oro a su peso.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp8-4",
+          "t": "num",
+          "q": "Una unidad de oro vale 100 $ y el euro cotiza a 1,25 $ (cuántos dólares vale un euro). ¿Cuánto vale esa unidad en €?",
+          "unit": "€",
+          "a": 80,
+          "why": "100 ÷ 1,25 = 80 €. El precio en euros es el precio en dólares dividido entre el tipo de cambio.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp8-5",
+          "t": "choice",
+          "q": "El oro sube un 10 % en dólares y, a la vez, el euro sube un 10 % frente al dólar. ¿Qué pasa con el precio del oro en euros?",
+          "opts": [
+            "Sube un 20 %, porque se suman los dos efectos",
+            "Queda igual: la subida del euro compensa la del oro",
+            "Sube un 10 %, porque la divisa no influye en el precio",
+            "Baja un 10 %, porque el euro fuerte pesa más que el oro"
+          ],
+          "a": 1,
+          "why": "Con 100 $ y 1,25 $ por euro, vale 80 €. Con 110 $ y 1,375 $ por euro, vale 80 €. Un euro más fuerte resta lo que suma el oro.",
+          "guia": "g4",
+          "porque": [
+            "Los efectos no se suman: el euro fuerte resta valor al oro en euros.",
+            null,
+            "La divisa influye: el precio en euros es dólares entre tipo de cambio.",
+            "Los dos movimientos son del mismo tamaño: se anulan, no baja."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

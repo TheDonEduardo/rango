@@ -1,0 +1,274 @@
+{
+  "n": 5,
+  "id": "plata",
+  "track": "materias",
+  "title": "Plata",
+  "blurb": "Demanda doble, más oscilación, ratio oro/plata y un mercado pequeño.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Doble demanda",
+      "texto": "La plata es a la vez inversión y metal industrial (electrónica, paneles solares) y joyería. Cuanto mayor es la parte industrial, más depende del ciclo económico.",
+      "ejemplo": "Demanda de 800 toneladas: 480 industriales (60 %), 200 de inversión (25 %) y 120 de joyería (15 %)."
+    },
+    {
+      "id": "g2",
+      "titulo": "Más oscilación",
+      "texto": "La plata sube y cae más que el oro. Medimos la oscilación como mejor año − peor año, en puntos porcentuales: más oscilación, caídas mayores a corto plazo.",
+      "ejemplo": "En cuatro años ficticios: oro de −5 % a +12 % (17 puntos); plata de −18 % a +30 % (48 puntos): 2,8 veces más."
+    },
+    {
+      "id": "g3",
+      "titulo": "Ratio oro/plata",
+      "texto": "Ratio oro/plata = precio del oro ÷ precio de la plata: cuántas unidades de plata cuesta una de oro. Baja si la plata sube más que el oro. Compara dos precios; no predice.",
+      "ejemplo": "Oro a 1.800 $ y plata a 24 $: ratio 75. Con la plata a 30 $: 1.800 ÷ 30 = 60."
+    },
+    {
+      "id": "g4",
+      "titulo": "Mercado pequeño",
+      "texto": "El mercado de la plata es mucho menor que el del oro. El mismo dinero mueve más el precio, hay menos liquidez y las horquillas pueden ser mayores.",
+      "ejemplo": "Una compra de 50 millones es el 10 % de un mercado de 500 millones y el 1 % de uno de 5.000 millones."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp9",
+      "title": "Demanda doble y oscilación",
+      "ex": [
+        {
+          "id": "mp9-1",
+          "t": "num",
+          "q": "La demanda de plata es de 800 toneladas: 480 industriales, 200 de inversión y 120 de joyería. ¿Qué % de la demanda es industrial?",
+          "unit": "%",
+          "a": 60,
+          "why": "480 ÷ 800 = 0,60: un 60 %. Esa parte depende del ciclo económico.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp9-2",
+          "t": "choice",
+          "q": "Con un 60 % de demanda industrial, ¿qué hecho afecta más a la plata que al oro?",
+          "opts": [
+            "Un enfriamiento de la economía, porque reduce la demanda industrial",
+            "La política de los bancos centrales, que son sus principales compradores",
+            "El precio del cobre, porque la plata se fija como un múltiplo suyo",
+            "El ciclo de las criptomonedas, que determina su valor"
+          ],
+          "a": 0,
+          "why": "La mayor parte de la demanda de plata es industrial: si la economía se enfría, se compra menos. En el oro pesa menos esa parte.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "Los bancos centrales compran sobre todo oro, no plata.",
+            "El precio de la plata no se fija como múltiplo del cobre.",
+            "Las criptomonedas no fijan el precio de la plata."
+          ]
+        },
+        {
+          "id": "mp9-3",
+          "t": "num",
+          "q": "Con la tabla de rentabilidades ficticias, ¿cuántos puntos porcentuales oscila la plata (mejor año menos peor año)?",
+          "unit": "%",
+          "a": 48,
+          "why": "Mejor año: +30 %; peor año: −18 %. 30 − (−18) = 48 puntos.",
+          "table": {
+            "cols": [
+              "Año",
+              "Oro",
+              "Plata"
+            ],
+            "rows": [
+              [
+                "1",
+                "+8 %",
+                "+20 %"
+              ],
+              [
+                "2",
+                "−5 %",
+                "−18 %"
+              ],
+              [
+                "3",
+                "+12 %",
+                "+30 %"
+              ],
+              [
+                "4",
+                "+3 %",
+                "−5 %"
+              ]
+            ],
+            "note": "Rentabilidades anuales ficticias. Oscilación = mejor año − peor año, en puntos porcentuales."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp9-4",
+          "t": "num",
+          "q": "Con la tabla de rentabilidades, la oscilación del oro es 17 puntos y la de la plata, 48. ¿Cuántas veces mayor es la de la plata? Redondea a un decimal.",
+          "unit": "",
+          "a": 2.8,
+          "why": "48 ÷ 17 = 2,82: unas 2,8 veces. La plata oscila bastante más que el oro.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Año",
+              "Oro",
+              "Plata"
+            ],
+            "rows": [
+              [
+                "1",
+                "+8 %",
+                "+20 %"
+              ],
+              [
+                "2",
+                "−5 %",
+                "−18 %"
+              ],
+              [
+                "3",
+                "+12 %",
+                "+30 %"
+              ],
+              [
+                "4",
+                "+3 %",
+                "−5 %"
+              ]
+            ],
+            "note": "Rentabilidades anuales ficticias. Oscilación = mejor año − peor año, en puntos porcentuales."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp9-5",
+          "t": "choice",
+          "q": "Con esos cuatro años de rentabilidades, ¿qué conclusión es razonable?",
+          "opts": [
+            "La plata es menos arriesgada, porque tuvo dos años de subidas de más del 20 %",
+            "El oro oscila más porque su mejor año fue +12 %",
+            "Cuatro años bastan para prever con precisión el siguiente",
+            "La plata subió y cayó con más fuerza que el oro: exige tolerar caídas mayores"
+          ],
+          "a": 3,
+          "why": "La plata cayó un 18 % en su peor año (el oro, un 5 %) y subió un 30 % en el mejor. Más oscilación significa más riesgo a corto plazo.",
+          "table": {
+            "cols": [
+              "Año",
+              "Oro",
+              "Plata"
+            ],
+            "rows": [
+              [
+                "1",
+                "+8 %",
+                "+20 %"
+              ],
+              [
+                "2",
+                "−5 %",
+                "−18 %"
+              ],
+              [
+                "3",
+                "+12 %",
+                "+30 %"
+              ],
+              [
+                "4",
+                "+3 %",
+                "−5 %"
+              ]
+            ],
+            "note": "Rentabilidades anuales ficticias. Oscilación = mejor año − peor año, en puntos porcentuales."
+          },
+          "guia": "g2",
+          "porque": [
+            "Subidas fuertes y caídas fuertes conviven: eso es más riesgo, no menos.",
+            "La oscilación del oro (17 puntos) es menor que la de la plata (48).",
+            "Cuatro años no permiten prever con precisión el siguiente.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp10",
+      "title": "Ratio oro/plata y mercado pequeño",
+      "ex": [
+        {
+          "id": "mp10-1",
+          "t": "num",
+          "q": "El oro cotiza a 1.800 $ y la plata a 24 $ (precios ficticios). ¿Cuál es el ratio oro/plata (precio del oro ÷ precio de la plata)?",
+          "unit": "",
+          "a": 75,
+          "why": "1.800 ÷ 24 = 75: una unidad de oro cuesta lo mismo que 75 de plata.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp10-2",
+          "t": "num",
+          "q": "El oro sigue en 1.800 $ y la plata sube de 24 $ a 30 $ (precios ficticios). ¿Cuál es ahora el ratio oro/plata?",
+          "unit": "",
+          "a": 60,
+          "why": "1.800 ÷ 30 = 60. El ratio baja porque la plata ha subido más que el oro.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp10-3",
+          "t": "choice",
+          "q": "El ratio oro/plata baja de 75 a 60. ¿Qué dice ese descenso?",
+          "opts": [
+            "Que la plata se ha encarecido más que el oro, sin decir qué hará después",
+            "Que la plata va a seguir subiendo hasta que el ratio llegue a 40 o menos",
+            "Que el oro ha perdido valor, aunque se mantenga en 1.800 $ por unidad",
+            "Que la plata está ahora más barata que el oro en términos relativos"
+          ],
+          "a": 0,
+          "why": "El ratio solo compara dos precios en un momento: bajar de 75 a 60 es que la plata subió más. No predice el movimiento siguiente.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "Un ratio no predice dónde se detendrá.",
+            "El oro se mantiene en 1.800 $: lo que cambia es el precio de la plata.",
+            "Con la plata más cara en relación al oro, el ratio baja: es lo contrario."
+          ]
+        },
+        {
+          "id": "mp10-4",
+          "t": "num",
+          "q": "Entra una compra de 50 millones de $ en un mercado de plata ficticio de 500 millones. ¿Qué % del mercado representa?",
+          "unit": "%",
+          "a": 10,
+          "why": "50 ÷ 500 = 0,10: un 10 %. En un mercado de 5.000 millones sería el 1 %.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp10-5",
+          "t": "choice",
+          "q": "¿Por qué el mismo flujo de dinero mueve más el precio de la plata que el del oro?",
+          "opts": [
+            "La plata se negocia en horarios más cortos fijados por ley",
+            "La plata no se puede almacenar y hay que venderla enseguida",
+            "El mercado de la plata es mucho más pequeño, así que cada compra pesa más",
+            "El oro está vedado a los inversores particulares"
+          ],
+          "a": 2,
+          "why": "Un mercado pequeño tiene menos liquidez: la misma compra es una parte mayor del total y empuja más el precio.",
+          "guia": "g4",
+          "porque": [
+            "Los horarios no los fija una ley que acorte la plata.",
+            "La plata se puede almacenar sin prisa.",
+            null,
+            "El oro lo pueden comprar los inversores particulares."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}
