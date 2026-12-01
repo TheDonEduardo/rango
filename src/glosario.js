@@ -8,7 +8,10 @@ import {GLOSARIO} from './content.js';
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // En el texto ya escapado los espacios ante unidades son de no separación y & es &amp;.
 const patron=a=>reEsc(esc(a)).replace(/ /g,'[ \\u00a0]');
-const ENTRADAS=(GLOSARIO||[]).map((g,k)=>{
+// GLOSARIO se llena en segundo plano (content.js): las expresiones se compilan al primer uso tras llegar (y de nuevo si cambia su tamaño).
+let cache=[],n=0;
+const entradas=()=>{if(GLOSARIO.length===n)return cache;n=GLOSARIO.length;return cache=compilar()};
+const compilar=()=>GLOSARIO.map((g,k)=>{
   const formas=[g.termino,...(g.alias||[])].sort((a,b)=>b.length-a.length);
   // Siglas y nombres propios distinguen mayúsculas; las palabras comunes, no.
   const flags=/[a-záéíóúñ]/.test(g.termino)&&g.termino!==g.termino.toUpperCase()&&!/^[A-Z]/.test(g.termino)?'giu':'gu';
@@ -19,6 +22,7 @@ export const termino=k=>GLOSARIO[+k];
 
 // html: texto ya escapado (sin etiquetas). Devuelve el mismo texto con botones en los términos.
 export function glos(html){
+  const ENTRADAS=entradas();
   if(!ENTRADAS.length)return html;
   let partes=[{s:html,term:false}];
   for(const e of ENTRADAS){

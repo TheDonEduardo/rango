@@ -6,12 +6,18 @@ import {t} from './textos.js';
 //    ruta guardada) y se funden EN SU SITIO en los mismos objetos (así FLAT, EXBYID y UNITS no cambian de identidad).
 // Quien necesite el texto de un ejercicio o de una guía (jugar, abrir una guía) pide antes `cuerpos(rutas)`.
 const get=async f=>{const r=await fetch(new URL('./content/'+f,import.meta.url));if(!r.ok)throw new Error(f+': '+r.status);return r.json()};
-// En paralelo: casos.json (generado por tools/casos.py) es opcional; si falta, las lecciones funcionan igual.
-// semana.json (tools/semana.py) es la «Operación de la semana» (retrospectiva: gráfico + `despues`); opcional. Con el formato antiguo (sin `despues`) se ignora.
-// historico.json (tools/historico.py): rentabilidades anuales reales para el simulador de cartera; opcional.
-// mercado.json (tools/mercado.py): «Mercado de la semana», preguntas con lo que pasó de verdad; opcional.
-// ramas/: casos ramificados (src/content/ramas/index.json lista los ids; cada caso es <id>.json); opcionales.
-export const [UNITS,CASOS,SEMANA,GLOSARIO,HISTORICO,MERCADO,RAMAS]=await Promise.all([get('units.json'),get('casos.json').catch(()=>null),get('semana.json').then(w=>w&&Array.isArray(w.despues)&&w.despues.length?w:null).catch(()=>null),get('glosario.json').catch(()=>[]),get('historico.json').catch(()=>null),get('mercado.json').catch(()=>null),get('ramas/index.json').then(ids=>Promise.all(ids.map(i=>get('ramas/'+i+'.json').catch(()=>null)))).then(l=>l.filter(Boolean)).catch(()=>[])]);
+// Lo único que espera el primer pintado es units.json. El resto llega después, en segundo plano (`cargarEnSegundoPlano`), y todo es opcional:
+//  - casos.json (tools/casos.py): casos reales; se funden en `FLAT[i].casos`. Quien juega una lección lo espera antes (`esencial()`),
+//    así una lección nunca empieza sin su caso por llegar tarde.
+//  - glosario.json: se llena EN SITIO (mismo array); `glos()` no marca nada hasta que llega. Se espera con `esencial()` antes de pintar enunciados y guías.
+//  - semana.json (tools/semana.py, «Operación de la semana» retrospectiva: gráfico + `despues`; con el formato antiguo, sin `despues`, se ignora),
+//    mercado.json (tools/mercado.py), ramas/ (casos ramificados: index.json lista los ids): los usa la tarjeta «Hoy» y Herramientas;
+//    al llegar los cuatro grupos (con casos) se avisa una vez con 'hoy' (`alCargar`) y el inicio se redibuja.
+//  - historico.json (tools/historico.py): solo el simulador con datos reales; al llegar se avisa con 'historico'.
+// Los `export let` son enlaces vivos: los módulos que los importan ven el valor nuevo sin cambiar nada (null / vacío mientras no llegan).
+export const UNITS=await get('units.json');
+export let CASOS=null,SEMANA=null,HISTORICO=null,MERCADO=null;
+export const GLOSARIO=[],RAMAS=[];
 // La ruta «basico» es el primer nivel: desbloquea las demás (o se salta desde el inicio).
 // Orden del selector. Una ruta sin unidades (p. ej. «materias» mientras no tenga contenido) no se muestra.
 export const TRACKS=['basico','personal','pasiva','materias','fundamental','tecnico','derivados','cripto'].filter(id=>UNITS.some(u=>(u.track||'tecnico')===id)).map(id=>({id,title:t.rutas[id]}));
@@ -41,6 +47,25 @@ let casosIncluidos=()=>true;
 export const fijarCasosIncluidos=f=>{casosIncluidos=f};
 export const exCount=l=>l.kind==='review'?Math.min(EXAMEN_N,l.unit.lessons.reduce((a,x)=>a+x.ex.length,0)):l.ex.length+(l.casos.length&&casosIncluidos()?1:0);
 
+// Carga diferida del resto del contenido (cada pieza una sola vez; nunca rechaza: sin el archivo, la app sigue igual que sin él).
+const extras=new Map(),listos=new Set();
+const lanza=(k,f)=>{if(!extras.has(k))extras.set(k,f().then(()=>{listos.add(k)}));return extras.get(k)};
+const cargarCasos=()=>lanza('casos',()=>get('casos.json').catch(()=>null).then(c=>{
+  CASOS=c;FLAT.forEach(l=>{if(l.kind==='lesson')l.casos=(c&&c.ex&&c.ex[l.id])||[]});
+}));
+const cargarGlosario=()=>lanza('glosario',()=>get('glosario.json').catch(()=>[]).then(g=>{GLOSARIO.splice(0,GLOSARIO.length,...g);avisos.forEach(f=>f('glosario'))}));
+const cargarHistorico=()=>lanza('historico',()=>get('historico.json').catch(()=>null).then(h=>{HISTORICO=h;if(h)avisos.forEach(f=>f('historico'))}));
+const cargarHoy=()=>lanza('hoy',()=>Promise.all([
+  cargarCasos(),
+  get('semana.json').then(w=>w&&Array.isArray(w.despues)&&w.despues.length?w:null).catch(()=>null).then(w=>{SEMANA=w}),
+  get('mercado.json').catch(()=>null).then(m=>{MERCADO=m}),
+  get('ramas/index.json').then(ids=>Promise.all(ids.map(i=>get('ramas/'+i+'.json').catch(()=>null)))).then(l=>l.filter(Boolean)).catch(()=>[]).then(l=>{RAMAS.splice(0,RAMAS.length,...l)})
+]).then(()=>avisos.forEach(f=>f('hoy'))));
+// Lo que hace falta para jugar una lección o abrir una guía además de los cuerpos: casos reales y glosario. null si ya están.
+export const esencial=()=>{const p=[cargarGlosario(),cargarCasos()].filter((_,i)=>!listos.has(['glosario','casos'][i]));return p.length?Promise.all(p):null};
+// Todo lo diferido (para tests y para el arranque en segundo plano).
+export const cargarExtras=()=>Promise.all([cargarGlosario(),cargarHoy(),cargarHistorico()]);
+
 // Cuerpos por ruta. `cargarRuta` descarga y funde una ruta (una sola vez; si falla, se puede reintentar).
 // `cuerpos(rutas)` devuelve una promesa con esas rutas (sin argumento, todas) o null si ya están, para no esperar en el camino normal.
 const hechas=new Set(),vuelos=new Map(),avisos=[];
@@ -54,12 +79,13 @@ function fundir(lista){
 }
 const cargarRuta=r=>{
   if(hechas.has(r))return Promise.resolve();
-  if(!vuelos.has(r))vuelos.set(r,get('cuerpos-'+r+'.json').then(l=>{fundir(l);hechas.add(r);avisos.forEach(f=>f(r))},e=>{vuelos.delete(r);throw e}));
+  if(!vuelos.has(r))vuelos.set(r,get('cuerpos-'+r+'.json').then(l=>{fundir(l);hechas.add(r);avisos.forEach(f=>f('ruta:'+r))},e=>{vuelos.delete(r);throw e}));
   return vuelos.get(r);
 };
 export const cuerpos=rs=>{const falta=(rs||TRACKS.map(r=>r.id)).filter(r=>!hechas.has(r));return falta.length?Promise.all(falta.map(cargarRuta)):null};
 // Segundo plano: tras el primer pintado, una ruta tras otra (la guardada primero) para no competir con el arranque.
 export function cargarEnSegundoPlano(primera){
+  cargarExtras();
   const orden=[primera,...TRACKS.map(r=>r.id).filter(r=>r!==primera)].filter(r=>TRACKS.some(x=>x.id===r));
   // Una ruta que falla no aborta las siguientes; sin red, se reintenta al pedirla.
   return orden.reduce((p,r)=>p.then(()=>cargarRuta(r).catch(()=>{})),Promise.resolve());

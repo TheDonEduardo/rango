@@ -210,6 +210,7 @@ const {api: T} = await import(pathToFileURL(path.join(root, 'src/app.js')));
 // Los ejercicios y las guías completos llegan aparte del esqueleto (content.js): los tests juegan con todo cargado.
 const CT = await import(pathToFileURL(path.join(root, 'src/content.js')));
 await CT.cuerpos();
+await CT.cargarExtras();  // casos, glosario, semana, mercado, ramas e histórico llegan aparte del esqueleto (también en segundo plano en la app)
 { // Dos capas: el esqueleto basta para el inicio y los cuerpos se funden en los mismos objetos, ruta a ruta.
   const K = await import(pathToFileURL(path.join(root, 'src/content.js')).href + '?esqueleto');
   const sinTexto = rs => K.UNITS.filter(u => rs.includes(K.trackOf(u))).flatMap(u => (u.lessons || []).flatMap(l => l.ex)).every(e => e.q === undefined);
@@ -225,6 +226,14 @@ await CT.cuerpos();
   await p;
   if (K.cuerpos(['basico']) !== null || !conTexto(['basico']) || !sinTexto(tracks.filter(r => r !== 'basico'))) errs.push('contenido: cargar una ruta debe llenar solo esa');
   if (K.UNITS[0] !== uRef || K.EXBYID.get(idRef.id) !== idRef || !idRef.q || !K.UNITS[0].guia.every(c => c.titulo && c.texto)) errs.push('contenido: los cuerpos deben fundirse en los mismos objetos (también la guía)');
+  // Lo diferido (casos, glosario, hoy, histórico): no está en el esqueleto, se pide con esencial() y se funde en su sitio.
+  if (K.CASOS !== null || K.GLOSARIO.length || K.RAMAS.length || K.FLAT.some(l => l.casos && l.casos.length)) errs.push('contenido: casos, glosario y ramas no deberían bloquear el primer pintado');
+  const pe = K.esencial();
+  if (!pe) errs.push('contenido: esencial() debería devolver una promesa mientras faltan casos y glosario');
+  await pe;
+  if (K.esencial() !== null || !K.GLOSARIO.length || (casos && (!K.CASOS || !K.FLAT.some(l => l.casos && l.casos.length)))) errs.push('contenido: esencial() debe dejar casos y glosario cargados');
+  await K.cargarExtras();
+  if (!K.RAMAS.length || (fs.existsSync(path.join(root, 'src/content/mercado.json')) && !K.MERCADO)) errs.push('contenido: cargarExtras() debe cargar ramas y mercado');
   await K.cuerpos();
   if (K.cuerpos() !== null || !conTexto(tracks)) errs.push('contenido: tras cargar todas las rutas faltan ejercicios');
   const disco = JSON.stringify(units.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).map(e => e)), memoria = JSON.stringify(K.UNITS.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).map(e => { const c = {...e}; delete c.lesson; return c; }));

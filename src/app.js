@@ -1,7 +1,7 @@
 // Arranque, navegación entre pantallas, flujo de una lección y eventos.
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc,opinionEnlace} from './util.js';
-import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,alCargar,cargarEnSegundoPlano,fijarCasosIncluidos} from './content.js';
+import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
 import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
 import {$app,toast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
@@ -147,11 +147,11 @@ const conVariante=e=>{
   return k?Object.assign({},e,e.variantes[k-1]):e;
 };
 // Los ejercicios y las guías completos llegan en segundo plano (content.js); antes de jugar o abrir una guía se espera a
-// las rutas que hagan falta. Devuelve true si ha tenido que esperar (y repetirá `f` al llegar); sin espera, false y sigue.
+// las rutas que hagan falta y, además, a los casos reales y al glosario (`esencial()`). Devuelve true si ha tenido que esperar (y repetirá `f` al llegar); sin espera, false y sigue.
 // Cada petición lleva un token (ses.reqId): una nueva sustituye a la anterior y cambiar de pantalla (pintar) invalida las pendientes,
 // así una descarga que llega tarde no abre nada.
 function esperar(rutas,f){
-  const p=cuerpos(rutas);if(!p)return false;
+  const a=cuerpos(rutas),b=esencial(),p=a&&b?Promise.all([a,b]):a||b;if(!p)return false;
   const id=++ses.reqId;toast(t.cargandoContenido);
   p.then(()=>{if(id===ses.reqId)f()},()=>{if(id===ses.reqId)toast(t.contenidoError)});
   return true;
@@ -587,8 +587,22 @@ if(typeof location!=='undefined'&&/[?&]legal\b/.test(location.search||'')){
 render();
 // Tras el primer pintado, el resto del contenido en segundo plano (primero la ruta guardada). Al llegar una ruta, las
 // estadísticas (que listan preguntas) se redibujan para que aparezca su texto.
-alCargar(()=>{if(ses.view==='stats')render()});
-setTimeout(()=>cargarEnSegundoPlano(S.track),0);
+// Lo diferido que usa el inicio (semana, mercado, casos ramificados y casos reales: 'hoy'), Herramientas, el simulador con datos reales
+// ('historico') y el glosario se dibuja al llegar. El inicio solo se redibuja si nadie lo está tocando (menú abierto o foco en un control),
+// con el mismo desplazamiento y sin animación de entrada (ses.inicioVisto ya está activo).
+alCargar(k=>{
+  if(k==='hoy'||k==='glosario'||k==='historico'){
+    const v=ses.view,quieto=!$app.querySelector('#menu-p')&&(!document.activeElement||document.activeElement===document.body||!$app.contains(document.activeElement));
+    if(v==='home'&&k==='hoy'&&quieto){ses.homeY=window.scrollY;render()}
+    else if(v==='herramientas'&&k==='hoy'&&quieto)render();
+    else if(v==='glosario'&&k==='glosario'&&quieto)render();
+    else if(v==='calc'&&k==='historico'&&quieto)render();
+    return;
+  }
+  if(ses.view==='stats')render();
+});
+// <html data-extras> avisa de que ya llegó todo lo diferido (los tests de navegador esperan a esa marca antes de mirar el inicio).
+setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(()=>{try{document.documentElement.dataset.extras='1'}catch(e){}})},0);
 
 // Cuenta: al volver del enlace del correo se guarda la sesión; con sesión, se fusiona con lo guardado en el servidor.
 // Solo se vuelve a dibujar si cambió algo y no hay una lección en curso.
@@ -621,7 +635,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
 }
 
 // API mínima para tests (test/smoke.mjs)
-export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='plus';render()},icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,CASOS,SEMANA,MERCADO,PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
+export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='plus';render()},icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,get CASOS(){return CASOS},get SEMANA(){return SEMANA},get MERCADO(){return MERCADO},PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
   openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,

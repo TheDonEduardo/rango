@@ -95,6 +95,7 @@ async function recorrer(b, url, ids, modos, dir) {
       await p.evaluate(t => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, all: true, skipBasics: true, track: t, done: {}, srs: {}})), L.track);
       await p.reload();
       await p.click(`[data-act=open][data-id="${id}"]`); let g = 0;
+      await p.waitForSelector('#app h1.q');  // la lección o su guía esperan a los cuerpos, los casos y el glosario, que llegan tras el primer pintado
       // Primera vez en la unidad: sale su guía; se recorre entera y se empieza la lección.
       while (await p.locator('.guia [data-act=guianext]').count()) await p.click('.guia [data-act=guianext]');
       if (await p.locator('.guia').count()) await p.click('.gnav [data-act=guiafin]');
@@ -136,7 +137,7 @@ async function auditar(b, url) {
   try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); return 0; }
   const base = {legal: 99, all: true, skipBasics: true, done: {}, srs: {}, placement: {skipped: true}, sim: {}, guias: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, 1]))};  // guías ya vistas: se entra directo en la lección
   const conTipo = (track, t) => lecciones.find(l => l.track === track && l.tipos.has(t)).id;
-  const abrirHasta = async (p, id, sel) => { for (let i = 0; i < 40; i++) { await p.click(`[data-act=open][data-id=${id}]`); if (await p.locator(sel).count()) return; await p.click('[data-act=quit]'); } };
+  const abrirHasta = async (p, id, sel) => { for (let i = 0; i < 40; i++) { await p.click(`[data-act=open][data-id=${id}]`); await p.waitForSelector('#app h1.q'); if (await p.locator(sel).count()) return; await p.click('[data-act=quit]'); } };
   const pantallas = [
     ['aviso legal', {}, null],
     ['inicio básico', {...base, track: 'basico', placement: undefined}, null],
@@ -228,7 +229,7 @@ async function auditar(b, url) {
     await p.goto(url);
     await p.evaluate(s => { localStorage.clear(); if (Object.keys(s).length) localStorage.setItem('rango.v1', JSON.stringify(s)); }, st);
     // Esperar al h1 de la pantalla y no a cualquier nodo: la pantalla de carga estática ya ocupa #app y axe la auditaría a ella.
-    await p.reload(); await p.waitForSelector('#app h1');
+    await p.reload(); await p.waitForSelector('#app h1'); await p.waitForSelector('html[data-extras]', {state: 'attached'});  // lo diferido (semana, mercado, ramas, casos) llega tras el primer pintado
     if (ir) { await ir(p); await p.waitForSelector('#app h1'); }
     await p.addScriptTag({content: AXE});
     const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => ({id: v.id, help: v.help, ej: v.nodes[0].target.join(' ')})));
@@ -650,7 +651,7 @@ async function casoRamificado(b, url, dir, id, esperado) {
   p.on('pageerror', e => pe.push(e.message));
   await p.goto(url);
   await p.evaluate(x => { localStorage.clear(); localStorage.setItem('rango.v1', JSON.stringify(x)); }, {legal: 99, all: true, skipBasics: true, track: caso.track, xp: 50, done: {}, placement: {skipped: true}, guias: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, 1]))});
-  await p.reload(); await p.waitForSelector('.home');
+  await p.reload(); await p.waitForSelector('.home'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
   const ancho = async q => { if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push('desbordamiento horizontal en ' + q); };
   if (!(await p.locator(`.hoy-row.rama-fila .btn.line[data-act=rama][data-id=${id}]`).count())) errs.push('«Hoy» no ofrece el caso como botón secundario');
   await p.click('.hoy-row.rama-fila [data-act=rama]');
