@@ -2,6 +2,8 @@
 Uso: python -I tools/test_casos.py
 """
 import importlib.util
+import math
+import re
 import sys
 import types
 from pathlib import Path
@@ -171,7 +173,57 @@ if any(e["caso"] == "Cartera" for e in exm):
 if len(mm.elegir(exm)) > 6:
     fallos.append("mercado: más de 6 preguntas")
 
+# Materias primas: series simuladas (sin red) y casos límite.
+mmp = cargar(types.SimpleNamespace(Ticker=lambda tk: None))
+d_mp = pd.bdate_range("2019-01-01", "2026-11-06")
+k = len(d_mp)
+oro_s = pd.Series([100 + 80 * i / k if i < k * 0.6 else (100 + 48 - 60 * (i - k * 0.6) / (k * 0.4)) for i in range(k)], index=d_mp)
+plata_s = pd.Series([20 + 5 * math.sin(i / 120) + 0.002 * i for i in range(k)], index=d_mp, dtype=float)
+cobre_s = pd.Series([4 + 0.3 * ((i % 500) / 500) + 0.001 * i / 10 for i in range(k)], index=d_mp, dtype=float)
+eur_s = pd.Series([1.10 + 0.0001 * (i % 300) for i in range(k)], index=d_mp)
+om = mmp.casos_materias(oro_s, plata_s, cobre_s, eur_s)
+for kk in ("mp8", "mp9", "mp10", "mp11", "mp12"):
+    if not om[kk]:
+        fallos.append(f"materias: sin casos de {kk}")
+for kk, lista in om.items():
+    for e in lista:
+        if e["a"] < 0 or e["a"] >= 1000 or not e["caso"] or "Redondea" not in e["q"]:
+            fallos.append(f"materias: caso mal formado en {kk}: {e}")
+if om["mp8"]:
+    e = om["mp8"][0]
+    if "tendría que subir" not in e["q"] or e["a"] <= 0:
+        fallos.append(f"materias: subida necesaria mal generada: {e}")
+# Serie vacía y salto absurdo: se descartan sin lanzar.
+vac = pd.Series([], dtype=float)
+try:
+    ov = mmp.casos_materias(vac, vac, vac, vac)
+    if any(ov.values()):
+        fallos.append("materias: genera casos con series vacías")
+except Exception as e:
+    fallos.append(f"materias: serie vacía lanza {type(e).__name__}: {e}")
+salto = cobre_s.copy()
+salto.iloc[-100:] = salto.iloc[-100:] * 1.4
+if mmp.casos_materias(oro_s, plata_s, salto, eur_s)["mp11"] or mmp.casos_materias(oro_s, plata_s, salto, eur_s)["mp12"]:
+    fallos.append("materias: no descarta un salto del 40 % en un día")
+# Sin caída (precio siempre al alza): no hay caso de recuperación ni de distancia al máximo.
+sube_s = pd.Series([100 + i * 0.1 for i in range(k)], index=d_mp)
+os_ = mmp.casos_materias(sube_s, plata_s, sube_s, eur_s)
+if os_["mp12"] or [e for e in os_["mp8"] if "tendría que subir" in e["q"]]:
+    fallos.append("materias: caso de caída sin caída")
+# Plata: mejor menos peor año con cifras redondeadas.
+if om["mp9"]:
+    e = om["mp9"][0]
+    vals = [float(r[1].replace(" %", "").replace("−", "-").replace(",", ".")) for r in e["table"]["rows"]]
+    if abs(e["a"] - round(max(vals) - min(vals), 1)) > 0.01:
+        fallos.append(f"materias: oscilación de la plata mal calculada: {e['a']} con {vals}")
+# Ratio oro/plata: a = oro ÷ plata con las cifras del enunciado.
+if om["mp10"]:
+    e = om["mp10"][0]
+    num = [float(x.replace(".", "").replace(",", ".")) for x in re.findall(r"([\d.]+,\d{2}) \$", e["q"])]
+    if abs(e["a"] - round(num[0] / num[1], 1)) > 0.01:
+        fallos.append(f"materias: ratio mal calculado: {e['a']} con {num}")
+
 if fallos:
     print("FALLOS:\n- " + "\n- ".join(fallos))
     sys.exit(1)
-print("OK: generador de casos (sin methodology, sin estimaciones, ajustado, fecha de cierre, ROIC, revisiones, técnicos, básico, mercado)")
+print("OK: generador de casos (sin methodology, sin estimaciones, ajustado, fecha de cierre, ROIC, revisiones, técnicos, básico, materias primas, mercado)")

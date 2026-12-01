@@ -20,7 +20,7 @@ HOY = dt.date.today().strftime("%d/%m/%Y")
 # Lecciones que reciben casos reales (una sola definición para casos_de y main).
 LECCIONES_CASOS = ("f1a", "f1b", "f2a", "f2b", "f3a", "f3b", "f5a", "f6a", "bg1", "pr1", "bh2", "f8b", "f9a",
                    "t1", "t2", "r1", "r2", "rs1", "g2", "dv1", "io2", "f7a", "f10b",
-                   "ba1", "bb1", "bd1", "zf1", "zf2", "cb2", "ce2", "cs2")
+                   "ba1", "bb1", "bd1", "zf1", "zf2", "cb2", "ce2", "cs2", "mp8", "mp9", "mp10", "mp11", "mp12")
 # Índices y fondos indexados para la ruta Pasiva: (ticker, etiqueta, descripción, unidad, desde, nota sobre dividendos).
 INDICES = [
     ("EUNL.DE", "iShares Core MSCI World (EUNL)", "el ETF iShares Core MSCI World de acumulación (en euros)", "€", None,
@@ -951,6 +951,167 @@ def casos_bonos():
     return out
 
 
+SALTO_MAX = 0.25  # un cambio diario mayor suele ser un empalme de contratos del futuro continuo: se descarta el caso
+
+
+def diaria_materia(tk, desde=None):
+    """Cierres diarios de un futuro continuo con el índice en fechas de calendario (sin zona horaria).
+    Devuelve None si la serie está vacía o es corta; el salto diario absurdo se comprueba en cada tramo que usa un caso."""
+    try:
+        h = yf.Ticker(tk).history(period="max", interval="1d")["Close"].dropna()
+    except Exception:
+        return None
+    if h.index.tz is not None:
+        h.index = h.index.tz_localize(None)
+    h.index = h.index.normalize()
+    h = h[~h.index.duplicated()]
+    h = h[h > 0]
+    if desde:
+        h = h[h.index >= desde]
+    return conforme_materia(h)
+
+
+def sin_salto(h):
+    """True si el tramo no tiene ningún cambio diario mayor del 25 % (posible empalme de contratos)."""
+    return h is not None and len(h) > 1 and not (h.pct_change().abs().dropna() > SALTO_MAX).any()
+
+
+def conforme_materia(h, minimo=300):
+    return None if h is None or len(h) < minimo else h
+
+
+def un_ano_materia(h):
+    """(fecha inicial, valor inicial, fecha final, valor final) con el cierre de hace un año o el anterior."""
+    fin_f, fin_v = h.index[-1], float(h.iloc[-1])
+    antes = h[h.index <= fin_f - dt.timedelta(days=365)]
+    if not len(antes) or (fin_f - antes.index[-1]).days > 375:
+        return None
+    return antes.index[-1], float(antes.iloc[-1]), fin_f, fin_v
+
+
+def casos_materias(oro=None, plata=None, cobre=None, eur=None):
+    """Casos de Materias primas con futuros continuos de Yahoo (GC=F, SI=F, HG=F): oro tras su mayor caída (mp8) y en euros (mp8),
+    oscilación anual de la plata (mp9), ratio oro/plata (mp10) y cobre en el último año (mp11) y frente a su máximo (mp12).
+    Los argumentos permiten pasar series ya descargadas (test)."""
+    out = {k: [] for k in ("mp8", "mp9", "mp10", "mp11", "mp12")}
+    oro = diaria_materia("GC=F", "2000-01-01") if oro is None else conforme_materia(oro)
+    plata = diaria_materia("SI=F", "2000-01-01") if plata is None else conforme_materia(plata)
+    cobre = diaria_materia("HG=F", "2000-01-01") if cobre is None else conforme_materia(cobre)
+    if oro is not None and not sin_salto(oro):
+        oro = None
+    if oro is not None:
+        u = lambda v: f"{es(v, 2)} $"
+        caso = "Oro (GC=F)"
+        caida = oro / oro.cummax() - 1
+        f_min = caida.idxmin()
+        f_max = oro[:f_min].idxmax()
+        v_max, v_min = round(float(oro[f_max]), 2), round(float(oro[f_min]), 2)
+        d = round((1 - v_min / v_max) * 100, 1)
+        sub = round((v_max / v_min - 1) * 100, 1)
+        if 5 < d < 95 and sub < 900:
+            out["mp8"].append({
+                "t": "num", "caso": caso,
+                "q": f"La onza de oro cayó de {u(v_max)} ({fecha(f_max)}) a {u(v_min)} ({fecha(f_min)}), un {es(d)} %. "
+                     f"¿Cuánto tendría que subir desde ahí para volver al máximo? Redondea a 1 decimal.",
+                "unit": "%", "a": sub, "tol": 0.06,
+                "why": f"{es(v_max, 2)} ÷ {es(v_min, 2)} − 1 = {es(sub)} %. Recuperar una caída del {es(d)} % exige subir más que eso: "
+                       f"la subida parte de una base más pequeña. Es su mayor caída de cierre a cierre desde el {fecha(oro.index[0])}.",
+            })
+        eur = diaria_materia("EURUSD=X", "2000-01-01") if eur is None else conforme_materia(eur)
+        if eur is not None:
+            comun = oro.index.intersection(eur.index)
+            r = un_ano_materia(oro[comun]) if len(comun) > 250 else None
+            if r and not (sin_salto(oro[(oro.index >= r[0]) & (oro.index <= r[2])]) and sin_salto(eur[(eur.index >= r[0]) & (eur.index <= r[2])])):
+                r = None
+            if r:
+                f0, o0, f1, o1 = r
+                o0, o1 = round(o0, 2), round(o1, 2)
+                c0, c1 = round(float(eur[f0]), 4), round(float(eur[f1]), 4)
+                g_usd = round((o1 / o0 - 1) * 100, 1)
+                g_eur = round(((o1 / c1) / (o0 / c0) - 1) * 100, 1)
+                if 0.1 <= abs(g_eur) < 500:
+                    sube = g_eur > 0
+                    cambio = "se abarató" if c1 > c0 else "se encareció"
+                    out["mp8"].append({
+                        "t": "num", "caso": caso,
+                        "q": f"La onza de oro cerró a {u(o0)} el {fecha(f0)} y a {u(o1)} el {fecha(f1)}; el euro pasó de {es(c0, 4)} a {es(c1, 4)} dólares. "
+                             f"¿Cuánto {'subió' if sube else 'cayó'} el oro medido en euros en ese año? Redondea a 1 decimal.",
+                        "unit": "%", "a": abs(g_eur), "tol": 0.06,
+                        "why": f"({es(o1, 2)} ÷ {es(c1, 4)}) ÷ ({es(o0, 2)} ÷ {es(c0, 4)}) − 1 = {es(g_eur)} %, frente a {es(g_usd)} % en dólares: "
+                               f"el dólar {cambio} frente al euro.",
+                    })
+    if plata is not None:
+        caso = "Plata (SI=F)"
+        # Años naturales completos: el último es el anterior al año de la última sesión.
+        ult = plata.index[-1].year - 1
+        completos = plata[(plata.index.year >= ult - 5) & (plata.index.year <= ult)]
+        cierres = {a: float(plata[plata.index.year == a].iloc[-1]) for a in range(ult - 5, ult + 1) if (plata.index.year == a).any()}
+        filas = [(a, round((cierres[a] / cierres[a - 1] - 1) * 100, 1)) for a in range(ult - 4, ult + 1) if a in cierres and a - 1 in cierres]
+        if len(filas) == 5 and sin_salto(completos):
+            mejor, peor = max(filas, key=lambda x: x[1]), min(filas, key=lambda x: x[1])
+            osc = round(mejor[1] - peor[1], 1)
+            if mejor[1] != peor[1] and osc < 900:
+                out["mp9"].append({
+                    "t": "num", "caso": caso,
+                    "table": {"cols": ["Año", "Rentabilidad de la plata"], "rows": [[str(a), f"{es(r)} %"] for a, r in filas]},
+                    "q": "Con la tabla de rentabilidades anuales de la plata (cierre a cierre), ¿cuántos puntos oscila entre su mejor y su peor año? Redondea a 1 decimal.",
+                    "unit": "puntos", "a": osc, "tol": 0.06,
+                    "why": f"Mejor año ({mejor[0]}): {es(mejor[1])} %; peor ({peor[0]}): {es(peor[1])} %. {es(mejor[1])} − ({es(peor[1])}) = {es(osc)} puntos.",
+                })
+        if oro is not None:
+            comun = oro.index.intersection(plata.index)
+            r = un_ano_materia(oro[comun]) if len(comun) > 250 else None
+            if r and not (sin_salto(oro[(oro.index >= r[0]) & (oro.index <= r[2])]) and sin_salto(plata[(plata.index >= r[0]) & (plata.index <= r[2])])):
+                r = None
+            if r:
+                f0, _, f1, _ = r
+                au0, au1 = round(float(oro[f0]), 2), round(float(oro[f1]), 2)
+                ag0, ag1 = round(float(plata[f0]), 2), round(float(plata[f1]), 2)
+                if ag0 > 0 and ag1 > 0:
+                    r0, r1 = round(au0 / ag0, 1), round(au1 / ag1, 1)
+                    out["mp10"].append({
+                        "t": "num", "caso": "Oro y plata (GC=F, SI=F)",
+                        "q": f"El {fecha(f1)}, el oro cerró a {es(au1, 2)} $ la onza y la plata, a {es(ag1, 2)} $. ¿Cuál es el ratio oro/plata? Redondea a 1 decimal.",
+                        "unit": "", "a": r1, "tol": 0.06,
+                        "why": f"{es(au1, 2)} ÷ {es(ag1, 2)} = {es(r1)}: hacen falta {es(r1)} onzas de plata para igualar una de oro. "
+                               f"El {fecha(f0)} el ratio era {es(au0, 2)} ÷ {es(ag0, 2)} = {es(r0)}.",
+                    })
+    if cobre is not None:
+        caso = "Cobre (HG=F)"
+        u = lambda v: f"{es(v, 4)} $"
+        r = un_ano_materia(cobre)
+        if r and not sin_salto(cobre[cobre.index >= r[0]]):
+            r = None
+        if r:
+            f0, v0, f1, v1 = r
+            v0, v1 = round(v0, 4), round(v1, 4)
+            g = round((v1 / v0 - 1) * 100, 1)
+            if 0.5 <= abs(g) < 500:
+                sube = g > 0
+                out["mp11"].append({
+                    "t": "num", "caso": caso,
+                    "q": f"La libra de cobre cerró a {u(v0)} el {fecha(f0)} y a {u(v1)} el {fecha(f1)}. ¿Cuánto {'subió' if sube else 'cayó'} en ese año? Redondea a 1 decimal.",
+                    "unit": "%", "a": abs(g), "tol": 0.06,
+                    "why": (f"{es(v1, 4)} ÷ {es(v0, 4)} − 1 = {es(g)} %. " if sube else f"1 − {es(v1, 4)} ÷ {es(v0, 4)} = {es(abs(g))} %. ")
+                           + "Un año no predice el siguiente: el cobre sube y baja con el ciclo industrial.",
+                })
+        ult = cobre.index[-1]
+        ventana = cobre[cobre.index > ult - dt.timedelta(days=365)]
+        if len(ventana) > 200 and sin_salto(ventana):
+            v_max, v_fin = round(float(ventana.max()), 4), round(float(ventana.iloc[-1]), 4)
+            f_max = ventana.idxmax()
+            d = round((1 - v_fin / v_max) * 100, 1)
+            if 0.5 <= d < 90:
+                out["mp12"].append({
+                    "t": "num", "caso": caso,
+                    "q": f"En las últimas 52 semanas, el máximo de cierre de la libra de cobre fue {u(v_max)} ({fecha(f_max)}) y el último cierre, {u(v_fin)} ({fecha(ult)}). "
+                         f"¿Cuánto cae el precio actual por debajo de ese máximo? Redondea a 1 decimal.",
+                    "unit": "%", "a": d, "tol": 0.06,
+                    "why": f"1 − {es(v_fin, 4)} ÷ {es(v_max, 4)} = {es(d)} %. Es la distancia a su máximo de cierre del último año, un dato de precio y no una previsión.",
+                })
+    return out
+
+
 def main():
     ex = {k: [] for k in LECCIONES_CASOS}
     fallos = []
@@ -965,7 +1126,7 @@ def main():
                     ex[k].extend(v)
             except Exception as e:  # un ticker sin datos no debe tumbar el resto
                 fallos.append(f"{tk}: {e}")
-    for nombre_f, fn in (("índices", casos_indices), ("básico", casos_basico), ("cripto", casos_cripto), ("bonos", casos_bonos), ("divisa", casos_divisa), ("oro", casos_oro)):
+    for nombre_f, fn in (("índices", casos_indices), ("básico", casos_basico), ("cripto", casos_cripto), ("bonos", casos_bonos), ("divisa", casos_divisa), ("oro", casos_oro), ("materias primas", casos_materias)):
         try:
             for k, v in fn().items():
                 ex[k].extend(v)
