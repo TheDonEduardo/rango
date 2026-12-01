@@ -31,13 +31,51 @@ export const completar=j=>{const s=Object.assign(DEF(),migrar(j));s.stats=Object
 export const confLimpia=c=>{const r=confVacia();if(obj(c))for(const k in r)if(Number.isInteger(c[k])&&c[k]>=0)r[k]=c[k];return r};
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v), num=v=>typeof v==='number'&&Number.isFinite(v);
 // Colección de entradas: se descartan las que no cumplen `ok` (en vez de fallar al usarlas) y las claves peligrosas.
-const filtrar=(o,ok)=>{const r={};if(obj(o))for(const k of Object.keys(o))if(k!=='__proto__'&&ok(o[k]))r[k]=o[k];return r};
+const PELIGROSAS=['__proto__','constructor','prototype'];
+const filtrar=(o,ok)=>{const r={};if(obj(o))for(const k of Object.keys(o))if(!PELIGROSAS.includes(k)&&ok(o[k]))r[k]=o[k];return r};
+// Mapas de id → fecha AAAA-MM-DD (o true/1 en las guías vistas): los ids son de unidad o de ruta, sin caracteres raros.
+const ID=/^[\w-]{1,64}$/;
+const mapaFechas=(o,permiteBool)=>{const r=filtrar(o,v=>fechaValida(v)||(permiteBool&&(v===true||v===1)));for(const k of Object.keys(r))if(!ID.test(k))delete r[k];return r};
+const SIM_ESTADOS=['stop','objetivo','abierta','sin entrada'];
+const precio=v=>num(v)&&v>0&&v<1e7;
+// Operación de la semana: solo entradas con la forma que escribe simSave (plan de tres precios ordenados y resultado).
+function simLimpia(o){
+  const r={};
+  for(const k of Object.keys(obj(o)?o:{})){
+    const g=o[k];
+    if(!/^\d{4}-W\d{2}$/.test(k)||!obj(g)||!obj(g.plan)||!obj(g.res))continue;
+    const {entry,stop,target}=g.plan,x=g.res;
+    if(!precio(entry)||!precio(stop)||!precio(target)||!(stop<entry&&entry<target))continue;
+    if(!SIM_ESTADOS.includes(x.estado)||!num(x.r)||Math.abs(x.r)>1e6||typeof x.nombre!=='string'||x.nombre.length>120||!Number.isInteger(x.sesiones)||x.sesiones<0||x.sesiones>1000)continue;
+    r[k]={ticker:typeof g.ticker==='string'?g.ticker.slice(0,20):'',plan:{entry,stop,target},fecha:fechaValida(g.fecha)?g.fecha:'1970-01-01',res:{estado:x.estado,r:x.r,nombre:x.nombre,sesiones:x.sesiones}};
+  }
+  return r;
+}
+// Pruebas por ruta: {unidades, date} o {saltada:true}. Prueba de nivel: {score, total, date} o {skipped:true}.
+function pruebasLimpias(o){
+  const r={};
+  for(const k of Object.keys(filtrar(o,obj))){
+    const v=o[k];if(!ID.test(k))continue;
+    if(v.saltada===true)r[k]={saltada:true};
+    else if(Number.isInteger(v.unidades)&&v.unidades>=0&&v.unidades<=999&&fechaValida(v.date))r[k]={unidades:v.unidades,date:v.date};
+  }
+  return r;
+}
+function placementLimpio(v){
+  if(!obj(v))return null;
+  if(v.skipped===true)return {skipped:true};
+  if(Number.isInteger(v.score)&&v.score>=0&&v.score<=999&&Number.isInteger(v.total)&&v.total>=0&&v.total<=999&&fechaValida(v.date))return {score:v.score,total:v.total,date:v.date};
+  return null;
+}
 // Saneado común de las colecciones que la app recorre al arrancar (load, leerCopia y estado remoto pasan por aquí).
 function limpiarColecciones(s){
   s.srs=filtrar(s.srs,v=>obj(v)&&Number.isInteger(v.step)&&v.step>=0&&fechaValida(v.due));
   s.done=filtrar(s.done,v=>obj(v)&&num(v.acc)&&v.acc>=0&&v.acc<=1);
   for(const k in s.srs)if(s.srs[k].seguro!==true)delete s.srs[k].seguro;  // prioridad del repaso: solo `true`
   s.aprendidos=filtrar(s.aprendidos,fechaValida);
+  s.sim=simLimpia(s.sim);
+  s.guias=mapaFechas(s.guias,true);s.leidas=mapaFechas(s.leidas);s.dominadas=mapaFechas(s.dominadas);
+  s.pruebas=pruebasLimpias(s.pruebas);if(s.placement!==undefined)s.placement=placementLimpio(s.placement);  // sin valor por defecto: si falta, sigue faltando
   // Casos ramificados: por id de caso, solo el resumen (intentos, mejor proceso en decisiones acordes al método, mayor resultado y fecha).
   s.ramas=filtrar(s.ramas,v=>obj(v)&&Number.isInteger(v.intentos)&&v.intentos>=1&&v.intentos<=1e6&&Number.isInteger(v.mejorProceso)&&v.mejorProceso>=0&&v.mejorProceso<=99&&num(v.mejorEur)&&Math.abs(v.mejorEur)<=1e9&&((num(v.mejorR)&&Math.abs(v.mejorR)<=1e6)||(num(v.mejorPct)&&Math.abs(v.mejorPct)<=1e6))&&fechaValida(v.fecha));
   for(const k in s.ramas){const v=s.ramas[k],o={intentos:v.intentos,mejorProceso:v.mejorProceso,mejorEur:v.mejorEur};
@@ -61,7 +99,8 @@ export function limpiarEscalares(s){
   if(typeof s.sonido!=='boolean')s.sonido=d.sonido;
   if(typeof s.confianza!=='boolean')s.confianza=d.confianza;
   s.diario=diarioLimpio(s.diario);  // diario de operaciones: solo operaciones válidas (cifras finitas, stop del lado correcto), como mucho 500
-  s.plus=plusLimpio(s.plus);  // suscripción: solo {hasta} con fecha válida
+  s.plus=plusLimpio(s.plus);  // suscripción: nunca se acepta lo guardado por el usuario (el acceso llega del servidor: plus.js)
+  if(s.objetivo!==null&&s.objetivo!=='ninguno'&&!TRACKS.some(r=>r.id===s.objetivo))s.objetivo=d.objetivo;  // lista cerrada
   s.tamano=tamanoLimpio(s.tamano);s.pago=pagoLimpio(s.pago);s.dcf=dcfLimpio(s.dcf);s.rapidas=rapidasLimpias(s.rapidas);  // herramientas: solo números dentro de sus límites
   const rp=obj(s.respaldo)?s.respaldo:{};
   s.respaldo={fecha:fechaValida(rp.fecha)?rp.fecha:null,n:ent(rp.n)?rp.n:0,oculto:fechaValida(rp.oculto)?rp.oculto:null};
@@ -109,19 +148,28 @@ export function reemplazar(estado){if(soloLect)return;S=estado;try{localStorage.
 // Copia de seguridad: archivo JSON con el estado y su versión. Se puede recuperar en otro dispositivo.
 export const exportar=()=>JSON.stringify({app:'rango',v:STATE_V,fecha:today(),estado:S});
 // Lee una copia y devuelve {estado, resumen} o null si no es una copia válida de Rango (no toca el progreso).
+const COPIA_CHARS=5e6, COPIA_ENTRADAS=20000;
 export function leerCopia(texto){
   try{
+    if(typeof texto!=='string'||texto.length>COPIA_CHARS)return null;
     const j=JSON.parse(texto),e=j&&j.estado,obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
     if(!j||j.app!=='rango'||!obj(e)||typeof e.xp!=='number'||!obj(e.done))return null;
     // Los campos que sean colecciones tienen que serlo (una copia retocada con null rompería la app).
     if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas','ramas'].some(k=>k in e&&!obj(e[k]))||('diario' in e&&!Array.isArray(e.diario))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
+    // Una copia real tiene unos cientos de entradas por colección: miles de miles no es de Rango.
+    if(['srs','sim','guias','leidas','aprendidos','dominadas','pruebas','ramas','done'].some(k=>obj(e[k])&&Object.keys(e[k]).length>COPIA_ENTRADAS)||(obj(e.stats)&&obj(e.stats.ex)&&Object.keys(e.stats.ex).length>COPIA_ENTRADAS)||(Array.isArray(e.diario)&&e.diario.length>COPIA_ENTRADAS))return null;
     // Copia hecha con una versión más nueva de Rango: no se puede convertir hacia atrás.
     if((e.v||1)>STATE_V)return 'nueva';
     const estado=completar(JSON.parse(JSON.stringify(j.estado)));
     return {estado,resumen:{fecha:fechaValida(j.fecha)?j.fecha:'',xp:estado.xp,lecciones:Object.keys(estado.done).length}};
   }catch(e){return null}
 }
-export function importar(estado){soloLect=false;S=estado;save()}
+// Devuelve false (sin tocar el progreso en memoria) si no se puede guardar: así no se pierde lo que hay por una copia que no cabe.
+export function importar(estado){
+  estado.mod=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(estado))}catch(e){return false}
+  soloLect=false;S=estado;alGuardar.forEach(f=>f());return true;
+}
 
 // Racha: sigue viva si practicaste hoy o ayer, o anteayer con un protector disponible (se gastará al practicar).
 export const streakNow=()=>(S.last===today()||S.last===addDays(1)||S.last===yest()||(S.last===addDays(-2)&&S.protector>0))?S.streak:0;

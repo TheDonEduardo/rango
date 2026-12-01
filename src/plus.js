@@ -1,6 +1,9 @@
 // Rango Plus: qué es gratis y qué es de pago. Funciones puras; no activa nada por sí solo.
 // Con PLUS=false (config.js) todo está abierto y la app se comporta como siempre.
-// Ojo: S.plus vive en localStorage y se puede editar. Antes de cobrar, el acceso real debe verificarse en el servidor.
+// El acceso NO sale nunca de lo que guarda el usuario: S.plus (localStorage, copias importadas, fila remota de
+// progreso) se descarta siempre (plusLimpio devuelve null). El acceso solo llega por `fijarAcceso`, que en el futuro
+// llamará sync.js tras leer la tabla `suscripciones` del servidor (escrita solo por el webhook de Stripe; ver
+// docs/persistencia.md, «Antes de cobrar»).
 import {PLUS} from './config.js';
 import {UNITS,FLAT,trackOf} from './content.js';
 import {today} from './util.js';
@@ -44,14 +47,19 @@ export function esGratis(cosa){
 // La guía de una unidad: gratis en las unidades gratis y en la primera de cada ruta avanzada.
 export const guiaGratis=u=>!!u&&(unidadGratis(u)||primeraAvanzada(u));
 
-// Suscripción activa: {hasta:'AAAA-MM-DD'} y no vencida. Con PLUS apagado, todo está abierto.
-export function accesoPlus(s){
+// Acceso concedido por el servidor: {hasta:'AAAA-MM-DD'} o null. Es memoria de la sesión: no se guarda en
+// localStorage ni en `S` (y por tanto no se copia, no se exporta y no se sube).
+let accesoServidor=null;
+export const accesoValido=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.hasta==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.hasta);
+export const fijarAcceso=a=>{accesoServidor=accesoValido(a)?{hasta:a.hasta}:null};
+// Suscripción activa: el acceso del servidor (parámetro `acceso`, por defecto el fijado con fijarAcceso) no vencido.
+// `s` (el estado) se ignora a propósito: se conserva en la firma para no tocar a quien la llama. Con PLUS apagado, todo está abierto.
+export function accesoPlus(s,acceso=accesoServidor){
   if(!activo)return true;
-  const p=s&&s.plus;
-  return !!p&&typeof p.hasta==='string'&&p.hasta>=today();
+  return accesoValido(acceso)&&acceso.hasta>=today();
 }
 export const puede=(cosa,s)=>esGratis(cosa)||accesoPlus(s);
 export const puedeGuia=(u,s)=>guiaGratis(u)||accesoPlus(s);
 
-// Saneado de S.plus al cargar (copias y estados remotos): solo {hasta} con fecha válida; si no, null.
-export const plusLimpio=p=>p&&typeof p==='object'&&!Array.isArray(p)&&typeof p.hasta==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.hasta)?{hasta:p.hasta}:null;
+// Saneado de S.plus al cargar (localStorage, copias y estados remotos): nunca se acepta; siempre null.
+export const plusLimpio=()=>null;

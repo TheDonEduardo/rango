@@ -4,8 +4,31 @@
 create table if not exists public.progreso (
   user_id uuid primary key references auth.users (id) on delete cascade,
   estado jsonb not null,
-  actualizado timestamptz not null default now()
+  actualizado timestamptz not null default now(),
+  -- La app no sube más de ~900 KB; el servidor corta en 1 MiB para que nadie use la tabla como almacén.
+  constraint progreso_tamano check (pg_column_size(estado) <= 1048576)
 );
+-- Si la tabla ya existía sin la restricción:
+--   alter table public.progreso add constraint progreso_tamano check (pg_column_size(estado) <= 1048576);
+
+-- La hora de «actualizado» la pone el servidor (el cliente no puede falsearla).
+create or replace function public.progreso_actualizado()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.actualizado := now();
+  return new;
+end;
+$$;
+drop trigger if exists progreso_actualizado on public.progreso;
+create trigger progreso_actualizado
+  before insert or update on public.progreso
+  for each row execute function public.progreso_actualizado();
+
+-- Sin sesión (rol anon) no se toca esta tabla: solo el rol authenticated, y con la política de abajo.
+revoke all on public.progreso from anon;
 
 -- Cada usuario solo puede leer y escribir su propia fila.
 alter table public.progreso enable row level security;
@@ -20,7 +43,7 @@ create or replace function public.borrar_cuenta()
 returns void
 language sql
 security definer
-set search_path = public
+set search_path = ''
 as $$
   delete from auth.users where id = auth.uid();
 $$;
