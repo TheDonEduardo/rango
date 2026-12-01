@@ -3129,6 +3129,59 @@
         "tol": 0.06,
         "why": "1 − 5,6110 ÷ 6,8035 = 17,5 %. Es la distancia a su máximo de cierre del último año, un dato de precio y no una previsión."
       }
+    ],
+    "mp13": [
+      {
+        "t": "num",
+        "caso": "Brent y WTI (BZ=F, CL=F)",
+        "q": "El 01/12/2026, el barril de Brent cerró a 91,78 $ y el de WTI, a 86,12 $. ¿Cuántos dólares más cuesta el Brent que el WTI? Redondea a 2 decimales.",
+        "unit": "$",
+        "a": 5.66,
+        "tol": 0.006,
+        "why": "91,78 − 86,12 = 5,66 $ por barril: el Brent se paga por encima del WTI."
+      },
+      {
+        "t": "num",
+        "caso": "Brent y WTI (BZ=F, CL=F)",
+        "q": "El 01/12/2026, el barril de Brent cerró a 91,78 $ y el de WTI, a 86,12 $. ¿Qué porcentaje del precio del WTI es la diferencia entre ambos? Redondea a 1 decimal.",
+        "unit": "%",
+        "a": 6.6,
+        "tol": 0.06,
+        "why": "(91,78 − 86,12) ÷ 86,12 = 5,66 ÷ 86,12 = 6,6 %. Es un dato de cierre y no una previsión."
+      }
+    ],
+    "mp14": [
+      {
+        "t": "num",
+        "caso": "Brent (BZ=F)",
+        "q": "El barril de Brent cerró a 63,17 $ el 01/12/2025 y a 91,78 $ el 01/12/2026; el euro pasó de 1,1601 a 1,0865 dólares. ¿Cuánto subió el Brent medido en euros en ese año? Redondea a 1 decimal.",
+        "unit": "%",
+        "a": 55.1,
+        "tol": 0.06,
+        "why": "(91,78 ÷ 1,0865) ÷ (63,17 ÷ 1,1601) − 1 = 55,1 %, frente a 45,3 % en dólares: el dólar se encareció frente al euro."
+      }
+    ],
+    "mp17": [
+      {
+        "t": "num",
+        "caso": "Trigo (ZW=F)",
+        "q": "El bushel de trigo cerró a 530,25 centavos de dólar el 01/12/2025 y a 594,75 centavos de dólar el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "unit": "%",
+        "a": 12.2,
+        "tol": 0.06,
+        "why": "594,75 ÷ 530,25 − 1 = 12,2 %. Un año no predice el siguiente: es un dato de precio, no una previsión."
+      }
+    ],
+    "mp18": [
+      {
+        "t": "num",
+        "caso": "Maíz (ZC=F)",
+        "q": "El bushel de maíz cerró a 432,75 centavos de dólar el 01/12/2025 y a 461,50 centavos de dólar el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "unit": "%",
+        "a": 6.6,
+        "tol": 0.06,
+        "why": "461,50 ÷ 432,75 − 1 = 6,6 %. Un año no predice el siguiente: es un dato de precio, no una previsión."
+      }
     ]
   }
 }

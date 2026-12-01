@@ -20,7 +20,8 @@ HOY = dt.date.today().strftime("%d/%m/%Y")
 # Lecciones que reciben casos reales (una sola definición para casos_de y main).
 LECCIONES_CASOS = ("f1a", "f1b", "f2a", "f2b", "f3a", "f3b", "f5a", "f6a", "bg1", "pr1", "bh2", "f8b", "f9a",
                    "t1", "t2", "r1", "r2", "rs1", "g2", "dv1", "io2", "f7a", "f10b",
-                   "ba1", "bb1", "bd1", "zf1", "zf2", "cb2", "ce2", "cs2", "mp8", "mp9", "mp10", "mp11", "mp12")
+                   "ba1", "bb1", "bd1", "zf1", "zf2", "cb2", "ce2", "cs2", "mp8", "mp9", "mp10", "mp11", "mp12",
+                   "mp13", "mp14", "mp15", "mp16", "mp17", "mp18")
 # Índices y fondos indexados para la ruta Pasiva: (ticker, etiqueta, descripción, unidad, desde, nota sobre dividendos).
 INDICES = [
     ("EUNL.DE", "iShares Core MSCI World (EUNL)", "el ETF iShares Core MSCI World de acumulación (en euros)", "€", None,
@@ -989,11 +990,11 @@ def un_ano_materia(h):
     return antes.index[-1], float(antes.iloc[-1]), fin_f, fin_v
 
 
-def casos_materias(oro=None, plata=None, cobre=None, eur=None):
+def casos_materias(oro=None, plata=None, cobre=None, eur=None, extra=None):
     """Casos de Materias primas con futuros continuos de Yahoo (GC=F, SI=F, HG=F): oro tras su mayor caída (mp8) y en euros (mp8),
     oscilación anual de la plata (mp9), ratio oro/plata (mp10) y cobre en el último año (mp11) y frente a su máximo (mp12).
     Los argumentos permiten pasar series ya descargadas (test)."""
-    out = {k: [] for k in ("mp8", "mp9", "mp10", "mp11", "mp12")}
+    out = {k: [] for k in ("mp8", "mp9", "mp10", "mp11", "mp12", "mp13", "mp14", "mp15", "mp16", "mp17", "mp18")}
     oro = diaria_materia("GC=F", "2000-01-01") if oro is None else conforme_materia(oro)
     plata = diaria_materia("SI=F", "2000-01-01") if plata is None else conforme_materia(plata)
     cobre = diaria_materia("HG=F", "2000-01-01") if cobre is None else conforme_materia(cobre)
@@ -1109,6 +1110,107 @@ def casos_materias(oro=None, plata=None, cobre=None, eur=None):
                     "unit": "%", "a": d, "tol": 0.06,
                     "why": f"1 − {es(v_fin, 4)} ÷ {es(v_max, 4)} = {es(d)} %. Es la distancia a su máximo de cierre del último año, un dato de precio y no una previsión.",
                 })
+    for k, v in casos_materias2(eur=eur, **(extra or {})).items():
+        out[k].extend(v)
+    return out
+
+
+def _un_ano_pct(h, nombre, decimales, u, minimo=0.5):
+    """Caso «resultado de un año» de un futuro: cierre de hace un año y último, con las cifras redondeadas que ve el usuario."""
+    r = un_ano_materia(h)
+    if not r or not sin_salto(h[(h.index >= r[0]) & (h.index <= r[2])]):
+        return None
+    f0, v0, f1, v1 = r
+    v0, v1 = round(v0, decimales), round(v1, decimales)
+    g = round((v1 / v0 - 1) * 100, 1)
+    if not (minimo <= abs(g) < 500):
+        return None
+    sube = g > 0
+    return {
+        "t": "num", "caso": nombre,
+        "q": f"{nombre.split(' (')[0]} cerró a {u(v0)} el {fecha(f0)} y a {u(v1)} el {fecha(f1)}. ¿Cuánto {'subió' if sube else 'cayó'} en ese año? Redondea a 1 decimal.",
+        "unit": "%", "a": abs(g), "tol": 0.06,
+        "why": (f"{es(v1, decimales)} ÷ {es(v0, decimales)} − 1 = {es(g)} %. " if sube else f"1 − {es(v1, decimales)} ÷ {es(v0, decimales)} = {es(abs(g))} %. ")
+               + "Un año no predice el siguiente: es un dato de precio, no una previsión.",
+    }
+
+
+def casos_materias2(brent=None, wti=None, gas=None, trigo=None, maiz=None, eur=None):
+    """Casos de petróleo (mp13 diferencia Brent − WTI, mp14 Brent en euros), gas natural (mp15 un año, mp16 frente al máximo de 52 semanas)
+    y agrícolas (mp17 trigo, mp18 maíz; cotizan en centavos de dólar por bushel). Las series se pueden pasar ya descargadas (test)."""
+    out = {k: [] for k in ("mp13", "mp14", "mp15", "mp16", "mp17", "mp18")}
+    cargar = lambda s, tk: diaria_materia(tk, "2000-01-01") if s is None else conforme_materia(s)
+    brent, wti, gas = cargar(brent, "BZ=F"), cargar(wti, "CL=F"), cargar(gas, "NG=F")
+    trigo, maiz, eur = cargar(trigo, "ZW=F"), cargar(maiz, "ZC=F"), cargar(eur, "EURUSD=X")
+    dolar = lambda v: f"{es(v, 2)} $"
+    if brent is not None and wti is not None:
+        comun = brent.index.intersection(wti.index)
+        if len(comun) > 250:
+            f1 = comun[-1]
+            tramo = comun[comun >= f1 - dt.timedelta(days=30)]
+            if sin_salto(brent[tramo]) and sin_salto(wti[tramo]):
+                b, w = round(float(brent[f1]), 2), round(float(wti[f1]), 2)
+                dif = round(b - w, 2)
+                if dif > 0 and w > 0:
+                    pct = round(dif / w * 100, 1)
+                    base = f"El {fecha(f1)}, el barril de Brent cerró a {dolar(b)} y el de WTI, a {dolar(w)}. "
+                    out["mp13"].append({
+                        "t": "num", "caso": "Brent y WTI (BZ=F, CL=F)",
+                        "q": base + "¿Cuántos dólares más cuesta el Brent que el WTI? Redondea a 2 decimales.",
+                        "unit": "$", "a": dif, "tol": 0.006,
+                        "why": f"{es(b, 2)} − {es(w, 2)} = {es(dif, 2)} $ por barril: el Brent se paga por encima del WTI.",
+                    })
+                    out["mp13"].append({
+                        "t": "num", "caso": "Brent y WTI (BZ=F, CL=F)",
+                        "q": base + "¿Qué porcentaje del precio del WTI es la diferencia entre ambos? Redondea a 1 decimal.",
+                        "unit": "%", "a": pct, "tol": 0.06,
+                        "why": f"({es(b, 2)} − {es(w, 2)}) ÷ {es(w, 2)} = {es(dif, 2)} ÷ {es(w, 2)} = {es(pct)} %. Es un dato de cierre y no una previsión.",
+                    })
+    if brent is not None and eur is not None:
+        comun = brent.index.intersection(eur.index)
+        r = un_ano_materia(brent[comun]) if len(comun) > 250 else None
+        if r and not (sin_salto(brent[(brent.index >= r[0]) & (brent.index <= r[2])]) and sin_salto(eur[(eur.index >= r[0]) & (eur.index <= r[2])])):
+            r = None
+        if r:
+            f0, b0, f1, b1 = r
+            b0, b1 = round(b0, 2), round(b1, 2)
+            c0, c1 = round(float(eur[f0]), 4), round(float(eur[f1]), 4)
+            g_usd = round((b1 / b0 - 1) * 100, 1)
+            g_eur = round(((b1 / c1) / (b0 / c0) - 1) * 100, 1)
+            if 0.1 <= abs(g_eur) < 500:
+                cambio = "se abarató" if c1 > c0 else "se encareció"
+                out["mp14"].append({
+                    "t": "num", "caso": "Brent (BZ=F)",
+                    "q": f"El barril de Brent cerró a {dolar(b0)} el {fecha(f0)} y a {dolar(b1)} el {fecha(f1)}; el euro pasó de {es(c0, 4)} a {es(c1, 4)} dólares. "
+                         f"¿Cuánto {'subió' if g_eur > 0 else 'cayó'} el Brent medido en euros en ese año? Redondea a 1 decimal.",
+                    "unit": "%", "a": abs(g_eur), "tol": 0.06,
+                    "why": f"({es(b1, 2)} ÷ {es(c1, 4)}) ÷ ({es(b0, 2)} ÷ {es(c0, 4)}) − 1 = {es(g_eur)} %, frente a {es(g_usd)} % en dólares: "
+                           f"el dólar {cambio} frente al euro.",
+                })
+    if gas is not None:
+        e = _un_ano_pct(gas, "Gas natural (NG=F)", 3, lambda v: f"{es(v, 3)} $")
+        if e:
+            e["q"] = e["q"].replace("Gas natural cerró", "El millón de BTU de gas natural cerró")
+            out["mp15"].append(e)
+        ult = gas.index[-1]
+        ventana = gas[gas.index > ult - dt.timedelta(days=365)]
+        if len(ventana) > 200 and sin_salto(ventana):
+            v_max, v_fin = round(float(ventana.max()), 3), round(float(ventana.iloc[-1]), 3)
+            d = round((1 - v_fin / v_max) * 100, 1)
+            if 0.5 <= d < 95:
+                out["mp16"].append({
+                    "t": "num", "caso": "Gas natural (NG=F)",
+                    "q": f"En las últimas 52 semanas, el máximo de cierre del gas natural fue {es(v_max, 3)} $ por millón de BTU ({fecha(ventana.idxmax())}) y el último cierre, "
+                         f"{es(v_fin, 3)} $ ({fecha(ult)}). ¿Cuánto cae el precio actual por debajo de ese máximo? Redondea a 1 decimal.",
+                    "unit": "%", "a": d, "tol": 0.06,
+                    "why": f"1 − {es(v_fin, 3)} ÷ {es(v_max, 3)} = {es(d)} %. Es la distancia a su máximo de cierre del último año, un dato de precio y no una previsión.",
+                })
+    for clave, serie, nombre in (("mp17", trigo, "Trigo (ZW=F)"), ("mp18", maiz, "Maíz (ZC=F)")):
+        if serie is not None:
+            e = _un_ano_pct(serie, nombre, 2, lambda v: f"{es(v, 2)} centavos de dólar")
+            if e:
+                e["q"] = e["q"].replace(f"{nombre.split(' (')[0]} cerró", f"El bushel de {nombre.split(' (')[0].lower()} cerró", 1)
+                out[clave].append(e)
     return out
 
 

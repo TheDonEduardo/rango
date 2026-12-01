@@ -223,6 +223,36 @@ if om["mp10"]:
     if abs(e["a"] - round(num[0] / num[1], 1)) > 0.01:
         fallos.append(f"materias: ratio mal calculado: {e['a']} con {num}")
 
+# Materias primas 2: petróleo, gas natural y agrícolas con series simuladas.
+brent_s = pd.Series([70 + 0.005 * i + 3 * math.sin(i / 90) for i in range(k)], index=d_mp, dtype=float)
+wti_s = brent_s - 4.0
+gas_s = pd.Series([3 + math.sin(i / 70) for i in range(k)], index=d_mp, dtype=float)
+trigo_s = pd.Series([500 + 0.1 * i + 40 * math.sin(i / 100) for i in range(k)], index=d_mp, dtype=float)
+maiz_s = pd.Series([400 + 30 * math.sin(i / 80) for i in range(k)], index=d_mp, dtype=float)
+ex2 = {"brent": brent_s, "wti": wti_s, "gas": gas_s, "trigo": trigo_s, "maiz": maiz_s}
+o2 = mmp.casos_materias(oro_s, plata_s, cobre_s, eur_s, ex2)
+for kk in ("mp13", "mp14", "mp15", "mp16", "mp17", "mp18"):
+    if not o2[kk]:
+        fallos.append(f"materias: sin casos de {kk}")
+    for e in o2[kk]:
+        if e["a"] < 0 or e["a"] >= 1000 or not e["caso"] or "Redondea" not in e["q"]:
+            fallos.append(f"materias: caso mal formado en {kk}: {e}")
+if len(o2["mp13"]) == 2:
+    b, w = [float(x.replace(".", "").replace(",", ".")) for x in re.findall(r"([\d.]+,\d{2}) \$", o2["mp13"][0]["q"])][:2]
+    if abs(o2["mp13"][0]["a"] - round(b - w, 2)) > 0.001 or abs(o2["mp13"][1]["a"] - round((b - w) / w * 100, 1)) > 0.01:
+        fallos.append(f"materias: diferencia Brent-WTI mal calculada: {o2['mp13']}")
+# Brent por debajo del WTI: se descarta; un salto del 40 % en el gas: se descarta.
+inv = mmp.casos_materias(oro_s, plata_s, cobre_s, eur_s, {**ex2, "wti": brent_s + 4.0})
+if inv["mp13"]:
+    fallos.append("materias: genera diferencia Brent-WTI negativa")
+gsalto = gas_s.copy()
+gsalto.iloc[-100:] = gsalto.iloc[-100:] * 1.5
+og = mmp.casos_materias(oro_s, plata_s, cobre_s, eur_s, {**ex2, "gas": gsalto})
+if og["mp15"] or og["mp16"]:
+    fallos.append("materias: no descarta un salto del 50 % en el gas")
+if o2["mp17"] and "centavos" not in o2["mp17"][0]["q"]:
+    fallos.append("materias: el trigo no indica las unidades")
+
 if fallos:
     print("FALLOS:\n- " + "\n- ".join(fallos))
     sys.exit(1)
