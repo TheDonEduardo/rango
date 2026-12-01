@@ -18,7 +18,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 RANGO = REPO
-# El artefacto sirve la raíz del repositorio: estos son los archivos que la app descarga.
+# El artefacto sirve la raíz del repositorio: estos son los archivos que la app descarga. units.json es el esqueleto y
+# cada ruta lleva su src/content/cuerpos-<ruta>.json (ejercicios y guías completos): el `git diff` de `src` los recoge solos.
 FIJOS = ['src/content/units.json', 'src/content/glosario.json', 'src/content/units/index.json', 'bienvenida.html']
 
 
@@ -36,7 +37,7 @@ def main(commit):
                                 'bienvenida.html'], cwd=REPO, capture_output=True, text=True,
                                check=True).stdout.split()
     rutas = list(cambiados)
-    # Los archivos de unidad sueltos no los descarga la app (lee units.json): no hace falta subirlos.
+    # Los archivos de unidad sueltos no los descarga la app (lee units.json y cuerpos-<ruta>.json): no hace falta subirlos.
     rutas = [r for r in rutas if r in FIJOS or not r.startswith('src/content/units/')]
     if not rutas:
         print('Nada que publicar desde', commit)

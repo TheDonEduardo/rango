@@ -1,6 +1,10 @@
 import {t} from './textos.js';
-// Carga el contenido (src/content/units.json, generado a partir de src/content/units/, más casos.json)
-// y construye la lista plana de lecciones. Una sola petición para todas las unidades.
+// Carga el contenido y construye la lista plana de lecciones. Dos capas (las genera `npm run empaquetar` desde src/content/units/):
+//  - units.json, el ESQUELETO de todas las unidades (ejercicios reducidos a {id, t}, guía a [{id}]): es lo único que
+//    bloquea el primer pintado y basta para el inicio, el camino, las estadísticas y los itinerarios;
+//  - cuerpos-<ruta>.json, los ejercicios y las guías completos de cada ruta: se descargan en segundo plano (primero la
+//    ruta guardada) y se funden EN SU SITIO en los mismos objetos (así FLAT, EXBYID y UNITS no cambian de identidad).
+// Quien necesite el texto de un ejercicio o de una guía (jugar, abrir una guía) pide antes `cuerpos(rutas)`.
 const get=async f=>(await fetch(new URL('./content/'+f,import.meta.url))).json();
 // En paralelo: casos.json (generado por tools/casos.py) es opcional; si falta, las lecciones funcionan igual.
 // semana.json (tools/semana.py) es la «Operación de la semana» (retrospectiva: gráfico + `despues`); opcional. Con el formato antiguo (sin `despues`) se ignora.
@@ -33,3 +37,26 @@ UNITS.forEach(u=>{
 // Examen de la unidad: EXAMEN_N ejercicios al azar de sus lecciones (o todos, si hay menos).
 export const EXAMEN_N=8;
 export const exCount=l=>l.kind==='review'?Math.min(EXAMEN_N,l.unit.lessons.reduce((a,x)=>a+x.ex.length,0)):l.ex.length+(l.casos.length?1:0);
+
+// Cuerpos por ruta. `cargarRuta` descarga y funde una ruta (una sola vez; si falla, se puede reintentar).
+// `cuerpos(rutas)` devuelve una promesa con esas rutas (sin argumento, todas) o null si ya están, para no esperar en el camino normal.
+const hechas=new Set(),vuelos=new Map(),avisos=[];
+export const alCargar=f=>avisos.push(f);
+function fundir(lista){
+  for(const b of lista){
+    const u=UNITS.find(x=>x.id===b.id);if(!u)continue;
+    if(b.guia&&u.guia)u.guia.splice(0,u.guia.length,...b.guia);
+    (b.lessons||[]).forEach(bl=>{const l=(u.lessons||[]).find(x=>x.id===bl.id);if(l)bl.ex.forEach((full,i)=>{if(l.ex[i]&&l.ex[i].id===full.id)Object.assign(l.ex[i],full)})});
+  }
+}
+const cargarRuta=r=>{
+  if(hechas.has(r))return Promise.resolve();
+  if(!vuelos.has(r))vuelos.set(r,get('cuerpos-'+r+'.json').then(l=>{fundir(l);hechas.add(r);avisos.forEach(f=>f(r))},e=>{vuelos.delete(r);throw e}));
+  return vuelos.get(r);
+};
+export const cuerpos=rs=>{const falta=(rs||TRACKS.map(r=>r.id)).filter(r=>!hechas.has(r));return falta.length?Promise.all(falta.map(cargarRuta)):null};
+// Segundo plano: tras el primer pintado, una ruta tras otra (la guardada primero) para no competir con el arranque.
+export function cargarEnSegundoPlano(primera){
+  const orden=[primera,...TRACKS.map(r=>r.id).filter(r=>r!==primera)].filter(r=>TRACKS.some(x=>x.id===r));
+  return orden.reduce((p,r)=>p.then(()=>cargarRuta(r)),Promise.resolve()).catch(()=>{});  // sin red: se reintenta al pedirla
+}

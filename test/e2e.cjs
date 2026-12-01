@@ -598,6 +598,17 @@ async function cargaFallida(b, url) {
   await q.route('**/units.json', async r => { await new Promise(s => setTimeout(s, 800)); r.continue(); });
   await q.goto(url, {waitUntil: 'commit'}); await q.waitForSelector('.carga', {timeout: 3000}).catch(() => errs.push('no se ve la pantalla de carga'));
   await q.waitForSelector('.legal, .top', {timeout: 5000}).catch(() => errs.push('la app no arranca tras la carga lenta'));
+  // El inicio se pinta solo con el esqueleto: si los ejercicios (cuerpos) no llegan, abrir una lección avisa y, al volver la red, funciona.
+  const w = await b.newPage({viewport: {width: 390, height: 844}});
+  let sinCuerpos = true;
+  await w.route('**/cuerpos-*.json', r => sinCuerpos ? r.abort() : r.continue());
+  await w.addInitScript(() => { if (!localStorage.getItem('rango.v1')) localStorage.setItem('rango.v1', JSON.stringify({legal: 99, xp: 50, track: 'basico', done: {}, placement: {skipped: true}, objetivo: 'basico', guias: {}, all: true})); });
+  await w.goto(url); await w.waitForSelector('.home', {timeout: 5000}).catch(() => errs.push('sin los cuerpos el inicio no se pinta'));
+  await w.click('.node[data-act=open]'); await w.waitForSelector('#toast:not([hidden])', {timeout: 3000}).catch(() => errs.push('sin los cuerpos, abrir una lección no avisa'));
+  if (await w.locator('.q').count()) errs.push('sin los cuerpos se abrió una lección sin ejercicios');
+  sinCuerpos = false; await w.waitForTimeout(2600);
+  await w.click('.node[data-act=open]'); await w.waitForSelector('.q, .guia', {timeout: 5000}).catch(() => errs.push('con los cuerpos de vuelta, la lección no se abre'));
+  await w.close();
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
   await p.close(); await q.close(); return errs.length;
 }

@@ -97,9 +97,9 @@ export function statsHTML(){
     const acc=hechas.length?hechas.reduce((a,l)=>a+S.done[l.id].acc,0)/hechas.length:null;
     return `<li><div class="st-h"><b>${ru.title}</b><span>${t.leccionesRuta(hechas.length,ls.length,acc==null?null:Math.round(acc*100))}${(d=>d?` · ${t.nDominadas(d)}`:'')(dom(ru.id))}</span></div><div class="bar" role="progressbar" aria-label="${t.leccionesDe(ru.title)}" aria-valuemin="0" aria-valuemax="${ls.length}" aria-valuenow="${hechas.length}"><i style="width:${hechas.length/ls.length*100}%"></i></div></li>`;
   }).join('');
-  const todos=flojos(Infinity),fl=todos.slice(0,5),total=todos.length,sr=srsResumen();
+  const todos=flojos(Infinity),fl=todos.slice(0,5).filter(e=>e.q!==undefined),total=todos.length,sr=srsResumen();
   const lecDe=ex=>FLAT.find(l=>l.id===ex.lesson);
-  const debiles=fl.length?`<ul class="weak">${fl.map(ex=>`<li><span>${tx(ex.q.length>90?ex.q.slice(0,88)+'…':ex.q)}</span><small>${esc(lecDe(ex).title)} · ${t.fallado(S.stats.ex[ex.id].f)}</small></li>`).join('')}</ul>
+  const debiles=total?`<ul class="weak">${fl.map(ex=>`<li><span>${tx(ex.q.length>90?ex.q.slice(0,88)+'…':ex.q)}</span><small>${esc(lecDe(ex).title)} · ${t.fallado(S.stats.ex[ex.id].f)}</small></li>`).join('')}</ul>
     <button class="btn ${ses.copia?'line':'primary'}" data-act="weak">${t.practicar(Math.min(total,SRS_MAX))}</button>`
     :`<p class="note">${t.sinDebiles}</p>`;
   const dz=destrezasStats(S.stats.ex,EXBYID);

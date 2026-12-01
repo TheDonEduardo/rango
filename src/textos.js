@@ -55,6 +55,7 @@ export const t={
   desbloquear:'Desbloquear todo', rebloquear:'Volver a bloquear', reiniciar:'Reiniciar progreso', reiniciarConfirma:'Pulsa otra vez para borrar todo tu progreso de este dispositivo',
 
   // Carga y errores
+  cargandoContenido:'Cargando el contenido…', contenidoError:'No se ha podido descargar el contenido. Revisa tu conexión e inténtalo de nuevo.',
   cargaError:'No se ha podido cargar Rango', cargaErrorNota:'No hemos podido descargar el contenido. Revisa tu conexión y pulsa «Reintentar». Si ya usabas Rango, tu progreso sigue en este dispositivo.', reintentarCarga:'Reintentar',
   errorInesperado:'Algo no ha funcionado. Recarga la página para seguir.',
 

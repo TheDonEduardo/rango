@@ -1,7 +1,7 @@
 // Arranque, navegación entre pantallas, flujo de una lección y eventos.
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc} from './util.js';
-import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre} from './content.js';
+import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,alCargar,cargarEnSegundoPlano} from './content.js';
 import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
 import {$app,toast,ses,anunciar} from './ui.js';
 import {setPlanCtx} from './drag.js';
@@ -119,7 +119,17 @@ const conVariante=e=>{
   const k=Math.floor(Math.random()*(e.variantes.length+1));
   return k?Object.assign({},e,e.variantes[k-1]):e;
 };
+// Los ejercicios y las guías completos llegan en segundo plano (content.js); antes de jugar o abrir una guía se espera a
+// las rutas que hagan falta. Devuelve true si ha tenido que esperar (y repetirá `f` al llegar); sin espera, false y sigue.
+function esperar(rutas,f){
+  const p=cuerpos(rutas);if(!p)return false;
+  if(ses.esperando)return true;
+  ses.esperando=true;toast(t.cargandoContenido);
+  p.then(()=>{ses.esperando=false;f()},()=>{ses.esperando=false;toast(t.contenidoError)});
+  return true;
+}
 function startRun(L){
+  if(esperar(L.unit?[trackOf(L.unit)]:L.kind==='nivel'?[L.track]:L.kind==='test'?['basico']:L.kind==='mercado'?[]:null,()=>startRun(L)))return;
   const ex=L.kind==='test'?shuffle(PLACEMENT.map(u=>EXBYID.get(u)))
     :L.kind==='nivel'?preguntasNivel(L.track)
     :L.kind==='srs'?(d=>shuffle(d.filter(srsPrioritario)).concat(shuffle(d.filter(e=>!srsPrioritario(e)))))(srsDue()).slice(0,SRS_MAX).map(conVariante)
@@ -243,6 +253,7 @@ const ACCIONES={
     const L=FLAT.find(l=>l.id===b.dataset.id),s=statuses()[L.id];
     if(plusActivo()&&!puede(L,S)){abrirPlus();return}
     if(s==='locked'){toast(!libre(trackOf(L.unit))&&!advancedOpen()?t.bloqueadaBasico:t.bloqueadaAnterior);return}
+    if(esperar([trackOf(L.unit)],()=>ACCIONES.open(b)))return;
     ses.homeY=window.scrollY;
     if(guiaPendiente(L)){abrirGuia(L.unit,'inicio',{L});ses.view='guia';render();return}
     startRun(L);
@@ -254,6 +265,7 @@ const ACCIONES={
   itinsig(){
     const a=itinActual();if(!a||!a.sig)return;
     if(plusActivo()&&!puede(a.sig,S)){abrirPlus();return}
+    if(esperar([trackOf(a.sig.unit)],()=>ACCIONES.itinsig()))return;
     ses.homeY=window.scrollY;
     if(guiaPendiente(a.sig)){abrirGuia(a.sig.unit,'inicio',{L:a.sig});ses.view='guia';render();return}
     startRun(a.sig);
@@ -307,9 +319,9 @@ const ACCIONES={
   ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],estHerr(b.dataset.ns)[c[0]]+(+b.dataset.d)*c[4]);save();$app.querySelector(`#ctl-${b.dataset.ns}-${c[0]}`).focus({preventScroll:true})}},
   stats(){ir('stats')},
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
-  guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}abrirGuia(u,'consulta');ir('guia')},
+  guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guia(b)))return;abrirGuia(u,'consulta');ir('guia')},
   // «Teoría de la unidad» en «Hoy»: abre la guía de la lección actual (consulta: al cerrar vuelve al inicio).
-  guiahoy(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!u.guia)return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}ses.homeY=window.scrollY;abrirGuia(u,'consulta');ses.view='guia';render()},
+  guiahoy(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!u.guia)return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guiahoy(b)))return;ses.homeY=window.scrollY;abrirGuia(u,'consulta');ses.view='guia';render()},
   guiarepaso(b){const ex=ses.run.queue[0],u=FLAT.find(l=>l.id===ex.lesson).unit;abrirGuia(u,'repaso',{tarjeta:b.dataset.g});ses.view='guia';render()},
   // Glosario: definición en una hoja inferior sin redibujar la pantalla (no se pierde la respuesta en curso).
   term(b){
@@ -512,6 +524,10 @@ if(typeof location!=='undefined'&&/[?&]legal\b/.test(location.search||'')){
   history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
 }
 render();
+// Tras el primer pintado, el resto del contenido en segundo plano (primero la ruta guardada). Al llegar una ruta, las
+// estadísticas (que listan preguntas) se redibujan para que aparezca su texto.
+alCargar(()=>{if(ses.view==='stats')render()});
+setTimeout(()=>cargarEnSegundoPlano(S.track),0);
 
 // Cuenta: al volver del enlace del correo se guarda la sesión; con sesión, se fusiona con lo guardado en el servidor.
 // Solo se vuelve a dibujar si cambió algo y no hay una lección en curso.

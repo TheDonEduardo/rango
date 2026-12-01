@@ -18,8 +18,11 @@ def('fetch', async u => ({json: async () => JSON.parse(fs.readFileSync(fileURLTo
 const errs = [];
 const C = createRequire(import.meta.url)('./contenido.cjs');
 const udir = C.dirUnidades(root), indice = C.indice(root), units = C.unidades(root);
-// La app carga units.json (las unidades juntas): tiene que coincidir con los archivos por unidad.
-if (!fs.existsSync(C.paquete(root)) || fs.readFileSync(C.paquete(root), 'utf8') !== JSON.stringify(units) + '\n') errs.push('src/content/units.json no está al día con src/content/units/: ejecuta npm run empaquetar');
+// La app carga units.json (el esqueleto de todas las unidades) y un cuerpos-<ruta>.json por ruta (ejercicios y guías completos):
+// tienen que coincidir con los archivos por unidad, sin sobrar ni faltar ninguno.
+const generados = C.archivos(root);
+for (const [f, txt] of Object.entries(generados)) if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== txt) errs.push(path.relative(root, f) + ' no está al día con src/content/units/: ejecuta npm run empaquetar');
+for (const f of C.cuerposExistentes(root)) if (!(f in generados)) errs.push(path.relative(root, f) + ' sobra (ninguna unidad de esa ruta): ejecuta npm run empaquetar');
 // Numeración: en cada ruta, las unidades van 1, 2, 3… en el orden del índice.
 const porRuta = {};
 for (const u of units) { const r = u.track || 'tecnico'; porRuta[r] = (porRuta[r] || 0) + 1; if (u.n !== porRuta[r]) errs.push(`${u.id}: n = ${u.n}, debería ser ${porRuta[r]} (orden del índice en la ruta ${r})`); }
@@ -204,6 +207,29 @@ for (const m of fs.readFileSync(path.join(root, 'fonts/fuentes.css'), 'utf8').ma
 
 // 2) Recorrido completo de cada lección
 const {api: T} = await import(pathToFileURL(path.join(root, 'src/app.js')));
+// Los ejercicios y las guías completos llegan aparte del esqueleto (content.js): los tests juegan con todo cargado.
+const CT = await import(pathToFileURL(path.join(root, 'src/content.js')));
+await CT.cuerpos();
+{ // Dos capas: el esqueleto basta para el inicio y los cuerpos se funden en los mismos objetos, ruta a ruta.
+  const K = await import(pathToFileURL(path.join(root, 'src/content.js')).href + '?esqueleto');
+  const sinTexto = rs => K.UNITS.filter(u => rs.includes(K.trackOf(u))).flatMap(u => (u.lessons || []).flatMap(l => l.ex)).every(e => e.q === undefined);
+  const conTexto = rs => K.UNITS.filter(u => rs.includes(K.trackOf(u))).flatMap(u => (u.lessons || []).flatMap(l => l.ex)).every(e => typeof e.q === 'string' && e.why);
+  const tracks = K.TRACKS.map(r => r.id);
+  if (K.UNITS.length !== units.length || !sinTexto(tracks)) errs.push('contenido: el esqueleto no debería traer el texto de los ejercicios');
+  if (K.UNITS.some((u, i) => (u.lessons || []).some((l, j) => l.ex.length !== units[i].lessons[j].ex.length || l.ex.some((e, k) => e.id !== units[i].lessons[j].ex[k].id || e.t !== units[i].lessons[j].ex[k].t)))) errs.push('contenido: el esqueleto no coincide con las unidades (ids, tipos o número de ejercicios)');
+  if (K.UNITS.some((u, i) => !!u.guia !== !!units[i].guia || (u.guia || []).length !== (units[i].guia || []).length)) errs.push('contenido: el esqueleto no conserva el número de tarjetas de guía');
+  if (K.cuerpos([]) !== null) errs.push('contenido: sin rutas no debería esperar');
+  const idRef = K.EXBYID.get(units[0].lessons[0].ex[0].id), uRef = K.UNITS[0];
+  const p = K.cuerpos(['basico']);
+  if (!p || K.cuerpos(['basico']) === null) errs.push('contenido: pedir una ruta sin cargar debería devolver una promesa');
+  await p;
+  if (K.cuerpos(['basico']) !== null || !conTexto(['basico']) || !sinTexto(tracks.filter(r => r !== 'basico'))) errs.push('contenido: cargar una ruta debe llenar solo esa');
+  if (K.UNITS[0] !== uRef || K.EXBYID.get(idRef.id) !== idRef || !idRef.q || !K.UNITS[0].guia.every(c => c.titulo && c.texto)) errs.push('contenido: los cuerpos deben fundirse en los mismos objetos (también la guía)');
+  await K.cuerpos();
+  if (K.cuerpos() !== null || !conTexto(tracks)) errs.push('contenido: tras cargar todas las rutas faltan ejercicios');
+  const disco = JSON.stringify(units.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).map(e => e)), memoria = JSON.stringify(K.UNITS.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).map(e => { const c = {...e}; delete c.lesson; return c; }));
+  if (Object.keys(JSON.parse(disco)[0]).sort().join() !== Object.keys(JSON.parse(memoria)[0]).sort().join() || JSON.parse(disco).some((e, i) => JSON.stringify(Object.entries(e).sort()) !== JSON.stringify(Object.entries(JSON.parse(memoria)[i]).sort()))) errs.push('contenido: los ejercicios fundidos no coinciden con los de las unidades');
+}
 T.abiertoParaTest(false);  // el resto de pruebas comprueba el comportamiento con bloqueo; el modo ABIERTO tiene su bloque aparte
 const ident = ex => (ex.items || ex.pairs).map((_, i) => i);
 const planOf = (ex, k) => Object.fromEntries(ex.place.map(p => [p.id, p[k]]));
