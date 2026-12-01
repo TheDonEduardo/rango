@@ -1540,7 +1540,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (!h.includes('class="hitos"') || !h.includes('Lección perfecta') || !h.includes('Empiezas una racha') || (h.match(/btn primary/g) || []).length !== 1) errs.push('hitos: el resultado no muestra sus líneas o añade un segundo botón principal');
     if (r1.meta && !h.includes('Meta diaria cumplida')) errs.push('hitos: falta la línea de la meta diaria');
     if (h.includes('velas-sube') || sesUi.anim.hecho !== L0.id || sesUi.anim.xpDe !== dia0.xp) errs.push('hitos: sin movimiento no deben salir velas, y el inicio debe guardar la vela hecha y el XP anterior: ' + JSON.stringify(sesUi.anim)); }
-  if (T.getView() !== 'result' || !/data-act="siguiente" data-id="[^"]+">(Siguiente lección|Examen de la unidad)</.test(h) || !h.includes('btn ghost" data-act="home">Volver al inicio') || (h.match(/btn primary/g) || []).length !== 1) errs.push('el resultado no ofrece «Siguiente lección» como único botón principal');
+  if (T.getView() !== 'result' || !/data-act="siguiente" data-id="[^"]+">(Siguiente: [^<]+)</.test(h) || !h.includes('btn ghost" data-act="home">Volver al inicio') || (h.match(/btn primary/g) || []).length !== 1) errs.push('el resultado no ofrece «Siguiente lección» como único botón principal');
   T.act('siguiente', {id: N.id});
   if (!['lesson', 'guia'].includes(T.getView())) errs.push('«Siguiente lección» no abre la lección siguiente');
   // Itinerario activo con ABIERTO=false: «Siguiente lección» abre el paso del itinerario aunque su ruta lo tenga bloqueado.
@@ -1608,8 +1608,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const {respaldoPendiente, limpiarEscalares, DEF} = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
   const {addDays} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
   const st = T.getState(), guarda = {done: st.done, respaldo: st.respaldo, track: st.track, objetivo: st.objetivo, itin: st.itin};
-  const lec = n => Object.fromEntries(T.FLAT.slice(0, n).map(l => [l.id, {acc: 1}]));
-  st.track = 'basico'; st.objetivo = 'basico'; st.itin = null;
+  // Con ids inexistentes no hay reto del día: «Hoy» queda en menos de 3 filas y el aviso de copia puede salir (con 3 filas o más no sale).
+  const lec = n => Object.fromEntries(Array.from({length: n}, (_, i) => ['zz' + i, {acc: 1}]));
+  const lecReales = n => Object.fromEntries(T.FLAT.slice(0, n).map(l => [l.id, {acc: 1}]));
+  st.track = 'basico'; st.objetivo = 'basico'; st.itin = null; st.srs = {};
+  const leidas0 = st.leidas; st.leidas = Object.fromEntries(T.FLAT.map(l => [l.unit.id, '2026-01-01']));  // sin la fila de teoría de «Hoy»
   const aviso = () => T.homeHTML().includes('data-act="norespaldo"');
   st.done = lec(2); st.respaldo = {fecha: null, n: 0, oculto: null};
   if (respaldoPendiente(false) || aviso()) errs.push('aviso de copia con menos de 3 lecciones');
@@ -1622,13 +1625,29 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Un solo botón principal: «Continuar» en «Hoy» (hay progreso); el aviso de copia, debajo de «Hoy», siempre es secundario.
   { const xp = st.xp, reto = st.reto, hechas = st.done; st.reto = null;
     const u0 = T.FLAT.find(l => l.kind === 'lesson'), otra = T.FLAT.find(l => l.kind === 'lesson' && l.unit.track === 'personal');
-    st.done = Object.fromEntries([...T.FLAT.filter(l => l.kind === 'lesson' && l.unit === u0.unit), otra].map(l => [l.id, {acc: 1}]));
+    st.done = lec(3);
     st.xp = 0; st.srs = {}; const solo = T.homeHTML();
     if (!/class="btn ghost" data-act="exportar"/.test(solo) || (solo.match(/class="btn primary"/g) || []).length !== 1 || !/class="btn primary" data-act="open"/.test(solo)) errs.push('el aviso de copia no es secundario o «Continuar» no es el único botón principal');
     if (solo.indexOf('class="hoy"') > solo.indexOf('class="respaldo-fila"')) errs.push('el aviso de copia no va debajo de «Hoy»');
-    st.xp = 50; const con = T.homeHTML();
+    st.xp = 50; st.done = lecReales(3); const con = T.homeHTML();
     if (!con.includes('data-act="reto"') || !/class="btn line" data-act="reto"/.test(con) || (con.match(/class="btn primary"/g) || []).length !== 1 || !/class="hoy-row cont"[\s\S]*class="btn primary" data-act="open"/.test(con)) errs.push('con el reto pendiente, el inicio no tiene «Continuar» como único botón principal');
     st.xp = xp; st.reto = reto; st.done = hechas; }
+  // «Hoy» con 3 filas o más (reto, Mercado de la semana…): el aviso de copia no sale.
+  { const xp = st.xp, hechas = st.done; st.xp = 50; st.done = lecReales(3);
+    const h3 = T.homeHTML(), filas = (h3.match(/class="hoy-row /g) || []).length;
+    if (filas >= 3 && h3.includes('data-act="norespaldo"')) errs.push('el aviso de copia sale con «Hoy» de 3 filas o más');
+    st.xp = xp; st.done = hechas; }
+  // «Hoy» plegable: con más de 3 filas, las extra van en #hoy-mas (oculto) y un botón secundario «Más para hoy (N)».
+  { const xp = st.xp, hechas = st.done; st.xp = 50; st.done = lecReales(3);
+    const h4 = T.homeHTML(), filas = (h4.match(/class="hoy-row /g) || []).length, vis = (h4.split('id="hoy-mas"')[0].match(/class="hoy-row /g) || []).length;
+    if (filas > 3 && (!/id="hoy-mas" hidden/.test(h4) || !/class="btn ghost hoy-toggle" data-act="hoymas" aria-expanded="false"/.test(h4) || vis !== 3)) errs.push('«Hoy» no pliega las filas de más de tres');
+    if (filas <= 3 && h4.includes('hoy-toggle')) errs.push('«Hoy» ofrece plegar con tres filas o menos');
+    st.xp = xp; st.done = hechas; }
+  // Vela del resultado: el relleno crece con la precisión y el ✓ solo con precisión completa.
+  { const {glyph} = await import(pathToFileURL(path.join(root, 'src/charts.js')).href);
+    const alto = g => +(g.match(/class="rel"[^>]*height="([\d.]+)"/) || [0, 0])[1];
+    if (!(alto(glyph('done', 0.5)) < alto(glyph('done', 0.8)) && alto(glyph('done', 0.8)) < alto(glyph('done', 1)))) errs.push('la vela no distingue 50 %, 80 % y 100 %');
+    if (glyph('done', 0.8).includes('class="ck"') || !glyph('done', 1).includes('class="ck"')) errs.push('el ✓ de la vela solo debe salir con precisión completa'); }
   T.act('norespaldo');
   if (st.respaldo.oculto !== addDays(0) || respaldoPendiente(false) || aviso()) errs.push('«Ahora no» no oculta el aviso');
   st.respaldo = {fecha: null, n: 0, oculto: addDays(-31)};
@@ -1641,6 +1660,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   T.act('exportar');
   def('document', lastDoc);
   if (st.respaldo.fecha !== addDays(0) || st.respaldo.n !== 3 || respaldoPendiente(false)) errs.push('exportar no cuenta como copia hecha');
+  st.leidas = leidas0;
   // Copia antigua: vuelve si pasaron más de 60 días y hay lecciones nuevas.
   st.respaldo = {fecha: addDays(-61), n: 3, oculto: null};
   if (respaldoPendiente(false)) errs.push('el aviso vuelve sin lecciones nuevas');

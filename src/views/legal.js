@@ -12,10 +12,16 @@ const dato=v=>v?esc(v):t.privPendiente;
 const proveedor=()=>LISTA_PROVEEDOR?esc(LISTA_PROVEEDOR):t.privProveedorVacio;
 const titular=()=>t.titularLinea(dato(TITULAR.nombre),dato(TITULAR.nif),dato(TITULAR.domicilio),dato(correoTitular()));
 export function legalHTML(first){
-  return `<div class="res legal"><div class="res-main"><h1>${first?t.legalPrimero:t.avisoLegal}</h1>
-  ${t.legalTexto.map(p=>`<p>${p}</p>`).join('\n  ')}
-  <p>${t.legalTitular(dato(TITULAR.nombre),dato(TITULAR.nif),dato(TITULAR.domicilio),dato(correoTitular()))}</p></div>
-  <div><button class="btn primary" data-act="${first?'legalok':'home'}">${first?t.legalEntendido:t.volver}</button></div></div>`;
+  const completo=t.legalTexto.map(p=>`<p>${p}</p>`).join('\n  ')+`\n  <p>${t.legalTitular(dato(TITULAR.nombre),dato(TITULAR.nif),dato(TITULAR.domicilio),dato(correoTitular()))}</p>`;
+  // Primer uso: cuatro viñetas con lo esencial y el aviso completo desplegable; en lectura (pie, ?legal) se ve entero.
+  if(first)return `<div class="res legal"><div class="res-main"><h1>${t.legalPrimero}</h1>
+  <ul class="legal-res">${t.legalResumen.map(p=>`<li>${p}</li>`).join('')}</ul>
+  <details class="legal-det"><summary>${t.legalCompleto}</summary>
+  ${completo}</details></div>
+  <div><button class="btn primary" data-act="legalok">${t.legalEntendido}</button></div></div>`;
+  return `<div class="res legal"><div class="res-main"><h1>${t.avisoLegal}</h1>
+  ${completo}</div>
+  <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
 }
 // Política de privacidad: primera capa (lo esencial) y segunda (por tratamiento). «Volver» regresa a la pantalla desde la que se abrió.
 export function privacidadHTML(){

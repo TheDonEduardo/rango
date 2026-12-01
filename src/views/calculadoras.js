@@ -1,7 +1,7 @@
 // Herramientas: lista de calculadoras (las rápidas siempre; las de las rutas, con las rutas avanzadas abiertas)
 // y la vista única de las calculadoras rápidas, que se pintan a partir de la tabla RAPIDAS (herramientas.js).
 import {fmt,esc} from '../util.js';
-import {icoX} from '../icons.js';
+import {icoX,icoHerr} from '../icons.js';
 import {S,advancedOpen} from '../state.js';
 import {ses} from '../ui.js';
 import {t} from '../textos.js';
@@ -60,13 +60,16 @@ export function rapidaHTML(){
 }
 
 // Herramientas de las rutas (existentes): solo con las rutas avanzadas abiertas, como en el inicio.
-const RUTAS=[['tamano','tamTitulo','tamExplica'],['dcf','dcfTitulo','dcfExplica'],['pago','pagoTitulo','pagoExplica'],['calc','calcTitulo','calcExplica']];
-const fila=(act,titulo,desc,extra='')=>`<div class="hoy-row"><div><b>${titulo}</b><span>${desc}</span></div><button class="btn line" data-act="${act}"${extra} aria-label="${t.abrir}: ${esc(titulo)}">${t.abrir}</button></div>`;
+// [acción, título, descripción corta (sin la coletilla «con tus cifras», que ya dice la cabecera), icono]
+const RUTAS=[['tamano','tamTitulo','tamDesc','tamano'],['dcf','dcfTitulo','dcfDesc','dcf'],['pago','pagoTitulo','pagoExplica','pago'],['calc','calcTitulo','calcExplica','simulador']];
+const fila=(act,titulo,desc,extra='',ic='calc')=>`<div class="hoy-row"><div><b class="ft">${icoHerr[ic]}${titulo}</b><span>${desc}</span></div><button class="btn line" data-act="${act}"${extra} aria-label="${t.abrir}: ${esc(titulo)}">${t.abrir}</button></div>`;
 export function herramientasHTML(){
-  const rapidas=RAPIDAS_IDS.map(id=>fila('rapida',t.rapidas[id].titulo,t.rapidas[id].desc,` data-id="${id}"`)).join('');
-  const rutas=advancedOpen()?RUTAS.map(([a,ti,de])=>fila(a,t[ti],t[de])).join('')+ramaFilaHerr():`<p class="note">${t.herrCerradas}</p>`;
+  const rapidas=RAPIDAS_IDS.map(id=>fila('rapida',t.rapidas[id].titulo,t.rapidas[id].desc,` data-id="${id}"`,'calc')).join('');
+  const rutas=advancedOpen()?RUTAS.map(([a,ti,de,ic])=>fila(a,t[ti],t[de],'',ic)).join(''):`<p class="note">${t.herrCerradas}</p>`;
+  const casos=advancedOpen()?ramaFilaHerr():'';  // casos ramificados: arriba, en «Practica»
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="home" aria-label="${t.volverInicio}">${icoX}</button><p class="kind">${t.herramientas}</p></div>
   <div class="qwrap"><h1 class="q">${t.herrTitulo}</h1><p class="note">${t.herrNota}</p>
+  ${casos?`<section class="sim herr" aria-labelledby="herr-c"><h2 id="herr-c">${t.herrPractica}</h2>${casos}</section>`:''}
   <section class="sim herr" aria-labelledby="herr-r"><h2 id="herr-r">${t.herrRapidas}</h2>${rapidas}</section>
   <section class="sim herr" aria-labelledby="herr-p"><h2 id="herr-p">${t.herrRutas}</h2>${rutas}</section>
   <section class="sim herr" aria-labelledby="herr-d"><h2 id="herr-d">${t.herrRegistros}</h2>${diarioFilaHerr()}</section></div>

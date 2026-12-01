@@ -162,7 +162,7 @@ async function auditar(b, url) {
     ['calculadora de tamaño con ATR y aviso', {...base, track: 'tecnico', tamano: {usarAtr: true, tope: 5}}, async p => { await p.click('[data-act=tamano]'); }],
     ['inicio con menú abierto', {...base, track: 'tecnico'}, async p => { await p.click('#menu-b'); await p.waitForSelector('#menu-p'); }],
     ['inicio con unidades plegadas', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { if (!(await p.locator('.unit [data-act=unfold]').count())) throw new Error('no hay unidades plegadas'); }],
-    ['inicio con unidad plegada abierta', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { await p.locator('.unit:not(.hecha) [data-act=unfold]').first().click(); await p.waitForSelector('.unit .node.open'); }],
+    ['inicio con unidad plegada abierta', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { await p.locator('.unit:not(.hecha) [data-act=unfold]').first().click(); await p.waitForSelector('.unit .node.abierta, .unit .node.open'); }],
     ['herramientas', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['inicio técnico con caso ramificado', {...base, track: 'tecnico', xp: 50}, async p => { if (!(await p.locator('.rama-fila').count())) throw new Error('no sale la fila del caso ramificado'); }],
     ['caso ramificado: decisión', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); }],
@@ -216,7 +216,7 @@ async function auditar(b, url) {
     ['inicio con teoría pendiente en Hoy', {...base, track: 'basico', xp: 50, guias: {}}, null],
     ['inicio con teoría leída', {...base, track: 'basico', xp: 50, leidas: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, '2026-01-01']))}, null],
     ['guía última tarjeta con XP', {...base, guias: {}, xp: 50, track: 'basico'}, async p => { await p.click('[data-act=open][data-id=ba1]'); while (!(await p.locator('.gleida').count())) await p.click('.guia [data-act=guianext]'); }],
-    ['inicio con aviso de copia', {...base, track: 'basico', objetivo: 'basico', xp: 60, done: {ba1: {acc: 1}, ba2: {acc: 1}, bb1: {acc: 1}}}, async p => {
+    ['inicio con aviso de copia', {...base, track: 'basico', objetivo: 'basico', xp: 60, done: {zz0: {acc: 1}, zz1: {acc: 1}, zz2: {acc: 1}}, leidas: Object.fromEntries(units.map(u => [u.id, '2026-01-01']))}, async p => {  // sin reto ni teoría: «Hoy» de menos de 3 filas, que es cuando sale el aviso
       if (!(await p.locator('.respaldo-fila').count())) throw new Error('no sale el aviso de copia');
       if (!(await p.locator('.hoy-row.cont .btn.primary').count())) throw new Error('«Continuar» no es el botón principal del inicio');
       const n = await p.locator('.btn.primary:visible').count();

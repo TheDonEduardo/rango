@@ -64,9 +64,9 @@ export function candlesSVG(sp,st){
     const v=st.vals[p.id],conA=typeof p.a==='number',ok=conA&&Math.abs(v-p.a)<=planTol(p)+1e-9,quieto=st.checked||st.fijo;
     if(st.checked&&conA&&!ok){const ya=y(p.a).toFixed(1);s+=`<g class="pl-ans"><line x1="${pl}" x2="${W-pr}" y1="${ya}" y2="${ya}"/><text class="reft" x="${W-pr-4}" y="${(y(p.a)-5).toFixed(1)}">${t.valorCorrecto(esc(p.label),fmt(p.a))}</text></g>`}
     s+=`<g class="pl pl-${p.id}${st.checked&&conA?(ok?' good':' bad'):''}${st.fijo?' fijo':''}" data-id="${p.id}" transform="translate(0 ${y(v).toFixed(1)})"${quieto?'':` tabindex="0" role="slider" aria-valuemin="${sc.lo}" aria-valuemax="${sc.hi}" aria-label="${esc(p.label)}" aria-valuenow="${v}" aria-valuetext="${esc(p.label)} ${fmt(v)}"`}>`
-      +`<rect class="hit" x="0" y="-16" width="${W}" height="32"/><line x1="${pl}" x2="${W-pr}" y1="0" y2="0"/>`
+      +`<rect class="hit" x="0" y="-22" width="${W}" height="44"/><line x1="${pl}" x2="${W-pr}" y1="0" y2="0"/>`
       +`<rect class="pill" x="${pl}" y="-11" width="104" height="22" rx="11"/><text class="pt" x="${pl+52}" y="4">${esc(p.label)} ${fmt(v)}</text>`
-      +(quieto?'':`<path class="grip" d="M${W-pr-16} -4h12M${W-pr-16} 0h12M${W-pr-16} 4h12"/>`)+'</g>';
+      +(quieto?'':`<rect class="asa" x="${W-pr-44}" y="-15" width="44" height="30" rx="9"/><path class="grip" d="M${W-pr-28} -5h12M${W-pr-28} 0h12M${W-pr-28} 5h12"/>`)+'</g>';
   });
   return s+'</svg>';
 }
@@ -81,9 +81,17 @@ export function lineSVG(sp){
   s+=`<line class="px" x1="${pl}" x2="${pl+20}" y1="12" y2="12"/><text class="lg" x="${pl+26}" y="16">${t.precio}</text><line class="ma" x1="${pl+86}" x2="${pl+106}" y1="12" y2="12"/><text class="lg" x="${pl+112}" y="16">${t.media30}</text>`;
   return s+'</svg>';
 }
+let glifoN=0;
+// Vela del camino y de los resultados. En «done» el cuerpo completo es el contorno y el relleno sube desde abajo hasta la precisión
+// (50 %, 80 % y 100 % se distinguen); el ✓ solo aparece si la precisión es completa.
 export function glyph(state,acc,w=56,h=72){
-  const bh=state==='done'?22+30*(acc==null?1:acc):state==='locked'?6:40;
-  const y=36-bh/2;
-  const ic=state==='done'?'<path class="ck" d="M19 36l6 6 12-13"/>':state==='locked'?'':'<path class="pl" d="M24 28v16l14-8z"/>';
-  return `<svg class="glyph ${state}" viewBox="0 0 56 72" width="${w}" height="${h}" aria-hidden="true"><line x1="28" x2="28" y1="4" y2="68"/><rect x="9" y="${y.toFixed(1)}" width="38" height="${bh.toFixed(1)}" rx="6"/>${ic}</svg>`;
+  const wick='<line x1="28" x2="28" y1="4" y2="68"/>';
+  if(state==='done'){
+    const a=Math.max(0,Math.min(1,acc==null?1:acc)),perfecta=a>=0.995,CH=52,hh=Math.max(a*CH,a>0?4:0),id='gl'+(++glifoN);
+    const rel=hh?`<rect class="rel" x="9" y="${(10+CH-hh).toFixed(1)}" width="38" height="${hh.toFixed(1)}" clip-path="url(#${id})"/>`:'';
+    return `<svg class="glyph done${perfecta?' perfecta':''}" viewBox="0 0 56 72" width="${w}" height="${h}" aria-hidden="true"><defs><clipPath id="${id}"><rect x="9" y="10" width="38" height="${CH}" rx="6"/></clipPath></defs>${wick}<rect class="ct" x="9" y="10" width="38" height="${CH}" rx="6"/>${rel}${perfecta?'<path class="ck" d="M19 36l6 6 12-13"/>':''}</svg>`;
+  }
+  const bh=state==='locked'?6:40,y=36-bh/2;
+  const ic=state==='locked'?'':'<path class="pl" d="M24 28v16l14-8z"/>';
+  return `<svg class="glyph ${state}" viewBox="0 0 56 72" width="${w}" height="${h}" aria-hidden="true">${wick}<rect x="9" y="${y.toFixed(1)}" width="38" height="${bh.toFixed(1)}" rx="6"/>${ic}</svg>`;
 }

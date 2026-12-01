@@ -2,6 +2,7 @@
 // Para traducir la app: copia este archivo (p. ej. textos.en.js) con las mismas claves y elige cuál importar.
 // Los textos con datos son funciones; los plurales se resuelven aquí, no en las vistas.
 const pl=(n,uno,varios)=>n===1?uno:varios;
+const n0=n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:0,useGrouping:'always'});  // 1.200 (es-ES no agrupa 4 cifras por defecto)
 const FORMACION='Es formación, no una recomendación.';
 
 export const t={
@@ -15,13 +16,13 @@ export const t={
 
   // Inicio
   racha:n=>`Racha de ${n} ${pl(n,'día','días')}`,
-  xpTotal:n=>`${n} XP en total`,
+  xpTotal:n=>`${n0(n)} XP en total`,
   verProgreso:'Tu progreso y puntos débiles', menu:'Menú', menuProgreso:'Tu progreso',
   metaDiaria:'Meta diaria', metaHoy:'Meta de hoy', hoy:'Hoy', metaXP:m=>`${m} XP`,
   protectores:(n,max)=>`Protectores: ${n} de ${max}. Ganas uno cada 7 días seguidos. Si un día no practicas, gastas uno y la racha sigue.`,
   protectorUsado:'Usaste un protector: tu racha sigue.', protectorGanado:'¡7 días seguidos! Ganas un protector de racha.',
   objetivoTitulo:'¿Qué quieres aprender?', ahoraNo:'Ahora no',
-  sigLeccion:'Siguiente lección', sigExamen:'Examen de la unidad',
+  sigLeccion:n=>`Siguiente: ${n}`, sigExamen:'Siguiente: Examen de la unidad',
   respaldoTitulo:'Guarda tu progreso', respaldoExplica:'Vive solo en este navegador y puede borrarse.', respaldoBreve:'Tu progreso vive solo en este navegador.', objetivoRecomendado:'Recomendado si empiezas', crearCuenta:'Crear cuenta',
   pistaDecimal:'Revisa el paso entre porcentaje y decimal: 0,05 es un 5 %.', pistaRedondeo:'Casi: revisa el redondeo o los decimales que pide el enunciado.', pistaMiles:'Revisa la escala: ¿la cifra está en miles o en unidades? Recuerda la coma decimal.',
   objetivos:{basico:['Empezar desde cero','Qué es una acción, riesgo, ETF e impuestos'],personal:['Ordenar mis finanzas','Hipoteca, vivienda y decisiones del día a día'],pasiva:['Invertir a largo plazo','Fondos indexados, carteras y jubilación'],materias:['Invertir en materias primas','Oro, plata, cobre y petróleo: cómo se invierte y sus riesgos'],fundamental:['Analizar empresas','Beneficios, valoración y calidad'],tecnico:['Operar con gráficos','Velas, tendencia, riesgo y salidas'],derivados:['Operar con opciones','Call, put, primas y estrategias'],cripto:['Entender las criptomonedas','Blockchain, Bitcoin, Ethereum y Solana']},
@@ -73,7 +74,7 @@ export const t={
   teoriaMarca:'Guía leída', guiasLeidasT:(a,b)=>`Guías leídas: ${a} de ${b}`,
   glosario:'Glosario', glosarioTitulo:'Glosario', glosarioBuscar:'Buscar un término', glosarioNada:q=>`Ningún término coincide con «${q}». Prueba otra palabra o borra la búsqueda.`, cerrarDef:'Cerrar la definición', verGlosario:'Ver todo el glosario',
   compartir:'Compartir', compartirProgreso:'Compartir mi progreso', compartirTexto:'Aprendo a invertir con Rango.',
-  compartirPie:(xp,d)=>`${xp} XP · ${d} ${d===1?'unidad dominada':'unidades dominadas'}`, compartirDescargado:'Imagen descargada.', compartirError:'No se pudo crear la imagen. Inténtalo de nuevo.',
+  compartirPie:(xp,d)=>`${n0(xp)} XP · ${d} ${d===1?'unidad dominada':'unidades dominadas'}`, compartirDescargado:'Imagen descargada.', compartirError:'No se pudo crear la imagen. Inténtalo de nuevo.',
   logroLeccion:'Lección completada', logroRacha:'Mi racha en Rango', logroDominada:'Unidad dominada',
   porQueNo:o=>`«${o}» no es correcta:`,
   verError:'¿Ves un error?', opinion:'Danos tu opinión', opinionAsunto:'Opinión sobre Rango', reporteAsunto:id=>`Error en Rango: ${id}`,
@@ -112,7 +113,8 @@ export const t={
   salirLeccion:'Salir de la lección', progresoLeccion:'Progreso de la lección', vidas:n=>`${n} ${pl(n,'vida','vidas')}`,
   casoReal:c=>`Caso real: ${c} · `, comprobar:'Comprobar', correcto:'Correcto', incorrecto:'Incorrecto',
   animoOk:['¡Bien!','Correcto','Eso es','Muy bien visto','Exacto','Bien resuelto'], animoRacha:n=>`${n} aciertos seguidos`,
-  animoFallo:['Casi','Vuelve a mirarlo','Así se aprende'], sonidos:'Sonidos', sonidosBtn:'Reproducir sonidos', sonidosNota:'Un tono breve al acertar, al fallar y al terminar una lección.', respuesta:'Respuesta',
+  animoFallo:['Vuelve a mirarlo','Así se aprende'], sonidos:'Sonidos', sonidosBtn:'Reproducir sonidos', sonidosNota:'Un tono breve al acertar, al fallar y al terminar una lección.', respuesta:'Respuesta',
+  hoyMas:n=>`Más para hoy (${n})`, hoyMenos:'Mostrar menos',
   confGrupo:'¿Cómo de seguro estás?', confSeguro:'Seguro', confDudas:'Con dudas',
   confSeguroFallo:'Estabas seguro: lo repasarás primero mañana.', confDudaOk:'Acertaste con dudas: volverá en 3 días para afianzarlo.',
   confTitulo:'Confianza', confNota:'Antes de comprobar puedes marcar si estás seguro o tienes dudas. Sirve para ajustar tu repaso.', confBtn:'Marcar mi confianza',
@@ -147,7 +149,7 @@ export const t={
     repasos:{titulo:'Memoria',v:v=>`${v} ${pl(v,'repaso del día','repasos del día')}`,d:n=>`${n} repasos del día`,prog:(v,n)=>`${v} de ${n} repasos del día`},
     metodo:{titulo:'Decisiones del método',v:v=>`${v} ${pl(v,'caso con el método completo','casos con el método completo')}`,d:n=>`${n} ${pl(n,'caso ramificado','casos ramificados')} con todas las decisiones del método`,prog:(v,n)=>`${v} de ${n} ${pl(n,'caso','casos')} con todas las decisiones del método`},
     semanas:{titulo:'Operación de la semana',v:v=>`${v} ${pl(v,'operación comprobada','operaciones comprobadas')}`,d:n=>`${n} ${pl(n,'operación comprobada','operaciones comprobadas')}`,prog:(v,n)=>`${v} de ${n} ${pl(n,'operación de la semana','operaciones de la semana')}`},
-    xp:{titulo:'Experiencia',v:v=>`${v.toLocaleString('es-ES')} XP`,d:n=>`${n.toLocaleString('es-ES')} XP`,prog:(v,n)=>`${v.toLocaleString('es-ES')} de ${n.toLocaleString('es-ES')} XP`},
+    xp:{titulo:'Experiencia',v:v=>`${n0(v)} XP`,d:n=>`${n0(n)} XP`,prog:(v,n)=>`${n0(v)} de ${n0(n)} XP`},
   },
   comboN:n=>`×${n}`, comboAria:n=>`${n} aciertos seguidos`,
   notaDebiles:'Los acertados salen de tus puntos débiles. Los fallados siguen y vuelven mañana en el repaso.',
@@ -223,6 +225,8 @@ export const t={
     'La información fiscal es general y simplificada: las normas cambian y dependen de tu situación. Consulta con un profesional antes de decidir.',
     'Las decisiones de inversión son tuyas y bajo tu responsabilidad.',
   ],
+  // Resumen de la primera pantalla (el aviso completo, legalTexto, va debajo desplegable y es el que rige: LEGAL_V no cambia).
+  legalResumen:['Rango es formación: no es asesoramiento financiero ni una recomendación de comprar o vender ningún valor.','Invertir en bolsa conlleva riesgo de perder parte o todo el capital; lo pasado no garantiza lo futuro.','Los casos con empresas reales usan datos públicos con su fecha y pueden tener errores.','La información fiscal es general y simplificada, y las decisiones son tuyas.'], legalCompleto:'Leer el aviso completo',
   legalTitular:(n,id,d,c)=>`<b>Titular:</b> ${n}, NIF ${id}, ${d}. <b>Contacto:</b> ${c}.`,
 
   // Operación de la semana
@@ -291,11 +295,11 @@ export const t={
   errPantallaTitulo:'Algo ha fallado al mostrar esta pantalla', errPantallaTexto:'Tu progreso sigue guardado en este dispositivo. Vuelve al inicio o descarga una copia por si acaso.', errPantallaCopia:'Descargar copia del progreso',
   copiaTitulo:'Copia de seguridad', copiaNotaCuenta:'Tu progreso se guarda en tu cuenta. Si quieres, descarga también una copia en un archivo.', copiaNota:'Tu progreso se guarda solo en este navegador. Descarga una copia para no perderlo o para pasarlo a otro dispositivo.',
   copiaGuardar:'Descargar copia', copiaRecuperar:'Recuperar copia', copiaSustituir:'Sustituir mi progreso', cancelar:'Cancelar',
-  copiaResumen:(f,xp,l)=>`Copia del ${f}: ${xp} XP y ${l} lecciones. Sustituirá tu progreso de este dispositivo y no se puede deshacer. Si quieres conservarlo, descarga antes una copia.`,
+  copiaResumen:(f,xp,l)=>`Copia del ${f}: ${n0(xp)} XP y ${l} lecciones. Sustituirá tu progreso de este dispositivo y no se puede deshacer. Si quieres conservarlo, descarga antes una copia.`,
   copiaMala:'Ese archivo no es una copia de Rango. Elige el .json que descargaste con «Descargar copia».', copiaGrande:'Ese archivo pesa más de 5 MB. Una copia de Rango pesa bastante menos: elige el que descargaste.', copiaNueva:'Esa copia es de una versión más nueva de Rango. Recarga la página para actualizarla y vuelve a intentarlo.', copiaHecha:'Progreso recuperado.', copiaNoGuardada:'No se ha podido guardar la copia en este navegador (sin espacio o almacenamiento bloqueado). Tu progreso actual no ha cambiado.', copiaDescargada:'Copia descargada.',
   statsNota:'Se guardan solo en este dispositivo y no incluyen lo que hiciste antes de que existieran estas estadísticas.', statsNotaCuenta:'Se guardan con tu progreso, en este dispositivo y en tu cuenta, y no incluyen lo que hiciste antes de que existieran estas estadísticas.',
   // Calculadora de tamaño de posición (Técnico)
-  tamTitulo:'Calculadora de tamaño', tamExplica:'Cuántas acciones comprar según tu riesgo y el peso máximo. Con tus cifras, no con valores reales.',
+  tamTitulo:'Calculadora de tamaño', tamExplica:'Cuántas acciones comprar según tu riesgo y el peso máximo. Con tus cifras, no con valores reales.', tamDesc:'Cuántas acciones comprar según tu riesgo y el peso máximo.',
   tamPregunta:'¿Cuántas acciones?',
   // Resúmenes de las calculadoras (bajo el título, se actualizan al mover los controles)
   tamResumen:(n,imp,r)=>`${n} ${pl(n,'acción','acciones')} · ${imp} · riesgo ${r}`,
@@ -340,7 +344,7 @@ export const t={
   pagoLeyCurva:'Resultado por contrato, en $', pagoLeyEj:'Ejercicios y precio actual',
   pagoAlt:n=>`Curva de resultado al vencimiento de ${n} según el precio de la acción`, pagoHoy:'Hoy', pagoEj:'Ej.',
   // Calculadora de DCF y margen de seguridad (Fundamental)
-  dcfTitulo:'Calculadora de DCF', dcfExplica:'Qué vale una empresa con tus supuestos, o qué crecimiento descuenta su precio. Con tus cifras, no con valores reales.',
+  dcfTitulo:'Calculadora de DCF', dcfExplica:'Qué vale una empresa con tus supuestos, o qué crecimiento descuenta su precio. Con tus cifras, no con valores reales.', dcfDesc:'Qué vale una empresa con tus supuestos, o qué crecimiento descuenta su precio.',
   dcfPregunta:'¿Qué valor sale y qué descuenta el precio?', dcfModoGrupo:'Modo de cálculo', dcfModos:{directo:'Estimar valor',inverso:'Qué descuenta el precio'},
   dcfCtrl:{precio:'Precio por acción',acciones:'Acciones diluidas',deuda:'Deuda neta (negativa = caja neta)',fcf:'Flujo de caja libre actual',anos:'Años de crecimiento explícito',ge:'Crecimiento explícito del flujo',r:'Tasa de descuento (WACC)',gp:'Crecimiento a perpetuidad'},
   dcfValorAccion:'por acción', dcfMargen:'de margen de seguridad', dcfMargenNeg:'de margen de seguridad (el precio supera al valor)', dcfSinValor:'Sin valor residual para el accionista',
@@ -403,10 +407,11 @@ export const t={
   diarioErr:{fecha:'Pon una fecha válida.',activo:'Escribe el activo (hasta 30 caracteres).',lado:'Elige largo o corto.',entrada:'La entrada debe ser un número mayor que 0.',stop:'El stop debe ser un número mayor que 0.',acciones:'Las acciones deben ser un número mayor que 0.',salida:'La salida debe ser un número mayor que 0, o déjala vacía si sigue abierta.',comision:'Las comisiones deben ser un número igual o mayor que 0.',riesgo:'El stop no puede ser igual a la entrada: sin riesgo no se puede medir en R.',ladoStopLargo:'En un largo, el stop va por debajo de la entrada.',ladoStopCorto:'En un corto, el stop va por encima de la entrada.'},
   // Herramientas: calculadoras rápidas (motor RAPIDAS en herramientas.js) y acceso a las de las rutas
   herramientas:'Herramientas', herrTitulo:'Herramientas', herrNota:'Calculadoras con tus propias cifras, sin datos de valores reales. '+FORMACION,
-  herrRapidas:'Calculadoras rápidas', herrRutas:'Calculadoras de las rutas', herrCerradas:'Las calculadoras de tamaño de posición, DCF, curva de pago y simulador de aportaciones se abren con las rutas avanzadas.',
+  herrPractica:'Practica', herrRapidas:'Calculadoras rápidas', herrRutas:'Calculadoras de las rutas', herrCerradas:'Las calculadoras de tamaño de posición, DCF, curva de pago y simulador de aportaciones se abren con las rutas avanzadas.',
   volverHerr:'Volver a Herramientas', rapNunca:'Más de 100 años', rapSin:'—', rapMenosCent:'menos de 0,01 %', anosDec:(n,uno)=>`${n} ${uno?'año':'años'}`, mesesN:n=>`${n} ${pl(n,'mes','meses')}`, anosYMeses:(a,m)=>`${a} ${pl(a,'año','años')} y ${m} ${pl(m,'mes','meses')}`,
   // Casos ramificados (ramas.js, views/rama.js): decisiones encadenadas con consecuencias; el método y el resultado se valoran por separado
   ramaTitulo:'Caso ramificado', ramaJugar:'Jugar', ramaRepetir:'Repetir caso', ramaSalir:'Salir del caso', ramaConfirmar:'Confirmar decisión', ramaVerResultado:'Ver el resultado',
+  ramaExplicaHerr:n=>`${n} decisiones con consecuencias. Se valora el método y el resultado por separado. Nombre y cifras ficticios.`,
   ramaExplica:(emp,n)=>`${emp}: ${n} decisiones con consecuencias. Se valora el método y el resultado por separado. Nombre y cifras ficticios.`,
   ramaPrimera:xp=>`+${xp} XP la primera vez`,
   ramaHecho:(n,mejor,total)=>`${n} ${pl(n,'intento','intentos')} · mejor proceso: ${mejor} de ${total} decisiones del método`,

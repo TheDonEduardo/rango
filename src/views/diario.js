@@ -1,7 +1,7 @@
 // Diario de operaciones: lista con cifras en R y gráfico, y formulario para anotar, cerrar o borrar una operación.
 // Las operaciones las escribe el usuario (reales o simuladas); aquí solo se calcula. El cálculo está en diario.js.
 import {fmt,esc,today,parseNum} from '../util.js';
-import {icoX} from '../icons.js';
+import {icoX,icoHerr} from '../icons.js';
 import {S,save} from '../state.js';
 import {ses} from '../ui.js';
 import {t} from '../textos.js';
@@ -67,7 +67,7 @@ export function diarioHTML(){
 // Fila de Herramientas.
 export const diarioFilaHerr=()=>{
   const n=S.diario.length,ab=S.diario.filter(x=>x.salida==null).length;
-  return `<div class="hoy-row"><div><b>${t.diario}</b><span>${n?t.diarioFilaN(n,ab):t.diarioExplica}</span></div><button class="btn line" data-act="diario" aria-label="${t.abrir}: ${t.diario}">${t.abrir}</button></div>`;
+  return `<div class="hoy-row"><div><b class="ft">${icoHerr.diario}${t.diario}</b><span>${n?t.diarioFilaN(n,ab):t.diarioExplica}</span></div><button class="btn line" data-act="diario" aria-label="${t.abrir}: ${t.diario}">${t.abrir}</button></div>`;
 };
 
 // ---------- Formulario ----------

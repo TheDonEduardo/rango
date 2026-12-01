@@ -1,7 +1,7 @@
 // Casos ramificados: una partida de decisiones encadenadas sobre un valor ficticio. El estado de la partida vive en `ses.rama`
 // (no se guarda); en S.ramas solo queda el resumen. Se valora el método (cada opción trae su calidad) y el resultado (€ y R) por separado.
 import {fmt,esc,tx,today} from '../util.js';
-import {icoX,icoOk} from '../icons.js';
+import {icoX,icoOk,icoHerr} from '../icons.js';
 import {candlesSVG,glyph} from '../charts.js';
 import {RAMAS} from '../content.js';
 import {S,save,sumarRacha,advancedOpen} from '../state.js';
@@ -37,7 +37,7 @@ export function ramaFilaHoy(){
 }
 export const ramaFilaHerr=()=>ramasDisponibles().map(c=>{
   const r=S.ramas[c.id];
-  return `<div class="hoy-row"><div><b>${t.ramaTitulo}: ${esc(c.empresa)}</b><span>${r?t.ramaHecho(r.intentos,r.mejorProceso,total(c)):t.ramaExplica(esc(c.empresa),ndec(c))}</span></div><button class="btn line" data-act="rama" data-id="${esc(c.id)}" aria-label="${t.abrir}: ${t.ramaTitulo} ${esc(c.empresa)}">${t.abrir}</button></div>`;
+  return `<div class="hoy-row"><div><b class="ft">${icoHerr.rama}${esc(c.titulo)}</b><span>${r?t.ramaHecho(r.intentos,r.mejorProceso,total(c)):t.ramaExplicaHerr(ndec(c))}</span></div><button class="btn line" data-act="rama" data-id="${esc(c.id)}" aria-label="${t.abrir}: ${t.ramaTitulo}, ${esc(c.titulo)}">${t.abrir}</button></div>`;
 }).join('');
 
 // --- Control de la partida (app.js llama a estas funciones y vuelve a dibujar) ---

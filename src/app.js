@@ -1,6 +1,6 @@
 // Arranque, navegación entre pantallas, flujo de una lección y eventos.
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
-import {today,yest,shuffle,esc,opinionEnlace} from './util.js';
+import {today,yest,shuffle,esc,fmt,opinionEnlace} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
 import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
 import {$app,toast,ses,anunciar,movimiento} from './ui.js';
@@ -105,7 +105,7 @@ function contar(el){
   if(!el||typeof requestAnimationFrame!=='function'||typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const fin=+el.dataset.cuenta,t0=performance.now(),paso=ahora=>{
     if(!el.isConnected)return;
-    const k=Math.min(1,(ahora-t0)/500);el.textContent='+'+Math.round(fin*(1-(1-k)*(1-k)));
+    const k=Math.min(1,(ahora-t0)/500);el.textContent='+'+fmt(Math.round(fin*(1-(1-k)*(1-k))),0);
     if(k<1)requestAnimationFrame(paso);
   };
   if(fin>0)requestAnimationFrame(paso);
@@ -115,7 +115,7 @@ function contarChip(el){
   if(!el||typeof requestAnimationFrame!=='function'||!movimiento())return;
   const de=+el.dataset.de,fin=+el.dataset.hasta,t0=performance.now(),paso=ahora=>{
     if(!el.isConnected)return;
-    const k=Math.min(1,(ahora-t0)/600);el.textContent=Math.round(de+(fin-de)*(1-(1-k)*(1-k)));
+    const k=Math.min(1,(ahora-t0)/600);el.textContent=fmt(Math.round(de+(fin-de)*(1-(1-k)*(1-k))),0);
     if(k<1)requestAnimationFrame(paso);
   };
   requestAnimationFrame(paso);
@@ -425,6 +425,7 @@ const ACCIONES={
     if(ses.view==='home'){ses.homeY=window.scrollY;render()}
   },
   // «Ahora no» del aviso de copia: se oculta 30 días.
+  hoymas(b){const m=$app.querySelector('#hoy-mas');if(!m)return;ses.hoyMas=m.hidden;m.hidden=!ses.hoyMas;b.setAttribute('aria-expanded',String(ses.hoyMas));b.textContent=ses.hoyMas?t.hoyMenos:t.hoyMas(+b.dataset.n)},
   norespaldo(){S.respaldo=Object.assign({},S.respaldo,{oculto:today()});save();ses.homeY=window.scrollY;render()},
   importar(){const i=$app.querySelector('#imp-file');if(i)i.click()},
   impok(){if(!ses.copia)return;if(!importar(ses.copia.estado)){toast(t.copiaNoGuardada);return}ses.copia=null;render();toast(t.copiaHecha)},

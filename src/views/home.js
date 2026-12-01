@@ -1,5 +1,5 @@
 // Inicio: cabecera, selector de ruta, un aviso como mucho, «Hoy» (meta, siguiente lección y repaso), la herramienta de la ruta y el camino.
-import {RH,OFFS,esc,opinionEnlace} from '../util.js';
+import {RH,OFFS,esc,fmt,opinionEnlace} from '../util.js';
 import {CONTACTO,OPINION} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
@@ -23,15 +23,16 @@ export function homeHTML(){
   // Las velas entran escalonadas solo la primera vez que se pinta el inicio en la sesión. Sin movimiento (o con «reducir»), nada de esto.
   const A=ses.anim,mov=movimiento(),anima=mov&&A&&A.xpDe<S.xp,entra=mov&&!ses.inicioVisto,nueva=mov?ses.unidadNueva:null;
   ses.anim=null;ses.unidadNueva=null;ses.inicioVisto=true;
-  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" aria-label="${t.xpTotal(S.xp)}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${anima?A.xpDe:S.xp}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-controls="menu-p" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
-  h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${S.track===r.id}">${r.title}</button>`).join('')}</nav>`;
+  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" aria-label="${t.xpTotal(S.xp)}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${fmt(anima?A.xpDe:S.xp,0)}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-controls="menu-p" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
   const TF=FLAT.filter(l=>trackOf(l.unit)===S.track),eligiendo=!S.objetivo&&!Object.keys(S.done).length;
+  // Quien aún no ha elegido objetivo ni tiene progreso ve solo la tarjeta de objetivo: el selector de ruta aparece después.
+  if(!eligiendo)h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${S.track===r.id}">${r.title}</button>`).join('')}</nav>`;
   // Orden fijo: como mucho un aviso (objetivo, ruta cerrada, test o prueba de nivel), después «Hoy» y la herramienta de la ruta.
   // En escritorio, «lado» queda fijo a la izquierda y «camino» (las unidades) a la derecha; en móvil van seguidos.
-  const hoy=hoyHTML(st,TF,dx);  // se dibuja antes que el aviso: este sabe si «Hoy» ya lleva el botón principal
+  const {html:hoy,filas}=hoyHTML(st,TF,dx);  // se dibuja antes que el aviso: este sabe si «Hoy» ya lleva el botón principal
   const hoyPrim=/class="btn primary"/.test(hoy),aviso=avisoHTML(TF,hoyPrim);
   // El aviso de copia va debajo de «Hoy» y solo sale si no hay otro aviso de los de empezar.
-  h+=aviso+hoy+(aviso?'':respaldoHTML())+herramientaHTML()+'</div><div class="camino">';
+  h+=aviso+hoy+(aviso||filas>=3?'':respaldoHTML())+herramientaHTML()+'</div><div class="camino">';
   // Unidades de más allá de la siguiente a la actual, sin progreso: plegadas (solo cabecera y «Ver lecciones»).
   const UTR=UNITS.filter(u=>trackOf(u)===S.track&&u.lessons),curL=TF.find(l=>st[l.id]==='current'),curI=curL?UTR.indexOf(curL.unit):-1,itiSig=(itinActual()||{}).sig;
   UNITS.filter(u=>trackOf(u)===S.track).forEach(u=>{
@@ -55,7 +56,7 @@ export function homeHTML(){
       const gi=TF.indexOf(l),s=st[l.id],rec=S.done[l.id],off=OFFS[gi%OFFS.length];
       const sub=s==='done'?(rec.test?t.superadaTest:t.precision(Math.round((rec.acc||0)*100))):s==='locked'?t.bloqueada:t.nEjercicios(exCount(l));
       const pago=plusActivo()&&!puede(l,S),sub2=pago?`${icoLock}${t.plusSub}`:sub;
-      const stx=t.estadoNodo[s]+(pago?', '+t.plusCandado:''),vis=s==='current'&&eligiendo?'calma':s;  // sin objetivo ni progreso, la tarjeta de objetivo es la única acción ámbar
+      const stx=t.estadoNodo[s]+(pago?', '+t.plusCandado:''),vis=s==='current'&&eligiendo?'calma':s==='open'?'abierta':s;  // abierta (modo pruebas) = neutra, el ámbar es solo de la lección actual; sin objetivo ni progreso, la tarjeta de objetivo es la única acción ámbar
       const fx=(entra?' ent':'')+(mov&&A&&A.hecho===l.id&&s==='done'?' crece':'')+(mov&&A&&s==='current'?' rebote':'');
       h+=`<button class="node ${vis}${fx}" style="--i:${k};--off:${off}" data-act="open" data-id="${l.id}" aria-label="${esc(l.title)}, ${stx}"${s==='locked'?' aria-disabled="true"':''}><span class="g">${glyph(vis,rec?rec.acc:null)}</span><span class="nt">${esc(l.title)}</span><span class="ns">${sub2}</span></button>`;
     });
@@ -104,26 +105,30 @@ function hoyHTML(st,TF,dx){
   const sigue=cur&&advancedOpenFor(S.track)&&(S.xp>0||Object.keys(S.done).length>0);
   const reto=retoHoy(),hecho=retoHecho();
   const iti=itinActual();
-  if(!S.xp&&!due&&!sigue&&!iti)return '';
+  if(!S.xp&&!due&&!sigue&&!iti)return {html:'',filas:0};
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
   const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
   const cls=k=>prim===k?'primary':'line';
-  let h=`<section class="hoy" aria-label="${t.hoy}"><div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div></div>`;
-  if(sigue)h+=`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`;
-  if(iti)h+=iti.sig?`<div class="hoy-row itin-r"><div><span>${t.itinPaso(esc(t.itin[iti.it.id][0]),iti.hechas+1,iti.total)}</span><b>${esc(iti.sig.title)}</b></div><button class="btn ${cls('iti')}" data-act="itinsig">${t.itinSeguir}</button></div>`
-    :`<div class="hoy-row itin-r"><div><b>${t.itinHecho}</b><span>${esc(t.itin[iti.it.id][0])}</span></div><button class="btn ${cls('iti')}" data-act="itinerarios">${t.itinResumen}</button></div>`;
-  if(reto)h+=hecho?`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoHecho(S.reto.ok)}</span></div></div>`
-    :`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoExplica}</span></div><button class="btn ${cls('reto')}" data-act="reto">${t.responder}</button></div>`;
+  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div></div>`;
+  // Filas en orden de prioridad; «Continuar» y como mucho dos más van a la vista y el resto en un plegable (en escritorio se ve todo).
+  const F=[];
+  if(sigue)F.push(`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`);
+  if(iti)F.push(iti.sig?`<div class="hoy-row itin-r"><div><span>${t.itinPaso(esc(t.itin[iti.it.id][0]),iti.hechas+1,iti.total)}</span><b>${esc(iti.sig.title)}</b></div><button class="btn ${cls('iti')}" data-act="itinsig">${t.itinSeguir}</button></div>`
+    :`<div class="hoy-row itin-r"><div><b>${t.itinHecho}</b><span>${esc(t.itin[iti.it.id][0])}</span></div><button class="btn ${cls('iti')}" data-act="itinerarios">${t.itinResumen}</button></div>`);
+  if(reto)F.push(hecho?`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoHecho(S.reto.ok)}</span></div></div>`
+    :`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoExplica}</span></div><button class="btn ${cls('reto')}" data-act="reto">${t.responder}</button></div>`);
+  if(due)F.push(`<div class="hoy-row srs"><div><b>${t.repasoDia}</b><span>${t.repasoPendiente(due)}${(n=>n?` · ${t.aprendidos(n)}`:'')(srsResumen().aprendidos)}</span></div><button class="btn ${cls('srs')}" data-act="srs">${t.repasar}</button></div>`);
   if(MERCADO){
     const m=S.mercado&&S.mercado.semana===MERCADO.semana?S.mercado:null;
-    h+=m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(Number(m.ok)||0,Number(m.total)||0)}</span></div></div>`
-      :`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoExplica(MERCADO.ex.length,esc(MERCADO.hasta))}</span></div><button class="btn line" data-act="mercado">${t.responderMercado}</button></div>`;
+    F.push(m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(Number(m.ok)||0,Number(m.total)||0)}</span></div></div>`
+      :`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoExplica(MERCADO.ex.length,esc(MERCADO.hasta))}</span></div><button class="btn line" data-act="mercado">${t.responderMercado}</button></div>`);
   }
-  h+=ramaFilaHoy();
+  const rama=ramaFilaHoy();if(rama)F.push(rama);
   const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
-  if(teoria)h+=`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`;
-  if(due)h+=`<div class="hoy-row srs"><div><b>${t.repasoDia}</b><span>${t.repasoPendiente(due)}${(n=>n?` · ${t.aprendidos(n)}`:'')(srsResumen().aprendidos)}</span></div><button class="btn ${cls('srs')}" data-act="srs">${t.repasar}</button></div>`;
-  return h+'</section>';
+  if(teoria)F.push(`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`);
+  const VISTAS=3,extra=F.slice(VISTAS),ab=!!ses.hoyMas;
+  const mas=extra.length?`<div class="hoy-mas" id="hoy-mas"${ab?'':' hidden'}>${extra.join('')}</div><button class="btn ghost hoy-toggle" data-act="hoymas" aria-expanded="${ab}" aria-controls="hoy-mas" data-n="${extra.length}">${ab?t.hoyMenos:t.hoyMas(extra.length)}</button>`:'';
+  return {html:`<section class="hoy" aria-label="${t.hoy}">${goal}${F.slice(0,VISTAS).join('')}${mas}</section>`,filas:F.length};
 }
 const advancedOpenFor=r=>libre(r)||advancedOpen();
 
@@ -132,8 +137,8 @@ function herramientaHTML(){
   if(!advancedOpen())return '';
   if(S.track==='tecnico'){
     // La calculadora va como segunda acción discreta dentro de la tarjeta de la Operación de la semana (o sola, sin ella).
-    const fila=`<div class="simrow"><span>${t.tamExplica}</span><button class="btn ghost" data-act="tamano" aria-label="${t.tamTitulo}">${t.abrir}</button></div>`;
-    return SEMANA?simCardHTML(fila):`<section class="sim" aria-label="${t.tamTitulo}"><b>${t.tamTitulo}</b>${fila}</section>`;
+    const fila=tit=>`<div class="simrow"><span>${tit?`<b class="simsub">${t.tamTitulo}</b>`:''}${t.tamExplica}</span><button class="btn ghost" data-act="tamano" aria-label="${t.tamTitulo}">${t.abrir}</button></div>`;
+    return SEMANA?simCardHTML(fila(true)):`<section class="sim" aria-label="${t.tamTitulo}"><b>${t.tamTitulo}</b>${fila(false)}</section>`;
   }
   if(S.track==='fundamental')return `<section class="sim" aria-label="${t.dcfTitulo}"><b>${t.dcfTitulo}</b><div class="simrow"><span>${t.dcfExplica}</span><button class="btn line" data-act="dcf">${t.abrir}</button></div></section>`;
   if(S.track==='derivados')return `<section class="sim" aria-label="${t.pagoTitulo}"><b>${t.pagoTitulo}</b><div class="simrow"><span>${t.pagoExplica}</span><button class="btn line" data-act="pago">${t.abrir}</button></div></section>`;

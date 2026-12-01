@@ -45,9 +45,28 @@ $app.addEventListener('pointerdown',e=>{
 $app.addEventListener('pointermove',e=>{if(drag){e.preventDefault();planMove(e)}});
 const endDrag=()=>{if(drag){drag.g.classList.remove('drag');drag=null}};
 $app.addEventListener('pointerup',endDrag);$app.addEventListener('pointercancel',endDrag);
+// Botones − / +: un paso al pulsar y, si se mantiene pulsado, repetición que acelera (400 ms de espera, luego de 140 a 35 ms).
+// Con teclado (Enter o espacio) el clic llega con detail 0 y da un solo paso; el clic de un puntero ya lo gestionó pointerdown.
+let rep=null;
+function pasoBtn(b){
+  const c=getCtx();if(!c)return false;
+  const g=$app.querySelector(`.pl[data-id="${b.dataset.id}"]`);if(!g)return false;
+  planSet(g,c.vals[b.dataset.id]+(+b.dataset.d)*c.step);return true;
+}
+function paraRep(){if(rep){clearTimeout(rep.t);rep=null}}
+$app.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act=pstep]');
+  if(!b||(e.button!=null&&e.button>0)||!pasoBtn(b))return;
+  paraRep();
+  const r=rep={t:0};
+  const ciclo=d=>{r.t=setTimeout(()=>{if(rep!==r)return;if(!pasoBtn(b)){paraRep();return}ciclo(Math.max(35,d*.85))},d)};
+  ciclo(400);
+});
+['pointerup','pointercancel','pointerleave','blur'].forEach(ev=>$app.addEventListener(ev,paraRep,true));
+$app.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-act=pstep]'))e.preventDefault()});
 $app.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('[data-act=pstep]'),c=b&&getCtx();if(!c)return;
-  const g=$app.querySelector(`.pl[data-id="${b.dataset.id}"]`);if(g)planSet(g,c.vals[b.dataset.id]+(+b.dataset.d)*c.step);
+  const b=e.target.closest&&e.target.closest('[data-act=pstep]');
+  if(b&&e.detail===0)pasoBtn(b);
 });
 document.addEventListener('keydown',e=>{
   const pg=e.target.closest&&e.target.closest('.pl'),pc=pg&&getCtx();if(!pc)return;

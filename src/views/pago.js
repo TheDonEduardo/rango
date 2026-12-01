@@ -55,7 +55,7 @@ export function pagoHTML(){
   return `<div class="lesson sim-view"><div class="lbar"><button class="x" data-act="${volverAct().act}" aria-label="${volverAct().x}">${icoX}</button><p class="kind">${t.pagoTitulo}</p></div>
   <div class="qwrap"><h1 class="q">${t.pagoPregunta}</h1>
   <p class="resumen" id="pagoRes" aria-live="polite">${pagoResumen()}</p>
-  <div class="calc"><div class="cs"><label class="sl-h" for="pago-est"><span>${t.pagoEstrategia}</span></label><select id="pago-est" class="sel" data-pagoest="1">${PAGO_EST.map(e=>`<option value="${e}"${S.pago.est===e?' selected':''}>${t.pagoEst[e]}</option>`).join('')}</select></div>
+  <div class="calc"><div class="cs"><label class="sl-h" for="pago-est"><span>${t.pagoEstrategia}</span></label><select id="pago-est" class="selector" data-pagoest="1">${PAGO_EST.map(e=>`<option value="${e}"${S.pago.est===e?' selected':''}>${t.pagoEst[e]}</option>`).join('')}</select></div>
   <p class="src pg-desc" id="pagoDesc">${t.pagoDesc[S.pago.est]}</p>
   ${pagoCtrl().map(c=>ctrlHTML('pago',S.pago,c)).join('')}</div>
   <div id="pagoOut">${pagoOutHTML()}</div>
