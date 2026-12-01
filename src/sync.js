@@ -85,7 +85,7 @@ export function fusionar(a,b){
   for(const x of [a.stats&&a.stats.ex,b.stats&&b.stats.ex])for(const k in x||{})if(!r.stats.ex[k]||x[k].n>r.stats.ex[k].n)r.stats.ex[k]=x[k];
   for(const c of ['guias','leidas','dominadas','pruebas','sim'])r[c]=Object.assign({},otro[c],r[c]);
   // Casos ramificados: lo mejor de cada campo por caso.
-  r.ramas={};for(const x of [a.ramas,b.ramas])for(const k in x||{}){const v=x[k],w=r.ramas[k];r.ramas[k]=w?{intentos:Math.max(w.intentos,v.intentos),mejorProceso:Math.max(w.mejorProceso,v.mejorProceso),mejorEur:Math.max(w.mejorEur,v.mejorEur),mejorR:Math.max(w.mejorR,v.mejorR),fecha:w.fecha>v.fecha?w.fecha:v.fecha}:Object.assign({},v)}
+  r.ramas={};for(const x of [a.ramas,b.ramas])for(const k in x||{}){const v=x[k],w=r.ramas[k];r.ramas[k]=w?{intentos:Math.max(w.intentos,v.intentos),mejorProceso:Math.max(w.mejorProceso,v.mejorProceso),mejorEur:Math.max(w.mejorEur,v.mejorEur),...['mejorR','mejorPct'].reduce((o,k)=>{if(w[k]!=null||v[k]!=null)o[k]=Math.max(w[k]==null?-Infinity:w[k],v[k]==null?-Infinity:v[k]);return o},{}),fecha:w.fecha>v.fecha?w.fecha:v.fecha}:Object.assign({},v)}
   // Diario de operaciones: unión por id; si está en los dos, la editada más recientemente.
   r.diario=fusionarDiario(a.diario,b.diario);
   // Racha: la del dispositivo que practicó más recientemente.

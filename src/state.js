@@ -39,8 +39,11 @@ function limpiarColecciones(s){
   for(const k in s.srs)if(s.srs[k].seguro!==true)delete s.srs[k].seguro;  // prioridad del repaso: solo `true`
   s.aprendidos=filtrar(s.aprendidos,fechaValida);
   // Casos ramificados: por id de caso, solo el resumen (intentos, mejor proceso en decisiones acordes al método, mayor resultado y fecha).
-  s.ramas=filtrar(s.ramas,v=>obj(v)&&Number.isInteger(v.intentos)&&v.intentos>=1&&v.intentos<=1e6&&Number.isInteger(v.mejorProceso)&&v.mejorProceso>=0&&v.mejorProceso<=99&&num(v.mejorEur)&&Math.abs(v.mejorEur)<=1e9&&num(v.mejorR)&&Math.abs(v.mejorR)<=1e6&&fechaValida(v.fecha));
-  for(const k in s.ramas)s.ramas[k]={intentos:s.ramas[k].intentos,mejorProceso:s.ramas[k].mejorProceso,mejorEur:s.ramas[k].mejorEur,mejorR:s.ramas[k].mejorR,fecha:s.ramas[k].fecha};
+  s.ramas=filtrar(s.ramas,v=>obj(v)&&Number.isInteger(v.intentos)&&v.intentos>=1&&v.intentos<=1e6&&Number.isInteger(v.mejorProceso)&&v.mejorProceso>=0&&v.mejorProceso<=99&&num(v.mejorEur)&&Math.abs(v.mejorEur)<=1e9&&((num(v.mejorR)&&Math.abs(v.mejorR)<=1e6)||(num(v.mejorPct)&&Math.abs(v.mejorPct)<=1e6))&&fechaValida(v.fecha));
+  for(const k in s.ramas){const v=s.ramas[k],o={intentos:v.intentos,mejorProceso:v.mejorProceso,mejorEur:v.mejorEur};
+    // mejorR (casos con stop) o mejorPct (casos sin stop, % sobre lo aportado): se conserva el que sea un número válido.
+    if(num(v.mejorR)&&Math.abs(v.mejorR)<=1e6)o.mejorR=v.mejorR;if(num(v.mejorPct)&&Math.abs(v.mejorPct)<=1e6)o.mejorPct=v.mejorPct;
+    o.fecha=v.fecha;s.ramas[k]=o}
   const st=obj(s.stats)?s.stats:{};
   s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf)});
 }

@@ -61,6 +61,7 @@ const PRECACHE = [
   'src/content/casos.json',
   'src/content/ramas/index.json',
   'src/content/ramas/tecnico-brisal-01.json',
+  'src/content/ramas/pasiva-caida-01.json',
   'fonts/fuentes.css',
   'fonts/bricolage-grotesque-latin.woff2',
   'fonts/ibm-plex-sans-latin.woff2',

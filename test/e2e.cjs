@@ -169,6 +169,14 @@ async function auditar(b, url) {
     ['caso ramificado: consecuencia con fallo', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="0"]'); await p.click('[data-act=ramaok]'); }],
     ['caso ramificado: resultado', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [1, 2, 0, 1]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
     ['caso ramificado: resultado con mal proceso', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [0, 0]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
+    // Caso sin stop (Pasiva): panel con liquidez y peso del fondo, resultado en % sobre lo aportado.
+    ['caso ramificado Pasiva: inicio con la fila', {...base, track: 'pasiva', xp: 50}, async p => { if (!(await p.locator('.rama-fila [data-id=pasiva-caida-01]').count())) throw new Error('no sale la fila del caso de Pasiva'); }],
+    ['caso ramificado Pasiva: decisión', {...base, track: 'pasiva', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.waitForSelector('.rama-estado'); }],
+    ['caso ramificado Pasiva: decisión con opción elegida', {...base, track: 'pasiva', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="1"]'); }],
+    ['caso ramificado Pasiva: consecuencia', {...base, track: 'pasiva', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="1"]'); await p.click('[data-act=ramaok]'); await p.waitForSelector('.rama-cons'); }],
+    ['caso ramificado Pasiva: consecuencia con pausa', {...base, track: 'pasiva', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="0"]'); await p.click('[data-act=ramaok]'); await p.waitForSelector('.rama-cons'); }],
+    ['caso ramificado Pasiva: resultado', {...base, track: 'pasiva', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [1, 2, 1, 1]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
+    ['caso ramificado Pasiva: resultado con mal proceso', {...base, track: 'pasiva', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [0, 1, 2, 2]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
     ['herramientas con rutas cerradas', {legal: 99, track: 'basico', done: {}, srs: {}, placement: {skipped: true}, objetivo: 'basico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['calculadora rápida', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=meta]'); }],
     ['calculadora rápida con aviso', {...base, track: 'tecnico', rapidas: {aportar: {meta: 5000, inicial: 200000}}}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=aportar]'); }],
@@ -580,41 +588,43 @@ async function cargaFallida(b, url) {
 }
 
 // Caso ramificado: se juega entero por el camino del método en móvil claro (entrada desde «Hoy», decisión, consecuencia y resultado).
-async function casoRamificado(b, url, dir) {
-  const caso = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/ramas', JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/ramas/index.json'), 'utf8'))[0] + '.json'), 'utf8'));
+async function casoRamificado(b, url, dir, id, esperado) {
+  const caso = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/ramas', id + '.json'), 'utf8'));
   const errs = [], pe = [];
   const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: 'light'});
   p.on('pageerror', e => pe.push(e.message));
   await p.goto(url);
-  await p.evaluate(x => { localStorage.clear(); localStorage.setItem('rango.v1', JSON.stringify(x)); }, {legal: 99, all: true, skipBasics: true, track: 'tecnico', xp: 50, done: {}, placement: {skipped: true}, guias: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, 1]))});
+  await p.evaluate(x => { localStorage.clear(); localStorage.setItem('rango.v1', JSON.stringify(x)); }, {legal: 99, all: true, skipBasics: true, track: caso.track, xp: 50, done: {}, placement: {skipped: true}, guias: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, 1]))});
   await p.reload(); await p.waitForSelector('.home');
   const ancho = async q => { if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push('desbordamiento horizontal en ' + q); };
-  if (!(await p.locator('.hoy-row.rama-fila .btn.line[data-act=rama]').count())) errs.push('«Hoy» no ofrece el caso como botón secundario');
+  if (!(await p.locator(`.hoy-row.rama-fila .btn.line[data-act=rama][data-id=${id}]`).count())) errs.push('«Hoy» no ofrece el caso como botón secundario');
   await p.click('.hoy-row.rama-fila [data-act=rama]');
   let nodo = caso.inicio, k = 0;
   while (caso.nodos[nodo].tipo === 'decision') {
     const n = caso.nodos[nodo], i = n.opciones.findIndex(o => o.calidad === 'buena');
     await p.waitForSelector('[data-act=ramaok]');
+    if (caso.medida === 'pct' && (!(await p.locator('.rama-estado').count()) || /Stop|Riesgo abierto/.test(await p.locator('.rama-estado').innerText()))) errs.push(`${nodo}: el panel de la cartera debe mostrar liquidez y peso, sin stop`);
     if (!(await p.locator('[data-act=ramaok]').isDisabled())) errs.push(`${nodo}: «Confirmar» debe estar desactivado hasta elegir`);
     if ((await p.locator('.opt').count()) !== n.opciones.length) errs.push(`${nodo}: número de opciones`);
     await ancho(nodo);
-    if (dir) await p.screenshot({path: path.join(dir, `rama-${k + 1}-decision.png`), fullPage: true});
+    if (dir) await p.screenshot({path: path.join(dir, `${esperado.pref}-${k + 1}-decision.png`), fullPage: true});
     await p.click(`[data-act=ramapick][data-i="${i}"]`);
     if ((await p.locator('.opt.sel').count()) !== 1 || await p.locator('[data-act=ramaok]').isDisabled()) errs.push(`${nodo}: elegir no activa «Confirmar»`);
     await p.click('[data-act=ramaok]'); await p.waitForSelector('[data-act=ramasig]');
     if (!(await p.locator('.fb.good').innerText()).includes('Acorde al método') || !(await p.locator('.rama-cons').count())) errs.push(`${nodo}: la consecuencia no muestra el veredicto del método`);
     await ancho(nodo + ' (consecuencia)');
-    if (dir) await p.screenshot({path: path.join(dir, `rama-${k + 1}-consecuencia.png`), fullPage: true});
+    if (dir) await p.screenshot({path: path.join(dir, `${esperado.pref}-${k + 1}-consecuencia.png`), fullPage: true});
     await p.click('[data-act=ramasig]'); nodo = n.opciones[i].next; k++;
   }
   await p.waitForSelector('.rama-fin');
   const f = norm(await p.locator('.rama-fin').innerText());
-  for (const x of ['4 de 4', '+318,60 €', '+2,2 R', 'Decisiones del método', '+30 XP']) if (!f.includes(x)) errs.push('el resultado no muestra «' + x + '»');
+  for (const x of [...esperado.textos, 'Decisiones del método', '+30 XP']) if (!f.includes(x)) errs.push('el resultado no muestra «' + x + '»');
   if ((await p.locator('.rama-fin .btn.primary').count()) !== 1) errs.push('el resultado debe tener un solo botón principal');
   await ancho('resultado');
-  if (dir) await p.screenshot({path: path.join(dir, 'rama-final.png'), fullPage: true});
+  if (dir) await p.screenshot({path: path.join(dir, `${esperado.pref}-final.png`), fullPage: true});
   const xp = await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).xp);
   if (xp !== 80) errs.push('XP tras el caso: ' + xp + ' (esperado 80)');
+  if (caso.medida === 'pct' && /\bR\b/.test(f.replace(/\bR\b(?= ÷)/g, ''))) errs.push('el resultado de un caso sin stop no debe hablar de R');
   await p.click('[data-act=ramarepetir]'); await p.waitForSelector('[data-act=ramaok]');
   await p.click('[data-act=ramasalir]'); await p.waitForSelector('.home');
   if (pe.length) errs.push('errores de página: ' + pe.join(' | '));
@@ -728,7 +738,10 @@ async function diario(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición, curva de pago y DCF):'); fallos += await herramientas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Menú de la cabecera:'); fallos += await menu(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Unidades plegadas:'); fallos += await plegadas(b, url, dir); }
-  if (!has('--lecciones') && !has('--todas')) { console.log('Caso ramificado (camino del método):'); fallos += await casoRamificado(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) {
+    console.log('Caso ramificado (camino del método):'); fallos += await casoRamificado(b, url, dir, 'tecnico-brisal-01', {pref: 'rama', textos: ['4 de 4', '+318,60 €', '+2,2 R']});
+    console.log('Caso ramificado sin stop (Pasiva, camino del método):'); fallos += await casoRamificado(b, url, dir, 'pasiva-caida-01', {pref: 'rama-pasiva', textos: ['4 de 4', '+5.032,65 €', '+18,8 %', 'total aportado']});
+  }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
