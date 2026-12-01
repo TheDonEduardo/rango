@@ -15,7 +15,7 @@
       "id": "g2",
       "titulo": "Existencias",
       "texto": "Las existencias en almacenes, en días de consumo, son una señal: pocas indican escasez a corto plazo y suelen apoyar el precio; muchas, holgura. No garantizan el precio.",
-      "ejemplo": "400 mil t con consumo de 20.000 mil t al año: 400 ÷ 20.000 × 365 = 7,3 días."
+      "ejemplo": "400.000 t en almacenes y un consumo de 20 millones de t al año: 0,4 ÷ 20 × 365 = 7,3 días."
     },
     {
       "id": "g3",
@@ -127,10 +127,10 @@
         {
           "id": "mp11-4",
           "t": "num",
-          "q": "Hay 400 mil toneladas de cobre en almacenes y el consumo mundial es de 20.000 mil toneladas al año. ¿Para cuántos días de consumo alcanzan? (Un año = 365 días)",
+          "q": "Hay 400.000 t de cobre en almacenes y el consumo mundial es de 20 millones de t al año. ¿Para cuántos días de consumo alcanzan? (Un año = 365 días)",
           "unit": "",
           "a": 7.3,
-          "why": "400 ÷ 20.000 × 365 = 7,3 días. Pocos días de existencias dejan poco colchón ante un susto de oferta.",
+          "why": "0,4 ÷ 20 × 365 = 7,3 días. Pocos días de existencias dejan poco colchón ante un susto de oferta.",
           "tol": 0.06,
           "guia": "g2"
         },

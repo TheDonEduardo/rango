@@ -79,10 +79,10 @@
         {
           "id": "mp5-3",
           "t": "num",
-          "q": "Un fondo vende un contrato a 1 mes a 70 $ y compra el de 2 meses a 72 $ por unidad. El contrato es de 100 unidades. ¿Cuánto cuesta ese cambio, en $?",
+          "q": "Un fondo vende un contrato a 1 mes a 70 $ y compra el de 2 meses a 72 $ por unidad. El contrato es de 100 unidades. ¿Cuántos $ más por contrato cuesta el nuevo que lo que se cobra por el que vence?",
           "unit": "$",
           "a": 200,
-          "why": "(72 − 70) × 100 = 200 $: comprar el siguiente contrato cuesta 2 $ más por unidad que lo que se cobra por el que vence.",
+          "why": "(72 − 70) × 100 = 200 $: comprar el siguiente contrato cuesta 2 $ más por unidad que lo que se cobra por el que vence. Si la curva no cambia, esa diferencia se pierde al acercarse el vencimiento.",
           "guia": "g2"
         },
         {
@@ -106,7 +106,7 @@
             "Los futuros no pueden seguir al contado y el fondo cae por definición"
           ],
           "a": 0,
-          "why": "Cada mes el fondo vende el contrato que vence y compra otro más caro. Esa diferencia (2,8 % en el ejemplo) es una pérdida aunque el contado no se mueva.",
+          "why": "Cada mes el fondo vende el contrato que vence y compra otro más caro. Esa diferencia (p. ej., de 70 a 72 $: 2,8 %) es una pérdida aunque el contado no se mueva.",
           "guia": "g2",
           "porque": [
             null,

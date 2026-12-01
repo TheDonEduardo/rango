@@ -14,8 +14,8 @@
     {
       "id": "g2",
       "titulo": "Metal físico",
-      "texto": "Al comprar metal pagas una prima sobre el contado (el precio de hoy); al vender, recibes algo menos. Suma la custodia anual. Con el precio plano, el coste de ida y vuelta es una pérdida.",
-      "ejemplo": "5 unidades a 100 € con prima del 4 %: 520 €. Vendidas a 99 €: 495 €. Pierdes 25 €. 5.000 € a 5 años cuestan 350 € (7 %)."
+      "texto": "Al comprar metal pagas una prima sobre el contado (el precio de hoy); al vender, recibes algo menos. Suma la custodia anual. Con el precio plano, ir y volver es una pérdida.",
+      "ejemplo": "Con prima del 4 %, 5 unidades a 100 € valen 520 €; vendidas a 99 €: 495 €. 5.000 € a 5 años: 4 + 1 + 5 × 0,4 = 7 %, 350 €."
     },
     {
       "id": "g3",
@@ -222,10 +222,10 @@
             "Un lingote de oro guardado en casa",
             "Un futuro sobre un único metal",
             "Acciones de una sola minera",
-            "Un ETC diversificado de materias primas"
+            "Un fondo diversificado de materias primas"
           ],
           "a": 3,
-          "why": "Un ETC o fondo diversificado reparte la exposición entre varias materias primas con una sola compra.",
+          "why": "Un fondo diversificado reparte la exposición entre varias materias primas con una sola compra.",
           "guia": "g1",
           "porque": [
             "Un lingote da exposición a un solo metal.",

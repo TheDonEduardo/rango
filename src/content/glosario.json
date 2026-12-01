@@ -621,7 +621,7 @@
  },
  {
   "termino": "rolar",
-  "d": "Cerrar una opción y abrir otra parecida con un vencimiento posterior, a veces con otro precio de ejercicio."
+  "d": "Cerrar una posición que vence (una opción o un contrato de futuros) y abrir otra parecida con un vencimiento posterior; en opciones, a veces con otro precio de ejercicio."
  },
  {
   "termino": "asignación",
@@ -2273,14 +2273,17 @@
   "alias": [
    "contratos de futuros"
   ],
-  "d": "Acuerdo para comprar o vender una cantidad de una materia prima a un precio fijado hoy y en una fecha futura. Se opera con margen, lo que apalanca."
+  "d": "Acuerdo para comprar o vender una cantidad de un activo (materia prima, índice, divisa…) a un precio fijado hoy y en una fecha futura. Se opera con margen, lo que apalanca."
  },
  {
   "termino": "precio al contado",
   "alias": [
    "precio spot"
   ],
-  "d": "Precio de una materia prima para entregarla hoy, frente al de los futuros, que se entregan más adelante."
+  "d": "Precio de un activo (materia prima, divisa, cripto…) para entregarlo hoy, frente al de los futuros, que se entregan más adelante.",
+  "no": [
+   "con el precio al contado"
+  ]
  },
  {
   "termino": "prima sobre el contado",

@@ -67,8 +67,8 @@
         {
           "id": "mp9-3",
           "t": "num",
-          "q": "Con la tabla de rentabilidades ficticias, ¿cuántos puntos porcentuales oscila la plata (mejor año menos peor año)?",
-          "unit": "%",
+          "q": "Con la tabla de rentabilidades ficticias, ¿cuántos puntos oscila la plata (mejor año menos peor año)?",
+          "unit": "",
           "a": 48,
           "why": "Mejor año: +30 %; peor año: −18 %. 30 − (−18) = 48 puntos.",
           "table": {
@@ -261,7 +261,7 @@
           "why": "Un mercado pequeño tiene menos liquidez: la misma compra es una parte mayor del total y empuja más el precio.",
           "guia": "g4",
           "porque": [
-            "Los horarios no los fija una ley que acorte la plata.",
+            "Ninguna ley acorta el horario de la plata: cotiza en un horario parecido al del oro.",
             "La plata se puede almacenar sin prisa.",
             null,
             "El oro lo pueden comprar los inversores particulares."

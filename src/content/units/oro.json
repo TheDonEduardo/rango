@@ -14,14 +14,14 @@
     {
       "id": "g2",
       "titulo": "Bancos centrales y crisis",
-      "texto": "Los bancos centrales compran oro para diversificar sus reservas: es demanda que no busca beneficio rápido. En crisis, el oro a veces sube y a veces cae junto a las acciones.",
-      "ejemplo": "De 4.000 toneladas de demanda, 400 son de bancos centrales: un 10 %."
+      "texto": "Los bancos centrales compran oro para diversificar sus reservas: es demanda que no busca beneficio rápido. En crisis, el oro a veces sube y a veces cae junto a las acciones. Resumen: tipos reales al alza y dólar fuerte pesan; bancos centrales apoyan; en crisis, sin regla.",
+      "ejemplo": "De 4.000 toneladas de demanda (cifras ficticias), 400 son de bancos centrales: un 10 %."
     },
     {
       "id": "g3",
       "titulo": "Caídas largas",
       "texto": "El oro puede tardar años en recuperar un máximo. Tras caer, hay que subir más de lo caído: subida necesaria = (máximo − precio) ÷ precio.",
-      "ejemplo": "De 100 a 55 es −45 %. Para volver a 100 hay que subir 45 ÷ 55 = 81,8 %: con un 4 % anual, unos 15 años."
+      "ejemplo": "De 100 a 55 es −45 %. Para volver a 100 hay que subir 45 ÷ 55 = 81,8 %: con un 4 % anual, 16 años."
     },
     {
       "id": "g4",
@@ -67,7 +67,7 @@
         {
           "id": "mp7-3",
           "t": "num",
-          "q": "Los bancos centrales compraron 400 toneladas de oro de un total de 4.000 toneladas de demanda. ¿Qué % de la demanda representan?",
+          "q": "(Cifras ficticias) Los bancos centrales compraron 400 toneladas de oro de un total de 4.000 toneladas de demanda. ¿Qué % de la demanda representan?",
           "unit": "%",
           "a": 10,
           "why": "400 ÷ 4.000 = 0,10: un 10 %. Es demanda que busca diversificar reservas, no un beneficio rápido.",
@@ -138,10 +138,10 @@
         {
           "id": "mp8-2",
           "t": "num",
-          "q": "Un oro ficticio ha caído de 100 a 55 y, desde ahí, sube un 4 % al año. ¿Cuántos años tarda en volver a 100? Redondea a años enteros.",
+          "q": "Un oro ficticio ha caído de 100 a 55 y, desde ahí, sube un 4 % al año. ¿Al cabo de cuántos años enteros vuelve a estar en 100 o más?",
           "unit": "",
-          "a": 15,
-          "why": "100 ÷ 55 = 1,818; 1,04^15 = 1,80 y 1,04^16 = 1,87: unos 15 años. Una caída profunda puede tardar décadas en recuperarse.",
+          "a": 16,
+          "why": "55 × 1,04^15 = 99,05 (aún no llega); 55 × 1,04^16 = 103,0: hacen falta 16 años. Una caída profunda puede tardar décadas en recuperarse.",
           "tol": 0.5,
           "guia": "g3"
         },
