@@ -3097,7 +3097,17 @@
         "why": "Mejor año (2025): 142,3 %; peor (2021): −11,4 %. 142,3 − (−11,4) = 153,7 puntos."
       }
     ],
-    "mp10": [],
+    "mp10": [
+      {
+        "t": "num",
+        "caso": "Oro y plata (GC=F, SI=F)",
+        "q": "El 01/12/2026, el oro cerró a 3.625,40 $ la onza y la plata, a 43,42 $. ¿Cuál es el ratio oro/plata? Redondea a 1 decimal.",
+        "unit": "",
+        "a": 83.5,
+        "tol": 0.06,
+        "why": "3.625,40 ÷ 43,42 = 83,5: hacen falta 83,5 onzas de plata para igualar una de oro. El 01/12/2025 el ratio era 4.274,80 ÷ 58,42 = 73,2."
+      }
+    ],
     "mp11": [
       {
         "t": "num",

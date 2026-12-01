@@ -1,0 +1,287 @@
+{
+  "n": 7,
+  "id": "petroleo",
+  "track": "materias",
+  "title": "Petróleo",
+  "blurb": "Brent y WTI, OPEP+, existencias, precio en euros y volatilidad.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Brent y WTI",
+      "texto": "Brent y WTI son los dos crudos de referencia. El Brent, del mar del Norte, referencia gran parte del comercio internacional; el WTI es el crudo de EE. UU. y cotiza aparte. La diferencia entre ambos cambia con el transporte y la oferta.",
+      "ejemplo": "Brent a 80 $ y WTI a 76 $: el Brent cuesta 4 $ más, un 5,3 % sobre el WTI (4 ÷ 76)."
+    },
+    {
+      "id": "g2",
+      "titulo": "OPEP+ y la oferta",
+      "texto": "La OPEP+ agrupa a grandes productores que pactan cuotas de producción, a menudo recortes para sostener el precio. Su efecto depende de la demanda y de lo que bombeen los demás productores, que pueden compensarlo.",
+      "ejemplo": "Recorte de 2 millones de barriles al día y otros productores suben 1,2: el recorte neto es 2 − 1,2 = 0,8 millones al día."
+    },
+    {
+      "id": "g3",
+      "titulo": "Existencias y ciclo",
+      "texto": "Las existencias, en días de consumo, miden el colchón: existencias ÷ consumo diario. Menos oferta rebaja las existencias y el precio tiende a subir. En una recesión cae la demanda y el precio suele bajar.",
+      "ejemplo": "2.800 millones de barriles y un consumo de 100 millones al día: 2.800 ÷ 100 = 28 días."
+    },
+    {
+      "id": "g4",
+      "titulo": "Euros y volatilidad",
+      "texto": "En euros, el precio es el del barril en dólares ÷ EURUSD. El petróleo oscila mucho: se ve en el rango de cada vela (máximo − mínimo). Cuanto más amplio, más volátil la sesión.",
+      "ejemplo": "Barril a 80 $ con EURUSD 1,25: 80 ÷ 1,25 = 64 €. Una vela de 78,9 a 73,9 $ tiene un rango de 5,0 $."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp13",
+      "title": "Brent, WTI y OPEP+",
+      "ex": [
+        {
+          "id": "mp13-1",
+          "t": "num",
+          "q": "Un barril de Brent cotiza a 80 $ y uno de WTI a 76 $. ¿Cuántos dólares cuesta más el Brent?",
+          "unit": "$",
+          "a": 4,
+          "why": "Brent − WTI = 80 − 76 = 4 $. En porcentaje del WTI, 4 ÷ 76 = 5,3 %.",
+          "table": {
+            "cols": [
+              "Crudo",
+              "Precio por barril"
+            ],
+            "rows": [
+              [
+                "Brent",
+                "80 $"
+              ],
+              [
+                "WTI",
+                "76 $"
+              ]
+            ],
+            "note": "Precios ficticios."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "mp13-2",
+          "t": "choice",
+          "q": "¿Qué distingue al Brent del WTI?",
+          "opts": [
+            "Son el mismo crudo con dos nombres distintos según la bolsa en la que cotiza cada uno",
+            "El WTI es el crudo que produce la OPEP+ y el Brent solo se vende dentro de Estados Unidos",
+            "El Brent, del mar del Norte, es referencia del comercio internacional y el WTI es el crudo de EE. UU.",
+            "El Brent es un crudo de EE. UU. y el WTI, uno de Oriente Medio con otra cotización"
+          ],
+          "a": 2,
+          "why": "Son dos crudos distintos con precio propio: el Brent referencia gran parte del comercio mundial y el WTI es el de EE. UU.",
+          "guia": "g1",
+          "porque": [
+            "Son crudos distintos, con precio y origen propios.",
+            "El WTI es de EE. UU.; la OPEP+ no produce un único crudo.",
+            null,
+            "El Brent no es de EE. UU. ni el WTI de Oriente Medio."
+          ]
+        },
+        {
+          "id": "mp13-3",
+          "t": "num",
+          "q": "La OPEP+ recorta su producción en 2 millones de barriles al día y otros productores aumentan la suya en 1,2 millones al día. ¿Cuántos millones de barriles al día quedan retirados en neto?",
+          "unit": "",
+          "a": 0.8,
+          "why": "Recorte − aumento de los demás = 2 − 1,2 = 0,8 millones de barriles al día: el efecto sobre la oferta es menor que el anunciado.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "mp13-4",
+          "t": "match",
+          "q": "Empareja cada término del petróleo con su descripción.",
+          "pairs": [
+            [
+              "Brent",
+              "Crudo del mar del Norte, referencia del comercio internacional"
+            ],
+            [
+              "WTI",
+              "Crudo de EE. UU. con precio propio"
+            ],
+            [
+              "OPEP+",
+              "Grupo de productores que pacta cuotas de producción"
+            ],
+            [
+              "Existencias",
+              "Barriles guardados que dan colchón ante sorpresas"
+            ]
+          ],
+          "why": "Brent y WTI son crudos de referencia; la OPEP+ actúa sobre la oferta y las existencias miden el colchón.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp13-5",
+          "t": "choice",
+          "q": "¿Por qué un recorte de la OPEP+ puede no subir el precio del crudo?",
+          "opts": [
+            "Porque un recorte siempre aumenta la oferta disponible en el mercado",
+            "Porque el precio del crudo lo fija cada año la propia OPEP+ y no depende de la oferta",
+            "Porque los recortes solo afectan al Brent y nunca al precio del WTI",
+            "Porque la demanda puede caer a la vez o los demás productores pueden compensarlo con más oferta"
+          ],
+          "a": 3,
+          "why": "El efecto depende del conjunto: si la demanda se debilita o los demás producen más, la oferta neta se reduce menos de lo anunciado.",
+          "guia": "g2",
+          "porque": [
+            "Un recorte reduce la oferta, no la aumenta.",
+            "El precio lo forman la oferta y la demanda, no se fija por año.",
+            "Un cambio de oferta mueve los dos crudos, aunque sea desigual.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp14",
+      "title": "Existencias, ciclo y euros",
+      "ex": [
+        {
+          "id": "mp14-1",
+          "t": "num",
+          "q": "Las existencias de crudo son de 2.800 millones de barriles y el consumo mundial es de 100 millones de barriles al día. ¿Para cuántos días de consumo alcanzan?",
+          "unit": "",
+          "a": 28,
+          "why": "2.800 ÷ 100 = 28 días de consumo: es el colchón que hay ante una sorpresa de oferta.",
+          "table": {
+            "cols": [
+              "Dato",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Existencias",
+                "2.800 millones de barriles"
+              ],
+              [
+                "Consumo mundial",
+                "100 millones de barriles al día"
+              ]
+            ],
+            "note": "Cifras ficticias."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp14-2",
+          "t": "num",
+          "q": "El barril de Brent cotiza a 80 $ y el EURUSD está en 1,25. ¿Cuántos euros cuesta el barril?",
+          "unit": "€",
+          "a": 64,
+          "why": "80 ÷ 1,25 = 64 €. En euros, el precio es el del dólar dividido entre el EURUSD.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp14-3",
+          "t": "choice",
+          "q": "Una recesión debilita la actividad de las empresas. ¿Qué suele ocurrir con el petróleo?",
+          "opts": [
+            "La demanda de crudo se debilita y suele presionar el precio a la baja, salvo que la oferta caiga a la vez",
+            "El precio sube siempre, porque en una recesión se consume más combustible que nunca",
+            "El precio no se mueve, porque la demanda de crudo no depende de la economía real",
+            "La OPEP+ pasa a producir más para compensar, de modo que el precio sube con seguridad"
+          ],
+          "a": 0,
+          "why": "El crudo es muy sensible al ciclo: menos actividad, menos consumo. Un recorte de la oferta puede compensarlo en parte, pero la demanda suele pesar más.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "Una recesión suele reducir el consumo de combustible, no aumentarlo.",
+            "La demanda de crudo depende de la actividad económica.",
+            "Producir más aumenta la oferta; el alza no es segura."
+          ]
+        },
+        {
+          "id": "mp14-4",
+          "t": "tap",
+          "q": "El gráfico muestra nueve sesiones de un crudo ficticio en dólares. Toca la vela con mayor rango (máximo − mínimo).",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [
+                78.0,
+                79.0,
+                77.4,
+                78.6
+              ],
+              [
+                78.6,
+                79.4,
+                77.8,
+                78.2
+              ],
+              [
+                78.2,
+                79.1,
+                77.9,
+                78.8
+              ],
+              [
+                78.8,
+                79.6,
+                78.2,
+                79.2
+              ],
+              [
+                79.2,
+                79.5,
+                78.4,
+                78.7
+              ],
+              [
+                78.7,
+                78.9,
+                73.9,
+                74.8
+              ],
+              [
+                74.8,
+                76.4,
+                74.2,
+                76.0
+              ],
+              [
+                76.0,
+                77.0,
+                75.5,
+                76.4
+              ],
+              [
+                76.4,
+                77.2,
+                75.8,
+                76.9
+              ]
+            ],
+            "h": 240,
+            "alt": "Nueve velas diarias de un crudo ficticio, con rangos distintos entre sesiones"
+          },
+          "a": 5,
+          "why": "La 6.ª vela va de 73,9 a 78,9 $: un rango de 5,0 $. Las demás no pasan de 2,2 $.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp14-5",
+          "t": "order",
+          "q": "Ordena de la causa al efecto: un recorte de producción de la OPEP+ y el precio del crudo.",
+          "items": [
+            "La OPEP+ pacta un recorte de producción",
+            "Baja la oferta y disminuyen las existencias",
+            "Quedan menos días de consumo de colchón",
+            "El precio tiende a subir si la demanda se mantiene"
+          ],
+          "why": "Menos oferta reduce las existencias; con menos colchón, y la demanda estable, el precio tiende a subir.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

@@ -2303,5 +2303,36 @@
    "tipos reales"
   ],
   "d": "Tipo de interés menos inflación: lo que rinde el dinero una vez descontada la subida de precios."
+ },
+ {
+  "termino": "Brent",
+  "d": "Crudo del mar del Norte que sirve de referencia al comercio internacional de petróleo."
+ },
+ {
+  "termino": "WTI",
+  "d": "Crudo de EE. UU. (West Texas Intermediate), con precio propio y distinto del Brent."
+ },
+ {
+  "termino": "OPEP+",
+  "d": "Grupo de grandes países productores de petróleo que pacta cuotas de producción, a menudo recortes, para influir en el precio."
+ },
+ {
+  "termino": "GNL",
+  "d": "Gas natural licuado: gas enfriado hasta hacerse líquido para transportarlo en barcos entre continentes."
+ },
+ {
+  "termino": "AISC",
+  "d": "Coste total sostenido por onza de una minera: producir, mantener la mina y gastos generales. Se compara con el precio de venta."
+ },
+ {
+  "termino": "cobertura de producción",
+  "alias": [
+   "coberturas de producción"
+  ],
+  "d": "Venta por adelantado de parte de la producción a un precio fijo: limita pérdidas si el precio baja y también las subidas."
+ },
+ {
+  "termino": "rendimiento total",
+  "d": "En un fondo de futuros: cambio del precio al contado + roll + interés de la garantía."
  }
 ]

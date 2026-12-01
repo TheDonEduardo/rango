@@ -1,0 +1,289 @@
+{
+  "n": 9,
+  "id": "agricolas",
+  "track": "materias",
+  "title": "Materias primas agrícolas",
+  "blurb": "Trigo, maíz, soja y café: clima, existencias, estacionalidad y tipo de cambio.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Clima y cosechas",
+      "texto": "El clima decide la cosecha: sequías o heladas reducen la oferta y buenas cosechas la aumentan. Como la demanda de alimentos cambia poco, un recorte de oferta puede mover el precio con fuerza.",
+      "ejemplo": "Cosecha esperada de 100 millones de t y una helada la deja en 90: 10 % menos de oferta."
+    },
+    {
+      "id": "g2",
+      "titulo": "Existencias y consumo",
+      "texto": "El ratio existencias/consumo es existencias ÷ consumo anual. Un ratio bajo deja poco colchón ante una mala cosecha y el precio reacciona más; uno alto amortigua las sorpresas.",
+      "ejemplo": "30 millones de t de existencias y 150 de consumo: 30 ÷ 150 = 20 %. Con 200 de consumo, un 15 % son 30."
+    },
+    {
+      "id": "g3",
+      "titulo": "Estacionalidad",
+      "texto": "Los cultivos siguen un calendario: siembra, crecimiento, cosecha y venta. Antes de cosechar hay incertidumbre sobre el clima; en plena cosecha hay más oferta y el precio suele presionarse a la baja.",
+      "ejemplo": "Trigo a 220 $ antes de la cosecha y a 200 $ durante ella: cae 20 $, un 9,1 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Tipo de cambio",
+      "texto": "Los granos cotizan en dólares. Para un comprador en euros, el precio es dólares ÷ EURUSD: si el euro se debilita, el mismo grano cuesta más en euros aunque en dólares no cambie.",
+      "ejemplo": "Trigo a 240 $ con EURUSD 1,20: 200 €. Con EURUSD 1,00 costaría 240 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp17",
+      "title": "Clima, cosechas y existencias",
+      "ex": [
+        {
+          "id": "mp17-1",
+          "t": "num",
+          "q": "Se esperaba una cosecha de trigo de 100 millones de t y una helada la deja en 90. ¿Cuánto menos es, en %?",
+          "unit": "%",
+          "a": 10,
+          "why": "100 − 90 = 10 millones de t; 10 ÷ 100 = 10 % menos de oferta.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp17-2",
+          "t": "choice",
+          "q": "¿Por qué el precio puede subir, en %, más de lo que cae la cosecha?",
+          "opts": [
+            "Porque la demanda de alimentos cambia poco aunque falte oferta, y los compradores pagan más para conseguirla",
+            "Porque en una sequía los compradores dejan de necesitar soja y la demanda cae a cero",
+            "Porque el precio de la soja depende solo del tipo de cambio y no de la cosecha",
+            "Porque una cosecha menor reduce siempre el precio, al haber menos grano que transportar"
+          ],
+          "a": 0,
+          "why": "La demanda de alimentos es poco elástica: si falta oferta, el precio sube con fuerza para repartir lo que hay.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "La demanda de alimentos no cae a cero por una sequía.",
+            "El precio depende de la cosecha, no solo del cambio.",
+            "Con menos oferta el precio tiende a subir, no a bajar."
+          ]
+        },
+        {
+          "id": "mp17-3",
+          "t": "num",
+          "q": "Las existencias de maíz son de 30 millones de t y el consumo anual es de 150 millones de t. ¿Qué % del consumo anual cubren las existencias?",
+          "unit": "%",
+          "a": 20,
+          "why": "30 ÷ 150 = 0,20, un 20 %: es el ratio existencias/consumo, el colchón ante una mala cosecha.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp17-4",
+          "t": "slide",
+          "q": "El consumo anual de un grano es de 200 millones de t. ¿Cuántos millones de t de existencias dan un ratio existencias/consumo del 15 %?",
+          "label": "Existencias",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "start": 60,
+          "a": 30,
+          "unit": "millones de t",
+          "why": "15 % de 200 = 30 millones de t. Con 60 el ratio sería del 30 %.",
+          "show": [
+            {
+              "label": "Ratio existencias/consumo",
+              "k": 0.5,
+              "b": 0,
+              "unit": "%"
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "mp17-5",
+          "t": "match",
+          "q": "Empareja cada situación agrícola con su efecto habitual.",
+          "pairs": [
+            [
+              "Sequía en la zona productora",
+              "Menos cosecha y presión al alza del precio"
+            ],
+            [
+              "Cosecha récord",
+              "Más oferta y presión a la baja"
+            ],
+            [
+              "Existencias bajas",
+              "Menos colchón ante una mala cosecha"
+            ],
+            [
+              "Dólar fuerte",
+              "Grano más caro para compradores de otras monedas"
+            ]
+          ],
+          "why": "Clima, existencias y divisa mueven oferta, demanda y precio en el sentido indicado, aunque no siempre con la misma fuerza.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp18",
+      "title": "Estacionalidad y divisa",
+      "ex": [
+        {
+          "id": "mp18-1",
+          "t": "num",
+          "q": "Antes de la cosecha el trigo cotiza a 220 $ por tonelada y en plena cosecha, a 200 $. ¿Cuánto cae, en %?",
+          "unit": "%",
+          "a": 9.1,
+          "why": "220 − 200 = 20 $; 20 ÷ 220 = 9,1 %. La abundancia de la cosecha suele presionar el precio.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "mp18-2",
+          "t": "order",
+          "q": "Ordena las fases del ciclo de un cultivo.",
+          "items": [
+            "Siembra",
+            "Crecimiento y clima",
+            "Cosecha",
+            "Venta y almacenamiento"
+          ],
+          "why": "Sembrar, crecer expuesto al clima, cosechar y vender o almacenar: el precio reacciona sobre todo en las fases con incertidumbre.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp18-3",
+          "t": "num",
+          "q": "El trigo cotiza a 240 $ por tonelada y el EURUSD está en 1,20. ¿Cuántos euros cuesta la tonelada?",
+          "unit": "€",
+          "a": 200,
+          "why": "240 ÷ 1,20 = 200 €. El precio en euros es el precio en dólares dividido entre el EURUSD.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp18-4",
+          "t": "choice",
+          "q": "El euro se debilita frente al dólar y el trigo no cambia de precio en dólares. ¿Qué pasa con su precio en euros?",
+          "opts": [
+            "Baja, porque cada euro compra más dólares que antes",
+            "Sube, porque cada euro compra menos dólares y hacen falta más euros por el mismo grano",
+            "No cambia, porque el trigo se paga siempre en euros en Europa",
+            "Queda fijado por la cosecha del año y deja de depender del tipo de cambio"
+          ],
+          "a": 1,
+          "why": "Si el EURUSD baja, el divisor es menor y el precio en euros sube, aunque el precio en dólares sea el mismo.",
+          "guia": "g4",
+          "porque": [
+            "Si el euro se debilita, cada euro compra menos dólares.",
+            null,
+            "Los precios en dólares se convierten a euros al cambio vigente.",
+            "El tipo de cambio sigue influyendo en el precio en euros."
+          ]
+        },
+        {
+          "id": "mp18-5",
+          "t": "zone",
+          "q": "Un maíz ficticio, en dólares por bushel, se mueve en rango tras la cosecha. Marca el techo en el máximo más alto de las doce velas y el suelo en el mínimo más bajo.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [
+                4.55,
+                4.7,
+                4.45,
+                4.62
+              ],
+              [
+                4.62,
+                4.8,
+                4.58,
+                4.75
+              ],
+              [
+                4.75,
+                4.78,
+                4.52,
+                4.56
+              ],
+              [
+                4.56,
+                4.64,
+                4.4,
+                4.48
+              ],
+              [
+                4.48,
+                4.62,
+                4.44,
+                4.6
+              ],
+              [
+                4.6,
+                4.72,
+                4.55,
+                4.68
+              ],
+              [
+                4.68,
+                4.8,
+                4.62,
+                4.66
+              ],
+              [
+                4.66,
+                4.7,
+                4.5,
+                4.54
+              ],
+              [
+                4.54,
+                4.6,
+                4.4,
+                4.45
+              ],
+              [
+                4.45,
+                4.58,
+                4.42,
+                4.56
+              ],
+              [
+                4.56,
+                4.68,
+                4.52,
+                4.64
+              ],
+              [
+                4.64,
+                4.74,
+                4.58,
+                4.7
+              ]
+            ],
+            "h": 270,
+            "alt": "Doce velas de un maíz ficticio moviéndose en un rango, con dos líneas para colocar"
+          },
+          "place": [
+            {
+              "id": "top",
+              "label": "Techo",
+              "a": 4.8,
+              "start": 5.2,
+              "tol": 0.05
+            },
+            {
+              "id": "bottom",
+              "label": "Suelo",
+              "a": 4.4,
+              "start": 4.0,
+              "tol": 0.05
+            }
+          ],
+          "step": 0.05,
+          "why": "El máximo más alto es 4,80 $ (velas 2 y 7) y el mínimo más bajo, 4,40 $ (velas 4 y 9): el rango va de 4,40 a 4,80 $.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

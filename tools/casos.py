@@ -951,7 +951,7 @@ def casos_bonos():
     return out
 
 
-SALTO_MAX = 0.25  # un cambio diario mayor suele ser un empalme de contratos del futuro continuo: se descarta el caso
+SALTO_MAX = 0.35  # un cambio diario mayor suele ser un empalme de contratos del futuro continuo (la plata cayó un 31 % de verdad el 30/01/2026): se descarta el caso
 
 
 def diaria_materia(tk, desde=None):
@@ -972,7 +972,7 @@ def diaria_materia(tk, desde=None):
 
 
 def sin_salto(h):
-    """True si el tramo no tiene ningún cambio diario mayor del 25 % (posible empalme de contratos)."""
+    """True si el tramo no tiene ningún cambio diario mayor del 35 % (posible empalme de contratos)."""
     return h is not None and len(h) > 1 and not (h.pct_change().abs().dropna() > SALTO_MAX).any()
 
 

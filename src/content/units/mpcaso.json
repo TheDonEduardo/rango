@@ -1,0 +1,297 @@
+{
+  "n": 12,
+  "id": "mpcaso",
+  "track": "materias",
+  "title": "Añade materias primas a tu cartera",
+  "blurb": "Un caso completo con 40.000 €: curva en contango, oro, peso, rebalanceo y pérdida tolerada.",
+  "caso": true,
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "El plan",
+      "texto": "Un inversor con 40.000 € quiere un 10 % en materias primas: la mitad en un ETC de oro y la mitad en un fondo diversificado. Antes de comprar, fija cuánto tolera perder.",
+      "ejemplo": "Cartera de 40.000 €, 10 % en materias (4.000 €) y una caída de prueba del 40 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "El coste del fondo",
+      "texto": "El fondo diversificado rola futuros. En contango pierde en cada cambio de contrato, y su rendimiento total suma contado, roll e interés, menos la comisión.",
+      "ejemplo": "Vende a 98 $ y compra a 100 $: roll −2 % en cada cambio; con cuatro al año, −8 %. Contado +10 %, interés +3 % y comisión 0,5 %: 4,5 % neto."
+    },
+    {
+      "id": "g3",
+      "titulo": "El oro en euros",
+      "texto": "El oro cotiza en dólares. En euros, el precio es dólares ÷ EURUSD. El ETC de oro respaldado no rola: sigue el metal, y su coste es la comisión y el tipo de cambio.",
+      "ejemplo": "Oro a 2.000 $ y EURUSD 1,25: una décima de onza son 200 $ ÷ 1,25 = 160 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Peso y rebalanceo",
+      "texto": "Pérdida de la cartera = peso × caída. El peso máximo sale de la pérdida tolerada. Si el peso sube, se rebalancea vendiendo el exceso.",
+      "ejemplo": "Peso 10 % × caída 40 % = 4 %. Con +20 %: 4.800 de 40.800; el 10 % son 4.080 y se venden 720 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp23",
+      "title": "Elegir y costar",
+      "ex": [
+        {
+          "id": "mp23-1",
+          "t": "num",
+          "q": "Un fondo diversificado de materias primas gana en el año un +10 % por el precio al contado, un −8 % por el roll y un +3 % por el interés de la garantía, y cobra un 0,5 % de comisión. ¿Qué rendimiento neto da, en %?",
+          "unit": "%",
+          "a": 4.5,
+          "why": "10 − 8 + 3 = 5 % de rendimiento total; menos 0,5 % de comisión: 4,5 % neto.",
+          "table": {
+            "cols": [
+              "Dato del inversor",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Cartera",
+                "40.000 €"
+              ],
+              [
+                "Materias primas",
+                "10 % (oro 5 %, fondo diversificado 5 %)"
+              ],
+              [
+                "Caída que prueba",
+                "40 % en las materias primas"
+              ]
+            ],
+            "note": "Caso ficticio."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp23-2",
+          "t": "num",
+          "q": "La curva del fondo está en contango: al rolar vende el contrato que vence a 98 $ y compra el siguiente a 100 $. ¿Cuánto pierde en ese cambio, en %?",
+          "unit": "%",
+          "a": 2,
+          "why": "Roll = (98 − 100) ÷ 100 = −2 %: pierde un 2 %. Cuatro cambios al año suman −8 %.",
+          "table": {
+            "cols": [
+              "Dato del inversor",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Cartera",
+                "40.000 €"
+              ],
+              [
+                "Materias primas",
+                "10 % (oro 5 %, fondo diversificado 5 %)"
+              ],
+              [
+                "Caída que prueba",
+                "40 % en las materias primas"
+              ]
+            ],
+            "note": "Caso ficticio."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp23-3",
+          "t": "choice",
+          "q": "El inversor duda entre un ETC de oro respaldado con metal y el fondo diversificado en contango. ¿Qué coste tiene el fondo que no tiene el ETC?",
+          "opts": [
+            "Una comisión de gestión, que el ETC de oro respaldado nunca cobra",
+            "El roll en contango: compra más caro de lo que vende; el ETC respaldado no rola",
+            "El riesgo de que el oro caiga, que el fondo diversificado no sufre en absoluto",
+            "El interés de la garantía, que resta cada año al fondo y no al ETC"
+          ],
+          "a": 1,
+          "why": "El fondo rola futuros y en contango pierde en cada cambio. El ETC respaldado guarda el metal y no rola, aunque cobra su comisión.",
+          "guia": "g3",
+          "porque": [
+            "El ETC también cobra una comisión.",
+            null,
+            "Ambos sufren si el oro cae.",
+            "El interés de la garantía suma, no resta."
+          ]
+        },
+        {
+          "id": "mp23-4",
+          "t": "num",
+          "q": "Cada título del ETC de oro equivale a una décima de onza. El oro cotiza a 2.000 $ por onza y el EURUSD está en 1,25. ¿Cuántos euros cuesta un título?",
+          "unit": "€",
+          "a": 160,
+          "why": "Una décima de onza: 200 $; 200 ÷ 1,25 = 160 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp23-5",
+          "t": "slide",
+          "q": "El inversor tiene 40.000 € y no quiere perder más de un 4 % de la cartera si las materias primas caen un 40 %. ¿Qué peso máximo puede darles?",
+          "label": "Peso en materias primas",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "start": 18,
+          "a": 10,
+          "unit": "%",
+          "why": "Pérdida = peso × caída: 10 % × 40 % = 4 % de la cartera. Con un 18 % sería el 7,2 %.",
+          "table": {
+            "cols": [
+              "Dato del inversor",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Cartera",
+                "40.000 €"
+              ],
+              [
+                "Materias primas",
+                "10 % (oro 5 %, fondo diversificado 5 %)"
+              ],
+              [
+                "Caída que prueba",
+                "40 % en las materias primas"
+              ]
+            ],
+            "note": "Caso ficticio."
+          },
+          "show": [
+            {
+              "label": "Pérdida de la cartera",
+              "k": 0.4,
+              "b": 0,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp24",
+      "title": "Pérdida y rebalanceo",
+      "ex": [
+        {
+          "id": "mp24-1",
+          "t": "num",
+          "q": "El inversor da un 10 % de una cartera de 40.000 € a las materias primas. Si estas caen un 40 %, ¿cuánto pierde la cartera entera, en %?",
+          "unit": "%",
+          "a": 4,
+          "why": "Pérdida = peso × caída = 10 % × 40 % = 4 % de la cartera.",
+          "table": {
+            "cols": [
+              "Dato del inversor",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Cartera",
+                "40.000 €"
+              ],
+              [
+                "Materias primas",
+                "10 % (oro 5 %, fondo diversificado 5 %)"
+              ],
+              [
+                "Caída que prueba",
+                "40 % en las materias primas"
+              ]
+            ],
+            "note": "Caso ficticio."
+          },
+          "guia": "g4"
+        },
+        {
+          "id": "mp24-2",
+          "t": "num",
+          "q": "El inversor compra 2.000 € de oro con el oro a 2.000 $ y vende cuando baja a 1.700 $, sin efecto de divisa. ¿Cuánto pierde en el oro, en euros?",
+          "unit": "€",
+          "a": 300,
+          "why": "2.000 a 1.700 es una caída del 15 %; 15 % de 2.000 € = 300 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp24-3",
+          "t": "num",
+          "q": "La cartera de 40.000 € tiene 4.000 € en materias primas (10 %). Estas suben un 20 %, el resto no cambia y el inversor quiere volver al 10 %. ¿Cuántos euros de materias primas vende?",
+          "unit": "€",
+          "a": 720,
+          "why": "Materias: 4.000 × 1,2 = 4.800 €; total 40.800 €; el 10 % son 4.080 €. Vende 4.800 − 4.080 = 720 €.",
+          "table": {
+            "cols": [
+              "Dato del inversor",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Cartera",
+                "40.000 €"
+              ],
+              [
+                "Materias primas",
+                "10 % (oro 5 %, fondo diversificado 5 %)"
+              ],
+              [
+                "Caída que prueba",
+                "40 % en las materias primas"
+              ]
+            ],
+            "note": "Caso ficticio."
+          },
+          "guia": "g4"
+        },
+        {
+          "id": "mp24-4",
+          "t": "choice",
+          "q": "Tras la subida del 20 %, las materias primas pesan más del 10 % que fijó el inversor. ¿Qué hace según su plan?",
+          "opts": [
+            "Vende el exceso para volver al 10 %, aunque el precio pueda seguir subiendo",
+            "Compra más materias primas, porque lo que sube tiende a seguir subiendo",
+            "Vende todas las materias primas y vuelve a decidir el peso desde cero",
+            "No hace nada, porque el peso objetivo solo se mira cuando las materias caen"
+          ],
+          "a": 0,
+          "why": "El plan manda: rebalancear obliga a recoger parte de lo que ha subido y mantiene la pérdida posible en el nivel que toleraba.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Comprar más aumentaría el peso y la pérdida posible.",
+            "El plan es volver al peso, no abandonarlo.",
+            "El peso objetivo se mantiene en las dos direcciones."
+          ]
+        },
+        {
+          "id": "mp24-5",
+          "t": "match",
+          "q": "Empareja cada pieza del caso con su descripción.",
+          "pairs": [
+            [
+              "Roll",
+              "Pérdida al cambiar de contrato en contango"
+            ],
+            [
+              "Rendimiento total",
+              "Contado + roll + interés de la garantía"
+            ],
+            [
+              "Peso",
+              "Parte de la cartera dedicada a materias primas"
+            ],
+            [
+              "Rebalanceo",
+              "Vender o comprar para volver al peso objetivo"
+            ]
+          ],
+          "why": "El caso une las piezas: el coste del roll, el rendimiento total, el peso que se tolera y el rebalanceo que lo mantiene.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

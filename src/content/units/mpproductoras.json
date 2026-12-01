@@ -1,0 +1,274 @@
+{
+  "n": 10,
+  "id": "mpproductoras",
+  "track": "materias",
+  "title": "Mineras y petroleras",
+  "blurb": "Beneficio al precio del metal, AISC, deuda y coberturas, y la diferencia con un ETC.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Beneficio y AISC",
+      "texto": "El beneficio de una minera o petrolera es (precio − coste total por unidad) × producción. En minería, el coste se mide con el AISC: coste total sostenido por onza, con los gastos de mantener la producción.",
+      "ejemplo": "0,5 millones de oz, precio 1.800 $ y AISC 1.400 $: (1.800 − 1.400) × 0,5 = 200 millones de $."
+    },
+    {
+      "id": "g2",
+      "titulo": "Apalancamiento al precio",
+      "texto": "Los costes por unidad son casi fijos, así que una variación del precio se amplifica en el beneficio: sube más cuando el metal sube y cae más cuando baja.",
+      "ejemplo": "Oro +10 % (1.980 $): margen 580 $, beneficio 290 millones, +45 %. Oro −10 % (1.620 $): beneficio 110 millones, −45 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Deuda y coberturas",
+      "texto": "La deuda fija pagos aunque el precio baje. Una cobertura de producción vende parte por adelantado a precio fijo: limita las pérdidas y también las subidas de esa parte.",
+      "ejemplo": "Con el oro a 1.980 $ y el 40 % cubierto a 1.700 $: ingreso medio 1.868 $, margen 468 $ (580 sin cobertura)."
+    },
+    {
+      "id": "g4",
+      "titulo": "Diferencia con un ETC",
+      "texto": "Un ETC sigue el metal. La minera suma riesgo de ejecución (retrasos, sobrecostes, huelgas) y de gestión: puede ganar menos de lo esperado aunque el metal suba.",
+      "ejemplo": "Oro +10 %: el ETC sube un 10 %. Si el AISC sube de 1.400 a 1.500 $, el beneficio de la minera sube un 20 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp19",
+      "title": "El beneficio de una minera",
+      "ex": [
+        {
+          "id": "mp19-1",
+          "t": "num",
+          "q": "Una minera de oro vende a 1.800 $ por onza y su AISC es de 1.400 $ por onza. ¿Qué margen gana por onza?",
+          "unit": "$",
+          "a": 400,
+          "why": "Margen = precio − AISC = 1.800 − 1.400 = 400 $ por onza.",
+          "table": {
+            "cols": [
+              "Minera ficticia",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Producción",
+                "0,5 millones de oz"
+              ],
+              [
+                "Precio del oro",
+                "1.800 $ por onza"
+              ],
+              [
+                "AISC",
+                "1.400 $ por onza"
+              ]
+            ],
+            "note": "AISC = coste total sostenido por onza. Datos ficticios."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "mp19-2",
+          "t": "choice",
+          "q": "¿Qué mide el AISC de una minera?",
+          "opts": [
+            "El precio medio al que ha vendido el oro durante el último año completo",
+            "El valor en bolsa de la minera dividido entre las onzas que produce al año",
+            "Lo que pagan los ETC de oro por respaldar cada onza con metal físico",
+            "El coste total por onza de producir y mantener la mina en marcha"
+          ],
+          "a": 3,
+          "why": "AISC es el coste total sostenido por onza: lo que cuesta producir y mantener la producción. Se compara con el precio de venta.",
+          "guia": "g1",
+          "porque": [
+            "El AISC es un coste, no un precio de venta.",
+            "No es una valoración bursátil de la minera.",
+            "No tiene relación con el respaldo de los ETC.",
+            null
+          ]
+        },
+        {
+          "id": "mp19-3",
+          "t": "num",
+          "q": "Una minera produce 0,5 millones de onzas, vende a 1.800 $ y su AISC es de 1.400 $ por onza. ¿Qué beneficio gana, en millones de dólares?",
+          "unit": "mill. $",
+          "a": 200,
+          "why": "(1.800 − 1.400) × 0,5 = 400 × 0,5 = 200 millones de $.",
+          "table": {
+            "cols": [
+              "Minera ficticia",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Producción",
+                "0,5 millones de oz"
+              ],
+              [
+                "Precio del oro",
+                "1.800 $ por onza"
+              ],
+              [
+                "AISC",
+                "1.400 $ por onza"
+              ]
+            ],
+            "note": "AISC = coste total sostenido por onza. Datos ficticios."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "mp19-4",
+          "t": "slide",
+          "q": "La minera produce 0,5 millones de onzas con un AISC de 1.400 $ por onza. ¿A qué precio del oro gana 300 millones de dólares?",
+          "label": "Precio del oro",
+          "min": 1400,
+          "max": 2200,
+          "step": 100,
+          "start": 1600,
+          "a": 2000,
+          "unit": "$",
+          "why": "Beneficio = (precio − 1.400) × 0,5. Con 2.000 $: 600 × 0,5 = 300 millones de $.",
+          "show": [
+            {
+              "label": "Beneficio",
+              "k": 0.5,
+              "b": -700,
+              "unit": "mill. $"
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "mp19-5",
+          "t": "num",
+          "q": "Una minera de oro vende a 1.800 $ por onza con un AISC de 1.400 $ y el oro sube un 10 %. ¿Cuánto sube su beneficio, en %?",
+          "unit": "%",
+          "a": 45,
+          "why": "Precio nuevo: 1.980 $; margen: 580 $ frente a 400 $. 580 ÷ 400 = 1,45: el beneficio sube un 45 %, más que el oro.",
+          "table": {
+            "cols": [
+              "Minera ficticia",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Producción",
+                "0,5 millones de oz"
+              ],
+              [
+                "Precio del oro",
+                "1.800 $ por onza"
+              ],
+              [
+                "AISC",
+                "1.400 $ por onza"
+              ]
+            ],
+            "note": "AISC = coste total sostenido por onza. Datos ficticios."
+          },
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp20",
+      "title": "Riesgos y diferencia con el ETC",
+      "ex": [
+        {
+          "id": "mp20-1",
+          "t": "num",
+          "q": "Una minera de oro vende a 1.800 $ por onza con un AISC de 1.400 $ y el oro cae un 10 %. ¿Cuánto cae su beneficio, en %?",
+          "unit": "%",
+          "a": 45,
+          "why": "Precio nuevo: 1.620 $; margen: 220 $ frente a 400 $. 220 ÷ 400 = 0,55: el beneficio cae un 45 %, más que el oro.",
+          "table": {
+            "cols": [
+              "Minera ficticia",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Producción",
+                "0,5 millones de oz"
+              ],
+              [
+                "Precio del oro",
+                "1.800 $ por onza"
+              ],
+              [
+                "AISC",
+                "1.400 $ por onza"
+              ]
+            ],
+            "note": "AISC = coste total sostenido por onza. Datos ficticios."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp20-2",
+          "t": "num",
+          "q": "Con el oro a 1.980 $, una minera cubre el 40 % de su producción a 1.700 $ y vende el resto al mercado. Su AISC es de 1.400 $. ¿Qué margen medio gana por onza?",
+          "unit": "$",
+          "a": 468,
+          "why": "Ingreso medio: 0,4 × 1.700 + 0,6 × 1.980 = 1.868 $. Margen: 1.868 − 1.400 = 468 $ por onza, frente a 580 sin cobertura.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp20-3",
+          "t": "choice",
+          "q": "El oro sube y una minera tiene cubierta el 40 % de su producción a un precio fijo menor. ¿Qué efecto tiene la cobertura de producción?",
+          "opts": [
+            "Aumenta el beneficio, porque cubrir siempre asegura vender al mejor precio posible",
+            "Renuncia a parte de la subida: el beneficio sube menos que sin cobertura",
+            "No tiene ningún efecto, porque la cobertura solo protege el coste de la deuda",
+            "Elimina el AISC de esa parte de la producción y deja un margen fijo de 400 $"
+          ],
+          "a": 1,
+          "why": "Vender por adelantado a precio fijo da seguridad si el oro cae, pero se pierde la subida de esa parte de la producción.",
+          "guia": "g3",
+          "porque": [
+            "Cubrir no asegura el mejor precio: fija uno.",
+            null,
+            "La cobertura de producción fija el precio de venta, no la deuda.",
+            "No elimina el AISC: el margen sigue dependiendo del precio fijado."
+          ]
+        },
+        {
+          "id": "mp20-4",
+          "t": "num",
+          "q": "El oro sube un 10 %, de 1.800 a 1.980 $, pero los costes de la minera suben y su AISC pasa de 1.400 a 1.500 $. Produce 0,5 millones de onzas. ¿Cuánto sube su beneficio, en %?",
+          "unit": "%",
+          "a": 20,
+          "why": "Margen nuevo: 1.980 − 1.500 = 480 $; beneficio 240 millones de $ frente a 200. 240 ÷ 200 = 1,20: sube un 20 %, no un 45 %.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp20-5",
+          "t": "match",
+          "q": "Empareja cada concepto de las mineras y petroleras con su descripción.",
+          "pairs": [
+            [
+              "ETC de oro",
+              "Sigue el precio del metal, sin riesgos de mina"
+            ],
+            [
+              "AISC",
+              "Coste total sostenido por onza"
+            ],
+            [
+              "Cobertura de producción",
+              "Venta por adelantado a un precio fijo"
+            ],
+            [
+              "Riesgo de ejecución",
+              "Retrasos y sobrecostes al construir u operar la mina"
+            ]
+          ],
+          "why": "El ETC refleja el metal; la minera añade costes, deuda, coberturas y riesgos propios que pueden restar o sumar al resultado.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

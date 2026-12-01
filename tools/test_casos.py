@@ -193,7 +193,7 @@ if om["mp8"]:
     e = om["mp8"][0]
     if "tendría que subir" not in e["q"] or e["a"] <= 0:
         fallos.append(f"materias: subida necesaria mal generada: {e}")
-# Serie vacía y salto absurdo: se descartan sin lanzar.
+# Serie vacía y salto absurdo (40 %): se descartan sin lanzar.
 vac = pd.Series([], dtype=float)
 try:
     ov = mmp.casos_materias(vac, vac, vac, vac)

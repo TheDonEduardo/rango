@@ -1,0 +1,219 @@
+{
+  "n": 8,
+  "id": "gasnatural",
+  "track": "materias",
+  "title": "Gas natural",
+  "blurb": "Estacionalidad, almacenamiento, mercados regionales con GNL y coste del roll en un ETC.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Estacionalidad",
+      "texto": "El gas se usa mucho en calefacción: la demanda sube en invierno y baja en verano. Por eso los contratos para los meses fríos suelen cotizar más caros que los del verano.",
+      "ejemplo": "Enero a 4,00 $ y julio a 3,20 $: 0,80 $ más, un 25 % sobre julio (0,80 ÷ 3,20)."
+    },
+    {
+      "id": "g2",
+      "titulo": "Almacenamiento",
+      "texto": "El gas se guarda en verano para usarlo en invierno. El nivel de llenado es gas almacenado ÷ capacidad. Un llenado alto da colchón; uno bajo deja el precio más expuesto a picos.",
+      "ejemplo": "Capacidad de 100 TWh y 60 almacenados: 60 %. Para llegar al 85 % hay que inyectar 25 TWh."
+    },
+    {
+      "id": "g3",
+      "titulo": "Mercados regionales y GNL",
+      "texto": "El gas viaja por gasoducto y, entre continentes, como GNL: gas enfriado a líquido y llevado en barco. Los precios difieren por regiones; el GNL solo compensa si la diferencia supera su coste.",
+      "ejemplo": "Europa a 12 $, EE. UU. a 4 $ y GNL a 6 $: margen = 12 − 4 − 6 = 2 $ por unidad."
+    },
+    {
+      "id": "g4",
+      "titulo": "Contango y roll",
+      "texto": "Con contango estacional, el contrato siguiente es más caro. Un ETC que rola cada mes vende el que vence y compra el siguiente: pierde si este cuesta más, aunque el precio al contado no cambie.",
+      "ejemplo": "Vende a 3,00 $ y compra a 3,15 $: (3,00 − 3,15) ÷ 3,15 = −4,8 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp15",
+      "title": "Estacionalidad y almacenamiento",
+      "ex": [
+        {
+          "id": "mp15-1",
+          "t": "num",
+          "q": "El contrato de gas para enero cotiza a 4,00 $ y el de julio a 3,20 $. ¿Cuánto más caro es el de enero, en % del precio de julio?",
+          "unit": "%",
+          "a": 25,
+          "why": "4,00 − 3,20 = 0,80 $; 0,80 ÷ 3,20 = 0,25, un 25 %. El invierno suele cotizar más caro por la demanda de calefacción.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp15-2",
+          "t": "choice",
+          "q": "¿Por qué el gas natural suele cotizar más caro para el invierno?",
+          "opts": [
+            "Porque en invierno los gasoductos dejan de funcionar y el suministro se encarece",
+            "Porque el calendario fija por ley un precio mayor para los meses fríos del año",
+            "Porque la producción se detiene por completo durante el verano y hay que reponerla",
+            "Porque la demanda de calefacción sube y hay que tener gas almacenado para cubrirla"
+          ],
+          "a": 3,
+          "why": "La demanda de calefacción se concentra en invierno y el gas hay que guardarlo antes: ese coste y esa demanda se reflejan en el precio.",
+          "guia": "g1",
+          "porque": [
+            "Los gasoductos siguen funcionando en invierno.",
+            "Ninguna ley fija precios según el mes.",
+            "La producción no se detiene en verano; se almacena para el invierno.",
+            null
+          ]
+        },
+        {
+          "id": "mp15-3",
+          "t": "num",
+          "q": "Un almacén de gas tiene capacidad para 120 TWh y contiene 90 TWh. ¿Cuál es el nivel de llenado, en %?",
+          "unit": "%",
+          "a": 75,
+          "why": "Llenado = almacenado ÷ capacidad = 90 ÷ 120 = 0,75, un 75 %.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp15-4",
+          "t": "slide",
+          "q": "Un almacén de 100 TWh contiene 60 TWh y quieres llegar a un llenado del 85 % antes del invierno. ¿Cuántos TWh hay que inyectar?",
+          "label": "Gas inyectado",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "start": 5,
+          "a": 25,
+          "unit": "TWh",
+          "why": "Para el 85 % hacen falta 85 TWh; ya hay 60: 85 − 60 = 25 TWh.",
+          "table": {
+            "cols": [
+              "Dato",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Capacidad del almacén",
+                "100 TWh"
+              ],
+              [
+                "Gas almacenado",
+                "60 TWh"
+              ]
+            ],
+            "note": "Cifras ficticias. 1 TWh = 1.000 millones de kWh."
+          },
+          "show": [
+            {
+              "label": "Llenado resultante",
+              "k": 1,
+              "b": 60,
+              "unit": "%"
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "mp15-5",
+          "t": "choice",
+          "q": "Antes del invierno, el llenado de los almacenes está en el 55 %, por debajo de lo habitual. ¿Cómo se interpreta?",
+          "opts": [
+            "Como señal de que no habrá picos de precio, porque la demanda de gas es baja",
+            "Como menos colchón: un invierno frío puede provocar picos de precio, sin garantizarlos",
+            "Como un dato sin relación con el precio, porque el gas no se almacena nunca",
+            "Como garantía de que el gas subirá de forma segura durante todo el invierno"
+          ],
+          "a": 1,
+          "why": "Con menos gas almacenado hay menos margen ante imprevistos y el precio puede reaccionar más, pero no está asegurado.",
+          "guia": "g2",
+          "porque": [
+            "Poco colchón no significa poca demanda.",
+            null,
+            "El gas se almacena y su nivel influye en el precio.",
+            "Un llenado bajo no asegura subidas."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp16",
+      "title": "Regiones, GNL y coste del roll",
+      "ex": [
+        {
+          "id": "mp16-1",
+          "t": "num",
+          "q": "El gas cotiza a 12 $ en Europa y a 4 $ en EE. UU. por unidad de energía. ¿Cuántos dólares más cuesta en Europa?",
+          "unit": "$",
+          "a": 8,
+          "why": "12 − 4 = 8 $ de diferencia de precio entre regiones. El gas se mueve por gasoducto y, entre continentes, como GNL en barco.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp16-2",
+          "t": "num",
+          "q": "Enviar GNL de EE. UU. a Europa cuesta 6 $ por unidad de energía entre licuar, transportar y regasificar. Con precios de 12 $ en Europa y 4 $ en EE. UU., ¿qué margen deja enviarlo?",
+          "unit": "$",
+          "a": 2,
+          "why": "Margen = 12 − 4 − 6 = 2 $ por unidad. Solo compensa enviar si la diferencia de precio supera el coste del GNL.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp16-3",
+          "t": "choice",
+          "q": "¿Cuándo compensa enviar GNL de una región a otra?",
+          "opts": [
+            "Cuando el precio es igual en las dos regiones, porque así no hay riesgo en el viaje",
+            "Cuando el gas del origen cuesta más que el del destino, porque el barco abarata el trayecto",
+            "Cuando la diferencia de precio entre las dos regiones supera el coste de licuar, transportar y regasificar",
+            "Cuando la diferencia de precio es menor que el coste de licuar y transportar el gas"
+          ],
+          "a": 2,
+          "why": "Si la diferencia no cubre el coste, el envío pierde dinero; si lo cubre, el exceso es el margen y atrae gas a la región cara.",
+          "guia": "g3",
+          "porque": [
+            "Con precios iguales no hay diferencia que cubra costes.",
+            "Si el origen cuesta más, no hay margen para exportar.",
+            null,
+            "Si la diferencia no cubre el coste, el envío pierde dinero."
+          ]
+        },
+        {
+          "id": "mp16-4",
+          "t": "num",
+          "q": "Un ETC de gas vende el contrato que vence a 3,00 $ y compra el siguiente a 3,15 $. ¿Cuánto pierde en ese cambio, en %?",
+          "unit": "%",
+          "a": 4.8,
+          "why": "Roll = (vendido − comprado) ÷ comprado = (3,00 − 3,15) ÷ 3,15 = −4,76 %: pierde un 4,8 %. Es el coste del contango.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "mp16-5",
+          "t": "match",
+          "q": "Empareja cada término del gas natural con su descripción.",
+          "pairs": [
+            [
+              "Estacionalidad",
+              "Demanda que sube en los meses fríos"
+            ],
+            [
+              "GNL",
+              "Gas enfriado y transportado en barcos"
+            ],
+            [
+              "Nivel de llenado",
+              "Gas almacenado ÷ capacidad del almacén"
+            ],
+            [
+              "Contango",
+              "Futuros lejanos más caros que los cercanos"
+            ]
+          ],
+          "why": "Cada término describe una pieza del mercado: la demanda de invierno, el transporte por barco, el colchón y el coste de rolar.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}
