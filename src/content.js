@@ -9,8 +9,8 @@ const get=async f=>(await fetch(new URL('./content/'+f,import.meta.url))).json()
 // ramas/: casos ramificados (src/content/ramas/index.json lista los ids; cada caso es <id>.json); opcionales.
 export const [UNITS,CASOS,SEMANA,GLOSARIO,HISTORICO,MERCADO,RAMAS]=await Promise.all([get('units.json'),get('casos.json').catch(()=>null),get('semana.json').then(w=>w&&Array.isArray(w.despues)&&w.despues.length?w:null).catch(()=>null),get('glosario.json').catch(()=>[]),get('historico.json').catch(()=>null),get('mercado.json').catch(()=>null),get('ramas/index.json').then(ids=>Promise.all(ids.map(i=>get('ramas/'+i+'.json')))).catch(()=>[])]);
 // La ruta «basico» es el primer nivel: desbloquea las demás (o se salta desde el inicio).
-// Orden del selector. Una ruta sin unidades (p. ej. «inmobiliaria» mientras no tenga contenido) no se muestra.
-export const TRACKS=['basico','personal','pasiva','inmobiliaria','fundamental','tecnico','derivados','cripto'].filter(id=>UNITS.some(u=>(u.track||'tecnico')===id)).map(id=>({id,title:t.rutas[id]}));
+// Orden del selector. Una ruta sin unidades (p. ej. «materias» mientras no tenga contenido) no se muestra.
+export const TRACKS=['basico','personal','pasiva','materias','fundamental','tecnico','derivados','cripto'].filter(id=>UNITS.some(u=>(u.track||'tecnico')===id)).map(id=>({id,title:t.rutas[id]}));
 // Rutas siempre abiertas: Básico y Finanzas (personal) no exigen haber completado nada antes.
 export const libre=r=>r==='basico'||r==='personal';
 export const trackOf=u=>u.track||'tecnico';

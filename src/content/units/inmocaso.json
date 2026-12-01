@@ -1,10 +1,9 @@
 {
-  "n": 10,
+  "n": 42,
   "id": "inmocaso",
-  "track": "inmobiliaria",
+  "track": "personal",
   "title": "Un piso, de principio a fin",
   "blurb": "Un solo piso con los mismos números: compra, renta, hipoteca, impuesto, prueba de estrés y comparación con una SOCIMI.",
-  "caso": true,
   "revisar": "2027-12",
   "guia": [
     {

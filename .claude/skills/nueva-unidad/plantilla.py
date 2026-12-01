@@ -13,7 +13,7 @@ from contenido import *  # ch, nm, mt, od, sl, unidad, nueva_unidad, poner_guia,
 # TABLA = {'cols': ['Dato', 'Valor'], 'rows': [['Precio', '24,50 €']], 'note': 'Empresa ficticia.'}
 
 nueva_unidad(unidad(0, 'IDUNIDAD', 'RUTA', 'Título corto', 'Subtítulo de una frase: qué aprende el usuario.', [
-    # RUTA: basico (añade gate=False abajo), personal, pasiva, inmobiliaria, fundamental, tecnico, derivados, cripto.
+    # RUTA: basico (añade gate=False abajo), personal, pasiva, materias, fundamental, tecnico, derivados, cripto.
     ('xx1', 'Título de la lección 1', [
         nm('Enunciado con todas las cifras necesarias. ¿Pregunta?', '€', 0,
            'Cuenta con las cifras del enunciado = resultado. Una frase de criterio.'),

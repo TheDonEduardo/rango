@@ -13,7 +13,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 UNITS = RAIZ / 'src' / 'content' / 'units'
-RUTAS = [('basico', 'Básico'), ('personal', 'Finanzas'), ('pasiva', 'Pasiva'), ('inmobiliaria', 'Inmobiliaria'), ('fundamental', 'Fundamental'),
+RUTAS = [('basico', 'Básico'), ('personal', 'Finanzas'), ('pasiva', 'Pasiva'), ('materias', 'Materias primas'), ('fundamental', 'Fundamental'),
          ('tecnico', 'Técnico'), ('derivados', 'Opciones'), ('cripto', 'Cripto')]
 
 

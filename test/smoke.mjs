@@ -130,7 +130,7 @@ const lint = (ex, w) => {
       if (!['choice', 'num', 'tap', 'level', 'order', 'match', 'plan', 'slide', 'zone'].includes(ex.t)) errs.push(w + ': tipo desconocido ' + ex.t);
 };
 for (const u of units) {
-  if (!['basico', 'personal', 'pasiva', 'inmobiliaria', 'tecnico', 'fundamental', 'derivados', 'cripto', undefined].includes(u.track)) errs.push('ruta desconocida en ' + u.id);
+  if (!['basico', 'personal', 'pasiva', 'materias', 'tecnico', 'fundamental', 'derivados', 'cripto', undefined].includes(u.track)) errs.push('ruta desconocida en ' + u.id);
   for (const l of u.lessons || []) {
     if (ids.has(l.id)) errs.push('id duplicado ' + l.id);
     ids.add(l.id);
@@ -615,6 +615,8 @@ if (fs.existsSync(semPath)) {
   const mala = T.leerCopia(JSON.stringify({app: 'rango', fecha: '<img src=x>', estado: {xp: 5, done: {}, fecha: '<img src=x>', track: '"><b>x', meta: '40" onmouseover="x', streak: '<b>', protector: 99, last: '<img src=x>', day: 'x', dayXp: -3}}));
   const e = mala && mala.estado;
   if (!e || e.track !== 'basico' || e.meta !== 40 || e.streak !== 0 || e.protector !== 0 || e.last !== null || e.day !== null || e.dayXp !== 0 || mala.resumen.fecha !== '' || e.xp !== 5) errs.push('copia: los escalares manipulados no se sanean');
+  const inmo = T.leerCopia(JSON.stringify({app: 'rango', estado: {xp: 5, done: {}, track: 'inmobiliaria'}}));
+  if (!inmo || inmo.estado.track !== 'basico') errs.push('copia: una ruta retirada («inmobiliaria») no vuelve a Básico');
   const ok = T.leerCopia(JSON.stringify({app: 'rango', fecha: '2026-11-01', estado: {xp: 7, done: {}, track: 'cripto', meta: 80, streak: 3, protector: 1, last: '2026-11-01', day: '2026-11-01', dayXp: 20}}));
   if (!ok || ok.estado.track !== 'cripto' || ok.estado.meta !== 80 || ok.estado.streak !== 3 || ok.estado.protector !== 1 || ok.estado.last !== '2026-11-01' || ok.resumen.fecha !== '2026-11-01') errs.push('copia: se descartan escalares válidos');
   if (e) {
@@ -2135,7 +2137,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   for (const l of T.FLAT.filter(l => l.unit.track === 'basico' && l.kind === 'review')) exp(l.id, true, l.id);
   for (const id of fin) { exp(U(id).id, true, id); exp(id + '-rev', true, id + '-rev'); }
   exp(U('hipoteca').id, false, 'hipoteca'); exp('hipoteca-rev', false, 'hipoteca-rev');
-  for (const r of ['pasiva', 'inmobiliaria', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
+  for (const r of ['pasiva', 'materias', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
     const L = tr(r); if (!L.length) continue; // ruta sin unidades: nada que comprobar
     const u0 = L[0].unit;
     exp(L[0].id, true, r + ' 1.ª lección'); exp(u0.lessons[1].id, false, r + ' 2.ª lección de la 1.ª unidad');
