@@ -1,0 +1,695 @@
+{
+ "id": "pasiva-caida-01",
+ "track": "pasiva",
+ "titulo": "Cuando la bolsa cae un 30 %",
+ "empresa": "Fondo Mundo Índice",
+ "medida": "pct",
+ "aviso": "Fondo, precios y cifras ficticios. Ejercicio de formación: no valora ninguna inversión real ni recomienda comprar o vender.",
+ "reglas": "Cartera de 15.000 €: 12.000 € en el fondo y 3.000 € en liquidez (80 % y 20 %). Aportación del plan: 250 € al mes, 200 € al fondo y 50 € a liquidez. Rebalanceaste al 80 % al cumplir el primer año (mes 12); desde entonces, solo si el peso del fondo sale de la banda del 75 % al 85 %. Sin comisiones; la liquidez no rinde. Cada vela es un mes y cada precio, el cierre del mes.",
+ "capital": 15000,
+ "liquidez": 3000,
+ "comision": 0,
+ "pesoObjetivo": 0.8,
+ "banda": 0.05,
+ "aporteMensual": 250,
+ "entrada": 100,
+ "preludio": [
+  {
+   "op": "aporte",
+   "importe": 250,
+   "aFondo": 0.8
+  },
+  {
+   "op": "avanzar",
+   "desde": 1,
+   "hasta": 11
+  },
+  {
+   "op": "rebalancear",
+   "peso": 0.8,
+   "vela": 11
+  },
+  {
+   "op": "avanzar",
+   "desde": 12,
+   "hasta": 15
+  }
+ ],
+ "inicio": "caida15",
+ "velas": [
+  [
+   99.0,
+   101.0,
+   97.91,
+   100.0
+  ],
+  [
+   100.0,
+   103.63,
+   98.68,
+   102.4
+  ],
+  [
+   102.4,
+   103.83,
+   99.54,
+   101.1
+  ],
+  [
+   101.1,
+   105.45,
+   99.88,
+   104.3
+  ],
+  [
+   104.3,
+   108.19,
+   102.81,
+   106.8
+  ],
+  [
+   106.8,
+   107.87,
+   104.04,
+   105.2
+  ],
+  [
+   105.2,
+   110.21,
+   103.81,
+   108.9
+  ],
+  [
+   108.9,
+   112.86,
+   107.22,
+   111.3
+  ],
+  [
+   111.3,
+   112.52,
+   108.87,
+   110.2
+  ],
+  [
+   110.2,
+   115.99,
+   108.62,
+   114.5
+  ],
+  [
+   114.5,
+   118.78,
+   113.24,
+   117.6
+  ],
+  [
+   117.6,
+   122.16,
+   115.27,
+   120.0
+  ],
+  [
+   120.0,
+   122.4,
+   113.84,
+   116.4
+  ],
+  [
+   116.4,
+   118.38,
+   110.69,
+   112.8
+  ],
+  [
+   112.8,
+   114.94,
+   104.27,
+   106.5
+  ],
+  [
+   106.5,
+   108.2,
+   100.2,
+   102.0
+  ],
+  [
+   102.0,
+   103.84,
+   96.26,
+   98.2
+  ],
+  [
+   98.2,
+   100.16,
+   92.42,
+   94.5
+  ],
+  [
+   94.5,
+   96.11,
+   88.42,
+   90.1
+  ],
+  [
+   90.1,
+   91.81,
+   85.48,
+   87.3
+  ],
+  [
+   87.3,
+   88.7,
+   82.52,
+   84.0
+  ],
+  [
+   84.0,
+   87.44,
+   82.89,
+   86.4
+  ],
+  [
+   86.4,
+   91.97,
+   85.07,
+   90.7
+  ],
+  [
+   90.7,
+   95.24,
+   89.6,
+   94.2
+  ],
+  [
+   94.2,
+   98.87,
+   92.85,
+   97.6
+  ],
+  [
+   97.6,
+   101.81,
+   96.53,
+   100.8
+  ],
+  [
+   100.8,
+   102.01,
+   97.0,
+   98.3
+  ],
+  [
+   98.3,
+   103.02,
+   96.79,
+   101.6
+  ],
+  [
+   101.6,
+   106.05,
+   100.37,
+   104.9
+  ],
+  [
+   104.9,
+   106.26,
+   101.72,
+   103.2
+  ],
+  [
+   103.2,
+   108.17,
+   102.06,
+   107.1
+  ],
+  [
+   107.1,
+   111.12,
+   105.69,
+   109.8
+  ],
+  [
+   109.8,
+   111.34,
+   106.73,
+   108.4
+  ],
+  [
+   108.4,
+   113.74,
+   107.09,
+   112.5
+  ],
+  [
+   112.5,
+   116.7,
+   110.89,
+   115.2
+  ],
+  [
+   115.2,
+   116.35,
+   112.75,
+   114.0
+  ],
+  [
+   114.0,
+   118.71,
+   112.5,
+   117.3
+  ],
+  [
+   117.3,
+   120.77,
+   115.49,
+   119.1
+  ],
+  [
+   119.1,
+   120.41,
+   116.77,
+   118.2
+  ],
+  [
+   118.2,
+   121.15,
+   116.51,
+   119.6
+  ],
+  [
+   119.6,
+   123.02,
+   118.28,
+   121.8
+  ],
+  [
+   121.8,
+   124.07,
+   120.19,
+   122.6
+  ],
+  [
+   122.6,
+   124.32,
+   120.02,
+   121.9
+  ],
+  [
+   121.9,
+   124.56,
+   120.43,
+   123.2
+  ],
+  [
+   123.2,
+   125.51,
+   121.44,
+   123.9
+  ],
+  [
+   123.9,
+   125.14,
+   121.75,
+   123.1
+  ],
+  [
+   123.1,
+   125.99,
+   121.48,
+   124.5
+  ],
+  [
+   124.5,
+   126.75,
+   122.58,
+   125.0
+  ]
+ ],
+ "nodos": {
+  "caida15": {
+   "tipo": "decision",
+   "paso": 1,
+   "titulo": "Una caída del 15 %",
+   "hasta": 15,
+   "lineas": [
+    {
+     "y": 120,
+     "label": "Máximo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Mundo Índice: doce meses de subida hasta 120,00 euros y cuatro meses de caída hasta 102,00.",
+   "situacion": "Llevas 16 meses con el plan. El fondo llegó a 120,00 € en el mes 12, cuando rebalanceaste, y cierra el mes 16 en 102,00 €: un 15 % menos. Los titulares hablan de recesión y nadie sabe si la caída seguirá. Tu fondo pesa algo más del 77 % de la cartera, dentro de la banda del 75 % al 85 %, y la próxima aportación de 250 € llega dentro de un mes.",
+   "pregunta": "¿Qué haces con las aportaciones y con la cartera?",
+   "opciones": [
+    {
+     "id": "pausar",
+     "label": "Pausar las aportaciones hasta que las noticias se aclaren",
+     "calidad": "mala",
+     "motivo": "La aportación fija existe para no decidir con miedo. Pausarla exige adivinar cuándo «se aclara», y con el fondo más barato los mismos 200 € compran más participaciones.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 16,
+       "hasta": 20
+      }
+     ],
+     "revela": 20,
+     "next": "caida30",
+     "suceso": "El fondo sigue bajando cinco meses más y cierra el mes 21 en 84,00 €."
+    },
+    {
+     "id": "seguir",
+     "label": "Seguir aportando 250 € al mes, como dice el plan",
+     "calidad": "buena",
+     "motivo": "El plan fijó la aportación antes de la caída. Con el fondo más barato, tus 200 € mensuales compran más: a 102,00 € son 1,96 participaciones, frente a 1,67 a 120,00 €.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 250,
+       "aFondo": 0.8
+      },
+      {
+       "op": "avanzar",
+       "desde": 16,
+       "hasta": 20
+      }
+     ],
+     "revela": 20,
+     "next": "caida30",
+     "suceso": "El fondo sigue bajando cinco meses más y cierra el mes 21 en 84,00 €."
+    },
+    {
+     "id": "mitad",
+     "label": "Vender la mitad del fondo para dormir más tranquilo",
+     "calidad": "mala",
+     "motivo": "Vender deja en definitiva la caída del 15 % desde el máximo en esa mitad y te saca de un posible rebote, que casi nunca avisa. Si te quita el sueño, revisa el reparto.",
+     "efectos": [
+      {
+       "op": "desinvertir",
+       "fraction": 0.5,
+       "vela": 15
+      },
+      {
+       "op": "aporte",
+       "importe": 250,
+       "aFondo": 0.8
+      },
+      {
+       "op": "avanzar",
+       "desde": 16,
+       "hasta": 20
+      }
+     ],
+     "revela": 20,
+     "next": "caida30",
+     "suceso": "El fondo sigue bajando cinco meses más y cierra el mes 21 en 84,00 €."
+    }
+   ]
+  },
+  "caida30": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Una caída del 30 %",
+   "hasta": 20,
+   "lineas": [
+    {
+     "y": 120,
+     "label": "Máximo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Mundo Índice: caída continuada desde 120,00 euros hasta 84,00 en veintiún meses de historia.",
+   "situacion": "El fondo cierra el mes 21 en 84,00 €: un 30 % bajo el máximo de 120,00 €. Tu plan marca una banda del 75 % al 85 % para el peso del fondo y, tras la caída, tu fondo pesa menos del 75 %. Tienes liquidez para volver al 80 %. Los medios hablan de la peor caída en años.",
+   "pregunta": "¿Qué haces con la cartera?",
+   "opciones": [
+    {
+     "id": "nada",
+     "label": "No hacer nada y esperar a que la cartera se recupere sola",
+     "calidad": "aceptable",
+     "motivo": "No pierdes dinero por esperar, pero incumples la regla de la banda: sigues con menos bolsa que tu objetivo justo cuando las participaciones están más baratas.",
+     "efectos": [
+      {
+       "op": "avanzar",
+       "desde": 21,
+       "hasta": 25
+      }
+     ],
+     "revela": 25,
+     "next": "rebote",
+     "suceso": "El fondo rebota cinco meses seguidos y cierra el mes 26 en 100,80 €."
+    },
+    {
+     "id": "todo",
+     "label": "Vender todo el fondo y dejar de aportar hasta que pase la tormenta",
+     "calidad": "mala",
+     "motivo": "Convierte en definitiva la caída desde el máximo y exige acertar dos veces: cuándo salir y cuándo volver. Además dejas de aportar y te quedas sin bolsa justo antes de un posible rebote.",
+     "efectos": [
+      {
+       "op": "desinvertir",
+       "todo": true,
+       "vela": 20
+      },
+      {
+       "op": "aporte",
+       "importe": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 21,
+       "hasta": 25
+      }
+     ],
+     "revela": 25,
+     "next": "rebote",
+     "suceso": "El fondo rebota cinco meses seguidos y cierra el mes 26 en 100,80 €."
+    },
+    {
+     "id": "reb",
+     "label": "Rebalancear: comprar fondo con la liquidez hasta volver al 80 %",
+     "calidad": "buena",
+     "motivo": "La banda se ha roto y el plan manda rebalancear. Compras a 84,00 €, un 30 % por debajo del máximo, con liquidez que ya tenías reservada para esto.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.8,
+       "vela": 20
+      },
+      {
+       "op": "avanzar",
+       "desde": 21,
+       "hasta": 25
+      }
+     ],
+     "revela": 25,
+     "next": "rebote",
+     "suceso": "El fondo rebota cinco meses seguidos y cierra el mes 26 en 100,80 €."
+    }
+   ]
+  },
+  "rebote": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "El rebote del 20 %",
+   "hasta": 25,
+   "lineas": [
+    {
+     "y": 120,
+     "label": "Máximo de cierre"
+    },
+    {
+     "y": 84,
+     "label": "Mínimo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Mundo Índice: caída hasta 84,00 euros y cinco meses de subida hasta 100,80.",
+   "situacion": "El fondo cierra el mes 26 en 100,80 €: un 20 % sobre el mínimo de 84,00 € y aún un 16 % bajo el máximo de 120,00 €. Tu plan no ha cambiado: 250 € al mes y banda del 75 % al 85 % para el peso del fondo. Se oye que «es solo un rebote».",
+   "pregunta": "¿Cómo sigues ahora?",
+   "opciones": [
+    {
+     "id": "colchon",
+     "label": "Meter toda la liquidez en el fondo para aprovechar el rebote",
+     "calidad": "mala",
+     "motivo": "Dejar la liquidez en cero rompe el reparto del plan: la cartera queda casi toda en bolsa cuando nadie sabe si el rebote seguirá ni cómo reaccionarías a otra caída.",
+     "efectos": [
+      {
+       "op": "invertir",
+       "todo": true,
+       "vela": 25
+      },
+      {
+       "op": "aporte",
+       "importe": 250,
+       "aFondo": 0.8
+      },
+      {
+       "op": "avanzar",
+       "desde": 26,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "maximos",
+     "suceso": "El fondo sigue subiendo entre altibajos y cierra el mes 41 en 121,80 €, un nuevo máximo."
+    },
+    {
+     "id": "plan",
+     "label": "Volver al plan: aportar 250 € y rebalancear si el peso sigue fuera de banda",
+     "calidad": "buena",
+     "motivo": "El rebote no cambia el plan: se retoma la aportación fija y se rebalancea solo con el peso fuera de banda. Si vendiste, la regla te devuelve al 80 % sin adivinar el mínimo.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 250,
+       "aFondo": 0.8
+      },
+      {
+       "op": "rebalancear",
+       "peso": 0.8,
+       "banda": 0.05,
+       "vela": 25
+      },
+      {
+       "op": "avanzar",
+       "desde": 26,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "maximos",
+     "suceso": "El fondo sigue subiendo entre altibajos y cierra el mes 41 en 121,80 €, un nuevo máximo."
+    },
+    {
+     "id": "esperar",
+     "label": "Esperar a que el fondo vuelva a bajar antes de aportar o comprar",
+     "calidad": "mala",
+     "motivo": "Nadie sabe si volverá a bajar. Esperar un precio concreto te deja fuera si sigue subiendo, y el plan existe precisamente para no depender de esa apuesta.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 26,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "maximos",
+     "suceso": "El fondo sigue subiendo entre altibajos y cierra el mes 41 en 121,80 €, un nuevo máximo."
+    }
+   ]
+  },
+  "maximos": {
+   "tipo": "decision",
+   "paso": 4,
+   "titulo": "Nuevo máximo",
+   "hasta": 40,
+   "lineas": [
+    {
+     "y": 120,
+     "label": "Máximo anterior"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Mundo Índice: caída hasta 84,00 euros, recuperación y último cierre algo por encima de 120,00.",
+   "situacion": "El fondo cierra el mes 41 en 121,80 €: supera por primera vez el máximo de cierre de 120,00 € del mes 12, 29 meses después. En las redes se oye «ya pasó lo peor» y también «ahora toca otra caída».",
+   "pregunta": "¿Qué haces con el plan?",
+   "opciones": [
+    {
+     "id": "cien",
+     "label": "Subir el fondo al 100 % de la cartera porque ya pasó lo peor",
+     "calidad": "mala",
+     "motivo": "Que el fondo vuelva a máximos no dice que no vaya a caer otra vez. Quitar la liquidez y mandar todo al fondo sube el riesgo muy por encima del 80 % que elegiste.",
+     "efectos": [
+      {
+       "op": "invertir",
+       "todo": true,
+       "vela": 40
+      },
+      {
+       "op": "aporte",
+       "importe": 250,
+       "aFondo": 1
+      },
+      {
+       "op": "avanzar",
+       "desde": 41,
+       "hasta": 47
+      }
+     ],
+     "revela": 47,
+     "next": "fin",
+     "suceso": "En los siete meses siguientes el fondo sube hasta 125,00 € en el mes 48."
+    },
+    {
+     "id": "plan",
+     "label": "Seguir con el plan: aportar 250 € y rebalancear solo fuera de banda",
+     "calidad": "buena",
+     "motivo": "El plan sigue igual en máximos que en mínimos: aportas 250 € al mes y rebalancear solo con el peso fuera de la banda evita operar por ánimo y mantiene el riesgo que elegiste.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 250,
+       "aFondo": 0.8
+      },
+      {
+       "op": "rebalancear",
+       "peso": 0.8,
+       "banda": 0.05,
+       "vela": 40
+      },
+      {
+       "op": "avanzar",
+       "desde": 41,
+       "hasta": 47
+      }
+     ],
+     "revela": 47,
+     "next": "fin",
+     "suceso": "En los siete meses siguientes el fondo sube hasta 125,00 € en el mes 48."
+    },
+    {
+     "id": "vender",
+     "label": "Vender todo el fondo para asegurar lo recuperado",
+     "calidad": "mala",
+     "motivo": "Tras la caída solo has recuperado lo perdido. Vender todo te deja sin bolsa y sin aportaciones, y te obliga a decidir otra vez cuándo volver a entrar.",
+     "efectos": [
+      {
+       "op": "desinvertir",
+       "todo": true,
+       "vela": 40
+      },
+      {
+       "op": "aporte",
+       "importe": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 41,
+       "hasta": 47
+      }
+     ],
+     "revela": 47,
+     "next": "fin",
+     "suceso": "En los siete meses siguientes el fondo sube hasta 125,00 € en el mes 48."
+    }
+   ]
+  },
+  "fin": {
+   "tipo": "fin",
+   "hasta": 47,
+   "lineas": [
+    {
+     "y": 84,
+     "label": "Mínimo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio completo del Fondo Mundo Índice: subida, caída del 30 % hasta 84,00 euros y recuperación hasta 125,00.",
+   "cierre": "Cada decisión se tomó sin conocer los meses siguientes, que aquí se ven completos solo para comparar. Desde el máximo hasta el mínimo pasaron nueve meses y el fondo tardó 29 meses en superar su máximo."
+  }
+ }
+}
