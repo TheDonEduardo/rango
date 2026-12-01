@@ -204,6 +204,7 @@ for (const m of fs.readFileSync(path.join(root, 'fonts/fuentes.css'), 'utf8').ma
 
 // 2) Recorrido completo de cada lección
 const {api: T} = await import(pathToFileURL(path.join(root, 'src/app.js')));
+T.abiertoParaTest(false);  // el resto de pruebas comprueba el comportamiento con bloqueo; el modo ABIERTO tiene su bloque aparte
 const ident = ex => (ex.items || ex.pairs).map((_, i) => i);
 const planOf = (ex, k) => Object.fromEntries(ex.place.map(p => [p.id, p[k]]));
 const wrong = ex => ex.t === 'num' ? '999' : ex.t === 'tap' ? 0 : ex.t === 'level' ? 'Z' : ex.t === 'order' || ex.t === 'match' ? ident(ex).reverse() : ex.t === 'plan' || ex.t === 'zone' ? planOf(ex, 'start') : ex.t === 'slide' ? ex.start : (ex.a + 1) % ex.opts.length;
@@ -239,6 +240,25 @@ T.setTrack('tecnico');
 if (!T.homeHTML().includes('data-act="skipbasics"') || T.homeHTML().includes('node current')) errs.push('la ruta técnica no está bloqueada para un usuario nuevo');
 { const hC = T.homeHTML(), nC = (hC.match(/class="btn primary/g) || []).length;
   if (!hC.includes('class="gate"') || nC !== 1 || !/class="btn primary"[^>]*data-track="basico"/.test(hC)) errs.push(`ruta cerrada sin «Hoy»: ${nC} botones principales y «Ir a básicos» debe ser el único`); }
+// Modo pruebas (ABIERTO=true): todo se puede abrir sin tocar el progreso; con ABIERTO=false, lo anterior.
+{ T.abiertoParaTest(true);
+  const st = T.getState(), antes = JSON.stringify([st.done, st.all, st.skipBasics, st.xp]);
+  try {
+    for (const tr of ['tecnico', 'personal', 'cripto']) {
+      T.setTrack(tr);
+      const h = T.homeHTML();
+      if (h.includes('class="gate"')) errs.push('ABIERTO: sale el aviso de ruta cerrada en ' + tr);
+      if (h.includes('aria-disabled') || h.includes('node locked')) errs.push('ABIERTO: hay nodos bloqueados en ' + tr);
+      const L = T.FLAT.filter(l => l.kind === 'lesson' &&(l.unit.track || 'tecnico') === tr);
+      const mid = L[Math.floor(L.length / 2)];
+      if (!mid || T.statuses()[mid.id] === 'locked') errs.push('ABIERTO: no se puede abrir una lección de mitad de ' + tr);
+    }
+    T.setTrack('tecnico');
+    if (!T.homeHTML().includes('data-act="nivel"')) errs.push('ABIERTO: la prueba por unidades desaparece');
+    if (JSON.stringify([st.done, st.all, st.skipBasics, st.xp]) !== antes) errs.push('ABIERTO: modifica el progreso guardado');
+  } finally { T.abiertoParaTest(false); T.setTrack('tecnico'); }
+  if (!T.homeHTML().includes('class="gate"')) errs.push('ABIERTO=false no restablece el aviso de ruta cerrada');
+}
 // Completar solo las unidades básicas obligatorias abre la ruta técnica (las de gate:false no bloquean).
 for (const l of T.FLAT) if (l.unit.track === 'basico' && l.unit.gate !== false) T.getState().done[l.id] = {acc: 1};
 if (T.homeHTML().includes('data-act="skipbasics"')) errs.push('completar los básicos obligatorios no abre la ruta técnica');

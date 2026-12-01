@@ -160,7 +160,7 @@ async function auditar(b, url) {
     ['calculadora de tamaño con ATR y aviso', {...base, track: 'tecnico', tamano: {usarAtr: true, tope: 5}}, async p => { await p.click('[data-act=tamano]'); }],
     ['inicio con menú abierto', {...base, track: 'tecnico'}, async p => { await p.click('#menu-b'); await p.waitForSelector('#menu-p'); }],
     ['inicio con unidades plegadas', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { if (!(await p.locator('.unit [data-act=unfold]').count())) throw new Error('no hay unidades plegadas'); }],
-    ['inicio con unidad plegada abierta', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { await p.locator('.unit:not(.hecha) [data-act=unfold]').first().click(); await p.waitForSelector('.unit .node.locked'); }],
+    ['inicio con unidad plegada abierta', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { await p.locator('.unit:not(.hecha) [data-act=unfold]').first().click(); await p.waitForSelector('.unit .node.open'); }],
     ['herramientas', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['inicio técnico con caso ramificado', {...base, track: 'tecnico', xp: 50}, async p => { if (!(await p.locator('.rama-fila').count())) throw new Error('no sale la fila del caso ramificado'); }],
     ['caso ramificado: decisión', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); }],

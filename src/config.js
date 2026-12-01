@@ -18,3 +18,6 @@ export const TITULAR={nombre:'', nif:'', domicilio:'', correo:''};
 // PLUS: interruptor de la división gratis/de pago (ver src/plus.js). false = todo abierto, como siempre.
 // Pon true solo cuando haya cuentas y cobro (y el acceso se verifique en el servidor).
 export const PLUS=false;
+// ABIERTO: modo pruebas: todo desbloqueado (cualquier lección de cualquier ruta, sin tocar el progreso guardado);
+// poner false al lanzar.
+export const ABIERTO=true;

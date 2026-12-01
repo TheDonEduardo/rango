@@ -2,6 +2,7 @@
 import {KEY,today,yest,addDays} from './util.js';
 import {FLAT,EXBYID,TRACKS,trackOf,libre} from './content.js';
 import {plusLimpio} from './plus.js';
+import {ABIERTO} from './config.js';
 import {diarioLimpio} from './diario.js';
 import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.js';
 
@@ -199,8 +200,12 @@ export function respaldoPendiente(hayCuenta){
 export const dayXpNow=()=>S.day===today()?S.dayXp:0;
 
 // Las rutas avanzadas se abren al completar los básicos obligatorios, al saltarlos o si ya hay progreso en ellas.
+// Modo pruebas (ABIERTO en config.js) o «Desbloquear todo» (S.all): nada se bloquea. No guarda nada en S.
+let abierto=ABIERTO;
+export const abiertoParaTest=v=>{abierto=!!v};
+export const todoAbierto=()=>abierto||!!S.all;
 export function advancedOpen(){
-  if(S.all||S.skipBasics)return true;
+  if(todoAbierto()||S.skipBasics)return true;
   // Las unidades básicas con gate:false (complementarias) no cuentan para abrir las otras rutas.
   const basic=FLAT.filter(l=>trackOf(l.unit)==='basico'&&l.unit.gate!==false);
   if(basic.every(l=>S.done[l.id]))return true;
@@ -213,7 +218,7 @@ export function statuses(){
     const t=trackOf(l.unit);
     if(S.done[l.id])st[l.id]='done';
     else if(!cur[t]){cur[t]=1;st[l.id]=(libre(t)||adv)?'current':'locked'}
-    else st[l.id]=S.all?'open':'locked';
+    else st[l.id]=todoAbierto()?'open':'locked';
   });
   return st;
 }
