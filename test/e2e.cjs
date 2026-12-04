@@ -339,7 +339,7 @@ async function teoria(b, url, dir) {
   for (const scheme of ['light', 'dark']) {
     const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: scheme, reducedMotion: 'reduce'});
     p.on('pageerror', e => errs.push(scheme + ': ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(scheme + ': ' + m.text()));
-    await p.goto(url); await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), estado); await p.reload(); await p.waitForSelector('.hoy');
+    await p.goto(url); await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), estado); await p.reload(); await p.waitForSelector('.hoy'); await p.waitForSelector('html[data-extras]', {state: 'attached'});  // lo diferido (Mercado, ramas) redibuja «Hoy» al llegar
     if (!(await p.locator('.hoy-row.teo').count())) errs.push(scheme + ': «Hoy» no recuerda la teoría de la unidad');
     else if (sd) await p.locator('.hoy').screenshot({path: `${sd}/hoy-${scheme}.png`});
     await p.click('.hoy-row.teo [data-act=guiahoy]');
@@ -541,6 +541,9 @@ async function estadisticas(b, url, dir) {
   await p.goto(url);
   await p.evaluate(e => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, track: 'tecnico', all: true, skipBasics: true, xp: 50, done: {}, srs: {}, placement: {skipped: true}, stats: {ex: e, min: 20}})), ESTAT);
   await p.reload(); await p.waitForSelector('#app h1');
+  // Estadísticas se redibuja cada vez que llega el contenido de una ruta: se espera a que lleguen todas (condición, no un retardo)
+  // para que ningún redibujado caiga entre rellenar el recordatorio y pulsar el botón.
+  await p.evaluate(async () => { const c = (await import('./src/content.js')).cuerpos(); if (c) await c; });
   await p.click('[data-act=stats]'); await p.waitForSelector('.destrezas');
   const txt = await p.locator('.destrezas').innerText();
   for (const d of ['Cálculo', 'Gráficos', 'Criterio']) if (!txt.includes(d)) errs.push('falta la destreza ' + d);
@@ -645,7 +648,7 @@ async function cargaFallida(b, url) {
   await w.goto(url); await w.waitForSelector('.home', {timeout: 5000}).catch(() => errs.push('sin los cuerpos el inicio no se pinta'));
   await w.click('.node[data-act=open]'); await w.waitForSelector('#toast:not([hidden])', {timeout: 3000}).catch(() => errs.push('sin los cuerpos, abrir una lección no avisa'));
   if (await w.locator('.q').count()) errs.push('sin los cuerpos se abrió una lección sin ejercicios');
-  sinCuerpos = false; await w.waitForTimeout(2600);
+  sinCuerpos = false; await w.waitForSelector('#toast', {state: 'hidden', timeout: 10000});  // el aviso del intento fallido (2,4 s o más) ya se ha retirado
   await w.click('.node[data-act=open]'); await w.waitForSelector('.q, .guia', {timeout: 5000}).catch(() => errs.push('con los cuerpos de vuelta, la lección no se abre'));
   await w.close();
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));

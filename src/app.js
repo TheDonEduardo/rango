@@ -2,7 +2,7 @@
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc,fmt,opinionEnlace} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
-import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy} from './state.js';
+import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow} from './state.js';
 import {$app,toast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
@@ -249,9 +249,8 @@ function finish(){
   medir('leccion',{id:run.L.id,tipo:run.L.kind,acc:Math.round(acc*100)});
   const racha=sumarRacha();
   if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
-  if(S.day!==hoy){S.day=hoy;S.dayXp=0}
-  const xpAntes=S.xp,dayAntes=S.dayXp;
-  S.xp+=xp;S.dayXp+=xp;
+  const xpAntes=S.xp,dayAntes=dayXpNow();
+  sumarXp(xp,hoy);
   const lec=run.L.kind==='lesson'||run.L.kind==='review';
   const prev=lec?S.done[run.L.id]:null;
   if(lec)S.done[run.L.id]={acc:Math.max(acc,prev?prev.acc:0)};
@@ -608,7 +607,9 @@ alCargar(k=>{
     else if(v==='calc'&&k==='historico'&&quieto)render();
     return;
   }
-  if(ses.view==='stats')render();
+  // Estadísticas: al llegar una ruta se redibujan los puntos débiles, pero no si el usuario está en un campo (hora del recordatorio,
+  // correo, selector…): redibujar borraría lo que escribe y le quitaría el foco.
+  if(ses.view==='stats'&&(!document.activeElement||document.activeElement===document.body||!$app.contains(document.activeElement)||!document.activeElement.matches('input,select,textarea,[role=switch],[data-act=meta]')))render();
 });
 // <html data-extras> avisa de que ya llegó todo lo diferido (los tests de navegador esperan a esa marca antes de mirar el inicio).
 setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(()=>{try{document.documentElement.dataset.extras='1'}catch(e){}})},0);

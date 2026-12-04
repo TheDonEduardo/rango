@@ -517,6 +517,7 @@ if (fs.existsSync(semPath)) {
   // Pasar por todas las tarjetas: +10 XP, meta diaria y racha; la marca sale en la unidad
   T.act('guia', {id: U.id}); for (let i = 1; i < n; i++) { if (st.xp !== 100) errs.push('la teoría da XP antes de llegar a la última tarjeta'); T.act('guianext'); }
   if (st.xp !== 110 || st.dayXp !== 10 || !st.leidas[U.id] || !st.last) errs.push(`leer la guía entera no suma 10 XP (xp ${st.xp}, dayXp ${st.dayXp})`);
+  if (!st.diasXp || !(st.diasXp[st.day] >= 10)) errs.push('leer la guía no suma sus 10 XP a S.diasXp');
   if (!app.innerHTML.includes('Guía leída')) errs.push('la última tarjeta no avisa de los XP de la teoría');
   T.act('guiafin');
   if (!T.homeHTML().includes('class="leida"')) errs.push('la unidad con la teoría leída no lleva su marca');
@@ -1603,6 +1604,63 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (!h.includes('0,05 es un 5 %') || h.indexOf('0,05 es un 5 %') > h.indexOf('PORQUE-XYZ')) errs.push('la pista no se muestra antes de la explicación');
   T.act('quit');
 }
+// Semana de actividad: XP por día (S.diasXp), poda a 60 días, saneado, fusión por máximo y fila de siete velas.
+{
+  const E = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
+  const {fusionar} = await import(pathToFileURL(path.join(root, 'src/sync.js')).href);
+  const {semanaHTML} = await import(pathToFileURL(path.join(root, 'src/views/semana.js')).href);
+  const {addDays, today} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
+  const st = T.getState(), g = {xp: st.xp, day: st.day, dayXp: st.dayXp, diasXp: st.diasXp, meta: st.meta};
+  st.diasXp = {}; st.day = null; st.dayXp = 0;
+  const hoy = today();
+  E.sumarXp(10); E.sumarXp(20);
+  if (st.diasXp[hoy] !== 30 || st.dayXp !== 30) errs.push('semana: sumarXp no acumula el XP del día (' + JSON.stringify(st.diasXp) + ')');
+  E.sumarXp(5, '2026-01-02'); E.sumarXp(7, '2026-01-02');
+  if (st.diasXp['2026-01-02'] !== 12 || st.day !== '2026-01-02' || st.dayXp !== 12) errs.push('semana: sumarXp con otra fecha no separa los días');
+  // Poda: al sumar hoy se descartan los días de hace más de 60 días y se conservan los de los últimos 60.
+  st.diasXp = {[addDays(-59)]: 5, [addDays(-60)]: 6, [addDays(-200)]: 7}; st.day = null;
+  E.sumarXp(10);
+  if (st.diasXp[addDays(-60)] || st.diasXp[addDays(-200)] || st.diasXp[addDays(-59)] !== 5 || st.diasXp[hoy] !== 10) errs.push('semana: la poda a 60 días falla ' + JSON.stringify(st.diasXp));
+  // Saneado: basura fuera, enteros 0..10000, fechas reales y como mucho 60 días.
+  const l = E.diasLimpios({'2026-02-31': 5, 'x': 5, '2026-03-01': -1, '2026-03-02': 1.5, '2026-03-03': 10001, '2026-03-04': '9', '2026-03-05': 0, '2026-03-06': 10000, __proto__: {a: 1}, constructor: 3});
+  if (JSON.stringify(l) !== '{"2026-03-05":0,"2026-03-06":10000}') errs.push('semana: diasLimpios no sanea ' + JSON.stringify(l));
+  if (JSON.stringify(E.diasLimpios([1, 2])) !== '{}' || JSON.stringify(E.diasLimpios(null)) !== '{}' || JSON.stringify(E.diasLimpios('2026-03-05')) !== '{}') errs.push('semana: diasLimpios acepta lo que no es un objeto');
+  const muchos = Object.fromEntries(Array.from({length: 90}, (_, i) => [new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), i + 1]));
+  const lm = E.diasLimpios(muchos), ks = Object.keys(lm);
+  if (ks.length !== 60 || ks[0] !== '2026-01-31' || lm['2026-03-31'] !== 90) errs.push('semana: diasLimpios no se queda con los 60 días más recientes (' + ks.length + ')');
+  // Una copia con basura se sanea al leerla y el campo viaja en la copia exportada.
+  const cp = E.leerCopia(JSON.stringify({app: 'rango', fecha: '2026-11-01', estado: {xp: 5, done: {}, diasXp: {'2026-11-01': 40, 'malo': 9, '2026-11-02': -4}}}));
+  if (!cp || JSON.stringify(cp.estado.diasXp) !== '{"2026-11-01":40}') errs.push('semana: la copia no sanea diasXp');
+  if (E.leerCopia(JSON.stringify({app: 'rango', estado: {xp: 5, done: {}, diasXp: [1]}})) !== null) errs.push('semana: una copia con diasXp que no es un objeto se acepta');
+  st.diasXp = {[hoy]: 12}; if (JSON.parse(E.exportar()).estado.diasXp[hoy] !== 12) errs.push('semana: la copia exportada no lleva diasXp');
+  // Fusión: el mayor de cada día, y se unen los días de los dos estados.
+  const fu = fusionar({xp: 1, mod: 5, diasXp: {'2026-11-02': 10, '2026-11-03': 50}}, {xp: 1, mod: 3, diasXp: {'2026-11-02': 30, '2026-11-04': 5}});
+  if (JSON.stringify(fu.diasXp) !== '{"2026-11-02":30,"2026-11-03":50,"2026-11-04":5}') errs.push('semana: fusión por máximo ' + JSON.stringify(fu.diasXp));
+  if (JSON.stringify(fusionar({xp: 1}, {xp: 1}).diasXp) !== '{}') errs.push('semana: fusión sin diasXp');
+  // Semana de lunes a domingo: el miércoles 2026-12-02, lunes 11-30 y domingo 12-06.
+  const sem = E.semanaXp(new Date(2026, 11, 2, 12), {'2026-11-30': 40, '2026-12-01': 10, '2026-12-02': 0, '2026-12-05': 99}, 40);
+  if (sem.length !== 7 || sem[0].fecha !== '2026-11-30' || sem[6].fecha !== '2026-12-06' || sem.map(d => d.estado).join() !== 'meta,practica,vacio,vacio,vacio,meta,vacio' || sem.filter(d => d.hoy).length !== 1 || !sem[2].hoy || !sem[3].futuro || sem[1].futuro) errs.push('semana: semanaXp mal calculada ' + JSON.stringify(sem.map(d => d.estado)));
+  const dom = E.semanaXp(new Date(2026, 11, 6, 12), {}, 40);
+  if (dom[0].fecha !== '2026-11-30' || !dom[6].hoy || dom.some(d => d.futuro)) errs.push('semana: el domingo debe cerrar la semana');
+  // Render: con días vacíos y por venir, sin romper; con nombre accesible y resumen; versión mínima sin texto.
+  st.meta = 40; st.diasXp = {};
+  const dias7 = E.semanaXp(new Date());
+  st.diasXp = {[dias7[0].fecha]: 50, [dias7[1].fecha]: 10};
+  const f = semanaHTML();
+  if ((f.match(/class="sd /g) || []).length !== 7 || !/role="img" aria-label="Esta semana: 60 XP y 2 días con práctica/.test(f) || !f.includes('Esta semana: 60 XP · 2 días con práctica') || !/class="sd meta/.test(f) || !/class="sd practica/.test(f) || !/class="sd vacio|class="sd futuro/.test(f) || (f.match(/class="sd [a-z]+ es-hoy"/g) || []).length !== 1) errs.push('semana: la fila completa no se pinta bien: ' + f.slice(0, 300));
+  const mi = semanaHTML({mini: true});
+  if ((mi.match(/class="sd /g) || []).length !== 7 || mi.includes('<b>') || mi.includes('semana-res') || !mi.includes('role="img"')) errs.push('semana: la fila mínima lleva texto o no tiene nombre accesible');
+  st.diasXp = {}; st.meta = g.meta;
+  const vacia = semanaHTML();
+  if (!vacia.includes('0 XP y 0 días con práctica') || /class="sd (meta|practica)/.test(vacia)) errs.push('semana: la fila sin XP no se pinta como doji');
+  // Inicio: la fila mínima sale solo con XP y no añade botones.
+  const b0 = {track: st.track, objetivo: st.objetivo, xp: st.xp}; st.track = 'basico'; st.objetivo = 'basico';
+  st.xp = 0; if (T.homeHTML().includes('class="semana mini"')) errs.push('semana: la fila mínima sale sin XP');
+  st.xp = 60; st.diasXp = {[hoy]: 10}; const hi = T.homeHTML();
+  if (!hi.includes('class="semana mini"') || hi.indexOf('class="goal"') > hi.indexOf('class="semana mini"')) errs.push('semana: la fila mínima no sale bajo la meta de «Hoy»');
+  Object.assign(st, b0);
+  Object.assign(st, {xp: g.xp, day: g.day, dayXp: g.dayXp, diasXp: g.diasXp, meta: g.meta});
+}
 // Aviso para guardar el progreso: condiciones y efectos.
 {
   const {respaldoPendiente, limpiarEscalares, DEF} = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
@@ -1632,16 +1690,17 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     st.xp = 50; st.done = lecReales(3); const con = T.homeHTML();
     if (!con.includes('data-act="reto"') || !/class="btn line" data-act="reto"/.test(con) || (con.match(/class="btn primary"/g) || []).length !== 1 || !/class="hoy-row cont"[\s\S]*class="btn primary" data-act="open"/.test(con)) errs.push('con el reto pendiente, el inicio no tiene «Continuar» como único botón principal');
     st.xp = xp; st.reto = reto; st.done = hechas; }
-  // «Hoy» con 3 filas o más (reto, Mercado de la semana…): el aviso de copia no sale.
+  // «Hoy» con 3 filas o más (reto, Mercado de la semana…): el aviso de copia sale igual (no depende de las filas de «Hoy»).
   { const xp = st.xp, hechas = st.done; st.xp = 50; st.done = lecReales(3);
     const h3 = T.homeHTML(), filas = (h3.match(/class="hoy-row /g) || []).length;
-    if (filas >= 3 && h3.includes('data-act="norespaldo"')) errs.push('el aviso de copia sale con «Hoy» de 3 filas o más');
+    if (filas < 3) errs.push('el test del aviso de copia necesita «Hoy» con 3 filas o más (hay ' + filas + ')');
+    else if (!h3.includes('data-act="norespaldo"') || h3.indexOf('class="hoy"') > h3.indexOf('class="respaldo-fila"')) errs.push('el aviso de copia no sale debajo de «Hoy» con 3 filas o más');
     st.xp = xp; st.done = hechas; }
-  // «Hoy» plegable: con más de 3 filas, las extra van en #hoy-mas (oculto) y un botón secundario «Más para hoy (N)».
+  // «Hoy» plegable: «Más para hoy (N)» solo si quedarían 2 filas o más ocultas; con una sola de sobra, se ve sin plegar.
   { const xp = st.xp, hechas = st.done; st.xp = 50; st.done = lecReales(3);
     const h4 = T.homeHTML(), filas = (h4.match(/class="hoy-row /g) || []).length, vis = (h4.split('id="hoy-mas"')[0].match(/class="hoy-row /g) || []).length;
-    if (filas > 3 && (!/id="hoy-mas" hidden/.test(h4) || !/class="btn ghost hoy-toggle" data-act="hoymas" aria-expanded="false"/.test(h4) || vis !== 3)) errs.push('«Hoy» no pliega las filas de más de tres');
-    if (filas <= 3 && h4.includes('hoy-toggle')) errs.push('«Hoy» ofrece plegar con tres filas o menos');
+    if (filas >= 5 && (!/id="hoy-mas" hidden/.test(h4) || !/class="btn ghost hoy-toggle" data-act="hoymas" aria-expanded="false"/.test(h4) || vis !== 3 || !h4.includes(`data-n="${filas - 3}"`))) errs.push('«Hoy» no pliega las filas de cinco o más');
+    if (filas <= 4 && h4.includes('hoy-toggle')) errs.push('«Hoy» ofrece plegar con cuatro filas o menos (' + filas + ')');
     st.xp = xp; st.done = hechas; }
   // Vela del resultado: el relleno crece con la precisión y el ✓ solo con precisión completa.
   { const {glyph} = await import(pathToFileURL(path.join(root, 'src/charts.js')).href);

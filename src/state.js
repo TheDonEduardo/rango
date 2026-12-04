@@ -1,5 +1,5 @@
 // Progreso guardado en el dispositivo (localStorage): formato, migraciones, racha, rutas y repaso espaciado.
-import {KEY,today,yest,addDays} from './util.js';
+import {KEY,today,yest,addDays,dkey} from './util.js';
 import {FLAT,EXBYID,TRACKS,trackOf,libre} from './content.js';
 import {plusLimpio} from './plus.js';
 import {ABIERTO} from './config.js';
@@ -12,9 +12,10 @@ import {logrosLimpios} from './logros.js';
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0},logros:{},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0},logros:{},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
+export const DIAS_XP=60, DIA_XP_MAX=10000;  // XP por día: cuántos días se guardan y tope por día (antes de load())
 const MIGRAR={
   // 1 → 2: el repaso espaciado identificaba los ejercicios por posición («lección#índice», desde 0);
   // ahora cada ejercicio tiene un id estable («lección-n», desde 1).
@@ -78,6 +79,7 @@ function limpiarColecciones(s){
   for(const k in s.done){const v=s.done[k],o={acc:v.acc};if(v.test===true)o.test=true;s.done[k]=o}
   for(const k in s.srs){const v=s.srs[k],o={step:v.step,due:v.due};if(v.seguro===true)o.seguro=true;s.srs[k]=o}
   s.aprendidos=filtrar(s.aprendidos,fechaValida);
+  s.diasXp=diasLimpios(s.diasXp);
   s.sim=simLimpia(s.sim);
   s.guias=mapaFechas(s.guias,true);s.leidas=mapaFechas(s.leidas);s.dominadas=mapaFechas(s.dominadas);
   s.pruebas=pruebasLimpias(s.pruebas);if(s.placement!==undefined)s.placement=placementLimpio(s.placement);  // sin valor por defecto: si falta, sigue faltando
@@ -171,7 +173,7 @@ export function leerCopia(texto){
     const j=JSON.parse(texto),e=j&&j.estado,obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
     if(!j||j.app!=='rango'||!obj(e)||typeof e.xp!=='number'||!obj(e.done))return null;
     // Los campos que sean colecciones tienen que serlo (una copia retocada con null rompería la app).
-    if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas','ramas','logros'].some(k=>k in e&&!obj(e[k]))||('diario' in e&&!Array.isArray(e.diario))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
+    if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas','ramas','logros','diasXp'].some(k=>k in e&&!obj(e[k]))||('diario' in e&&!Array.isArray(e.diario))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
     // Una copia real tiene unos cientos de entradas por colección: miles de miles no es de Rango.
     if(['srs','sim','guias','leidas','aprendidos','dominadas','pruebas','ramas','done'].some(k=>obj(e[k])&&Object.keys(e[k]).length>COPIA_ENTRADAS)||(obj(e.stats)&&obj(e.stats.ex)&&Object.keys(e.stats.ex).length>COPIA_ENTRADAS)||(Array.isArray(e.diario)&&e.diario.length>COPIA_ENTRADAS))return null;
     // Copia hecha con una versión más nueva de Rango: no se puede convertir hacia atrás.
@@ -213,6 +215,34 @@ export function respaldoPendiente(hayCuenta){
   return true;
 }
 export const dayXpNow=()=>S.day===today()?S.dayXp:0;
+// XP por día (S.diasXp = {'AAAA-MM-DD': xp}, solo los últimos DIAS_XP días): alimenta la fila de la semana.
+// Saneado: solo fechas reales y enteros 0..DIA_XP_MAX; si sobran, se quedan las DIAS_XP fechas más recientes.
+export function diasLimpios(o){
+  const r={};
+  if(obj(o))for(const k of Object.keys(o))if(fechaValida(k)&&Number.isInteger(o[k])&&o[k]>=0&&o[k]<=DIA_XP_MAX)r[k]=o[k];
+  const ks=Object.keys(r).sort();
+  for(const k of ks.slice(0,Math.max(0,ks.length-DIAS_XP)))delete r[k];
+  return r;
+}
+// Único sitio donde se suma XP (lección, guía, caso ramificado): total, XP del día y XP por día, podando lo de hace más de 60 días.
+export function sumarXp(n,hoy=today()){
+  if(S.day!==hoy){S.day=hoy;S.dayXp=0}
+  S.xp+=n;S.dayXp+=n;
+  const d=obj(S.diasXp)?S.diasXp:(S.diasXp={});
+  d[hoy]=Math.min(DIA_XP_MAX,(d[hoy]||0)+n);
+  const corte=dkey(new Date(+hoy.slice(0,4),+hoy.slice(5,7)-1,+hoy.slice(8,10)-(DIAS_XP-1)));
+  for(const k of Object.keys(d))if(k<corte)delete d[k];
+}
+// Semana en curso (de lunes a domingo): una entrada por día con su XP y su estado frente a la meta
+// («meta» ≥ meta diaria, «practica» con algo de XP, «vacio» sin XP; los días por venir van con `futuro`).
+export function semanaXp(base=new Date(),dias=S.diasXp,meta=S.meta){
+  const lun=new Date(base.getFullYear(),base.getMonth(),base.getDate()-((base.getDay()+6)%7)),hoy=dkey(base),out=[];
+  for(let i=0;i<7;i++){
+    const f=dkey(new Date(lun.getFullYear(),lun.getMonth(),lun.getDate()+i)),xp=(dias&&dias[f])||0;
+    out.push({fecha:f,xp,estado:xp>=meta?'meta':xp>0?'practica':'vacio',hoy:f===hoy,futuro:f>hoy});
+  }
+  return out;
+}
 
 // Las rutas avanzadas se abren al completar los básicos obligatorios, al saltarlos o si ya hay progreso en ellas.
 // Modo pruebas (ABIERTO en config.js) o «Desbloquear todo» (S.all): nada se bloquea. No guarda nada en S.

@@ -13,6 +13,7 @@ import {itinActual} from '../itinerarios.js';
 import {ramaFilaHoy} from './rama.js';
 import {plusActivo,puede} from '../plus.js';
 import {guiaSinLeer,guiaLeida,LEER_XP} from './guia.js';
+import {semanaHTML} from './semana.js';
 
 // Herramientas de desarrollo (desbloquear todo, reiniciar): solo con ?dev en la dirección.
 const DEV=typeof location!=='undefined'&&/[?&]dev\b/.test(location.search||'');
@@ -29,10 +30,10 @@ export function homeHTML(){
   if(!eligiendo)h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${S.track===r.id}">${r.title}</button>`).join('')}</nav>`;
   // Orden fijo: como mucho un aviso (objetivo, ruta cerrada, test o prueba de nivel), después «Hoy» y la herramienta de la ruta.
   // En escritorio, «lado» queda fijo a la izquierda y «camino» (las unidades) a la derecha; en móvil van seguidos.
-  const {html:hoy,filas}=hoyHTML(st,TF,dx);  // se dibuja antes que el aviso: este sabe si «Hoy» ya lleva el botón principal
+  const {html:hoy}=hoyHTML(st,TF,dx,anima);  // se dibuja antes que el aviso: este sabe si «Hoy» ya lleva el botón principal
   const hoyPrim=/class="btn primary"/.test(hoy),aviso=avisoHTML(TF,hoyPrim);
-  // El aviso de copia va debajo de «Hoy» y solo sale si no hay otro aviso de los de empezar.
-  h+=aviso+hoy+(aviso||filas>=3?'':respaldoHTML())+herramientaHTML()+'</div><div class="camino">';
+  // El aviso de copia va debajo de «Hoy» (una fila compacta) y solo sale si no hay otro aviso de los de empezar; no depende de cuántas filas tenga «Hoy».
+  h+=aviso+hoy+(aviso?'':respaldoHTML())+herramientaHTML()+'</div><div class="camino">';
   // Unidades de más allá de la siguiente a la actual, sin progreso: plegadas (solo cabecera y «Ver lecciones»).
   const UTR=UNITS.filter(u=>trackOf(u)===S.track&&u.lessons),curL=TF.find(l=>st[l.id]==='current'),curI=curL?UTR.indexOf(curL.unit):-1,itiSig=(itinActual()||{}).sig;
   UNITS.filter(u=>trackOf(u)===S.track).forEach(u=>{
@@ -98,7 +99,7 @@ function respaldoHTML(){
 }
 
 // «Hoy»: meta diaria, siguiente lección y repaso en una sola tarjeta. Sin nada que hacer ni XP, no sale.
-function hoyHTML(st,TF,dx){
+function hoyHTML(st,TF,dx,crece){
   const due=srsDue().length;
   // La lección (o el examen) que toca en la ruta, siempre que haya progreso: es la acción principal del inicio.
   const cur=TF.find(l=>st[l.id]==='current');
@@ -109,7 +110,7 @@ function hoyHTML(st,TF,dx){
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
   const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
   const cls=k=>prim===k?'primary':'line';
-  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div></div>`;
+  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${S.xp?semanaHTML({mini:true,crece}):''}</div>`;
   // Filas en orden de prioridad; «Continuar» y como mucho dos más van a la vista y el resto en un plegable (en escritorio se ve todo).
   const F=[];
   if(sigue)F.push(`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`);
@@ -126,7 +127,8 @@ function hoyHTML(st,TF,dx){
   const rama=ramaFilaHoy();if(rama)F.push(rama);
   const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
   if(teoria)F.push(`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`);
-  const VISTAS=3,extra=F.slice(VISTAS),ab=!!ses.hoyMas;
+  // «Más para hoy» solo si quedarían ocultas 2 filas o más: con una sola de sobra, se muestra sin plegar.
+  const VISTAS=F.length>3+1?3:F.length,extra=F.slice(VISTAS),ab=!!ses.hoyMas;
   const mas=extra.length?`<div class="hoy-mas" id="hoy-mas"${ab?'':' hidden'}>${extra.join('')}</div><button class="btn ghost hoy-toggle" data-act="hoymas" aria-expanded="${ab}" aria-controls="hoy-mas" data-n="${extra.length}">${ab?t.hoyMenos:t.hoyMas(extra.length)}</button>`:'';
   return {html:`<section class="hoy" aria-label="${t.hoy}">${goal}${F.slice(0,VISTAS).join('')}${mas}</section>`,filas:F.length};
 }

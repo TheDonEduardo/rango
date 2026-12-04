@@ -115,6 +115,12 @@ export const t={
   animoOk:['¡Bien!','Correcto','Eso es','Muy bien visto','Exacto','Bien resuelto'], animoRacha:n=>`${n} aciertos seguidos`,
   animoFallo:['Vuelve a mirarlo','Así se aprende'], sonidos:'Sonidos', sonidosBtn:'Reproducir sonidos', sonidosNota:'Un tono breve al acertar, al fallar y al terminar una lección.', respuesta:'Respuesta',
   hoyMas:n=>`Más para hoy (${n})`, hoyMenos:'Mostrar menos',
+  // Semana de actividad (de lunes a domingo): una mini vela por día.
+  semanaTitulo:'Tu semana', semanaIniciales:['L','M','X','J','V','S','D'], semanaNombres:['lunes','martes','miércoles','jueves','viernes','sábado','domingo'],
+  semanaEstado:{meta:'meta cumplida',practica:'practicado sin llegar a la meta',vacio:'sin práctica',futuro:'por venir'},
+  semanaDia:(nom,xp,est,hoy)=>`${nom}${hoy?' (hoy)':''}: ${est==='futuro'||est==='vacio'?t.semanaEstado[est]:`${xp} XP, ${t.semanaEstado[est]}`}`,
+  semanaAria:(xp,d)=>`Esta semana: ${xp} XP y ${d} ${pl(d,'día','días')} con práctica`,
+  semanaResumen:(xp,d)=>`Esta semana: ${xp} XP · ${d} ${pl(d,'día','días')} con práctica`,
   confGrupo:'¿Cómo de seguro estás?', confSeguro:'Seguro', confDudas:'Con dudas',
   confSeguroFallo:'Estabas seguro: lo repasarás primero mañana.', confDudaOk:'Acertaste con dudas: volverá en 3 días para afianzarlo.',
   confTitulo:'Confianza', confNota:'Antes de comprobar puedes marcar si estás seguro o tienes dudas. Sirve para ajustar tu repaso.', confBtn:'Marcar mi confianza',

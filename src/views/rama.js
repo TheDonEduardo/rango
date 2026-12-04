@@ -4,7 +4,7 @@ import {fmt,esc,tx,today} from '../util.js';
 import {icoX,icoOk,icoHerr} from '../icons.js';
 import {candlesSVG,glyph} from '../charts.js';
 import {RAMAS} from '../content.js';
-import {S,save,sumarRacha,advancedOpen} from '../state.js';
+import {S,save,sumarRacha,sumarXp,advancedOpen} from '../state.js';
 import {ses,toast} from '../ui.js';
 import {avisarLogros} from './logros.js';
 import {t} from '../textos.js';
@@ -69,8 +69,7 @@ function ramaFinalizar(){
     xp=RAMA_XP;
     const racha=sumarRacha();
     if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
-    if(S.day!==hoy){S.day=hoy;S.dayXp=0}
-    S.xp+=xp;S.dayXp+=xp;
+    sumarXp(xp,hoy);
   }
   const eurN=Math.round(res.neto*100)/100,pct=esPct(c),mk=pct?'mejorPct':'mejorR',rN=Math.round((pct?res.pct:res.r)*100)/100;
   // Con stop se guarda la mejor R; sin stop (medida «pct») el mejor % sobre lo aportado, nunca R.

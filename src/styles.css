@@ -749,3 +749,26 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 .legal-det{margin-top:8px}
 .legal-det summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .legal-det p{margin:8px 0 0;line-height:1.5}
+
+/* Semana de actividad: siete mini velas (altura = XP del día). Hecha = verde, practicada = contorno, sin práctica = doji gris. */
+.semana{margin:0}
+.sd-fila{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end}
+.sd{display:grid;justify-items:center;gap:4px;padding-bottom:3px;border-bottom:2px solid transparent}
+.sd.es-hoy{border-bottom-color:var(--sel)}
+.sd-v{display:flex;align-items:flex-end;justify-content:center;height:44px;width:100%}
+.sd-v i{display:block;width:60%;max-width:22px;border-radius:3px;box-sizing:border-box;transform-origin:bottom}
+.sd.meta .sd-v i{background:var(--up)}
+.sd.practica .sd-v i{border:2px solid var(--up);background:transparent}
+.sd.vacio .sd-v i,.sd.futuro .sd-v i{height:2px;background:var(--locked);align-self:center}
+.sd.futuro{opacity:.5}
+.sd b{font-size:12px;font-weight:600;color:var(--ink-2)}
+.sd.es-hoy b{color:var(--ink)}
+.semana-res{margin-top:6px}
+.semana.mini{margin-top:2px}
+.semana.mini .sd-fila{gap:4px}
+.semana.mini .sd{gap:0;padding-bottom:2px}
+.semana.mini .sd-v{height:20px}
+@media (prefers-reduced-motion:no-preference){
+  .sd-v i.crece{animation:sdcrece .4s ease-out}
+  @keyframes sdcrece{from{transform:scaleY(.2)}}
+}
