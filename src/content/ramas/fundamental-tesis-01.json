@@ -1,0 +1,487 @@
+{
+ "id": "fundamental-tesis-01",
+ "track": "fundamental",
+ "titulo": "La tesis de Corvalis",
+ "empresa": "Corvalis Sistemas",
+ "unidad": "semana",
+ "aviso": "Empresa, precios y resultados ficticios. Ejercicio de formación: no valora ninguna operación real ni recomienda comprar o vender.",
+ "reglas": "Cuenta de 25.000 €. Riesgo máximo por operación: el 1 % de la cuenta (250 €). Corvalis es una empresa de calidad en crecimiento: su posición pesa como mucho el 15 % de la cuenta (3.750 €), según el perfil. Comisión: 1 € por orden. Las órdenes se ejecutan al precio indicado, sin deslizamiento. Cada vela es una semana.",
+ "capital": 25000,
+ "comision": 1,
+ "riesgoPct": 1,
+ "perfil": "crecimiento",
+ "topePeso": 0.15,
+ "atr": 1.471,
+ "entrada": 50,
+ "stopPlan": 46,
+ "inicio": "tamano",
+ "velas": [
+  [48.4,49.4,47.6,48.8],
+  [48.8,49.8,48.1,49.2],
+  [49.2,50,48.4,48.6],
+  [48.6,49.5,47.8,48.2],
+  [48.2,49,47.2,47.6],
+  [47.6,48.6,46.9,48.3],
+  [48.3,49.4,47.9,49],
+  [49,50,48.5,49.6],
+  [49.6,50,48.4,48.7],
+  [48.7,49.6,47.7,47.9],
+  [47.9,48.8,47,48.5],
+  [48.5,49.5,48,49.2],
+  [49.2,49.9,48.5,48.9],
+  [48.9,49.7,47.8,48.1],
+  [48.1,48.9,46.6,47.4],
+  [47.4,48.6,47,48.4],
+  [48.4,49.3,47.9,48.9],
+  [48.9,49.8,48.3,49.5],
+  [49.5,50,48.6,48.8],
+  [48.8,49.6,48,49.3],
+  [49.3,50,48.5,48.6],
+  [48.6,49.4,47.7,48.1],
+  [48.1,49,47.5,48.8],
+  [48.8,49.7,48.2,49.4],
+  [49.4,50,48.8,49.1],
+  [49.1,49.8,48.3,48.7],
+  [48.7,49.6,48,49.2],
+  [49.2,50,48.7,49.5],
+  [49.5,50,48.9,49.3],
+  [49.3,50.8,49,50.5],
+  [50,51.4,49.7,51],
+  [51,52.4,50.6,52.1],
+  [52.1,53.2,51.5,52.8],
+  [52.8,53,48.6,49.4],
+  [49.4,50.6,48.9,50.2],
+  [50.2,51.1,49.8,50.8],
+  [50.8,51.2,49.9,50.1],
+  [50.1,51.4,49.8,51],
+  [51,52,50.5,51.7],
+  [51.7,52.3,50.8,51.2],
+  [51.2,52.5,50.9,52.2],
+  [52.2,53.1,51.6,52],
+  [52,53,51.4,52.7],
+  [52.7,53.6,52.1,53.2],
+  [53.2,54,52.4,52.9],
+  [52.9,54.1,52.6,53.8],
+  [53.9,55,53.2,54.2],
+  [54.2,55.6,53.9,55.2],
+  [55.2,56.4,54.8,55.9],
+  [55.9,56.6,55.1,55.5],
+  [55.5,57,55.3,56.6],
+  [56.6,57.5,56.1,56.9],
+  [56.9,57.8,56.3,57.4],
+  [57.4,58.4,56.6,57],
+  [57,57.3,55,55.3],
+  [55.3,55.4,52.8,53.1],
+  [53.1,53.8,51.9,52.3],
+  [52.3,52.9,50.8,51.2],
+  [51.2,51.9,49.9,50.6],
+  [45.4,46.2,44.6,45.2],
+  [45.2,46,44.5,45.4],
+  [45.4,46.3,44.9,45.9],
+  [45.9,46.7,45.2,46.1]
+ ],
+ "nodos": {
+  "tamano": {
+   "tipo": "decision",
+   "paso": 1,
+   "titulo": "Tamaño de la posición",
+   "hasta": 29,
+   "lineas": [
+    {
+     "y": 50,
+     "label": "Techo de la base"
+    },
+    {
+     "y": 46.6,
+     "label": "Mínimo de la base"
+    }
+   ],
+   "alt": "Gráfico de velas semanales ficticio de Corvalis Sistemas: veintinueve semanas laterales entre 46,60 y 50,00 euros y una última semana que cierra por encima de 50,00.",
+   "situacion": "Corvalis Sistemas desarrolla software de gestión para clínicas, con ingresos recurrentes. Tu tesis, escrita antes de comprar: sus ventas crecen más de un 15 % al año con un margen bruto por encima del 70 %; el catalizador es el lanzamiento de un módulo de facturación; la tesis se invalida si el margen bruto baja del 68 %. La acción lleva 29 semanas en una base entre 46,60 € y 50,00 € y la semana 30 cierra en 50,50 €. Plan: compra a 50,00 € en la apertura de la semana 31, con el stop en 46,00 €, bajo el mínimo de la base (ATR de 14 semanas: 1,47 €). Cuenta de 25.000 € y riesgo del 1 % (250 €). Es una empresa de crecimiento: la posición pesa como mucho el 15 % de la cuenta (3.750 €). Corvalis publica resultados dentro de cuatro semanas, fuera de las dos semanas en que el plan pide esperar o reducir.",
+   "pregunta": "¿Cuántas acciones compras?",
+   "opciones": [
+    {
+     "id": "a75",
+     "label": "75 acciones: 3.750 € en la posición",
+     "calidad": "mala",
+     "motivo": "75 acciones cumplen el peso (3.750 € = 15 %), pero arriesgan 300 € hasta el stop (4,00 € × 75): el 1,2 % de la cuenta, por encima del 1 % que fijaste.",
+     "efectos": [
+      {
+       "op": "buy",
+       "shares": 75,
+       "price": 50
+      },
+      {
+       "op": "setStop",
+       "price": 46
+      },
+      {
+       "op": "run",
+       "desde": 30,
+       "hasta": 32
+      }
+     ],
+     "revela": 32,
+     "next": "mercado",
+     "suceso": "La compra se ejecuta a 50,00 € en la apertura de la semana 31 y el precio sube tres semanas seguidas hasta cerrar en 52,80 € en la semana 33."
+    },
+    {
+     "id": "a62",
+     "label": "62 acciones: 3.100 € en la posición",
+     "calidad": "buena",
+     "motivo": "Riesgo: 250 € ÷ 4,00 € = 62,5 → 62; peso: 3.750 € ÷ 50,00 € = 75. Manda el riesgo, el menor: 62 acciones pesan el 12,4 % y arriesgan 248 € (0,99 %).",
+     "efectos": [
+      {
+       "op": "buy",
+       "shares": 62,
+       "price": 50
+      },
+      {
+       "op": "setStop",
+       "price": 46
+      },
+      {
+       "op": "run",
+       "desde": 30,
+       "hasta": 32
+      }
+     ],
+     "revela": 32,
+     "next": "mercado",
+     "suceso": "La compra se ejecuta a 50,00 € en la apertura de la semana 31 y el precio sube tres semanas seguidas hasta cerrar en 52,80 € en la semana 33."
+    },
+    {
+     "id": "a40",
+     "label": "40 acciones: 2.000 € en la posición",
+     "calidad": "aceptable",
+     "motivo": "40 acciones arriesgan 160 € (0,64 %) y pesan el 8 %: respetan los dos límites, pero dejan sin usar parte del riesgo permitido para una tesis que te convence.",
+     "efectos": [
+      {
+       "op": "buy",
+       "shares": 40,
+       "price": 50
+      },
+      {
+       "op": "setStop",
+       "price": 46
+      },
+      {
+       "op": "run",
+       "desde": 30,
+       "hasta": 32
+      }
+     ],
+     "revela": 32,
+     "next": "mercado",
+     "suceso": "La compra se ejecuta a 50,00 € en la apertura de la semana 31 y el precio sube tres semanas seguidas hasta cerrar en 52,80 € en la semana 33."
+    }
+   ]
+  },
+  "mercado": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Buenos resultados, mercado a la baja",
+   "hasta": 33,
+   "lineas": [
+    {
+     "y": 50,
+     "label": "Entrada"
+    }
+   ],
+   "alt": "Gráfico de velas semanales ficticio de Corvalis Sistemas: tres semanas de subida desde 50,00 euros y una vela larga a la baja que cierra por debajo de 50,00 sin llegar al stop.",
+   "situacion": "Corvalis publica sus primeros resultados desde tu compra: ventas +21 % sobre el año anterior (tu umbral: +15 %) y margen bruto del 71,4 % (tu umbral: 70 %); la dirección mantiene sus previsiones. Esa misma semana, la 34, el mercado cae con fuerza y la acción pierde un 6,4 % hasta cerrar en 49,40 €, un 7,4 % por encima de tu stop de 46,00 €. Tu tesis sigue cumpliéndose.",
+   "pregunta": "¿Qué haces con la posición?",
+   "opciones": [
+    {
+     "id": "todo",
+     "label": "Vender todo a 49,40 €: con el mercado cayendo es mejor esperar fuera",
+     "calidad": "mala",
+     "motivo": "Salir por una caída del mercado, con los datos cumpliendo la tesis y el stop intacto, cambia tu regla por el miedo y te obliga a decidir cuándo volver a entrar.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 33,
+       "hasta": 33
+      },
+      {
+       "op": "sell",
+       "all": true,
+       "price": 49.4
+      }
+     ],
+     "revela": 33,
+     "next": "fin_precio"
+    },
+    {
+     "id": "mitad",
+     "label": "Vender la mitad a 49,40 € para recortar el riesgo hasta que pase la caída",
+     "calidad": "aceptable",
+     "motivo": "Recortar es prudente, pero ni la tesis ni el stop lo piden: es reaccionar al precio. Reduces el beneficio posible sin que haya cambiado ningún dato del negocio.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 33,
+       "hasta": 33
+      },
+      {
+       "op": "sell",
+       "fraction": 0.5,
+       "price": 49.4
+      },
+      {
+       "op": "run",
+       "desde": 34,
+       "hasta": 45
+      }
+     ],
+     "revela": 45,
+     "next": "tesis",
+     "suceso": "El mercado se recupera despacio y, doce semanas después, la acción cierra en 53,80 € en la semana 46."
+    },
+    {
+     "id": "mantener",
+     "label": "Mantener la posición con su stop en 46,00 €: los datos cumplen la tesis",
+     "calidad": "buena",
+     "motivo": "Ventas +21 % y margen del 71,4 % cumplen tu tesis, y la caída es del mercado, no de la empresa. El stop está un 6,9 % bajo el cierre: nada del plan pide actuar.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 33,
+       "hasta": 45
+      }
+     ],
+     "revela": 45,
+     "next": "tesis",
+     "suceso": "El mercado se recupera despacio y, doce semanas después, la acción cierra en 53,80 € en la semana 46."
+    }
+   ]
+  },
+  "tesis": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "El dato que invalida la tesis",
+   "hasta": 46,
+   "lineas": [
+    {
+     "y": 50,
+     "label": "Entrada"
+    }
+   ],
+   "alt": "Gráfico de velas semanales ficticio de Corvalis Sistemas: recuperación gradual hasta una vela alcista en torno a 54 euros, bastante por encima de la línea de entrada.",
+   "situacion": "Semana 47: Corvalis publica el trimestre siguiente. Las ventas crecen un 19 % (sobre tu umbral del 15 %), pero el margen bruto cae al 66,5 %, por debajo del 68 % que escribiste como invalidación. La dirección lo atribuye a los costes de implantar a un cliente grande y dice que se normalizará. La acción cierra la semana en 54,20 €, un 0,7 % más, muy por encima de tu stop de 46,00 €.",
+   "pregunta": "¿Qué haces con la posición?",
+   "opciones": [
+    {
+     "id": "salir",
+     "label": "Vender todo a 54,20 €: la invalidación escrita en tu tesis se ha cumplido",
+     "calidad": "buena",
+     "motivo": "Tu invalidación se cumplió: margen bruto del 66,5 %, bajo el 68 % fijado. El precio aguanta, pero la tesis no. Salir con la regla escrita evita renegociarla cuando duele.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 46,
+       "hasta": 46
+      },
+      {
+       "op": "sell",
+       "all": true,
+       "price": 54.2
+      }
+     ],
+     "revela": 52,
+     "next": "recompra",
+     "suceso": "Tras tu venta, la acción sigue subiendo seis semanas hasta cerrar en 57,40 € en la semana 53."
+    },
+    {
+     "id": "subirstop",
+     "label": "Mantener la posición y subir el stop a 53,00 €, bajo el mínimo de la semana",
+     "calidad": "aceptable",
+     "motivo": "Subir el stop protege parte del beneficio, pero conserva una posición sin tesis: a partir de ahora solo te sacaría el precio, no el motivo de compra que ya se ha roto.",
+     "efectos": [
+      {
+       "op": "setStop",
+       "price": 53
+      },
+      {
+       "op": "run",
+       "desde": 46,
+       "hasta": 52
+      }
+     ],
+     "revela": 52,
+     "next": "desenlace",
+     "suceso": "La acción sube seis semanas más hasta cerrar en 57,40 € en la semana 53, sin tocar tu stop."
+    },
+    {
+     "id": "mantener",
+     "label": "Mantener todo con el stop en 46,00 €: la dirección dice que el margen se normalizará",
+     "calidad": "mala",
+     "motivo": "La invalidación estaba escrita antes de comprar. Esperar a que el margen «se normalice» es cambiar la regla para no vender, y el stop queda a más de un 15 % por debajo del precio.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 46,
+       "hasta": 52
+      }
+     ],
+     "revela": 52,
+     "next": "desenlace",
+     "suceso": "La acción sube seis semanas más hasta cerrar en 57,40 € en la semana 53, sin tocar tu stop."
+    }
+   ]
+  },
+  "recompra": {
+   "tipo": "decision",
+   "paso": 4,
+   "titulo": "Tras la salida, la acción sube",
+   "hasta": 52,
+   "lineas": [
+    {
+     "y": 54.2,
+     "label": "Tu venta"
+    }
+   ],
+   "alt": "Gráfico de velas semanales ficticio de Corvalis Sistemas: subida continuada tras la semana de resultados hasta cerca de 57,40 euros, por encima de la línea de tu venta.",
+   "situacion": "Vendiste a 54,20 €. Seis semanas después, Corvalis cierra la semana 53 en 57,40 €, un 5,9 % por encima de tu venta, y en un foro se habla de «la que se escapó». No hay datos nuevos de la empresa: el próximo informe llega dentro de siete semanas. Tu tesis solo volvería a cumplirse si el margen bruto superase otra vez el 70 %.",
+   "pregunta": "¿Qué haces ahora?",
+   "opciones": [
+    {
+     "id": "descartar",
+     "label": "Quitarla de tu lista y olvidarte de ella para no sufrir viéndola subir",
+     "calidad": "aceptable",
+     "motivo": "No pierdes dinero, pero descartas sin criterio: si el margen se recupera, la tesis podría cumplirse otra vez. El método pide seguirla de lejos con un dato que la reabra.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 47,
+       "hasta": 62
+      }
+     ],
+     "revela": 62,
+     "next": "fin",
+     "suceso": "Siete semanas después, Corvalis publica el trimestre siguiente: el margen vuelve a bajar y la acción abre la semana 60 en 45,40 €, un 10,3 % menos que el cierre anterior de 50,60 €."
+    },
+    {
+     "id": "esperar",
+     "label": "Seguirla de lejos y volver solo si el margen bruto supera otra vez el 70 %",
+     "calidad": "buena",
+     "motivo": "La tesis se rompió por un dato concreto y solo otro dato la recupera: margen sobre el 70 %. Que la acción suba no es ese dato. Mientras tanto, sin posición no hay riesgo abierto.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 47,
+       "hasta": 62
+      }
+     ],
+     "revela": 62,
+     "next": "fin",
+     "suceso": "Siete semanas después, Corvalis publica el trimestre siguiente: el margen vuelve a bajar y la acción abre la semana 60 en 45,40 €, un 10,3 % menos que el cierre anterior de 50,60 €."
+    },
+    {
+     "id": "recomprar",
+     "label": "Recomprar 40 acciones a 57,40 € para no perderte la subida",
+     "calidad": "mala",
+     "motivo": "Comprar sin tesis ni dato nuevo es perseguir el precio. Con el stop en 46,00 €, 40 acciones arriesgan 456 € (1,8 % de la cuenta), casi el doble de tu límite del 1 %.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 47,
+       "hasta": 52
+      },
+      {
+       "op": "buy",
+       "shares": 40,
+       "price": 57.4
+      },
+      {
+       "op": "run",
+       "desde": 53,
+       "hasta": 62
+      }
+     ],
+     "revela": 62,
+     "next": "fin",
+     "suceso": "Siete semanas después, Corvalis publica el trimestre siguiente: el margen vuelve a bajar y la acción abre la semana 60 en 45,40 €, un 10,3 % menos que el cierre anterior de 50,60 €."
+    }
+   ]
+  },
+  "desenlace": {
+   "tipo": "decision",
+   "paso": 4,
+   "titulo": "Sin tesis y con la acción arriba",
+   "hasta": 52,
+   "lineas": [
+    {
+     "y": 54.2,
+     "label": "Semana de resultados"
+    }
+   ],
+   "alt": "Gráfico de velas semanales ficticio de Corvalis Sistemas: subida continuada tras la semana de resultados hasta cerca de 57,40 euros, por encima de la línea de la semana de resultados.",
+   "situacion": "Sigues dentro de Corvalis. Seis semanas después de los resultados, la acción cierra la semana 53 en 57,40 €, un 5,9 % por encima de los 54,20 € de aquel día. El margen bruto sigue en el 66,5 % y no hay datos nuevos: el próximo informe llega dentro de siete semanas. Tu stop sigue puesto, pero la tesis ya no se cumple.",
+   "pregunta": "¿Qué haces ahora?",
+   "opciones": [
+    {
+     "id": "esperar",
+     "label": "Esperar con el stop actual a que el margen bruto vuelva a subir",
+     "calidad": "mala",
+     "motivo": "Esperar a que el margen vuelva es la misma excusa de antes con más dinero en juego: la regla ya decía qué hacer y el stop solo te sacará si el precio cae hasta él.",
+     "efectos": [
+      {
+       "op": "run",
+       "desde": 53,
+       "hasta": 62
+      }
+     ],
+     "revela": 62,
+     "next": "fin",
+     "suceso": "La acción pierde terreno semana tras semana y la semana 60 abre en 45,40 € tras el nuevo informe."
+    },
+    {
+     "id": "trail",
+     "label": "Seguir con un stop de 3,00 € bajo cada nuevo máximo",
+     "calidad": "aceptable",
+     "motivo": "El stop móvil protege el beneficio, pero convierte la salida en cuestión de precio: sigues con una posición sin tesis y entregas hasta 3,00 € por acción desde cada máximo.",
+     "efectos": [
+      {
+       "op": "trail",
+       "desde": 52,
+       "hasta": 62,
+       "dist": 3
+      }
+     ],
+     "revela": 62,
+     "next": "fin",
+     "suceso": "La acción hace un máximo de 58,40 € y se gira: tu stop móvil salta en la semana 55 a 55,40 €."
+    },
+    {
+     "id": "vender",
+     "label": "Vender todo a 57,40 €: sin tesis, la subida es una buena salida",
+     "calidad": "buena",
+     "motivo": "Con la invalidación cumplida y sin datos nuevos, cada semana dentro es apostar contra tu propia regla. Sales un 5,9 % por encima del día de los resultados, mejor que entonces.",
+     "efectos": [
+      {
+       "op": "sell",
+       "all": true,
+       "price": 57.4
+      }
+     ],
+     "revela": 62,
+     "next": "fin",
+     "suceso": "La acción acaba cayendo hasta 45,40 € tras el siguiente informe; tú ya habías salido."
+    }
+   ]
+  },
+  "fin_precio": {
+   "tipo": "fin",
+   "hasta": 62,
+   "alt": "Gráfico de velas semanales ficticio completo de Corvalis Sistemas, con la posición vendida en la semana 34 y la evolución posterior del precio.",
+   "cierre": "Vendiste en la semana 34 con los datos cumpliendo la tesis y el stop sin tocar. La parte del gráfico posterior a tu venta no estaba disponible al decidir: se muestra para ver el coste de salir por el precio y no por el negocio."
+  },
+  "fin": {
+   "tipo": "fin",
+   "hasta": 62,
+   "alt": "Gráfico de velas semanales ficticio completo de Corvalis Sistemas, con la operación entera y la evolución posterior del precio.",
+   "cierre": "Cada decisión se tomó sin conocer las semanas siguientes, que aquí se ven completas solo para comparar. La tesis se rompió en la semana 47, con el precio aún subiendo; el informe posterior confirmó el deterioro, pero esa confirmación no existía al decidir."
+  }
+ }
+}

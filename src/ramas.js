@@ -6,6 +6,7 @@
 // Casos con `medida:'pct'` (carteras con fondo y liquidez, sin stop): aporte {importe,aFondo} (aportación mensual vigente; 0 = pausada) ·
 // avanzar {desde,hasta} (cada vela es un mes: aporta al cierre y valora al cierre) · rebalancear {peso,banda?,vela} (compra o vende fondo al cierre
 // de la vela hasta `peso`; con `banda` solo si el peso está fuera de ella) · invertir {todo|importe,vela} · desinvertir {todo|fraction,vela}.
+// perder {todo|fraction}: se pierden esas participaciones sin cobrar nada (riesgo de custodia o de contraparte); el resultado lo refleja porque lo aportado no baja.
 // El fondo admite fracciones de participación. El resultado se mide frente a lo aportado (capital + aportaciones), no en R.
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
 
@@ -85,6 +86,9 @@ export function aplicar(caso,estado,efectos){
         }
       }
       ev.push(n>0?{t:'aportes',n,total:tot,fondo:r2(tot*e.aFondo),liq:r2(tot-r2(tot*e.aFondo))}:{t:'pausa',n:f.hasta-f.desde+1});
+    }else if(f.op==='perder'){
+      const fr=f.todo?1:f.fraction,n=e.pos*fr;   // monedas que se pierden sin cobrar nada (p. ej. una plataforma que quiebra); lo aportado no cambia
+      if(n>0){ev.push({t:'pierde',n,importe:r2(n*e.last)});e.pos=fr>=1?0:e.pos-n;e.costo=fr>=1?0:e.costo*(1-fr)}
     }else if(f.op==='rebalancear'||f.op==='invertir'||f.op==='desinvertir'){
       const p=V[f.vela][3];e.last=p;
       const total=valorTotal(e),antes=pesoFondo(e);

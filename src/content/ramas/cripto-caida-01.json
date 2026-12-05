@@ -1,0 +1,449 @@
+{
+ "id": "cripto-caida-01",
+ "track": "cripto",
+ "titulo": "Cuando el token cae un 60 %",
+ "empresa": "Moneda Norte",
+ "medida": "pct",
+ "aviso": "Moneda, plataforma, precios y cifras ficticios. Ejercicio de formación: no valora ninguna inversión real ni recomienda comprar o vender.",
+ "reglas": "Ahorros de 20.000 € al empezar: 1.000 € en Moneda Norte (5 %) y 19.000 € en fondos y cuenta de ahorro, con un colchón de emergencia de 6.000 € dentro; en el ejemplo, esa parte no sube ni baja. Aportación del plan: 400 € al mes, 20 € a Moneda Norte y 380 € al resto. Rebalanceaste al 5 % en el mes 9. El plan fija las revisiones del peso en los meses 15, 23 y 35: solo rebalanceas si en esa revisión el peso de Moneda Norte está fuera de la banda del 3 % al 7 %. Sin comisiones. Cada vela es un mes y cada precio, el cierre del mes.",
+ "capital": 20000,
+ "liquidez": 19000,
+ "comision": 0,
+ "pesoObjetivo": 0.05,
+ "banda": 0.02,
+ "aporteMensual": 400,
+ "entrada": 100,
+ "vocab": {
+  "del": "de Moneda Norte",
+  "pesoDe": "el peso de Moneda Norte",
+  "al": "a Moneda Norte",
+  "aLiq": "al resto de tus ahorros",
+  "deLiq": "del resto de tus ahorros",
+  "en": "en Moneda Norte",
+  "estado": {
+   "liq": "Resto de tus ahorros",
+   "part": "Monedas",
+   "fondo": "Valor de Moneda Norte",
+   "peso": "Peso de Moneda Norte"
+  }
+ },
+ "preludio": [
+  {
+   "op": "aporte",
+   "importe": 400,
+   "aFondo": 0.05
+  },
+  {
+   "op": "avanzar",
+   "desde": 1,
+   "hasta": 8
+  },
+  {
+   "op": "rebalancear",
+   "peso": 0.05,
+   "vela": 8
+  },
+  {
+   "op": "avanzar",
+   "desde": 9,
+   "hasta": 14
+  }
+ ],
+ "inicio": "caida60",
+ "velas": [
+  [99,102,97.02,100],
+  [100,116.48,95,112],
+  [112,138.86,107.52,131],
+  [131,134.93,120.28,124],
+  [124,165.9,121.52,158],
+  [158,180.54,150.1,177],
+  [177,213.2,169.92,205],
+  [205,239.56,198.85,226],
+  [226,257.5,221.48,250],
+  [250,262.5,203.3,214],
+  [214,218.28,175.68,183],
+  [183,190.32,145.5,150],
+  [150,159,125.44,128],
+  [128,131.84,104.5,110],
+  [110,115.5,96,100],
+  [100,106.08,97,104],
+  [104,108.16,98.98,101],
+  [101,112.36,95.95,106],
+  [106,112.27,101.76,109],
+  [109,114.45,99.91,103],
+  [103,105.06,96.04,98],
+  [98,104,93.1,100],
+  [100,106,88.32,92],
+  [92,101.97,89.24,99],
+  [99,113.4,97.02,108],
+  [108,119.34,102.6,117],
+  [117,131.04,112.32,126],
+  [126,133.56,117.37,121],
+  [121,138.02,118.58,134],
+  [134,150.15,127.3,143],
+  [143,155.04,137.28,152],
+  [152,158.08,144.53,149],
+  [149,169.6,146.02,160],
+  [160,173.04,152,168],
+  [168,183.75,161.28,175],
+  [175,186.66,169.75,183],
+  [183,198.64,179.34,191],
+  [191,202.46,178.6,188],
+  [188,202.91,180.48,197],
+  [197,215.25,191.09,205],
+  [205,216.24,200.9,212]
+ ],
+ "nodos": {
+  "caida60": {
+   "tipo": "decision",
+   "paso": 1,
+   "titulo": "Una caída del 60 %",
+   "hasta": 14,
+   "lineas": [
+    {
+     "y": 250,
+     "label": "Máximo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio de Moneda Norte: ocho meses de subida hasta 250,00 euros y seis meses de caída hasta 100,00.",
+   "situacion": "Llevas 15 meses con el plan. En el mes 9 Moneda Norte llegó a 250,00 €, su peso subió al 11,1 % de tus ahorros y vendiste hasta volver al 5 %. Ahora cierra el mes 15 en 100,00 €: un 60 % menos que ese máximo. Su peso es del 2,2 %, por debajo de la banda del 3 % al 7 %. Hay quien dice que «va a cero» y quien dice que «es la oportunidad».",
+   "pregunta": "¿Qué haces con Moneda Norte?",
+   "opciones": [
+    {
+     "id": "mitad",
+     "label": "Vender la mitad de lo que queda para limitar las pérdidas",
+     "calidad": "mala",
+     "motivo": "Vender tras caer un 60 % fija la pérdida y deja el peso en torno al 1 %, muy bajo el objetivo. Si el precio te quita el sueño, el problema era el peso inicial.",
+     "efectos": [
+      {
+       "op": "desinvertir",
+       "fraction": 0.5,
+       "vela": 14
+      },
+      {
+       "op": "avanzar",
+       "desde": 15,
+       "hasta": 17
+      }
+     ],
+     "revela": 17,
+     "next": "plataforma",
+     "suceso": "Durante tres meses el precio apenas se mueve y cierra el mes 18 en 106,00 €."
+    },
+    {
+     "id": "nada",
+     "label": "No comprar nada y esperar a ver si la caída se detiene",
+     "calidad": "aceptable",
+     "motivo": "No arriesgas más dinero, pero incumples la banda: el peso quedó en el 2,2 % y la regla decía volver al 5 % al salir de ella, igual que vendiste al subir.",
+     "efectos": [
+      {
+       "op": "avanzar",
+       "desde": 15,
+       "hasta": 17
+      }
+     ],
+     "revela": 17,
+     "next": "plataforma",
+     "suceso": "Durante tres meses el precio apenas se mueve y cierra el mes 18 en 106,00 €."
+    },
+    {
+     "id": "reb",
+     "label": "Rebalancear: comprar Moneda Norte con el resto hasta volver al 5 %",
+     "calidad": "buena",
+     "motivo": "El peso salió de la banda (2,2 %) y la regla manda volver al 5 %, con liquidez reservada. Es poca exposición: otra caída del 60 % costaría un 3 % de tus ahorros.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.05,
+       "vela": 14
+      },
+      {
+       "op": "avanzar",
+       "desde": 15,
+       "hasta": 17
+      }
+     ],
+     "revela": 17,
+     "next": "plataforma",
+     "suceso": "Durante tres meses el precio apenas se mueve y cierra el mes 18 en 106,00 €."
+    }
+   ]
+  },
+  "plataforma": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Una plataforma que promete un 12 %",
+   "hasta": 17,
+   "lineas": [
+    {
+     "y": 100,
+     "label": "Mínimo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio de Moneda Norte: caída hasta 100,00 euros y tres meses de movimiento lateral alrededor de 100.",
+   "situacion": "Una plataforma de depósitos te ofrece un 12 % anual si le prestas tus monedas. Con el peso objetivo del 5 %, ese 12 % es un 0,6 % de tus ahorros al año. A cambio, la plataforma custodia las monedas: decide cuándo puedes retirarlas, no te da acceso a sus cuentas y no hay garantía de que las devuelva.",
+   "pregunta": "¿Qué haces con las monedas que tienes?",
+   "opciones": [
+    {
+     "id": "todo",
+     "label": "Prestar todas tus monedas a la plataforma para cobrar el 12 % anual",
+     "calidad": "mala",
+     "motivo": "Un interés del 0,6 % de tus ahorros al año no compensa arriesgar el 100 % de lo prestado: si la plataforma falla, pierdes la posición entera, unos 8 años de intereses de golpe.",
+     "efectos": [
+      {
+       "op": "perder",
+       "todo": true
+      },
+      {
+       "op": "avanzar",
+       "desde": 18,
+       "hasta": 22
+      }
+     ],
+     "revela": 22,
+     "next": "colchon",
+     "suceso": "En el mes 21 la plataforma suspende las retiradas y no las reabre: las monedas prestadas no se recuperan. Moneda Norte cierra el mes 23 en 92,00 €."
+    },
+    {
+     "id": "guardar",
+     "label": "Dejar las monedas en tu propio monedero, sin cobrar intereses",
+     "calidad": "buena",
+     "motivo": "Un 12 % exige ceder la custodia. Con el peso objetivo del 5 %, el interés vale un 0,6 % de tus ahorros al año; el riesgo, todo lo prestado: un 5 % o más.",
+     "efectos": [
+      {
+       "op": "avanzar",
+       "desde": 18,
+       "hasta": 22
+      }
+     ],
+     "revela": 22,
+     "next": "colchon",
+     "suceso": "Tus monedas no se mueven. En el mes 21 la plataforma suspende las retiradas y no las reabre. Moneda Norte cierra el mes 23 en 92,00 €."
+    },
+    {
+     "id": "mitad",
+     "label": "Prestar la mitad de tus monedas y dejar la otra mitad en tu monedero",
+     "calidad": "aceptable",
+     "motivo": "Limita la pérdida posible a la mitad, pero sigues cediendo la custodia por un interés que, con el peso objetivo del 5 %, apenas llega al 0,3 % de tus ahorros al año.",
+     "efectos": [
+      {
+       "op": "perder",
+       "fraction": 0.5
+      },
+      {
+       "op": "avanzar",
+       "desde": 18,
+       "hasta": 22
+      }
+     ],
+     "revela": 22,
+     "next": "colchon",
+     "suceso": "En el mes 21 la plataforma suspende las retiradas y no las reabre: la mitad prestada no se recupera. Moneda Norte cierra el mes 23 en 92,00 €."
+    }
+   ]
+  },
+  "colchon": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "El colchón y la gran oportunidad",
+   "hasta": 22,
+   "lineas": [
+    {
+     "y": 250,
+     "label": "Máximo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio de Moneda Norte: caída desde 250,00 euros hasta un mínimo de 92,00 al cabo de veintitrés meses.",
+   "situacion": "Moneda Norte cierra el mes 23 en 92,00 €, un 63 % bajo su máximo, y los titulares hablan de «la gran oportunidad». Tu colchón de emergencia, 6.000 € dentro de tus ahorros, cubre seis meses de gastos. Tu plan: aportar 400 € al mes, 20 € a Moneda Norte, y rebalancear solo fuera de la banda del 3 % al 7 %.",
+   "pregunta": "¿Qué haces con tus ahorros?",
+   "opciones": [
+    {
+     "id": "plan",
+     "label": "Seguir con el plan y no tocar el colchón: aportar 20 € al mes a Moneda Norte",
+     "calidad": "buena",
+     "motivo": "Seguir el plan incluye rebalancear si el peso está fuera de la banda y aportar 20 € al mes. El colchón sigue intacto y a 92,00 € esos 20 € compran más.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.05,
+       "banda": 0.02,
+       "vela": 22
+      },
+      {
+       "op": "aporte",
+       "importe": 400,
+       "aFondo": 0.05
+      },
+      {
+       "op": "avanzar",
+       "desde": 23,
+       "hasta": 34
+      }
+     ],
+     "revela": 34,
+     "next": "rebote",
+     "suceso": "Moneda Norte se recupera con altibajos y el mes 35 cierra en 175,00 €, un 90 % sobre su mínimo de 92,00 €."
+    },
+    {
+     "id": "colchon",
+     "label": "Meter 6.000 € del colchón en Moneda Norte para comprar barato",
+     "calidad": "mala",
+     "motivo": "El colchón existe para que una emergencia no dependa del mercado. Si Moneda Norte cae otro 60 %, perderías 3.600 € que no podías perder y su peso saltaría muy por encima del 5 %.",
+     "efectos": [
+      {
+       "op": "invertir",
+       "importe": 6000,
+       "vela": 22
+      },
+      {
+       "op": "aporte",
+       "importe": 400,
+       "aFondo": 0.05
+      },
+      {
+       "op": "avanzar",
+       "desde": 23,
+       "hasta": 34
+      }
+     ],
+     "revela": 34,
+     "next": "rebote",
+     "suceso": "Moneda Norte se recupera con altibajos y el mes 35 cierra en 175,00 €, un 90 % sobre su mínimo de 92,00 €."
+    },
+    {
+     "id": "pausar",
+     "label": "Dejar de aportar a Moneda Norte hasta que se calme el mercado",
+     "calidad": "aceptable",
+     "motivo": "Pausar 20 € al mes cambia poco el resultado, pero es decidir con el titular del día: el plan fijó la aportación antes de la caída y no pedía adivinar cuándo se calma.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 400,
+       "aFondo": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 23,
+       "hasta": 34
+      }
+     ],
+     "revela": 34,
+     "next": "rebote",
+     "suceso": "Moneda Norte se recupera con altibajos y el mes 35 cierra en 175,00 €, un 90 % sobre su mínimo de 92,00 €."
+    }
+   ]
+  },
+  "rebote": {
+   "tipo": "decision",
+   "paso": 4,
+   "titulo": "El rebote",
+   "hasta": 34,
+   "lineas": [
+    {
+     "y": 250,
+     "label": "Máximo de cierre"
+    },
+    {
+     "y": 92,
+     "label": "Mínimo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio de Moneda Norte: caída hasta 92,00 euros y recuperación posterior hasta 175,00.",
+   "situacion": "Moneda Norte cierra el mes 35 en 175,00 €: casi el doble que su mínimo de 92,00 €, aunque todavía un 30 % bajo el máximo de 250,00 €. Si has seguido el plan, su peso es del 8,2 % de tus ahorros, fuera de la banda; si no, revisa el peso en el panel. En los foros se oye que «ya no baja» y que lo lógico es subir su peso. Tu plan no ha cambiado: 20 € al mes a Moneda Norte, 5 % como objetivo y banda del 3 % al 7 %.",
+   "pregunta": "¿Qué haces con el peso de Moneda Norte?",
+   "opciones": [
+    {
+     "id": "plan",
+     "label": "Seguir con el plan: aportar 20 € y rebalancear si el peso sale de la banda",
+     "calidad": "buena",
+     "motivo": "Si el peso sale de la banda por arriba, el plan vende lo que sobra y vuelve al 5 %: compras barato, vendes caro y no subes el riesgo, sin adivinar nada.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 400,
+       "aFondo": 0.05
+      },
+      {
+       "op": "rebalancear",
+       "peso": 0.05,
+       "banda": 0.02,
+       "vela": 34
+      },
+      {
+       "op": "avanzar",
+       "desde": 35,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "fin",
+     "suceso": "Moneda Norte sigue subiendo con altibajos y cierra el mes 41 en 212,00 €."
+    },
+    {
+     "id": "mitad",
+     "label": "Vender la mitad de Moneda Norte para asegurar parte del rebote",
+     "calidad": "aceptable",
+     "motivo": "Vender la mitad asegura algo, pero no lo manda la regla: el plan vuelve al 5 % al salir de la banda, no a ojo. Es decidir por el precio, no por el peso.",
+     "efectos": [
+      {
+       "op": "desinvertir",
+       "fraction": 0.5,
+       "vela": 34
+      },
+      {
+       "op": "aporte",
+       "importe": 400,
+       "aFondo": 0.05
+      },
+      {
+       "op": "avanzar",
+       "desde": 35,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "fin",
+     "suceso": "Moneda Norte sigue subiendo con altibajos y cierra el mes 41 en 212,00 €."
+    },
+    {
+     "id": "cien",
+     "label": "Invertir 4.000 € más en Moneda Norte para aprovechar el rebote",
+     "calidad": "mala",
+     "motivo": "Una subida del 90 % no dice que no vaya a caer otra vez. Si cae otro 60 %, esos 4.000 € quedarían en 1.600 €: 2.400 € perdidos que el plan no pedía arriesgar.",
+     "efectos": [
+      {
+       "op": "invertir",
+       "importe": 4000,
+       "vela": 34
+      },
+      {
+       "op": "aporte",
+       "importe": 400,
+       "aFondo": 0.05
+      },
+      {
+       "op": "avanzar",
+       "desde": 35,
+       "hasta": 40
+      }
+     ],
+     "revela": 40,
+     "next": "fin",
+     "suceso": "Moneda Norte sigue subiendo con altibajos y cierra el mes 41 en 212,00 €."
+    }
+   ]
+  },
+  "fin": {
+   "tipo": "fin",
+   "hasta": 40,
+   "lineas": [
+    {
+     "y": 92,
+     "label": "Mínimo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio completo de Moneda Norte: subida hasta 250,00 euros, caída del 60 % hasta 100,00, mínimo de 92,00 y recuperación hasta 212,00.",
+   "cierre": "Cada decisión se tomó sin conocer los meses siguientes, que aquí se ven completos solo para comparar. Moneda Norte tardó seis meses en caer un 60 % desde su máximo y 17 meses en volver a superar los 200,00 € desde su mínimo del mes 23."
+  }
+ }
+}

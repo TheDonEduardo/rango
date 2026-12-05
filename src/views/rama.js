@@ -93,7 +93,7 @@ function grafico(c,hasta,lineas,alt,split){
 }
 // Panel con el estado de la cuenta (valorada al precio `marca` o al último): efectivo, acciones, precio medio, stop, riesgo abierto y resultado hasta ahora.
 function estadoPctHTML(c,e,marca){
-  const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,E=t.ramaEstadoPct,x=marca==null?e:Object.assign({},e,{last:marca});
+  const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,E=Object.assign({},t.ramaEstadoPct,(c.vocab||{}).estado),x=marca==null?e:Object.assign({},e,{last:marca});
   const w=pesoFondo(x)*100,fuera=Math.abs(w/100-c.pesoObjetivo)>c.banda+1e-9;
   return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.liq,eur(x.cash))}${k(E.part,fmt(x.pos,2))}${k(E.fondo,eur(valorFondo(x)))}${k(E.peso,`${fmt(w,1)} % · ${fuera?t.ramaFueraBanda:t.ramaEnBanda}`)}${k(E.total,eur(valorTotal(x)))}${k(E.aportado,eur(x.aportado))}${k(E.res,`${eurs(resultado(c,x).neto)} · ${pcs(resultado(c,x).pct)}`)}</dl>`;
 }
@@ -120,15 +120,16 @@ function decisionHTML(R){
 }
 // Frases de lo que cambia, a partir de los eventos del motor.
 function eventosHTML(R){
-  const ev=R.ult.eventos,L=ev.map(e=>{
+  const ev=R.ult.eventos,V=Object.assign({},t.ramaVocab0,R.caso.vocab),L=ev.map(e=>{
     if(e.t==='buy')return t.ramaEvCompra(e.n,eur(e.p),eur(e.com));
-    if(e.t==='sell')return e.stop?t.ramaEvStopSalta(e.n,eur(e.p),sesionN(e.i),eur(e.com)):t.ramaEvVenta(e.n,eur(e.p),eur(e.com));
-    if(e.t==='aportes')return t.ramaEvAportes(e.n,eur(e.total),eur(e.fondo),eur(e.liq));
+    if(e.t==='sell')return e.stop?t.ramaEvStopSalta(e.n,eur(e.p),sesionN(e.i),eur(e.com),R.caso.unidad):t.ramaEvVenta(e.n,eur(e.p),eur(e.com));
+    if(e.t==='aportes')return t.ramaEvAportes(e.n,eur(e.total),eur(e.fondo),eur(e.liq),V);
     if(e.t==='pausa')return t.ramaEvPausa(e.n);
-    if(e.t==='rebal')return t.ramaEvRebal(e.despues>e.antes,eur(e.importe),fmt(e.antes*100,1)+' %',fmt(e.despues*100,1)+' %',eur(e.p));
-    if(e.t==='invierte')return t.ramaEvInvierte(eur(e.importe),eur(e.p));
-    if(e.t==='desinvierte')return t.ramaEvDesinvierte(eur(e.importe),eur(e.p));
-    if(e.t==='enbanda')return t.ramaEvBanda(fmt(e.peso*100,1)+' %');
+    if(e.t==='rebal')return t.ramaEvRebal(e.despues>e.antes,eur(e.importe),fmt(e.antes*100,1)+' %',fmt(e.despues*100,1)+' %',eur(e.p),V);
+    if(e.t==='invierte')return t.ramaEvInvierte(eur(e.importe),eur(e.p),V);
+    if(e.t==='desinvierte')return t.ramaEvDesinvierte(eur(e.importe),eur(e.p),V);
+    if(e.t==='enbanda')return t.ramaEvBanda(fmt(e.peso*100,1)+' %',V);
+    if(e.t==='pierde')return t.ramaEvPierde(fmt(e.n,2),eur(e.importe));
     if(e.t==='stop')return t.ramaEvStop(eur(e.p),eur(e.riesgo),fmt(e.riesgo/R.caso.capital*100,2)+' %');
     if(e.t==='sinstop')return t.ramaEvSinStop;
     return '';
@@ -140,7 +141,7 @@ function consecuenciaHTML(R){
   const tag=`<div class="fb-h">${op.calidad==='buena'?icoOk:op.calidad==='mala'?icoX:''}<span>${t.ramaCalidad[op.calidad]}</span></div>`;
   return `<div class="lesson sim-view rama">${cabecera(c)}
   <div class="qwrap"><p class="etapa">${t.ramaEtapa(esc(n.titulo),n.paso,M)}</p><h1 class="q">${tx(op.label)}</h1>
-  ${grafico(c,op.revela,esPct(c)?(n.lineas||[]):lineasEstado(c,R.estado),t.ramaAltMas(c.empresa,esPct(c)),n.hasta+1)}
+  ${grafico(c,op.revela,esPct(c)?(n.lineas||[]):lineasEstado(c,R.estado),t.ramaAltMas(c.empresa,esPct(c)?'mes':c.unidad),n.hasta+1)}
   ${op.suceso?`<p class="intro">${tx(op.suceso)}</p>`:''}
   <section class="rama-cons" aria-labelledby="rc-t"><h2 id="rc-t">${t.ramaConsecuencia}</h2>${eventosHTML(R)}${estadoHTML(c,R.estado)}</section>
   <section class="fb ${op.calidad==='buena'?'good':op.calidad==='mala'?'bad':'ok'}" aria-labelledby="rv-t"><h2 id="rv-t" class="sr-only">${t.ramaProceso}</h2>${tag}<p>${tx(op.motivo)}</p><p class="src">${t.ramaProcesoNota}</p></section></div>
