@@ -1,43 +1,43 @@
 {
- "semana": "2026-W48",
- "hasta": "27/11/2026",
+ "semana": "2026-W49",
+ "hasta": "04/12/2026",
  "fuente": "Yahoo Finance",
- "fecha": "28/11/2026",
+ "fecha": "05/12/2026",
  "ex": [
   {
    "t": "num",
-   "caso": "S&P 500",
-   "q": "El S&P 500 cerró a 6.910,39 puntos el 20/11/2026 y a 7.297,49 puntos el 27/11/2026. ¿Cuánto subió en la semana? Redondea a 2 decimales.",
-   "unit": "%",
-   "a": 5.6,
-   "tol": 0.006,
-   "why": "7.297,49 ÷ 6.910,39 − 1 = 5,60 %. Una semana es ruido: sirve para practicar el cálculo, no para sacar conclusiones."
-  },
-  {
-   "t": "num",
    "caso": "MSCI World en euros",
-   "q": "El ETF iShares Core MSCI World (en euros) cerró a 122,71 € el 20/11/2026 y a 127,20 € el 27/11/2026. ¿Cuánto subió en la semana? Redondea a 2 decimales.",
+   "q": "El ETF iShares Core MSCI World (en euros) cerró a 127,20 € el 27/11/2026 y a 129,68 € el 04/12/2026. ¿Cuánto subió en la semana? Redondea a 2 decimales.",
    "unit": "%",
-   "a": 3.66,
+   "a": 1.95,
    "tol": 0.006,
-   "why": "127,20 ÷ 122,71 − 1 = 3,66 %. Una semana es ruido: sirve para practicar el cálculo, no para sacar conclusiones."
+   "why": "129,68 ÷ 127,20 − 1 = 1,95 %. Una semana es ruido: sirve para practicar el cálculo, no para sacar conclusiones."
   },
   {
    "t": "num",
    "caso": "Bono de EE. UU. a 10 años",
-   "q": "La rentabilidad del bono de EE. UU. a 10 años pasó del 4,91 % (20/11/2026) al 4,94 % (27/11/2026). ¿Cuántos puntos básicos subió?",
+   "q": "La rentabilidad del bono de EE. UU. a 10 años pasó del 4,94 % (27/11/2026) al 5,02 % (04/12/2026). ¿Cuántos puntos básicos subió?",
    "unit": "pb",
-   "a": 3,
-   "why": "4,94 − 4,91 = 0,03 puntos porcentuales, es decir, 3 puntos básicos. Cuando la rentabilidad sube, el precio de los bonos ya emitidos cae."
+   "a": 8,
+   "why": "5,02 − 4,94 = 0,08 puntos porcentuales, es decir, 8 puntos básicos. Cuando la rentabilidad sube, el precio de los bonos ya emitidos cae."
+  },
+  {
+   "t": "num",
+   "caso": "Euro frente al dólar",
+   "q": "El euro pasó de 1,0972 $ (27/11/2026) a 1,0813 $ (04/12/2026). ¿Cuánto se depreció frente al dólar? Redondea a 2 decimales.",
+   "unit": "%",
+   "a": 1.45,
+   "tol": 0.006,
+   "why": "1 − 1,0813 ÷ 1,0972 = 1,45 %. Un euro más débil suma rentabilidad a quien tiene inversiones en dólares sin cubrir."
   },
   {
    "t": "num",
    "caso": "Bitcoin",
-   "q": "El bitcoin cerró a 58.798,98 $ el 20/11/2026 y a 59.866,37 $ el 27/11/2026. ¿Cuánto subió en la semana? Redondea a 2 decimales.",
+   "q": "El bitcoin cerró a 59.866,37 $ el 27/11/2026 y a 45.358,29 $ el 04/12/2026. ¿Cuánto cayó en la semana? Redondea a 2 decimales.",
    "unit": "%",
-   "a": 1.82,
+   "a": 24.23,
    "tol": 0.006,
-   "why": "59.866,37 ÷ 58.798,98 − 1 = 1,82 %. Una semana es ruido: sirve para practicar el cálculo, no para sacar conclusiones."
+   "why": "1 − 45.358,29 ÷ 59.866,37 = 24,23 %. Una semana es ruido: sirve para practicar el cálculo, no para sacar conclusiones."
   },
   {
    "t": "choice",
@@ -51,44 +51,44 @@
     ],
     "rows": [
      [
-      "Axon Enterprise",
-      "291,14 $",
-      "363,48 $"
+      "Broadcom",
+      "312,34 $",
+      "317,18 $"
      ],
      [
       "CrowdStrike Holdings",
-      "229,44 $",
-      "217,20 $"
-     ],
-     [
-      "Eli Lilly and Company",
-      "1.347,11 $",
-      "1.392,38 $"
+      "217,20 $",
+      "267,31 $"
      ],
      [
       "MercadoLibre",
-      "1.355,00 $",
-      "1.532,92 $"
+      "1.532,92 $",
+      "1.479,54 $"
+     ],
+     [
+      "Microsoft",
+      "492,85 $",
+      "450,00 $"
      ]
     ]
    },
    "opts": [
-    "Axon Enterprise",
+    "Broadcom",
     "CrowdStrike Holdings",
-    "Eli Lilly and Company",
-    "MercadoLibre"
+    "MercadoLibre",
+    "Microsoft"
    ],
-   "a": 0,
-   "why": "Axon Enterprise: 24,85 %; CrowdStrike Holdings: −5,33 %; Eli Lilly and Company: 3,36 %; MercadoLibre: 13,13 %. Para comparar acciones de precios distintos hay que mirar el porcentaje, no los dólares."
+   "a": 1,
+   "why": "Broadcom: 1,55 %; CrowdStrike Holdings: 23,07 %; MercadoLibre: −3,48 %; Microsoft: −8,69 %. Para comparar acciones de precios distintos hay que mirar el porcentaje, no los dólares."
   },
   {
    "t": "num",
    "caso": "IBEX 35",
-   "q": "El IBEX 35 cerró a 18.873,10 puntos el 20/11/2026 y a 19.386,60 puntos el 27/11/2026. ¿Cuánto subió en la semana? Redondea a 2 decimales.",
+   "q": "El IBEX 35 cerró a 19.386,60 puntos el 27/11/2026 y a 19.466,30 puntos el 04/12/2026. ¿Cuánto subió en la semana? Redondea a 2 decimales.",
    "unit": "%",
-   "a": 2.72,
+   "a": 0.41,
    "tol": 0.006,
-   "why": "19.386,60 ÷ 18.873,10 − 1 = 2,72 %. Una semana es ruido: sirve para practicar el cálculo, no para sacar conclusiones."
+   "why": "19.466,30 ÷ 19.386,60 − 1 = 0,41 %. Una semana es ruido: sirve para practicar el cálculo, no para sacar conclusiones."
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
   "fuente": "Yahoo Finance",
-  "fecha": "01/12/2026",
+  "fecha": "05/12/2026",
   "ex": {
     "f1a": [
       {
@@ -280,310 +280,310 @@
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Precio de Broadcom al cierre del 01/12/2026: 334,23 $. BPA contable de los últimos 12 meses: 7,83 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de Broadcom al cierre del 04/12/2026: 317,18 $. BPA contable de los últimos 12 meses: 8,25 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 42.7,
+        "a": 38.4,
         "tol": 0.06,
-        "why": "334,23 ÷ 7,83 = 42,7 veces. Es el beneficio contable del último año."
+        "why": "317,18 ÷ 8,25 = 38,4 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Precio de Broadcom al cierre del 01/12/2026: 334,23 $. BPA estimado por los analistas para los próximos 12 meses: 19,33 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de Broadcom al cierre del 04/12/2026: 317,18 $. BPA estimado por los analistas para los próximos 12 meses: 19,31 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 17.3,
+        "a": 16.4,
         "tol": 0.06,
-        "why": "334,23 ÷ 19,33 = 17,3 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "317,18 ÷ 19,31 = 16,4 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Precio de Alphabet al cierre del 01/12/2026: 295,68 $. BPA contable de los últimos 12 meses: 19,15 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de Alphabet al cierre del 04/12/2026: 285,39 $. BPA contable de los últimos 12 meses: 19,15 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 15.4,
+        "a": 14.9,
         "tol": 0.06,
-        "why": "295,68 ÷ 19,15 = 15,4 veces. Es el beneficio contable del último año."
+        "why": "285,39 ÷ 19,15 = 14,9 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Precio de Alphabet al cierre del 01/12/2026: 295,68 $. BPA estimado por los analistas para los próximos 12 meses: 15,30 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de Alphabet al cierre del 04/12/2026: 285,39 $. BPA estimado por los analistas para los próximos 12 meses: 15,30 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 19.3,
+        "a": 18.7,
         "tol": 0.06,
-        "why": "295,68 ÷ 15,30 = 19,3 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "285,39 ÷ 15,30 = 18,7 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "Precio de MercadoLibre al cierre del 01/12/2026: 1.533,07 $. BPA contable de los últimos 12 meses: 37,28 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de MercadoLibre al cierre del 04/12/2026: 1.479,54 $. BPA contable de los últimos 12 meses: 37,28 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 41.1,
+        "a": 39.7,
         "tol": 0.06,
-        "why": "1.533,07 ÷ 37,28 = 41,1 veces. Es el beneficio contable del último año."
+        "why": "1.479,54 ÷ 37,28 = 39,7 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "Precio de MercadoLibre al cierre del 01/12/2026: 1.533,07 $. BPA estimado por los analistas para los próximos 12 meses: 52,96 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de MercadoLibre al cierre del 04/12/2026: 1.479,54 $. BPA estimado por los analistas para los próximos 12 meses: 52,96 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 28.9,
+        "a": 27.9,
         "tol": 0.06,
-        "why": "1.533,07 ÷ 52,96 = 28,9 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "1.479,54 ÷ 52,96 = 27,9 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Precio de Microsoft al cierre del 01/12/2026: 482,42 $. BPA contable de los últimos 12 meses: 19,16 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de Microsoft al cierre del 04/12/2026: 450,00 $. BPA contable de los últimos 12 meses: 19,16 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 25.2,
+        "a": 23.5,
         "tol": 0.06,
-        "why": "482,42 ÷ 19,16 = 25,2 veces. Es el beneficio contable del último año."
+        "why": "450,00 ÷ 19,16 = 23,5 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Precio de Microsoft al cierre del 01/12/2026: 482,42 $. BPA estimado por los analistas para los próximos 12 meses: 24,23 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de Microsoft al cierre del 04/12/2026: 450,00 $. BPA estimado por los analistas para los próximos 12 meses: 24,23 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 19.9,
+        "a": 18.6,
         "tol": 0.06,
-        "why": "482,42 ÷ 24,23 = 19,9 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "450,00 ÷ 24,23 = 18,6 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Precio de Eli Lilly and Company al cierre del 01/12/2026: 1.401,48 $. BPA contable de los últimos 12 meses: 30,81 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de Eli Lilly and Company al cierre del 04/12/2026: 1.424,07 $. BPA contable de los últimos 12 meses: 30,81 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 45.5,
+        "a": 46.2,
         "tol": 0.06,
-        "why": "1.401,48 ÷ 30,81 = 45,5 veces. Es el beneficio contable del último año."
+        "why": "1.424,07 ÷ 30,81 = 46,2 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Precio de Eli Lilly and Company al cierre del 01/12/2026: 1.401,48 $. BPA estimado por los analistas para los próximos 12 meses: 51,08 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de Eli Lilly and Company al cierre del 04/12/2026: 1.424,07 $. BPA estimado por los analistas para los próximos 12 meses: 51,08 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 27.4,
+        "a": 27.9,
         "tol": 0.06,
-        "why": "1.401,48 ÷ 51,08 = 27,4 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "1.424,07 ÷ 51,08 = 27,9 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "Precio de CrowdStrike Holdings al cierre del 01/12/2026: 233,58 $. BPA estimado por los analistas para los próximos 12 meses: 1,65 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de CrowdStrike Holdings al cierre del 04/12/2026: 267,31 $. BPA estimado por los analistas para los próximos 12 meses: 1,66 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 141.6,
+        "a": 161.0,
         "tol": 0.06,
-        "why": "233,58 ÷ 1,65 = 141,6 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "267,31 ÷ 1,66 = 161,0 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Precio de Nu Holdings al cierre del 01/12/2026: 13,01 $. BPA contable de los últimos 12 meses: 0,80 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de Nu Holdings al cierre del 04/12/2026: 11,99 $. BPA contable de los últimos 12 meses: 0,80 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 16.3,
+        "a": 15.0,
         "tol": 0.06,
-        "why": "13,01 ÷ 0,80 = 16,3 veces. Es el beneficio contable del último año."
+        "why": "11,99 ÷ 0,80 = 15,0 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Precio de Nu Holdings al cierre del 01/12/2026: 13,01 $. BPA estimado por los analistas para los próximos 12 meses: 1,07 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de Nu Holdings al cierre del 04/12/2026: 11,99 $. BPA estimado por los analistas para los próximos 12 meses: 1,07 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 12.2,
+        "a": 11.2,
         "tol": 0.06,
-        "why": "13,01 ÷ 1,07 = 12,2 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "11,99 ÷ 1,07 = 11,2 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Precio de Axon Enterprise al cierre del 01/12/2026: 360,67 $. BPA contable de los últimos 12 meses: 3,11 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de Axon Enterprise al cierre del 04/12/2026: 367,14 $. BPA contable de los últimos 12 meses: 3,11 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 116.0,
+        "a": 118.1,
         "tol": 0.06,
-        "why": "360,67 ÷ 3,11 = 116,0 veces. Es el beneficio contable del último año."
+        "why": "367,14 ÷ 3,11 = 118,1 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Precio de Axon Enterprise al cierre del 01/12/2026: 360,67 $. BPA estimado por los analistas para los próximos 12 meses: 9,44 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de Axon Enterprise al cierre del 04/12/2026: 367,14 $. BPA estimado por los analistas para los próximos 12 meses: 9,44 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 38.2,
+        "a": 38.9,
         "tol": 0.06,
-        "why": "360,67 ÷ 9,44 = 38,2 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "367,14 ÷ 9,44 = 38,9 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Precio de Meta Platforms al cierre del 01/12/2026: 632,91 $. BPA contable de los últimos 12 meses: 30,31 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de Meta Platforms al cierre del 04/12/2026: 625,70 $. BPA contable de los últimos 12 meses: 30,31 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 20.9,
+        "a": 20.6,
         "tol": 0.06,
-        "why": "632,91 ÷ 30,31 = 20,9 veces. Es el beneficio contable del último año."
+        "why": "625,70 ÷ 30,31 = 20,6 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Precio de Meta Platforms al cierre del 01/12/2026: 632,91 $. BPA estimado por los analistas para los próximos 12 meses: 35,56 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de Meta Platforms al cierre del 04/12/2026: 625,70 $. BPA estimado por los analistas para los próximos 12 meses: 35,56 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 17.8,
+        "a": 17.6,
         "tol": 0.06,
-        "why": "632,91 ÷ 35,56 = 17,8 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "625,70 ÷ 35,56 = 17,6 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "Precio de NVIDIA al cierre del 01/12/2026: 158,19 $. BPA contable de los últimos 12 meses: 9,31 $. ¿PER? Redondea a 1 decimal.",
+        "q": "Precio de NVIDIA al cierre del 04/12/2026: 138,81 $. BPA contable de los últimos 12 meses: 9,31 $. ¿PER? Redondea a 1 decimal.",
         "unit": "",
-        "a": 17.0,
+        "a": 14.9,
         "tol": 0.06,
-        "why": "158,19 ÷ 9,31 = 17,0 veces. Es el beneficio contable del último año."
+        "why": "138,81 ÷ 9,31 = 14,9 veces. Es el beneficio contable del último año."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "Precio de NVIDIA al cierre del 01/12/2026: 158,19 $. BPA estimado por los analistas para los próximos 12 meses: 16,61 $. ¿PER adelantado? Redondea a 1 decimal.",
+        "q": "Precio de NVIDIA al cierre del 04/12/2026: 138,81 $. BPA estimado por los analistas para los próximos 12 meses: 16,61 $. ¿PER adelantado? Redondea a 1 decimal.",
         "unit": "",
-        "a": 9.5,
+        "a": 8.4,
         "tol": 0.06,
-        "why": "158,19 ÷ 16,61 = 9,5 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
+        "why": "138,81 ÷ 16,61 = 8,4 veces. Ojo: el BPA estimado suele ser «ajustado» y el pasado, contable; no compares ambos PER sin saberlo."
       }
     ],
     "f2b": [
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom al cierre del 01/12/2026: capitalización de 1.596.111 M$, deuda de 59.419 M$, caja de 23.975 M$ y EBITDA de los últimos 12 meses de 52.260 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
+        "q": "Broadcom al cierre del 04/12/2026: capitalización de 1.514.100 M$, deuda de 59.419 M$, caja de 23.975 M$ y EBITDA de los últimos 12 meses de 52.260 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
         "unit": "",
-        "a": 31.2,
+        "a": 29.7,
         "tol": 0.06,
-        "why": "EV = 1.596.111 + 59.419 − 23.975 = 1.631.555 M$; ÷ 52.260 = 31,2 veces."
+        "why": "EV = 1.514.100 + 59.419 − 23.975 = 1.549.544 M$; ÷ 52.260 = 29,7 veces."
       },
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom: flujo de caja libre de los 4 trimestres hasta el 31/07/2026: 39.403 M$. Capitalización al cierre del 01/12/2026: 1.596.111 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "Broadcom: flujo de caja libre de los 4 trimestres hasta el 31/07/2026: 39.403 M$. Capitalización al cierre del 04/12/2026: 1.514.100 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 2.5,
+        "a": 2.6,
         "tol": 0.06,
-        "why": "39.403 ÷ 1.596.111 = 2,5 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "39.403 ÷ 1.514.100 = 2,6 %: la caja que genera el negocio por cada 100 $ de capitalización."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Alphabet al cierre del 01/12/2026: capitalización de 3.635.040 M$, deuda de 150.331 M$, caja de 265.098 M$ y EBITDA de los últimos 12 meses de 185.516 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
+        "q": "Alphabet al cierre del 04/12/2026: capitalización de 3.508.585 M$, deuda de 150.331 M$, caja de 265.098 M$ y EBITDA de los últimos 12 meses de 185.516 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
         "unit": "",
-        "a": 19.0,
+        "a": 18.3,
         "tol": 0.06,
-        "why": "EV = 3.635.040 + 150.331 − 265.098 = 3.520.273 M$; ÷ 185.516 = 19,0 veces."
+        "why": "EV = 3.508.585 + 150.331 − 265.098 = 3.393.818 M$; ÷ 185.516 = 18,3 veces."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Alphabet: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 19.747 M$. Capitalización al cierre del 01/12/2026: 3.635.040 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "Alphabet: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 19.747 M$. Capitalización al cierre del 04/12/2026: 3.508.585 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 0.5,
+        "a": 0.6,
         "tol": 0.06,
-        "why": "19.747 ÷ 3.635.040 = 0,5 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "19.747 ÷ 3.508.585 = 0,6 %: la caja que genera el negocio por cada 100 $ de capitalización."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "MercadoLibre al cierre del 01/12/2026: capitalización de 77.721 M$, deuda de 16.184 M$, caja de 7.398 M$ y EBITDA de los últimos 12 meses de 3.941 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
+        "q": "MercadoLibre al cierre del 04/12/2026: capitalización de 75.008 M$, deuda de 16.184 M$, caja de 7.398 M$ y EBITDA de los últimos 12 meses de 3.941 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
         "unit": "",
-        "a": 22.0,
+        "a": 21.3,
         "tol": 0.06,
-        "why": "EV = 77.721 + 16.184 − 7.398 = 86.507 M$; ÷ 3.941 = 22,0 veces."
+        "why": "EV = 75.008 + 16.184 − 7.398 = 83.794 M$; ÷ 3.941 = 21,3 veces."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Microsoft al cierre del 01/12/2026: capitalización de 3.582.545 M$, deuda de 133.931 M$, caja de 64.509 M$ y EBITDA de los últimos 12 meses de 205.691 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
+        "q": "Microsoft al cierre del 04/12/2026: capitalización de 3.341.788 M$, deuda de 133.931 M$, caja de 64.509 M$ y EBITDA de los últimos 12 meses de 205.691 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
         "unit": "",
-        "a": 17.8,
+        "a": 16.6,
         "tol": 0.06,
-        "why": "EV = 3.582.545 + 133.931 − 64.509 = 3.651.967 M$; ÷ 205.691 = 17,8 veces."
+        "why": "EV = 3.341.788 + 133.931 − 64.509 = 3.411.210 M$; ÷ 205.691 = 16,6 veces."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Microsoft: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 59.957 M$. Capitalización al cierre del 01/12/2026: 3.582.545 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "Microsoft: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 59.957 M$. Capitalización al cierre del 04/12/2026: 3.341.788 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 1.7,
+        "a": 1.8,
         "tol": 0.06,
-        "why": "59.957 ÷ 3.582.545 = 1,7 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "59.957 ÷ 3.341.788 = 1,8 %: la caja que genera el negocio por cada 100 $ de capitalización."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Eli Lilly and Company al cierre del 01/12/2026: capitalización de 1.248.366 M$, deuda de 49.503 M$, caja de 4.885 M$ y EBITDA de los últimos 12 meses de 46.489 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
+        "q": "Eli Lilly and Company al cierre del 04/12/2026: capitalización de 1.268.483 M$, deuda de 49.503 M$, caja de 4.885 M$ y EBITDA de los últimos 12 meses de 46.489 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
         "unit": "",
-        "a": 27.8,
+        "a": 28.2,
         "tol": 0.06,
-        "why": "EV = 1.248.366 + 49.503 − 4.885 = 1.292.984 M$; ÷ 46.489 = 27,8 veces."
+        "why": "EV = 1.268.483 + 49.503 − 4.885 = 1.313.101 M$; ÷ 46.489 = 28,2 veces."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Eli Lilly and Company: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 11.689 M$. Capitalización al cierre del 01/12/2026: 1.248.366 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "Eli Lilly and Company: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 11.689 M$. Capitalización al cierre del 04/12/2026: 1.268.483 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
         "a": 0.9,
         "tol": 0.06,
-        "why": "11.689 ÷ 1.248.366 = 0,9 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "11.689 ÷ 1.268.483 = 0,9 %: la caja que genera el negocio por cada 100 $ de capitalización."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "CrowdStrike Holdings: flujo de caja libre de los 4 trimestres hasta el 31/07/2026: 1.523 M$. Capitalización al cierre del 01/12/2026: 240.727 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "CrowdStrike Holdings: flujo de caja libre de los 4 trimestres hasta el 31/07/2026: 1.523 M$. Capitalización al cierre del 04/12/2026: 275.489 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
         "a": 0.6,
         "tol": 0.06,
-        "why": "1.523 ÷ 240.727 = 0,6 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "1.523 ÷ 275.489 = 0,6 %: la caja que genera el negocio por cada 100 $ de capitalización."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Axon Enterprise: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 80,9 M$. Capitalización al cierre del 01/12/2026: 29.370 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "Axon Enterprise: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 80,9 M$. Capitalización al cierre del 04/12/2026: 29.897 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
         "a": 0.3,
         "tol": 0.06,
-        "why": "80,9 ÷ 29.370 = 0,3 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "80,9 ÷ 29.897 = 0,3 %: la caja que genera el negocio por cada 100 $ de capitalización."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Meta Platforms al cierre del 01/12/2026: capitalización de 1.617.870 M$, deuda de 114.842 M$, caja de 82.449 M$ y EBITDA de los últimos 12 meses de 116.190 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
+        "q": "Meta Platforms al cierre del 04/12/2026: capitalización de 1.599.440 M$, deuda de 114.842 M$, caja de 82.449 M$ y EBITDA de los últimos 12 meses de 116.190 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
         "unit": "",
-        "a": 14.2,
+        "a": 14.0,
         "tol": 0.06,
-        "why": "EV = 1.617.870 + 114.842 − 82.449 = 1.650.263 M$; ÷ 116.190 = 14,2 veces."
+        "why": "EV = 1.599.440 + 114.842 − 82.449 = 1.631.833 M$; ÷ 116.190 = 14,0 veces."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Meta Platforms: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 28.649 M$. Capitalización al cierre del 01/12/2026: 1.617.870 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "Meta Platforms: flujo de caja libre de los 4 trimestres hasta el 30/09/2026: 28.649 M$. Capitalización al cierre del 04/12/2026: 1.599.440 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
         "a": 1.8,
         "tol": 0.06,
-        "why": "28.649 ÷ 1.617.870 = 1,8 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "28.649 ÷ 1.599.440 = 1,8 %: la caja que genera el negocio por cada 100 $ de capitalización."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA al cierre del 01/12/2026: capitalización de 3.819.814 M$, deuda de 38.148 M$, caja de 97.731 M$ y EBITDA de los últimos 12 meses de 243.280 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
+        "q": "NVIDIA al cierre del 04/12/2026: capitalización de 3.351.845 M$, deuda de 38.148 M$, caja de 97.731 M$ y EBITDA de los últimos 12 meses de 243.280 M$. ¿EV/EBITDA? Redondea a 1 decimal.",
         "unit": "",
-        "a": 15.5,
+        "a": 13.5,
         "tol": 0.06,
-        "why": "EV = 3.819.814 + 38.148 − 97.731 = 3.760.231 M$; ÷ 243.280 = 15,5 veces."
+        "why": "EV = 3.351.845 + 38.148 − 97.731 = 3.292.262 M$; ÷ 243.280 = 13,5 veces."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA: flujo de caja libre de los 4 trimestres hasta el 31/07/2026: 127.006 M$. Capitalización al cierre del 01/12/2026: 3.819.814 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
+        "q": "NVIDIA: flujo de caja libre de los 4 trimestres hasta el 31/07/2026: 127.006 M$. Capitalización al cierre del 04/12/2026: 3.351.845 M$. ¿Rentabilidad por flujo de caja libre? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 3.3,
+        "a": 3.8,
         "tol": 0.06,
-        "why": "127.006 ÷ 3.819.814 = 3,3 %: la caja que genera el negocio por cada 100 $ de capitalización."
+        "why": "127.006 ÷ 3.351.845 = 3,8 %: la caja que genera el negocio por cada 100 $ de capitalización."
       }
     ],
     "f3a": [
@@ -1019,11 +1019,11 @@
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA, trimestre cerrado el 31/10/2026: el consenso esperaba un BPA ajustado de 2,47 $ y publicó 2,68 $. ¿De cuánto es la sorpresa? Redondea a 1 decimal.",
+        "q": "NVIDIA, trimestre cerrado el 31/10/2026: el consenso esperaba un BPA ajustado de 2,48 $ y publicó 2,68 $. ¿De cuánto es la sorpresa? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 8.5,
+        "a": 8.1,
         "tol": 0.06,
-        "why": "(2,68 − 2,47) ÷ 2,47 = 8,5 %: batió al consenso."
+        "why": "(2,68 − 2,48) ÷ 2,48 = 8,1 %: batió al consenso."
       },
       {
         "t": "num",
@@ -1053,7 +1053,7 @@
             ],
             [
               "31/10/2026",
-              "2,47",
+              "2,48",
               "2,68"
             ]
           ]
@@ -1189,38 +1189,38 @@
       {
         "t": "num",
         "caso": "iShares Core MSCI World (EUNL)",
-        "q": "El ETF iShares Core MSCI World de acumulación (en euros) cerró a 40,67 € el 01/12/2016 y a 129,17 € el 01/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
+        "q": "El ETF iShares Core MSCI World de acumulación (en euros) cerró a 40,51 € el 05/12/2016 y a 129,68 € el 04/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 217.6,
+        "a": 220.1,
         "tol": 0.06,
-        "why": "129,17 ÷ 40,67 − 1 = 217,6 %. Al ser de acumulación, el precio ya incluye los dividendos reinvertidos. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
+        "why": "129,68 ÷ 40,51 − 1 = 220,1 %. Al ser de acumulación, el precio ya incluye los dividendos reinvertidos. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
       },
       {
         "t": "num",
         "caso": "S&P 500",
-        "q": "El índice S&P 500 cerró a 2.191,08 puntos el 01/12/2016 y a 7.373,05 puntos el 01/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
+        "q": "El índice S&P 500 cerró a 2.204,71 puntos el 05/12/2016 y a 7.297,07 puntos el 04/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 236.5,
+        "a": 231.0,
         "tol": 0.06,
-        "why": "7.373,05 ÷ 2.191,08 − 1 = 236,5 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
+        "why": "7.297,07 ÷ 2.204,71 − 1 = 231,0 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
       },
       {
         "t": "num",
         "caso": "Euro Stoxx 50",
-        "q": "El índice Euro Stoxx 50 cerró a 3.030,98 puntos el 01/12/2016 y a 6.115,46 puntos el 01/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
+        "q": "El índice Euro Stoxx 50 cerró a 3.052,75 puntos el 05/12/2016 y a 6.201,54 puntos el 04/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 101.8,
+        "a": 103.1,
         "tol": 0.06,
-        "why": "6.115,46 ÷ 3.030,98 − 1 = 101,8 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
+        "why": "6.201,54 ÷ 3.052,75 − 1 = 103,1 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
       },
       {
         "t": "num",
         "caso": "IBEX 35",
-        "q": "El IBEX 35 cerró a 8.669,20 puntos el 01/12/2016 y a 19.450,80 puntos el 01/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
+        "q": "El IBEX 35 cerró a 8.664,70 puntos el 05/12/2016 y a 19.466,30 puntos el 04/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 124.4,
+        "a": 124.7,
         "tol": 0.06,
-        "why": "19.450,80 ÷ 8.669,20 − 1 = 124,4 %. Es el índice sin dividendos, que en el IBEX pesan mucho: con ellos reinvertidos, el resultado habría sido bastante mejor. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
+        "why": "19.466,30 ÷ 8.664,70 − 1 = 124,7 %. Es el índice sin dividendos, que en el IBEX pesan mucho: con ellos reinvertidos, el resultado habría sido bastante mejor. Por el camino hubo caídas fuertes: la rentabilidad es para quien no vendió."
       }
     ],
     "pr1": [
@@ -1265,51 +1265,51 @@
       {
         "t": "num",
         "caso": "Bono de EE. UU. a 10 años",
-        "q": "La rentabilidad del bono de EE. UU. a 10 años pasó del 4,10 % el 01/12/2025 al 5,00 % el 01/12/2026. Para un bono con duración 8, ¿cuánto habría caído su precio, aproximadamente? Redondea a 1 decimal.",
+        "q": "La rentabilidad del bono de EE. UU. a 10 años pasó del 4,11 % el 04/12/2025 al 5,02 % el 04/12/2026. Para un bono con duración 8, ¿cuánto habría caído su precio, aproximadamente? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 7.2,
+        "a": 7.3,
         "tol": 0.06,
-        "why": "Los tipos subieron 0,90 puntos; 8 × 0,90 = 7,2 %. Cuando suben los tipos, el precio de los bonos que ya existen baja, y al revés."
+        "why": "Los tipos subieron 0,91 puntos; 8 × 0,91 = 7,3 %. Cuando suben los tipos, el precio de los bonos que ya existen baja, y al revés."
       }
     ],
     "f8b": [
       {
         "t": "num",
         "caso": "Curva de tipos de EE. UU.",
-        "q": "Al cierre del 01/12/2026, el bono de EE. UU. a 10 años rendía un 5,00 % y la letra a 3 meses, un 4,21 %. ¿Cuántos puntos básicos paga de más el plazo largo?",
+        "q": "Al cierre del 04/12/2026, el bono de EE. UU. a 10 años rendía un 5,02 % y la letra a 3 meses, un 4,22 %. ¿Cuántos puntos básicos paga de más el plazo largo?",
         "unit": "",
-        "a": 79,
+        "a": 80,
         "tol": 0.5,
-        "why": "5,00 − 4,21 = 0,79 puntos, es decir, 79 puntos básicos. La curva tiene pendiente positiva: el plazo largo paga más, que es lo normal."
+        "why": "5,02 − 4,22 = 0,80 puntos, es decir, 80 puntos básicos. La curva tiene pendiente positiva: el plazo largo paga más, que es lo normal."
       }
     ],
     "f9a": [
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom cotizaba a 334,23 $ al cierre del 01/12/2026 y pagó 2,60 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
+        "q": "Broadcom cotizaba a 317,18 $ al cierre del 04/12/2026 y pagó 2,60 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
         "unit": "%",
-        "a": 0.78,
+        "a": 0.82,
         "tol": 0.006,
-        "why": "2,60 ÷ 334,23 = 0,78 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
+        "why": "2,60 ÷ 317,18 = 0,82 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
       },
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom pagó 2,60 $ por acción en dividendos en los últimos 12 meses y su BPA contable fue de 7,83 $. ¿Qué porcentaje del beneficio repartió (payout)? Redondea a 1 decimal.",
+        "q": "Broadcom pagó 2,60 $ por acción en dividendos en los últimos 12 meses y su BPA contable fue de 8,25 $. ¿Qué porcentaje del beneficio repartió (payout)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 33.2,
+        "a": 31.5,
         "tol": 0.06,
-        "why": "2,60 ÷ 7,83 = 33,2 %. Reparte poco: le queda casi todo el beneficio para crecer o recomprar."
+        "why": "2,60 ÷ 8,25 = 31,5 %. Reparte poco: le queda casi todo el beneficio para crecer o recomprar."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Alphabet cotizaba a 295,68 $ al cierre del 01/12/2026 y pagó 0,86 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
+        "q": "Alphabet cotizaba a 285,39 $ al cierre del 04/12/2026 y pagó 0,86 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
         "unit": "%",
-        "a": 0.29,
+        "a": 0.3,
         "tol": 0.006,
-        "why": "0,86 ÷ 295,68 = 0,29 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
+        "why": "0,86 ÷ 285,39 = 0,30 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
       },
       {
         "t": "num",
@@ -1323,11 +1323,11 @@
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Microsoft cotizaba a 482,42 $ al cierre del 01/12/2026 y pagó 3,71 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
+        "q": "Microsoft cotizaba a 450,00 $ al cierre del 04/12/2026 y pagó 3,71 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
         "unit": "%",
-        "a": 0.77,
+        "a": 0.82,
         "tol": 0.006,
-        "why": "3,71 ÷ 482,42 = 0,77 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
+        "why": "3,71 ÷ 450,00 = 0,82 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
       },
       {
         "t": "num",
@@ -1341,11 +1341,11 @@
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Eli Lilly and Company cotizaba a 1.401,48 $ al cierre del 01/12/2026 y pagó 6,69 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
+        "q": "Eli Lilly and Company cotizaba a 1.424,07 $ al cierre del 04/12/2026 y pagó 6,69 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
         "unit": "%",
-        "a": 0.48,
+        "a": 0.47,
         "tol": 0.006,
-        "why": "6,69 ÷ 1.401,48 = 0,48 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
+        "why": "6,69 ÷ 1.424,07 = 0,47 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
       },
       {
         "t": "num",
@@ -1359,11 +1359,11 @@
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Meta Platforms cotizaba a 632,91 $ al cierre del 01/12/2026 y pagó 2,10 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
+        "q": "Meta Platforms cotizaba a 625,70 $ al cierre del 04/12/2026 y pagó 2,10 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
         "unit": "%",
-        "a": 0.33,
+        "a": 0.34,
         "tol": 0.006,
-        "why": "2,10 ÷ 632,91 = 0,33 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
+        "why": "2,10 ÷ 625,70 = 0,34 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
       },
       {
         "t": "num",
@@ -1377,11 +1377,11 @@
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA cotizaba a 158,19 $ al cierre del 01/12/2026 y pagó 0,52 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
+        "q": "NVIDIA cotizaba a 138,81 $ al cierre del 04/12/2026 y pagó 0,52 $ por acción en dividendos en los últimos 12 meses. ¿Cuál es su rentabilidad por dividendo? Redondea a 2 decimales.",
         "unit": "%",
-        "a": 0.33,
+        "a": 0.37,
         "tol": 0.006,
-        "why": "0,52 ÷ 158,19 = 0,33 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
+        "why": "0,52 ÷ 138,81 = 0,37 %. Es un dividendo pequeño: la mayor parte de la caja se reinvierte o se usa para recomprar acciones."
       },
       {
         "t": "num",
@@ -1397,532 +1397,523 @@
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Al cierre del 01/12/2026, Broadcom (AVGO) cotizaba a 334,22 $ y su media de 150 sesiones (unas 30 semanas) estaba en 374,06 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, Broadcom (AVGO) cotizaba a 317,18 $ y su media de 150 sesiones (unas 30 semanas) estaba en 372,53 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 10.7,
+        "a": 14.9,
         "tol": 0.06,
-        "why": "334,22 ÷ 374,06 − 1 = −10,7 %. Hace 20 sesiones la media estaba en 380,51: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
+        "why": "317,18 ÷ 372,53 − 1 = −14,9 %. Hace 20 sesiones la media estaba en 380,61: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Al cierre del 01/12/2026, Alphabet (GOOGL) cotizaba a 295,42 $ y su media de 150 sesiones (unas 30 semanas) estaba en 344,09 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, Alphabet (GOOGL) cotizaba a 285,39 $ y su media de 150 sesiones (unas 30 semanas) estaba en 342,45 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 14.1,
+        "a": 16.7,
         "tol": 0.06,
-        "why": "295,42 ÷ 344,09 − 1 = −14,1 %. Hace 20 sesiones la media estaba en 349,48: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
+        "why": "285,39 ÷ 342,45 − 1 = −16,7 %. Hace 20 sesiones la media estaba en 349,29: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "Al cierre del 01/12/2026, MercadoLibre (MELI) cotizaba a 1.533,06 $ y su media de 150 sesiones (unas 30 semanas) estaba en 1.742,93 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, MercadoLibre (MELI) cotizaba a 1.479,54 $ y su media de 150 sesiones (unas 30 semanas) estaba en 1.736,99 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 12.0,
+        "a": 14.8,
         "tol": 0.06,
-        "why": "1.533,06 ÷ 1.742,93 − 1 = −12,0 %. Hace 20 sesiones la media estaba en 1.783,70: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
+        "why": "1.479,54 ÷ 1.736,99 − 1 = −14,8 %. Hace 20 sesiones la media estaba en 1.782,16: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Al cierre del 01/12/2026, Microsoft (MSFT) cotizaba a 482,42 $ y su media de 150 sesiones (unas 30 semanas) estaba en 461,84 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, Microsoft (MSFT) cotizaba a 450,00 $ y su media de 150 sesiones (unas 30 semanas) estaba en 462,83 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 4.5,
+        "a": 2.8,
         "tol": 0.06,
-        "why": "482,42 ÷ 461,84 − 1 = +4,5 %. Hace 20 sesiones la media estaba en 446,49: sube. Precio por encima de una media que sube: las dos condiciones de la Fase 2 de Weinstein."
+        "why": "450,00 ÷ 462,83 − 1 = −2,8 %. Hace 20 sesiones la media estaba en 449,84: sube. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Al cierre del 01/12/2026, Eli Lilly and Company (LLY) cotizaba a 1.400,94 $ y su media de 150 sesiones (unas 30 semanas) estaba en 1.184,43 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, Eli Lilly and Company (LLY) cotizaba a 1.424,07 $ y su media de 150 sesiones (unas 30 semanas) estaba en 1.194,19 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 18.3,
+        "a": 19.2,
         "tol": 0.06,
-        "why": "1.400,94 ÷ 1.184,43 − 1 = +18,3 %. Hace 20 sesiones la media estaba en 1.120,08: sube. Precio por encima de una media que sube: las dos condiciones de la Fase 2 de Weinstein."
+        "why": "1.424,07 ÷ 1.194,19 − 1 = +19,2 %. Hace 20 sesiones la media estaba en 1.129,34: sube. Precio por encima de una media que sube: las dos condiciones de la Fase 2 de Weinstein."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "Al cierre del 01/12/2026, CrowdStrike Holdings (CRWD) cotizaba a 233,58 $ y su media de 150 sesiones (unas 30 semanas) estaba en 205,29 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, CrowdStrike Holdings (CRWD) cotizaba a 267,31 $ y su media de 150 sesiones (unas 30 semanas) estaba en 208,21 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 13.8,
+        "a": 28.4,
         "tol": 0.06,
-        "why": "233,58 ÷ 205,29 − 1 = +13,8 %. Hace 20 sesiones la media estaba en 189,12: sube. Precio por encima de una media que sube: las dos condiciones de la Fase 2 de Weinstein."
+        "why": "267,31 ÷ 208,21 − 1 = +28,4 %. Hace 20 sesiones la media estaba en 191,84: sube. Precio por encima de una media que sube: las dos condiciones de la Fase 2 de Weinstein."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Al cierre del 01/12/2026, Nu Holdings (NU) cotizaba a 13,01 $ y su media de 150 sesiones (unas 30 semanas) estaba en 13,56 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, Nu Holdings (NU) cotizaba a 11,99 $ y su media de 150 sesiones (unas 30 semanas) estaba en 13,52 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 4.1,
+        "a": 11.3,
         "tol": 0.06,
-        "why": "13,01 ÷ 13,56 − 1 = −4,1 %. Hace 20 sesiones la media estaba en 13,90: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
+        "why": "11,99 ÷ 13,52 − 1 = −11,3 %. Hace 20 sesiones la media estaba en 13,85: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Al cierre del 01/12/2026, Axon Enterprise (AXON) cotizaba a 360,67 $ y su media de 150 sesiones (unas 30 semanas) estaba en 461,51 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, Axon Enterprise (AXON) cotizaba a 367,14 $ y su media de 150 sesiones (unas 30 semanas) estaba en 460,64 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 21.9,
+        "a": 20.3,
         "tol": 0.06,
-        "why": "360,67 ÷ 461,51 − 1 = −21,9 %. Hace 20 sesiones la media estaba en 469,78: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
-      },
-      {
-        "t": "num",
-        "caso": "Meta Platforms (META)",
-        "q": "Al cierre del 01/12/2026, Meta Platforms (META) cotizaba a 632,58 $ y su media de 150 sesiones (unas 30 semanas) estaba en 625,50 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
-        "unit": "%",
-        "a": 1.1,
-        "tol": 0.06,
-        "why": "632,58 ÷ 625,50 − 1 = +1,1 %. Hace 20 sesiones la media estaba en 628,17: baja. Precio por encima, pero la media aún baja: no cumple las dos condiciones de la Fase 2."
+        "why": "367,14 ÷ 460,64 − 1 = −20,3 %. Hace 20 sesiones la media estaba en 469,53: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "Al cierre del 01/12/2026, NVIDIA (NVDA) cotizaba a 158,20 $ y su media de 150 sesiones (unas 30 semanas) estaba en 207,58 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+        "q": "Al cierre del 04/12/2026, NVIDIA (NVDA) cotizaba a 138,81 $ y su media de 150 sesiones (unas 30 semanas) estaba en 206,15 $. ¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 23.8,
+        "a": 32.7,
         "tol": 0.06,
-        "why": "158,20 ÷ 207,58 − 1 = −23,8 %. Hace 20 sesiones la media estaba en 211,35: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
+        "why": "138,81 ÷ 206,15 − 1 = −32,7 %. Hace 20 sesiones la media estaba en 211,43: baja. Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
       }
     ],
     "t2": [
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom (AVGO) cerró a 334,22 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 479,94 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "Broadcom (AVGO) cerró a 317,18 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 479,94 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 30.4,
+        "a": 33.9,
         "tol": 0.06,
-        "why": "1 − 334,22 ÷ 479,94 = 30,4 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
+        "why": "1 − 317,18 ÷ 479,94 = 33,9 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom (AVGO) cerró a 334,22 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 291,53 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "Broadcom (AVGO) cerró a 317,18 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 291,53 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 14.6,
+        "a": 8.8,
         "tol": 0.06,
-        "why": "334,22 ÷ 291,53 − 1 = 14,6 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
+        "why": "317,18 ÷ 291,53 − 1 = 8,8 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Alphabet (GOOGL) cerró a 295,42 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 402,12 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "Alphabet (GOOGL) cerró a 285,39 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 402,12 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 26.5,
+        "a": 29.0,
         "tol": 0.06,
-        "why": "1 − 295,42 ÷ 402,12 = 26,5 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
+        "why": "1 − 285,39 ÷ 402,12 = 29,0 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Alphabet (GOOGL) cerró a 295,42 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 265,29 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "Alphabet (GOOGL) cerró a 285,39 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 265,29 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 11.4,
+        "a": 7.6,
         "tol": 0.06,
-        "why": "295,42 ÷ 265,29 − 1 = 11,4 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
+        "why": "285,39 ÷ 265,29 − 1 = 7,6 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "MercadoLibre (MELI) cerró a 1.533,06 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 2.295,00 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "MercadoLibre (MELI) cerró a 1.479,54 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 2.295,00 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 33.2,
+        "a": 35.5,
         "tol": 0.06,
-        "why": "1 − 1.533,06 ÷ 2.295,00 = 33,2 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
+        "why": "1 − 1.479,54 ÷ 2.295,00 = 35,5 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "MercadoLibre (MELI) cerró a 1.533,06 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 1.355,00 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "MercadoLibre (MELI) cerró a 1.479,54 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 1.355,00 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 13.1,
+        "a": 9.2,
         "tol": 0.06,
-        "why": "1.533,06 ÷ 1.355,00 − 1 = 13,1 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
+        "why": "1.479,54 ÷ 1.355,00 − 1 = 9,2 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Microsoft (MSFT) cerró a 482,42 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 554,73 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "Microsoft (MSFT) cerró a 450,00 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 554,73 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 13.0,
+        "a": 18.9,
         "tol": 0.06,
-        "why": "1 − 482,42 ÷ 554,73 = 13,0 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
+        "why": "1 − 450,00 ÷ 554,73 = 18,9 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Microsoft (MSFT) cerró a 482,42 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 351,49 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "Microsoft (MSFT) cerró a 450,00 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 351,49 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 37.2,
+        "a": 28.0,
         "tol": 0.06,
-        "why": "482,42 ÷ 351,49 − 1 = 37,2 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: lo cumple."
+        "why": "450,00 ÷ 351,49 − 1 = 28,0 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Eli Lilly and Company (LLY) cerró a 1.400,94 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 1.443,50 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "Eli Lilly and Company (LLY) cerró a 1.424,07 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 1.443,50 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 2.9,
+        "a": 1.3,
         "tol": 0.06,
-        "why": "1 − 1.400,94 ÷ 1.443,50 = 2,9 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
+        "why": "1 − 1.424,07 ÷ 1.443,50 = 1,3 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Eli Lilly and Company (LLY) cerró a 1.400,94 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 847,50 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "Eli Lilly and Company (LLY) cerró a 1.424,07 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 847,50 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 65.3,
+        "a": 68.0,
         "tol": 0.06,
-        "why": "1.400,94 ÷ 847,50 − 1 = 65,3 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: lo cumple."
+        "why": "1.424,07 ÷ 847,50 − 1 = 68,0 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: lo cumple."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "CrowdStrike Holdings (CRWD) cerró a 233,58 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 278,86 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "CrowdStrike Holdings (CRWD) cerró a 267,31 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 278,86 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 16.2,
+        "a": 4.1,
         "tol": 0.06,
-        "why": "1 − 233,58 ÷ 278,86 = 16,2 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
+        "why": "1 − 267,31 ÷ 278,86 = 4,1 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "CrowdStrike Holdings (CRWD) cerró a 233,58 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 87,56 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "CrowdStrike Holdings (CRWD) cerró a 267,31 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 87,56 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 166.8,
+        "a": 205.3,
         "tol": 0.06,
-        "why": "233,58 ÷ 87,56 − 1 = 166,8 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: lo cumple."
+        "why": "267,31 ÷ 87,56 − 1 = 205,3 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: lo cumple."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Nu Holdings (NU) cerró a 13,01 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 18,76 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "Nu Holdings (NU) cerró a 11,99 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 18,76 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 30.7,
+        "a": 36.1,
         "tol": 0.06,
-        "why": "1 − 13,01 ÷ 18,76 = 30,7 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
+        "why": "1 − 11,99 ÷ 18,76 = 36,1 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Nu Holdings (NU) cerró a 13,01 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 11,27 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "Nu Holdings (NU) cerró a 11,99 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 11,27 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 15.4,
+        "a": 6.4,
         "tol": 0.06,
-        "why": "13,01 ÷ 11,27 − 1 = 15,4 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
+        "why": "11,99 ÷ 11,27 − 1 = 6,4 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Axon Enterprise (AXON) cerró a 360,67 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 645,72 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "Axon Enterprise (AXON) cerró a 367,14 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 645,72 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 44.1,
+        "a": 43.1,
         "tol": 0.06,
-        "why": "1 − 360,67 ÷ 645,72 = 44,1 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
+        "why": "1 − 367,14 ÷ 645,72 = 43,1 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Axon Enterprise (AXON) cerró a 360,67 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 291,14 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "Axon Enterprise (AXON) cerró a 367,14 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 291,14 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 23.9,
+        "a": 26.1,
         "tol": 0.06,
-        "why": "360,67 ÷ 291,14 − 1 = 23,9 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
+        "why": "367,14 ÷ 291,14 − 1 = 26,1 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Meta Platforms (META) cerró a 632,58 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 777,59 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "Meta Platforms (META) cerró a 625,70 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 777,59 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 18.6,
+        "a": 19.5,
         "tol": 0.06,
-        "why": "1 − 632,58 ÷ 777,59 = 18,6 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
+        "why": "1 − 625,70 ÷ 777,59 = 19,5 %. Minervini pide menos de un 25 % de distancia al máximo: lo cumple."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Meta Platforms (META) cerró a 632,58 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 524,82 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "Meta Platforms (META) cerró a 625,70 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 524,82 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 20.5,
+        "a": 19.2,
         "tol": 0.06,
-        "why": "632,58 ÷ 524,82 − 1 = 20,5 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
+        "why": "625,70 ÷ 524,82 − 1 = 19,2 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA (NVDA) cerró a 158,20 $ el 01/12/2026. Su cierre más alto de las últimas 52 semanas fue 239,24 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
+        "q": "NVIDIA (NVDA) cerró a 138,81 $ el 04/12/2026. Su cierre más alto de las últimas 52 semanas fue 238,86 $. ¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 33.9,
+        "a": 41.9,
         "tol": 0.06,
-        "why": "1 − 158,20 ÷ 239,24 = 33,9 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
+        "why": "1 − 138,81 ÷ 238,86 = 41,9 %. Minervini pide menos de un 25 % de distancia al máximo: no lo cumple."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA (NVDA) cerró a 158,20 $ el 01/12/2026. Su cierre más bajo de las últimas 52 semanas fue 125,53 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
+        "q": "NVIDIA (NVDA) cerró a 138,81 $ el 04/12/2026. Su cierre más bajo de las últimas 52 semanas fue 125,33 $. ¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 26.0,
+        "a": 10.8,
         "tol": 0.06,
-        "why": "158,20 ÷ 125,53 − 1 = 26,0 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
+        "why": "138,81 ÷ 125,33 − 1 = 10,8 %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: no lo cumple."
       }
     ],
     "r1": [
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom (AVGO) cerró a 334,22 $ el 01/12/2026 con un ATR(14) de 21,09 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "Broadcom (AVGO) cerró a 317,18 $ el 04/12/2026 con un ATR(14) de 19,87 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 292.04,
+        "a": 277.44,
         "tol": 0.011,
-        "why": "2 × 21,09 = 42,18; 334,22 − 42,18 = 292,04. El stop queda a un 12,6 % del precio: es el ruido normal de este valor."
+        "why": "2 × 19,87 = 39,74; 317,18 − 39,74 = 277,44. El stop queda a un 12,5 % del precio: es el ruido normal de este valor."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Alphabet (GOOGL) cerró a 295,42 $ el 01/12/2026 con un ATR(14) de 12,13 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "Alphabet (GOOGL) cerró a 285,39 $ el 04/12/2026 con un ATR(14) de 12,09 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 271.16,
+        "a": 261.21,
         "tol": 0.011,
-        "why": "2 × 12,13 = 24,26; 295,42 − 24,26 = 271,16. El stop queda a un 8,2 % del precio: es el ruido normal de este valor."
+        "why": "2 × 12,09 = 24,18; 285,39 − 24,18 = 261,21. El stop queda a un 8,5 % del precio: es el ruido normal de este valor."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Microsoft (MSFT) cerró a 482,42 $ el 01/12/2026 con un ATR(14) de 15,43 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "Microsoft (MSFT) cerró a 450,00 $ el 04/12/2026 con un ATR(14) de 16,35 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 451.56,
+        "a": 417.3,
         "tol": 0.011,
-        "why": "2 × 15,43 = 30,86; 482,42 − 30,86 = 451,56. El stop queda a un 6,4 % del precio: es el ruido normal de este valor."
+        "why": "2 × 16,35 = 32,70; 450,00 − 32,70 = 417,30. El stop queda a un 7,3 % del precio: es el ruido normal de este valor."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "CrowdStrike Holdings (CRWD) cerró a 233,58 $ el 01/12/2026 con un ATR(14) de 15,01 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "CrowdStrike Holdings (CRWD) cerró a 267,31 $ el 04/12/2026 con un ATR(14) de 16,97 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 203.56,
+        "a": 233.37,
         "tol": 0.011,
-        "why": "2 × 15,01 = 30,02; 233,58 − 30,02 = 203,56. El stop queda a un 12,9 % del precio: es el ruido normal de este valor."
+        "why": "2 × 16,97 = 33,94; 267,31 − 33,94 = 233,37. El stop queda a un 12,7 % del precio: es el ruido normal de este valor."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Nu Holdings (NU) cerró a 13,01 $ el 01/12/2026 con un ATR(14) de 0,62 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "Nu Holdings (NU) cerró a 11,99 $ el 04/12/2026 con un ATR(14) de 0,56 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 11.77,
+        "a": 10.87,
         "tol": 0.011,
-        "why": "2 × 0,62 = 1,24; 13,01 − 1,24 = 11,77. El stop queda a un 9,5 % del precio: es el ruido normal de este valor."
+        "why": "2 × 0,56 = 1,12; 11,99 − 1,12 = 10,87. El stop queda a un 9,3 % del precio: es el ruido normal de este valor."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Axon Enterprise (AXON) cerró a 360,67 $ el 01/12/2026 con un ATR(14) de 20,52 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "Axon Enterprise (AXON) cerró a 367,14 $ el 04/12/2026 con un ATR(14) de 21,58 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 319.63,
+        "a": 323.98,
         "tol": 0.011,
-        "why": "2 × 20,52 = 41,04; 360,67 − 41,04 = 319,63. El stop queda a un 11,4 % del precio: es el ruido normal de este valor."
+        "why": "2 × 21,58 = 43,16; 367,14 − 43,16 = 323,98. El stop queda a un 11,8 % del precio: es el ruido normal de este valor."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Meta Platforms (META) cerró a 632,58 $ el 01/12/2026 con un ATR(14) de 23,18 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "Meta Platforms (META) cerró a 625,70 $ el 04/12/2026 con un ATR(14) de 25,33 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 586.22,
+        "a": 575.04,
         "tol": 0.011,
-        "why": "2 × 23,18 = 46,36; 632,58 − 46,36 = 586,22. El stop queda a un 7,3 % del precio: es el ruido normal de este valor."
+        "why": "2 × 25,33 = 50,66; 625,70 − 50,66 = 575,04. El stop queda a un 8,1 % del precio: es el ruido normal de este valor."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA (NVDA) cerró a 158,20 $ el 01/12/2026 con un ATR(14) de 14,18 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
+        "q": "NVIDIA (NVDA) cerró a 138,81 $ el 04/12/2026 con un ATR(14) de 12,99 $. Si se comprara al cierre con el stop a 2 ATR, ¿a qué precio va el stop?",
         "unit": "$",
-        "a": 129.84,
+        "a": 112.83,
         "tol": 0.011,
-        "why": "2 × 14,18 = 28,36; 158,20 − 28,36 = 129,84. El stop queda a un 17,9 % del precio: es el ruido normal de este valor."
+        "why": "2 × 12,99 = 25,98; 138,81 − 25,98 = 112,83. El stop queda a un 18,7 % del precio: es el ruido normal de este valor."
       }
     ],
     "r2": [
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Con un riesgo máximo de 500 $ en Broadcom (AVGO) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 21,09 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en Broadcom (AVGO) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 19,87 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 11,
+        "a": 12,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 21,09 = 42,18. 500 ÷ 42,18 = 11,85: 11 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 19,87 = 39,74. 500 ÷ 39,74 = 12,58: 12 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Con un riesgo máximo de 500 $ en Alphabet (GOOGL) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 12,13 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en Alphabet (GOOGL) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 12,09 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
         "a": 20,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 12,13 = 24,26. 500 ÷ 24,26 = 20,61: 20 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 12,09 = 24,18. 500 ÷ 24,18 = 20,67: 20 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "Con un riesgo máximo de 500 $ en MercadoLibre (MELI) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 51,14 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en MercadoLibre (MELI) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 51,61 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
         "a": 4,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 51,14 = 102,28. 500 ÷ 102,28 = 4,88: 4 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 51,61 = 103,22. 500 ÷ 103,22 = 4,84: 4 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Con un riesgo máximo de 500 $ en Microsoft (MSFT) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 15,43 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en Microsoft (MSFT) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 16,35 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 16,
+        "a": 15,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 15,43 = 30,86. 500 ÷ 30,86 = 16,20: 16 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 16,35 = 32,70. 500 ÷ 32,70 = 15,29: 15 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Con un riesgo máximo de 500 $ en Eli Lilly and Company (LLY) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 34,74 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en Eli Lilly and Company (LLY) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 40,14 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 7,
+        "a": 6,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 34,74 = 69,48. 500 ÷ 69,48 = 7,19: 7 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 40,14 = 80,28. 500 ÷ 80,28 = 6,22: 6 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "Con un riesgo máximo de 500 $ en CrowdStrike Holdings (CRWD) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 15,01 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en CrowdStrike Holdings (CRWD) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 16,97 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 16,
+        "a": 14,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 15,01 = 30,02. 500 ÷ 30,02 = 16,65: 16 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 16,97 = 33,94. 500 ÷ 33,94 = 14,73: 14 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Con un riesgo máximo de 500 $ en Nu Holdings (NU) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 0,62 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en Nu Holdings (NU) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 0,56 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 403,
+        "a": 446,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 0,62 = 1,24. 500 ÷ 1,24 = 403,22: 403 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 0,56 = 1,12. 500 ÷ 1,12 = 446,42: 446 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Con un riesgo máximo de 500 $ en Axon Enterprise (AXON) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 20,52 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en Axon Enterprise (AXON) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 21,58 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 12,
+        "a": 11,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 20,52 = 41,04. 500 ÷ 41,04 = 12,18: 12 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 21,58 = 43,16. 500 ÷ 43,16 = 11,58: 11 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Con un riesgo máximo de 500 $ en Meta Platforms (META) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 23,18 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en Meta Platforms (META) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 25,33 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 10,
+        "a": 9,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 23,18 = 46,36. 500 ÷ 46,36 = 10,78: 10 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 25,33 = 50,66. 500 ÷ 50,66 = 9,86: 9 acciones, redondeando hacia abajo para no pasar del riesgo."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "Con un riesgo máximo de 500 $ en NVIDIA (NVDA) y el stop a 2 ATR (supuesto), su ATR(14) al 01/12/2026 es de 14,18 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
+        "q": "Con un riesgo máximo de 500 $ en NVIDIA (NVDA) y el stop a 2 ATR (supuesto), su ATR(14) al 04/12/2026 es de 12,99 $. ¿Cuántas acciones permitiría comprar como máximo ese riesgo?",
         "unit": "",
-        "a": 17,
+        "a": 19,
         "tol": 0.01,
-        "why": "Distancia al stop: 2 × 14,18 = 28,36. 500 ÷ 28,36 = 17,63: 17 acciones, redondeando hacia abajo para no pasar del riesgo."
+        "why": "Distancia al stop: 2 × 12,99 = 25,98. 500 ÷ 25,98 = 19,24: 19 acciones, redondeando hacia abajo para no pasar del riesgo."
       }
     ],
     "rs1": [
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Broadcom (AVGO) pasó de 369,01 $ el 01/09/2026 a 334,22 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "Broadcom (AVGO) pasó de 357,25 $ el 04/09/2026 a 317,18 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 6.3,
+        "a": 6.1,
         "tol": 0.06,
-        "why": "(334,22 ÷ 7.378,84) ÷ (369,01 ÷ 7.631,47) − 1 = −6,3 %. Lo hizo peor que el mercado en ese periodo."
+        "why": "(317,18 ÷ 7.297,07) ÷ (357,25 ÷ 7.718,60) − 1 = −6,1 %. Lo hizo peor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Alphabet (GOOGL) pasó de 334,80 $ el 01/09/2026 a 295,42 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "Alphabet (GOOGL) pasó de 338,46 $ el 04/09/2026 a 285,39 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 8.7,
+        "a": 10.8,
         "tol": 0.06,
-        "why": "(295,42 ÷ 7.378,84) ÷ (334,80 ÷ 7.631,47) − 1 = −8,7 %. Lo hizo peor que el mercado en ese periodo."
+        "why": "(285,39 ÷ 7.297,07) ÷ (338,46 ÷ 7.718,60) − 1 = −10,8 %. Lo hizo peor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "MercadoLibre (MELI) pasó de 1.963,49 $ el 01/09/2026 a 1.533,06 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "MercadoLibre (MELI) pasó de 1.978,36 $ el 04/09/2026 a 1.479,54 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 19.2,
+        "a": 20.9,
         "tol": 0.06,
-        "why": "(1.533,06 ÷ 7.378,84) ÷ (1.963,49 ÷ 7.631,47) − 1 = −19,2 %. Lo hizo peor que el mercado en ese periodo."
+        "why": "(1.479,54 ÷ 7.297,07) ÷ (1.978,36 ÷ 7.718,60) − 1 = −20,9 %. Lo hizo peor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Microsoft (MSFT) pasó de 500,05 $ el 01/09/2026 a 482,42 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "Microsoft (MSFT) pasó de 498,74 $ el 04/09/2026 a 450,00 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 0.2,
+        "a": 4.6,
         "tol": 0.06,
-        "why": "(482,42 ÷ 7.378,84) ÷ (500,05 ÷ 7.631,47) − 1 = −0,2 %. Lo hizo peor que el mercado en ese periodo."
+        "why": "(450,00 ÷ 7.297,07) ÷ (498,74 ÷ 7.718,60) − 1 = −4,6 %. Lo hizo peor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Eli Lilly and Company (LLY) pasó de 1.158,59 $ el 01/09/2026 a 1.400,94 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto subió su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "Eli Lilly and Company (LLY) pasó de 1.147,97 $ el 04/09/2026 a 1.424,07 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto subió su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 25.1,
+        "a": 31.2,
         "tol": 0.06,
-        "why": "(1.400,94 ÷ 7.378,84) ÷ (1.158,59 ÷ 7.631,47) − 1 = +25,1 %. Lo hizo mejor que el mercado en ese periodo."
+        "why": "(1.424,07 ÷ 7.297,07) ÷ (1.147,97 ÷ 7.718,60) − 1 = +31,2 %. Lo hizo mejor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "CrowdStrike Holdings (CRWD) pasó de 215,07 $ el 01/09/2026 a 233,58 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto subió su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "CrowdStrike Holdings (CRWD) pasó de 213,10 $ el 04/09/2026 a 267,31 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto subió su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 12.3,
+        "a": 32.7,
         "tol": 0.06,
-        "why": "(233,58 ÷ 7.378,84) ÷ (215,07 ÷ 7.631,47) − 1 = +12,3 %. Lo hizo mejor que el mercado en ese periodo."
+        "why": "(267,31 ÷ 7.297,07) ÷ (213,10 ÷ 7.718,60) − 1 = +32,7 %. Lo hizo mejor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "Nu Holdings (NU) pasó de 14,46 $ el 01/09/2026 a 13,01 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "Nu Holdings (NU) pasó de 15,37 $ el 04/09/2026 a 11,99 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 6.9,
+        "a": 17.5,
         "tol": 0.06,
-        "why": "(13,01 ÷ 7.378,84) ÷ (14,46 ÷ 7.631,47) − 1 = −6,9 %. Lo hizo peor que el mercado en ese periodo."
+        "why": "(11,99 ÷ 7.297,07) ÷ (15,37 ÷ 7.718,60) − 1 = −17,5 %. Lo hizo peor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Axon Enterprise (AXON) pasó de 518,30 $ el 01/09/2026 a 360,67 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "Axon Enterprise (AXON) pasó de 515,67 $ el 04/09/2026 a 367,14 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 28.0,
+        "a": 24.7,
         "tol": 0.06,
-        "why": "(360,67 ÷ 7.378,84) ÷ (518,30 ÷ 7.631,47) − 1 = −28,0 %. Lo hizo peor que el mercado en ese periodo."
+        "why": "(367,14 ÷ 7.297,07) ÷ (515,67 ÷ 7.718,60) − 1 = −24,7 %. Lo hizo peor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Meta Platforms (META) pasó de 578,08 $ el 01/09/2026 a 632,58 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto subió su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "Meta Platforms (META) pasó de 616,28 $ el 04/09/2026 a 625,70 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto subió su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 13.2,
+        "a": 7.4,
         "tol": 0.06,
-        "why": "(632,58 ÷ 7.378,84) ÷ (578,08 ÷ 7.631,47) − 1 = +13,2 %. Lo hizo mejor que el mercado en ese periodo."
+        "why": "(625,70 ÷ 7.297,07) ÷ (616,28 ÷ 7.718,60) − 1 = +7,4 %. Lo hizo mejor que el mercado en ese periodo."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "NVIDIA (NVDA) pasó de 217,20 $ el 01/09/2026 a 158,20 $ el 01/12/2026; el S&P 500, de 7.631,47 a 7.378,84 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
+        "q": "NVIDIA (NVDA) pasó de 229,74 $ el 04/09/2026 a 138,81 $ el 04/12/2026; el S&P 500, de 7.718,60 a 7.297,07 puntos. ¿Cuánto bajó su línea de fuerza relativa (precio ÷ índice)? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 24.7,
+        "a": 36.1,
         "tol": 0.06,
-        "why": "(158,20 ÷ 7.378,84) ÷ (217,20 ÷ 7.631,47) − 1 = −24,7 %. Lo hizo peor que el mercado en ese periodo."
+        "why": "(138,81 ÷ 7.297,07) ÷ (229,74 ÷ 7.718,60) − 1 = −36,1 %. Lo hizo peor que el mercado en ese periodo."
       }
     ],
     "g2": [
@@ -1951,7 +1942,7 @@
         "unit": "%",
         "a": 5.7,
         "tol": 0.06,
-        "why": "1.550,58 ÷ 1.467,30 − 1 = 5,7 %. Hasta el 01/12/2026 el precio no ha vuelto a 1.467,30 $: el hueco sigue abierto."
+        "why": "1.550,58 ÷ 1.467,30 − 1 = 5,7 %. El 04/12/2026 el precio volvió a 1.467,30 $ y cerró el hueco."
       },
       {
         "t": "num",
@@ -1960,7 +1951,7 @@
         "unit": "%",
         "a": 12.1,
         "tol": 0.06,
-        "why": "436,23 ÷ 389,05 − 1 = 12,1 %. Hasta el 01/12/2026 el precio no ha vuelto a 389,05 $: el hueco sigue abierto."
+        "why": "436,23 ÷ 389,05 − 1 = 12,1 %. Hasta el 04/12/2026 el precio no ha vuelto a 389,05 $: el hueco sigue abierto."
       },
       {
         "t": "num",
@@ -1978,7 +1969,7 @@
         "unit": "%",
         "a": 10.1,
         "tol": 0.06,
-        "why": "208,25 ÷ 189,18 − 1 = 10,1 %. Hasta el 01/12/2026 el precio no ha vuelto a 189,18 $: el hueco sigue abierto."
+        "why": "208,25 ÷ 189,18 − 1 = 10,1 %. Hasta el 04/12/2026 el precio no ha vuelto a 189,18 $: el hueco sigue abierto."
       },
       {
         "t": "num",
@@ -2010,33 +2001,33 @@
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "El 23/11/2026, NVIDIA (NVDA) abrió a 167,04 $ tras cerrar la sesión anterior a 125,53 $. Fue su mayor hueco al alza del último año. ¿De cuánto fue? Redondea a 1 decimal.",
+        "q": "El 23/11/2026, NVIDIA (NVDA) abrió a 166,77 $ tras cerrar la sesión anterior a 125,33 $. Fue su mayor hueco al alza del último año. ¿De cuánto fue? Redondea a 1 decimal.",
         "unit": "%",
         "a": 33.1,
         "tol": 0.06,
-        "why": "167,04 ÷ 125,53 − 1 = 33,1 %. Hasta el 01/12/2026 el precio no ha vuelto a 125,53 $: el hueco sigue abierto."
+        "why": "166,77 ÷ 125,33 − 1 = 33,1 %. Hasta el 04/12/2026 el precio no ha vuelto a 125,33 $: el hueco sigue abierto."
       }
     ],
     "dv1": [
       {
         "t": "num",
         "caso": "S&P 500 en euros",
-        "q": "Del 01/12/2025 al 01/12/2026, el S&P 500 pasó de 6.812,63 a 7.368,23 puntos y el euro, de 1,1601 a 1,0892 dólares. Sin cubrir la divisa, ¿cuánto ganó en euros un inversor europeo? Redondea a 1 decimal.",
+        "q": "Del 04/12/2025 al 04/12/2026, el S&P 500 pasó de 6.857,12 a 7.297,07 puntos y el euro, de 1,1667 a 1,0813 dólares. Sin cubrir la divisa, ¿cuánto ganó en euros un inversor europeo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 15.2,
+        "a": 14.8,
         "tol": 0.06,
-        "why": "(7.368,23 ÷ 1,0892) ÷ (6.812,63 ÷ 1,1601) − 1 = +15,2 %, frente a un +8,2 % en dólares: el dólar se encareció frente al euro. Es el índice sin dividendos."
+        "why": "(7.297,07 ÷ 1,0813) ÷ (6.857,12 ÷ 1,1667) − 1 = +14,8 %, frente a un +6,4 % en dólares: el dólar se encareció frente al euro. Es el índice sin dividendos."
       }
     ],
     "io2": [
       {
         "t": "num",
         "caso": "Oro (futuro, $ por onza)",
-        "q": "La onza de oro cotizaba a 1.166,90 $ el 01/12/2016 y a 3.666,10 $ el 01/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
+        "q": "La onza de oro cotizaba a 1.174,00 $ el 05/12/2016 y a 3.783,30 $ el 04/12/2026. ¿Cuánto subió en esos 10 años? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 214.2,
+        "a": 222.3,
         "tol": 0.06,
-        "why": "3.666,10 ÷ 1.166,90 − 1 = 214,2 %. El oro no paga dividendos ni intereses: todo su rendimiento es la variación del precio."
+        "why": "3.783,30 ÷ 1.174,00 − 1 = 222,3 %. El oro no paga dividendos ni intereses: todo su rendimiento es la variación del precio."
       },
       {
         "t": "num",
@@ -2108,25 +2099,25 @@
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de Broadcom para su año fiscal en curso era de 11,62 $; al 01/12/2026, es de 11,65 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de Broadcom para su año fiscal en curso era de 11,63 $; al 05/12/2026, es de 11,65 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 0.3,
+        "a": 0.2,
         "tol": 0.06,
-        "why": "11,65 ÷ 11,62 − 1 = +0,3 %. Los analistas esperan ahora más beneficio que hace tres meses."
+        "why": "11,65 ÷ 11,63 − 1 = +0,2 %. Los analistas esperan ahora más beneficio que hace tres meses."
       },
       {
         "t": "num",
         "caso": "Broadcom (AVGO)",
-        "q": "En los 30 días hasta el 01/12/2026, 1 analista subió su estimación de BPA de Broadcom para el año fiscal en curso y 0 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 1 analista subió su estimación de BPA de Broadcom para el año fiscal en curso y 1 la bajó. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 100.0,
+        "a": 50.0,
         "tol": 0.06,
-        "why": "1 ÷ (1 + 0) = 1 ÷ 1 = 100,0 %. La mayoría de las revisiones van al alza."
+        "why": "1 ÷ (1 + 1) = 1 ÷ 2 = 50,0 %. Hay tantas revisiones al alza como a la baja."
       },
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de Alphabet para su año fiscal en curso era de 20,60 $; al 01/12/2026, es de 19,54 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de Alphabet para su año fiscal en curso era de 20,60 $; al 05/12/2026, es de 19,54 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
         "unit": "%",
         "a": 5.1,
         "tol": 0.06,
@@ -2135,16 +2126,16 @@
       {
         "t": "num",
         "caso": "Alphabet (GOOGL)",
-        "q": "En los 30 días hasta el 01/12/2026, 0 analistas subieron su estimación de BPA de Alphabet para el año fiscal en curso y 45 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 0 analistas subieron su estimación de BPA de Alphabet para el año fiscal en curso y 47 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
         "a": 0.0,
         "tol": 0.06,
-        "why": "0 ÷ (0 + 45) = 0 ÷ 45 = 0,0 %. Las revisiones al alza no son mayoría."
+        "why": "0 ÷ (0 + 47) = 0 ÷ 47 = 0,0 %. Las revisiones al alza no son mayoría."
       },
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de MercadoLibre para su año fiscal en curso era de 38,29 $; al 01/12/2026, es de 36,60 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de MercadoLibre para su año fiscal en curso era de 38,29 $; al 05/12/2026, es de 36,60 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
         "unit": "%",
         "a": 4.4,
         "tol": 0.06,
@@ -2153,52 +2144,52 @@
       {
         "t": "num",
         "caso": "MercadoLibre (MELI)",
-        "q": "En los 30 días hasta el 01/12/2026, 3 analistas subieron su estimación de BPA de MercadoLibre para el año fiscal en curso y 3 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 3 analistas subieron su estimación de BPA de MercadoLibre para el año fiscal en curso y 15 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 50.0,
+        "a": 16.7,
         "tol": 0.06,
-        "why": "3 ÷ (3 + 3) = 3 ÷ 6 = 50,0 %. Hay tantas revisiones al alza como a la baja."
+        "why": "3 ÷ (3 + 15) = 3 ÷ 18 = 16,7 %. Las revisiones al alza no son mayoría."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de Microsoft para su año fiscal en curso era de 19,75 $; al 01/12/2026, es de 20,09 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de Microsoft para su año fiscal en curso era de 19,75 $; al 05/12/2026, es de 20,08 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
         "unit": "%",
         "a": 1.7,
         "tol": 0.06,
-        "why": "20,09 ÷ 19,75 − 1 = +1,7 %. Los analistas esperan ahora más beneficio que hace tres meses."
+        "why": "20,08 ÷ 19,75 − 1 = +1,7 %. Los analistas esperan ahora más beneficio que hace tres meses."
       },
       {
         "t": "num",
         "caso": "Microsoft (MSFT)",
-        "q": "En los 30 días hasta el 01/12/2026, 25 analistas subieron su estimación de BPA de Microsoft para el año fiscal en curso y 3 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 26 analistas subieron su estimación de BPA de Microsoft para el año fiscal en curso y 3 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 89.3,
+        "a": 89.7,
         "tol": 0.06,
-        "why": "25 ÷ (25 + 3) = 25 ÷ 28 = 89,3 %. La mayoría de las revisiones van al alza."
+        "why": "26 ÷ (26 + 3) = 26 ÷ 29 = 89,7 %. La mayoría de las revisiones van al alza."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de Eli Lilly and Company para su año fiscal en curso era de 36,71 $; al 01/12/2026, es de 35,48 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de Eli Lilly and Company para su año fiscal en curso era de 36,71 $; al 05/12/2026, es de 35,49 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 3.4,
+        "a": 3.3,
         "tol": 0.06,
-        "why": "35,48 ÷ 36,71 − 1 = −3,4 %. Los analistas esperan ahora menos beneficio que hace tres meses."
+        "why": "35,49 ÷ 36,71 − 1 = −3,3 %. Los analistas esperan ahora menos beneficio que hace tres meses."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company (LLY)",
-        "q": "En los 30 días hasta el 01/12/2026, 1 analista subió su estimación de BPA de Eli Lilly and Company para el año fiscal en curso y 24 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 11 analistas subieron su estimación de BPA de Eli Lilly and Company para el año fiscal en curso y 12 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 4.0,
+        "a": 47.8,
         "tol": 0.06,
-        "why": "1 ÷ (1 + 24) = 1 ÷ 25 = 4,0 %. Las revisiones al alza no son mayoría."
+        "why": "11 ÷ (11 + 12) = 11 ÷ 23 = 47,8 %. Las revisiones al alza no son mayoría."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de CrowdStrike Holdings para su año fiscal en curso era de 1,26 $; al 01/12/2026, es de 1,28 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de CrowdStrike Holdings para su año fiscal en curso era de 1,26 $; al 05/12/2026, es de 1,28 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
         "unit": "%",
         "a": 1.6,
         "tol": 0.06,
@@ -2207,25 +2198,25 @@
       {
         "t": "num",
         "caso": "CrowdStrike Holdings (CRWD)",
-        "q": "En los 30 días hasta el 01/12/2026, 2 analistas subieron su estimación de BPA de CrowdStrike Holdings para el año fiscal en curso y 0 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 46 analistas subieron su estimación de BPA de CrowdStrike Holdings para el año fiscal en curso y 0 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
         "a": 100.0,
         "tol": 0.06,
-        "why": "2 ÷ (2 + 0) = 2 ÷ 2 = 100,0 %. La mayoría de las revisiones van al alza."
+        "why": "46 ÷ (46 + 0) = 46 ÷ 46 = 100,0 %. La mayoría de las revisiones van al alza."
       },
       {
         "t": "num",
         "caso": "Nu Holdings (NU)",
-        "q": "En los 30 días hasta el 01/12/2026, 2 analistas subieron su estimación de BPA de Nu Holdings para el año fiscal en curso y 4 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 6 analistas subieron su estimación de BPA de Nu Holdings para el año fiscal en curso y 7 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 33.3,
+        "a": 46.2,
         "tol": 0.06,
-        "why": "2 ÷ (2 + 4) = 2 ÷ 6 = 33,3 %. Las revisiones al alza no son mayoría."
+        "why": "6 ÷ (6 + 7) = 6 ÷ 13 = 46,2 %. Las revisiones al alza no son mayoría."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de Axon Enterprise para su año fiscal en curso era de 7,71 $; al 01/12/2026, es de 7,11 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de Axon Enterprise para su año fiscal en curso era de 7,71 $; al 05/12/2026, es de 7,11 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
         "unit": "%",
         "a": 7.8,
         "tol": 0.06,
@@ -2234,16 +2225,16 @@
       {
         "t": "num",
         "caso": "Axon Enterprise (AXON)",
-        "q": "En los 30 días hasta el 01/12/2026, 3 analistas subieron su estimación de BPA de Axon Enterprise para el año fiscal en curso y 11 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 2 analistas subieron su estimación de BPA de Axon Enterprise para el año fiscal en curso y 16 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 21.4,
+        "a": 11.1,
         "tol": 0.06,
-        "why": "3 ÷ (3 + 11) = 3 ÷ 14 = 21,4 %. Las revisiones al alza no son mayoría."
+        "why": "2 ÷ (2 + 16) = 2 ÷ 18 = 11,1 %. Las revisiones al alza no son mayoría."
       },
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de Meta Platforms para su año fiscal en curso era de 31,37 $; al 01/12/2026, es de 29,01 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de Meta Platforms para su año fiscal en curso era de 31,37 $; al 05/12/2026, es de 29,01 $. ¿Cuánto se ha revisado a la baja? Redondea a 1 decimal.",
         "unit": "%",
         "a": 7.5,
         "tol": 0.06,
@@ -2252,112 +2243,121 @@
       {
         "t": "num",
         "caso": "Meta Platforms (META)",
-        "q": "En los 30 días hasta el 01/12/2026, 7 analistas subieron su estimación de BPA de Meta Platforms para el año fiscal en curso y 40 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 4 analistas subieron su estimación de BPA de Meta Platforms para el año fiscal en curso y 6 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 14.9,
+        "a": 40.0,
         "tol": 0.06,
-        "why": "7 ÷ (7 + 40) = 7 ÷ 47 = 14,9 %. Las revisiones al alza no son mayoría."
+        "why": "4 ÷ (4 + 6) = 4 ÷ 10 = 40,0 %. Las revisiones al alza no son mayoría."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "Hace 90 días, el consenso de BPA ajustado de NVIDIA para su año fiscal en curso era de 9,29 $; al 01/12/2026, es de 9,67 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
+        "q": "Hace 90 días, el consenso de BPA ajustado de NVIDIA para su año fiscal en curso era de 9,31 $; al 05/12/2026, es de 9,66 $. ¿Cuánto se ha revisado al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 4.1,
+        "a": 3.8,
         "tol": 0.06,
-        "why": "9,67 ÷ 9,29 − 1 = +4,1 %. Los analistas esperan ahora más beneficio que hace tres meses."
+        "why": "9,66 ÷ 9,31 − 1 = +3,8 %. Los analistas esperan ahora más beneficio que hace tres meses."
       },
       {
         "t": "num",
         "caso": "NVIDIA (NVDA)",
-        "q": "En los 30 días hasta el 01/12/2026, 2 analistas subieron su estimación de BPA de NVIDIA para el año fiscal en curso y 0 la bajaron. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
+        "q": "En los 30 días hasta el 05/12/2026, 43 analistas subieron su estimación de BPA de NVIDIA para el año fiscal en curso y 1 la bajó. ¿Qué porcentaje de las revisiones fue al alza? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 100.0,
+        "a": 97.7,
         "tol": 0.06,
-        "why": "2 ÷ (2 + 0) = 2 ÷ 2 = 100,0 %. La mayoría de las revisiones van al alza."
+        "why": "43 ÷ (43 + 1) = 43 ÷ 44 = 97,7 %. La mayoría de las revisiones van al alza."
       }
     ],
     "ba1": [
       {
         "t": "num",
         "caso": "Broadcom",
-        "q": "Una acción de Broadcom cerró a 383,23 $ el 01/12/2025 y a 333,20 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de Broadcom cerró a 378,22 $ el 04/12/2025 y a 317,18 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 13.1,
+        "a": 16.1,
         "tol": 0.06,
-        "why": "1 − 333,20 ÷ 383,23 = 13,1 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1 − 317,18 ÷ 378,22 = 16,1 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "Alphabet",
-        "q": "Una acción de Alphabet cerró a 314,07 $ el 01/12/2025 y a 295,93 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de Alphabet cerró a 316,80 $ el 04/12/2025 y a 285,39 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 5.8,
+        "a": 9.9,
         "tol": 0.06,
-        "why": "1 − 295,93 ÷ 314,07 = 5,8 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1 − 285,39 ÷ 316,80 = 9,9 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "MercadoLibre",
-        "q": "Una acción de MercadoLibre cerró a 2.064,55 $ el 01/12/2025 y a 1.531,05 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de MercadoLibre cerró a 2.139,56 $ el 04/12/2025 y a 1.479,54 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 25.8,
+        "a": 30.8,
         "tol": 0.06,
-        "why": "1 − 1.531,05 ÷ 2.064,55 = 25,8 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1 − 1.479,54 ÷ 2.139,56 = 30,8 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+      },
+      {
+        "t": "num",
+        "caso": "Microsoft",
+        "q": "Una acción de Microsoft cerró a 476,89 $ el 04/12/2025 y a 450,00 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "unit": "%",
+        "a": 5.6,
+        "tol": 0.06,
+        "why": "1 − 450,00 ÷ 476,89 = 5,6 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "Eli Lilly and Company",
-        "q": "Una acción de Eli Lilly and Company cerró a 1.051,53 $ el 01/12/2025 y a 1.401,98 $ el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de Eli Lilly and Company cerró a 1.008,39 $ el 04/12/2025 y a 1.424,07 $ el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 33.3,
+        "a": 41.2,
         "tol": 0.06,
-        "why": "1.401,98 ÷ 1.051,53 − 1 = 33,3 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1.424,07 ÷ 1.008,39 − 1 = 41,2 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "CrowdStrike Holdings",
-        "q": "Una acción de CrowdStrike Holdings cerró a 126,03 $ el 01/12/2025 y a 233,29 $ el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de CrowdStrike Holdings cerró a 128,28 $ el 04/12/2025 y a 267,31 $ el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 85.1,
+        "a": 108.4,
         "tol": 0.06,
-        "why": "233,29 ÷ 126,03 − 1 = 85,1 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "267,31 ÷ 128,28 − 1 = 108,4 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "Nu Holdings",
-        "q": "Una acción de Nu Holdings cerró a 17,48 $ el 01/12/2025 y a 12,99 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de Nu Holdings cerró a 17,65 $ el 04/12/2025 y a 11,99 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 25.7,
+        "a": 32.1,
         "tol": 0.06,
-        "why": "1 − 12,99 ÷ 17,48 = 25,7 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1 − 11,99 ÷ 17,65 = 32,1 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "Axon Enterprise",
-        "q": "Una acción de Axon Enterprise cerró a 533,21 $ el 01/12/2025 y a 360,67 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de Axon Enterprise cerró a 550,61 $ el 04/12/2025 y a 367,14 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 32.4,
+        "a": 33.3,
         "tol": 0.06,
-        "why": "1 − 360,67 ÷ 533,21 = 32,4 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1 − 367,14 ÷ 550,61 = 33,3 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "Meta Platforms",
-        "q": "Una acción de Meta Platforms cerró a 638,70 $ el 01/12/2025 y a 633,25 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de Meta Platforms cerró a 659,29 $ el 04/12/2025 y a 625,70 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 0.9,
+        "a": 5.1,
         "tol": 0.06,
-        "why": "1 − 633,25 ÷ 638,70 = 0,9 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1 − 625,70 ÷ 659,29 = 5,1 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       },
       {
         "t": "num",
         "caso": "NVIDIA",
-        "q": "Una acción de NVIDIA cerró a 179,49 $ el 01/12/2025 y a 158,20 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "Una acción de NVIDIA cerró a 182,66 $ el 04/12/2025 y a 138,81 $ el 04/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 11.9,
+        "a": 24.0,
         "tol": 0.06,
-        "why": "1 − 158,20 ÷ 179,49 = 11,9 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
+        "why": "1 − 138,81 ÷ 182,66 = 24,0 %. Es el resultado de una sola acción en un solo año: puede ser muy distinto del año siguiente, para bien o para mal."
       }
     ],
     "bb1": [
@@ -2402,38 +2402,38 @@
       {
         "t": "num",
         "caso": "iShares Core MSCI World (EUNL)",
-        "q": "El ETF iShares Core MSCI World de acumulación (en euros) cerró a 111,01 € el 01/12/2025 y a 129,17 € el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "El ETF iShares Core MSCI World de acumulación (en euros) cerró a 111,34 € el 04/12/2025 y a 129,68 € el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 16.4,
+        "a": 16.5,
         "tol": 0.06,
-        "why": "129,17 ÷ 111,01 − 1 = 16,4 %. Al ser de acumulación, el precio ya incluye los dividendos reinvertidos. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
+        "why": "129,68 ÷ 111,34 − 1 = 16,5 %. Al ser de acumulación, el precio ya incluye los dividendos reinvertidos. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
       },
       {
         "t": "num",
         "caso": "S&P 500",
-        "q": "El índice S&P 500 cerró a 6.812,63 puntos el 01/12/2025 y a 7.369,64 puntos el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "El índice S&P 500 cerró a 6.857,12 puntos el 04/12/2025 y a 7.297,07 puntos el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 8.2,
+        "a": 6.4,
         "tol": 0.06,
-        "why": "7.369,64 ÷ 6.812,63 − 1 = 8,2 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
+        "why": "7.297,07 ÷ 6.857,12 − 1 = 6,4 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
       },
       {
         "t": "num",
         "caso": "Euro Stoxx 50",
-        "q": "El índice Euro Stoxx 50 cerró a 5.667,48 puntos el 01/12/2025 y a 6.115,46 puntos el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "El índice Euro Stoxx 50 cerró a 5.718,08 puntos el 04/12/2025 y a 6.201,54 puntos el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 7.9,
+        "a": 8.5,
         "tol": 0.06,
-        "why": "6.115,46 ÷ 5.667,48 − 1 = 7,9 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
+        "why": "6.201,54 ÷ 5.718,08 − 1 = 8,5 %. Es el índice sin dividendos: con ellos reinvertidos, el resultado habría sido mejor. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
       },
       {
         "t": "num",
         "caso": "IBEX 35",
-        "q": "El IBEX 35 cerró a 16.389,00 puntos el 01/12/2025 y a 19.451,20 puntos el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "El IBEX 35 cerró a 16.746,60 puntos el 04/12/2025 y a 19.466,30 puntos el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 18.7,
+        "a": 16.2,
         "tol": 0.06,
-        "why": "19.451,20 ÷ 16.389,00 − 1 = 18,7 %. Es el índice sin dividendos, que en el IBEX pesan mucho: con ellos reinvertidos, el resultado habría sido bastante mejor. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
+        "why": "19.466,30 ÷ 16.746,60 − 1 = 16,2 %. Es el índice sin dividendos, que en el IBEX pesan mucho: con ellos reinvertidos, el resultado habría sido bastante mejor. Un índice resume cientos de empresas: su resultado es el del conjunto, no el de la mejor ni el de la peor."
       }
     ],
     "zf1": [
@@ -2855,8 +2855,8 @@
           ],
           "rows": [
             [
-              "Capitalización (01/12/2026)",
-              "1.595.443 M$"
+              "Capitalización (04/12/2026)",
+              "1.514.100 M$"
             ],
             [
               "Deuda",
@@ -2874,9 +2874,9 @@
         },
         "q": "Valora Broadcom como hiciste con Nébula: ¿a cuántas veces su flujo de caja libre cotiza el valor de empresa? Redondea a 1 decimal.",
         "unit": "veces",
-        "a": 41.4,
+        "a": 39.3,
         "tol": 0.06,
-        "why": "Valor de empresa = 1.595.443 + 59.419 − 23.975 = 1.630.887 M$; ÷ 39.403 = 41,4 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
+        "why": "Valor de empresa = 1.514.100 + 59.419 − 23.975 = 1.549.544 M$; ÷ 39.403 = 39,3 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
       },
       {
         "t": "num",
@@ -2888,8 +2888,8 @@
           ],
           "rows": [
             [
-              "Capitalización (01/12/2026)",
-              "3.582.545 M$"
+              "Capitalización (04/12/2026)",
+              "3.341.788 M$"
             ],
             [
               "Deuda",
@@ -2907,9 +2907,9 @@
         },
         "q": "Valora Microsoft como hiciste con Nébula: ¿a cuántas veces su flujo de caja libre cotiza el valor de empresa? Redondea a 1 decimal.",
         "unit": "veces",
-        "a": 60.9,
+        "a": 56.9,
         "tol": 0.06,
-        "why": "Valor de empresa = 3.582.545 + 133.931 − 64.509 = 3.651.967 M$; ÷ 59.957 = 60,9 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
+        "why": "Valor de empresa = 3.341.788 + 133.931 − 64.509 = 3.411.210 M$; ÷ 59.957 = 56,9 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
       },
       {
         "t": "num",
@@ -2921,8 +2921,8 @@
           ],
           "rows": [
             [
-              "Capitalización (01/12/2026)",
-              "1.248.366 M$"
+              "Capitalización (04/12/2026)",
+              "1.268.483 M$"
             ],
             [
               "Deuda",
@@ -2940,9 +2940,9 @@
         },
         "q": "Valora Eli Lilly and Company como hiciste con Nébula: ¿a cuántas veces su flujo de caja libre cotiza el valor de empresa? Redondea a 1 decimal.",
         "unit": "veces",
-        "a": 110.6,
+        "a": 112.3,
         "tol": 0.06,
-        "why": "Valor de empresa = 1.248.366 + 49.503 − 4.885 = 1.292.984 M$; ÷ 11.689 = 110,6 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
+        "why": "Valor de empresa = 1.268.483 + 49.503 − 4.885 = 1.313.101 M$; ÷ 11.689 = 112,3 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
       },
       {
         "t": "num",
@@ -2954,8 +2954,8 @@
           ],
           "rows": [
             [
-              "Capitalización (01/12/2026)",
-              "1.617.730 M$"
+              "Capitalización (04/12/2026)",
+              "1.599.440 M$"
             ],
             [
               "Deuda",
@@ -2973,9 +2973,9 @@
         },
         "q": "Valora Meta Platforms como hiciste con Nébula: ¿a cuántas veces su flujo de caja libre cotiza el valor de empresa? Redondea a 1 decimal.",
         "unit": "veces",
-        "a": 57.6,
+        "a": 57.0,
         "tol": 0.06,
-        "why": "Valor de empresa = 1.617.730 + 114.842 − 82.449 = 1.650.123 M$; ÷ 28.649 = 57,6 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
+        "why": "Valor de empresa = 1.599.440 + 114.842 − 82.449 = 1.631.833 M$; ÷ 28.649 = 57,0 veces. Aquí el flujo no descuenta el pago en acciones: con él, el múltiplo sería más alto."
       }
     ],
     "cb2": [
@@ -2991,11 +2991,11 @@
       {
         "t": "num",
         "caso": "Bitcoin",
-        "q": "El bitcoin cerró a 86.321,57 $ el 01/12/2025 y a 60.532,87 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "El bitcoin cerró a 89.387,76 $ el 05/12/2025 y a 44.197,95 $ el 05/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 29.9,
+        "a": 50.6,
         "tol": 0.06,
-        "why": "1 − 60.532,87 ÷ 86.321,57 = 29,9 %. Un año no dice nada del siguiente: en estos activos son normales cambios así en los dos sentidos."
+        "why": "1 − 44.197,95 ÷ 89.387,76 = 50,6 %. Un año no dice nada del siguiente: en estos activos son normales cambios así en los dos sentidos."
       }
     ],
     "ce2": [
@@ -3011,11 +3011,11 @@
       {
         "t": "num",
         "caso": "Ethereum",
-        "q": "El ETH cerró a 2.800,19 $ el 01/12/2025 y a 1.696,51 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "El ETH cerró a 3.024,43 $ el 05/12/2025 y a 1.352,18 $ el 05/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 39.4,
+        "a": 55.3,
         "tol": 0.06,
-        "why": "1 − 1.696,51 ÷ 2.800,19 = 39,4 %. Un año no dice nada del siguiente: en estos activos son normales cambios así en los dos sentidos."
+        "why": "1 − 1.352,18 ÷ 3.024,43 = 55,3 %. Un año no dice nada del siguiente: en estos activos son normales cambios así en los dos sentidos."
       }
     ],
     "cs2": [
@@ -3031,11 +3031,11 @@
       {
         "t": "num",
         "caso": "Solana",
-        "q": "El SOL cerró a 126,71 $ el 01/12/2025 y a 73,08 $ el 01/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
+        "q": "El SOL cerró a 133,32 $ el 05/12/2025 y a 56,79 $ el 05/12/2026. ¿Cuánto cayó en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 42.3,
+        "a": 57.4,
         "tol": 0.06,
-        "why": "1 − 73,08 ÷ 126,71 = 42,3 %. Un año no dice nada del siguiente: en estos activos son normales cambios así en los dos sentidos."
+        "why": "1 − 56,79 ÷ 133,32 = 57,4 %. Un año no dice nada del siguiente: en estos activos son normales cambios así en los dos sentidos."
       }
     ],
     "mp8": [
@@ -3051,11 +3051,11 @@
       {
         "t": "num",
         "caso": "Oro (GC=F)",
-        "q": "La onza de oro cerró a 4.274,80 $ el 01/12/2025 y a 3.666,10 $ el 01/12/2026; el euro pasó de 1,1601 a 1,0892 dólares. ¿Cuánto cayó el oro medido en euros en ese año? Redondea a 1 decimal.",
+        "q": "La onza de oro cerró a 4.243,00 $ el 04/12/2025 y a 3.783,30 $ el 04/12/2026; el euro pasó de 1,1667 a 1,0813 dólares. ¿Cuánto cayó el oro medido en euros en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 8.7,
+        "a": 3.8,
         "tol": 0.06,
-        "why": "(3.666,10 ÷ 1,0892) ÷ (4.274,80 ÷ 1,1601) − 1 = −8,7 %, frente a −14,2 % en dólares: el dólar se encareció frente al euro."
+        "why": "(3.783,30 ÷ 1,0813) ÷ (4.243,00 ÷ 1,1667) − 1 = −3,8 %, frente a −10,8 % en dólares: el dólar se encareció frente al euro."
       }
     ],
     "mp9": [
@@ -3101,86 +3101,88 @@
       {
         "t": "num",
         "caso": "Oro y plata (GC=F, SI=F)",
-        "q": "El 01/12/2026, el oro cerró a 3.625,40 $ la onza y la plata, a 43,42 $. ¿Cuál es el ratio oro/plata? Redondea a 1 decimal.",
+        "q": "El 04/12/2026, el oro cerró a 3.783,30 $ la onza y la plata, a 45,68 $. ¿Cuál es el ratio oro/plata? Redondea a 1 decimal.",
         "unit": "",
-        "a": 83.5,
+        "a": 82.8,
         "tol": 0.06,
-        "why": "3.625,40 ÷ 43,42 = 83,5: hacen falta 83,5 onzas de plata para igualar una de oro. El 01/12/2025 el ratio era 4.274,80 ÷ 58,42 = 73,2."
+        "why": "3.783,30 ÷ 45,68 = 82,8: hacen falta 82,8 onzas de plata para igualar una de oro. El 04/12/2025 el ratio era 4.243,00 ÷ 56,85 = 74,6."
       }
     ],
     "mp11": [
       {
         "t": "num",
         "caso": "Cobre (HG=F)",
-        "q": "La libra de cobre cerró a 5,2190 $ el 01/12/2025 y a 5,6110 $ el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "La libra de cobre cerró a 5,2915 $ el 04/12/2025 y a 5,5780 $ el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 7.5,
+        "a": 5.4,
         "tol": 0.06,
-        "why": "5,6110 ÷ 5,2190 − 1 = 7,5 %. Un año no predice el siguiente: el cobre sube y baja con el ciclo industrial."
+        "why": "5,5780 ÷ 5,2915 − 1 = 5,4 %. Un año no predice el siguiente: el cobre sube y baja con el ciclo industrial."
       }
     ],
     "mp12": [
       {
         "t": "num",
         "caso": "Cobre (HG=F)",
-        "q": "En las últimas 52 semanas, el máximo de cierre de la libra de cobre fue 6,8035 $ (09/09/2026) y el último cierre, 5,6110 $ (01/12/2026). ¿Cuánto cae el precio actual por debajo de ese máximo? Redondea a 1 decimal.",
+        "q": "En las últimas 52 semanas, el máximo de cierre de la libra de cobre fue 6,8035 $ (09/09/2026) y el último cierre, 5,5780 $ (04/12/2026). ¿Cuánto cae el precio actual por debajo de ese máximo? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 17.5,
+        "a": 18.0,
         "tol": 0.06,
-        "why": "1 − 5,6110 ÷ 6,8035 = 17,5 %. Es la distancia a su máximo de cierre del último año, un dato de precio y no una previsión."
+        "why": "1 − 5,5780 ÷ 6,8035 = 18,0 %. Es la distancia a su máximo de cierre del último año, un dato de precio y no una previsión."
       }
     ],
     "mp13": [
       {
         "t": "num",
         "caso": "Brent y WTI (BZ=F, CL=F)",
-        "q": "El 01/12/2026, el barril de Brent cerró a 91,78 $ y el de WTI, a 86,12 $. ¿Cuántos dólares más cuesta el Brent que el WTI? Redondea a 2 decimales.",
+        "q": "El 04/12/2026, el barril de Brent cerró a 91,63 $ y el de WTI, a 83,15 $. ¿Cuántos dólares más cuesta el Brent que el WTI? Redondea a 2 decimales.",
         "unit": "$",
-        "a": 5.66,
+        "a": 8.48,
         "tol": 0.006,
-        "why": "91,78 − 86,12 = 5,66 $ por barril: el Brent se paga por encima del WTI."
+        "why": "91,63 − 83,15 = 8,48 $ por barril: el Brent se paga por encima del WTI."
       },
       {
         "t": "num",
         "caso": "Brent y WTI (BZ=F, CL=F)",
-        "q": "El 01/12/2026, el barril de Brent cerró a 91,78 $ y el de WTI, a 86,12 $. ¿Qué porcentaje del precio del WTI es la diferencia entre ambos? Redondea a 1 decimal.",
+        "q": "El 04/12/2026, el barril de Brent cerró a 91,63 $ y el de WTI, a 83,15 $. ¿Qué porcentaje del precio del WTI es la diferencia entre ambos? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 6.6,
+        "a": 10.2,
         "tol": 0.06,
-        "why": "(91,78 − 86,12) ÷ 86,12 = 5,66 ÷ 86,12 = 6,6 %. Es un dato de cierre y no una previsión."
+        "why": "(91,63 − 83,15) ÷ 83,15 = 8,48 ÷ 83,15 = 10,2 %. Es un dato de cierre y no una previsión."
       }
     ],
     "mp14": [
       {
         "t": "num",
         "caso": "Brent (BZ=F)",
-        "q": "El barril de Brent cerró a 63,17 $ el 01/12/2025 y a 91,78 $ el 01/12/2026; el euro pasó de 1,1601 a 1,0865 dólares. ¿Cuánto subió el Brent medido en euros en ese año? Redondea a 1 decimal.",
+        "q": "El barril de Brent cerró a 63,26 $ el 04/12/2025 y a 91,63 $ el 04/12/2026; el euro pasó de 1,1667 a 1,0813 dólares. ¿Cuánto subió el Brent medido en euros en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 55.1,
+        "a": 56.3,
         "tol": 0.06,
-        "why": "(91,78 ÷ 1,0865) ÷ (63,17 ÷ 1,1601) − 1 = 55,1 %, frente a 45,3 % en dólares: el dólar se encareció frente al euro."
+        "why": "(91,63 ÷ 1,0813) ÷ (63,26 ÷ 1,1667) − 1 = 56,3 %, frente a 44,8 % en dólares: el dólar se encareció frente al euro."
       }
     ],
+    "mp15": [],
+    "mp16": [],
     "mp17": [
       {
         "t": "num",
         "caso": "Trigo (ZW=F)",
-        "q": "El bushel de trigo cerró a 530,25 centavos de dólar el 01/12/2025 y a 594,75 centavos de dólar el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "El bushel de trigo cerró a 541,00 centavos de dólar el 04/12/2025 y a 557,50 centavos de dólar el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 12.2,
+        "a": 3.0,
         "tol": 0.06,
-        "why": "594,75 ÷ 530,25 − 1 = 12,2 %. Un año no predice el siguiente: es un dato de precio, no una previsión."
+        "why": "557,50 ÷ 541,00 − 1 = 3,0 %. Un año no predice el siguiente: es un dato de precio, no una previsión."
       }
     ],
     "mp18": [
       {
         "t": "num",
         "caso": "Maíz (ZC=F)",
-        "q": "El bushel de maíz cerró a 432,75 centavos de dólar el 01/12/2025 y a 461,50 centavos de dólar el 01/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
+        "q": "El bushel de maíz cerró a 437,75 centavos de dólar el 04/12/2025 y a 444,50 centavos de dólar el 04/12/2026. ¿Cuánto subió en ese año? Redondea a 1 decimal.",
         "unit": "%",
-        "a": 6.6,
+        "a": 1.5,
         "tol": 0.06,
-        "why": "461,50 ÷ 432,75 − 1 = 6,6 %. Un año no predice el siguiente: es un dato de precio, no una previsión."
+        "why": "444,50 ÷ 437,75 − 1 = 1,5 %. Un año no predice el siguiente: es un dato de precio, no una previsión."
       }
     ]
   }
