@@ -16,6 +16,7 @@ export const LOGROS=[
   {id:'metodo',medida:'metodo',umbrales:[1,2],forma:3},
   {id:'semanas',medida:'semanas',umbrales:[1,4,12],forma:2},
   {id:'xp',medida:'xp',umbrales:[1000,5000,20000],forma:0},
+  {id:'misiones',medida:'misiones',umbrales:[3,10,30],forma:1},
 ];
 export const LOGRO_IDS=LOGROS.map(l=>l.id);
 export const logroDe=id=>LOGROS.find(l=>l.id===id);
@@ -49,6 +50,7 @@ export function medidas(s,ctx=contextoLogros()){
     metodo:ctx.metodo.filter(c=>ramas[c.id]&&ent(ramas[c.id].mejorProceso)>=c.total).length,
     semanas:Object.keys(obj(s.sim)?s.sim:{}).length,
     xp:ent(s.xp),
+    misiones:ent(st.misionesDias),
   };
 }
 // Nivel (0 = ninguno) que da un valor: cuántos umbrales alcanza.

@@ -2,7 +2,7 @@
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc,fmt,opinionEnlace} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
-import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow} from './state.js';
+import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow,rapidaElegir} from './state.js';
 import {$app,toast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
@@ -35,10 +35,14 @@ import {ITINERARIOS,itinActual,siguientePaso} from './itinerarios.js';
 import {termino,glos} from './glosario.js';
 import {registrarLogros,contextoLogros} from './logros.js';
 import {textoLogros} from './views/logros.js';
+import {asegurarMisiones,anotarMision,cobrarMisiones} from './views/misiones.js';
+import {unidadFinHTML} from './views/unidadfin.js';
 import {t} from './textos.js';
 
 const SRS_L={id:'srs',title:t.repasoDia,kind:'srs'};
 const RETO_L={id:'reto',title:t.retoDia,kind:'reto'};
+// Práctica rápida: 5 preguntas mixtas de lo ya hecho; da XP como una lección pero no cuenta como lección completada.
+const RAPIDA_L={id:'rapida',title:t.rapidaTitulo,kind:'rapida'};
 // Mercado de la semana: preguntas generadas cada sábado con datos reales (mercado.json). No entran en el repaso.
 const MERCADO_L={id:'mercado',title:t.mercadoTitulo,kind:'mercado'};
 // Test de nivel: con TEST_PASS aciertos o más se abren las demás rutas; cada unidad con sus dos preguntas
@@ -47,7 +51,7 @@ const TEST_L={id:'test',title:t.testNivel,kind:'test'};
 const TEST_PASS=10;
 
 const LADOS_D=['largo','corto'];
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
 function cerrarMenu(foco){
   const p=$app.querySelector('#menu-p'),b=$app.querySelector('#menu-b');
   if(!p)return false;
@@ -69,7 +73,7 @@ function render(){
 // Profundidad: inicio 0, pantallas de primer nivel 1, el resto 2. Más hondo: entra desde la derecha; más arriba: desde la izquierda.
 const NIVEL_VISTA={home:0,herramientas:1,stats:1,itinerarios:1,glosario:1,legal:1,privacidad:1,plus:1};
 function dirVista(de,a){
-  if(a==='result')return 'escala';
+  if(a==='result'||a==='unidadfin')return 'escala';
   const x=NIVEL_VISTA[de]??2,y=NIVEL_VISTA[a]??2;
   return y<x||(y===x&&de==='guia'&&a==='lesson')?'vuelve':'avanza';
 }
@@ -164,12 +168,14 @@ function startRun(L,pre){
   let sel=pre;
   if(!sel)sel=L.kind==='srs'?(d=>shuffle(d.filter(srsPrioritario)).concat(shuffle(d.filter(e=>!srsPrioritario(e)))))(srsDue()).slice(0,SRS_MAX)
     :L.kind==='weak'?shuffle(flojos(SRS_MAX,L.destreza))
-    :L.kind==='reto'?[retoHoy()].filter(Boolean):null;
+    :L.kind==='reto'?[retoHoy()].filter(Boolean)
+    :L.kind==='rapida'?rapidaElegir():null;
   if(esperar(sel?rutasDe(sel):L.unit?[trackOf(L.unit)]:L.kind==='nivel'?[L.track]:L.kind==='test'?['basico']:L.kind==='mercado'?[]:null,()=>startRun(L,sel)))return;
   const ex=L.kind==='test'?shuffle(PLACEMENT.map(u=>EXBYID.get(u)))
     :L.kind==='nivel'?preguntasNivel(L.track)
     :L.kind==='srs'?sel.map(conVariante)
     :L.kind==='reto'?sel
+    :L.kind==='rapida'?sel.map(conVariante)
     :L.kind==='mercado'?(MERCADO?MERCADO.ex.slice():[])
     :L.kind==='weak'?sel.map(conVariante)
     :L.kind==='review'?shuffle(L.unit.lessons.flatMap(l=>l.ex)).slice(0,EXAMEN_N).map(conVariante)
@@ -197,7 +203,7 @@ function check(){
   if(!ok&&!esPrueba(run.L))run.lives--;
   // Refuerzo: sonido y mensaje de ánimo (en una racha de 3 o más aciertos a la primera, la cuenta).
   const unaVez=run.primero;
-  if(unaVez){run.racha=ok?(run.racha||0)+1:0}
+  if(unaVez){run.racha=ok?(run.racha||0)+1:0;if(!esPrueba(run.L)){anotarMision('racha',run.racha,'max');save()}}
   const al=l=>l[Math.floor(Math.random()*l.length)];
   run.msg=ok?(unaVez&&run.racha>=3?t.animoRacha(run.racha):al(t.animoOk)):al(t.animoFallo);
   (ok?sonAcierto:sonFallo)();
@@ -250,6 +256,7 @@ function finish(){
   const racha=sumarRacha();
   if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
   const xpAntes=S.xp,dayAntes=dayXpNow();
+  asegurarMisiones(hoy);  // antes de sumar nada: los contadores de las misiones de hoy parten de cero
   sumarXp(xp,hoy);
   const lec=run.L.kind==='lesson'||run.L.kind==='review';
   const prev=lec?S.done[run.L.id]:null;
@@ -265,13 +272,19 @@ function finish(){
   // Logros: contadores (lecciones perfectas y repasos del día) y niveles que suben con esta sesión.
   if(perfecta&&lec)S.stats.perfectas=(S.stats.perfectas||0)+1;
   if(run.L.kind==='srs')S.stats.repasos=(S.stats.repasos||0)+1;
+  // Misiones diarias: contadores de esta sesión y cobro de las cumplidas (+10 XP cada una, +20 con las tres).
+  if(lec)anotarMision('lecciones');
+  if(perfecta&&lec)anotarMision('perfecta');
+  if(run.L.kind==='srs')anotarMision('repaso');
+  if(run.L.kind==='rapida')anotarMision('rapida');
+  const misiones=cobrarMisiones(hoy);
   const logros=registrarLogros(S,contextoLogros(),hoy);
   // Tiempo dedicado (minutos, para las estadísticas): se cuenta como mucho media hora por sesión.
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-run.t0)/60000);
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,logros};
+  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
   ses.view='result';render();
   if(logros.length)anunciar(textoLogros(logros));
 }
@@ -413,7 +426,7 @@ const ACCIONES={
   },
   // Compartir logros: imagen generada en el dispositivo (menú del sistema o descarga).
   compartir(){
-    const r=ses.lastRes,titulo=ses.view==='result'&&r?(r.dominada?t.logroDominada:r.test||r.nivel?r.title:t.logroLeccion):t.logroRacha;
+    const r=ses.lastRes,titulo=ses.view==='unidadfin'?t.logroUnidad:ses.view==='result'&&r?(r.dominada?t.logroDominada:r.test||r.nivel?r.title:t.logroLeccion):t.logroRacha;
     compartirLogro(titulo).then(res=>{if(res==='descargado')toast(t.compartirDescargado)});
   },
   // Copia de seguridad del progreso (pantalla de estadísticas).
@@ -448,6 +461,10 @@ const ACCIONES={
   legalok(){S.legal=LEGAL_V;save();ses.homeY=0;render()},
   srs(){ses.homeY=window.scrollY;startRun(SRS_L)},
   reto(){ses.homeY=window.scrollY;startRun(RETO_L)},
+  practica(){ses.homeY=window.scrollY;startRun(RAPIDA_L)},
+  // Tras el resultado de la última pieza de una unidad: pantalla «Unidad completada», y desde ella la primera lección de la siguiente.
+  unidadfin(){const r=ses.lastRes;if(!r||!r.unidad)return ACCIONES.home();ses.view='unidadfin';render()},
+  unidadsig(b){if(!FLAT.some(l=>l.id===b.dataset.id))return ACCIONES.home();ACCIONES.open(b)},
   mercado(){ses.homeY=window.scrollY;startRun(MERCADO_L)},
   test(){ses.homeY=0;startRun(TEST_L)},
   nivel(b){ses.homeY=0;startRun({id:'nivel-'+b.dataset.track,title:t.pruebaNivel,kind:'nivel',track:b.dataset.track})},
@@ -649,5 +666,5 @@ export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
   openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
-  acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),retoHoy,ordenFijo,fusionar,configurar,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
+  acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
   diarioCampo,homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};

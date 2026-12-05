@@ -772,3 +772,44 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
   .sd-v i.crece{animation:sdcrece .4s ease-out}
   @keyframes sdcrece{from{transform:scaleY(.2)}}
 }
+
+/* Misiones diarias en «Hoy»: tres líneas compactas (texto, «1/2» y una barra fina). Solo informan; sin botones. */
+.misiones{margin-top:6px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:2px}
+.mis-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;line-height:16px;color:var(--ink-2)}
+.mis-h b{font-weight:600;color:var(--ink)}
+.misiones ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mision{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px;padding-bottom:4px;font-size:13px;line-height:18px}
+.mision .mt{display:flex;align-items:center;gap:6px;min-width:0}
+.mision .mc{flex:none;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.mision .ico{width:14px;height:14px;flex:none}
+.mision .mb{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.mision .mb i{display:block;height:100%;background:var(--sel);border-radius:2px}
+.mision.hecha .mt,.mision.hecha .mc{color:var(--up-ink)}
+.mision.hecha .mb i{background:var(--up)}
+
+/* Unidad completada: vela grande, lo trabajado y la barra de la ruta (crece con movimiento). */
+.ufin-acc{font-size:14px}
+.ufin-lo .sub{margin:0 0 6px;font-size:16px}
+.ufin-lo .dom{margin:0;padding-left:20px;display:grid;gap:4px}
+.ufin-ruta{display:grid;gap:8px}
+.ufin-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--ink-2)}
+.ufin-h b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.ufin-bar{height:12px}
+@media (prefers-reduced-motion:no-preference){
+  .ufin-bar i[style*="--de"]{animation:ufinBarra .8s cubic-bezier(.2,.8,.3,1) .45s backwards}
+  @keyframes ufinBarra{from{width:var(--de)}}
+  .unidadfin .ufin-lo li{animation:sube .3s ease-out .35s backwards}
+  .unidadfin .ufin-lo li:nth-child(2){animation-delay:.43s}.unidadfin .ufin-lo li:nth-child(3){animation-delay:.51s}
+}
+
+/* Cabecera en pantallas estrechas: con XP de 5 cifras y racha de 3 todo cabe en 360 px (los botones siguen en 44 px). */
+@media (max-width:420px){
+  .top{gap:8px}
+  .brand{font-size:20px;gap:6px}
+  .brand svg{width:14px;height:20px}
+  .stats{gap:4px;min-width:0}
+  .chip{padding:6px 8px;gap:4px;font-size:14px}
+  .chip .ico{width:14px;height:14px}
+  .chip.vstat .ico{width:18px;height:18px}
+  .chip.vstat{padding:6px 8px}
+}

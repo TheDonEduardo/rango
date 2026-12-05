@@ -713,7 +713,8 @@ if (fs.existsSync(semPath)) {
 }
 // Reto del día: una pregunta de lo ya completado, la misma todo el día; acertarla da 20 XP y queda hecho hasta mañana.
 {
-  const st = T.getState(), antes = st.done, retoAntes = st.reto, xp0 = st.xp;
+  const st = T.getState(), antes = st.done, retoAntes = st.reto, xp0 = st.xp, cob0 = st.misiones.fecha === new Date().toLocaleDateString('sv') ? st.misiones.cobradas.length : 0;
+  const bonoMis = n => n * 10 + (n >= 3 ? 20 : 0);
   st.done = {}; st.reto = null;
   if (T.retoHoy()) errs.push('reto del día sin lecciones completadas');
   for (const l of T.FLAT.filter(l => l.unit.id === 'velas' && l.kind === 'lesson')) st.done[l.id] = {acc: 1};
@@ -721,7 +722,7 @@ if (fs.existsSync(semPath)) {
   if (!r || !['choice', 'num'].includes(r.t) || !['v1', 'v2'].includes(r.id.split('-')[0]) || T.retoHoy() !== r) errs.push('el reto del día no sale de lo completado o cambia en el mismo día');
   if (!T.homeHTML().includes('data-act="reto"')) errs.push('el inicio no ofrece el reto del día');
   T.startReto(); give(r, right(r)); T.check(); T.next();
-  if (!st.reto || !st.reto.ok || st.xp - xp0 !== 20) errs.push('el reto acertado no da 20 XP o no queda anotado: ' + JSON.stringify(st.reto));
+  if (!st.reto || !st.reto.ok || st.xp - xp0 !== 20 + bonoMis(st.misiones.cobradas.length) - bonoMis(cob0)) errs.push('el reto acertado no da 20 XP o no queda anotado: ' + JSON.stringify(st.reto));
   if (T.homeHTML().includes('data-act="reto"') || !T.homeHTML().includes('Mañana, otro')) errs.push('el reto hecho se sigue ofreciendo');
   if (st.done.reto) errs.push('el reto se guarda como lección completada');
   T.goHome(); st.done = antes; st.reto = retoAntes;
@@ -2574,6 +2575,151 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     const nFilas = () => (app.innerHTML.match(/<li class="logro/g) || []).length;
     if (nFilas() >= LG.LOGROS.length) errs.push('logros: la sección debe salir plegada');
     T.act('logrosver'); if (nFilas() !== LG.LOGROS.length) errs.push('logros: «Ver todos» muestra todos'); T.act('logrosver');
+  } finally { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, copia); T.goHome(); }
+}
+
+// Misiones diarias, práctica rápida y pantalla de unidad completada.
+{
+  const MS = await import(pathToFileURL(path.join(root, 'src/misiones.js')).href), sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
+  const {t: TX} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href), LG = await import(pathToFileURL(path.join(root, 'src/logros.js')).href);
+  const {today: hoyF} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
+  const esc0 = x => String(x).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const todo = {guia: true, repaso: true, reto: true, rapida: true}, nada = {guia: false, repaso: false, reto: false, rapida: false};
+  // Elección: determinista con la fecha, tres de grupos distintos y solo las posibles.
+  const vistas = new Set();
+  for (let d = 1; d <= 28; d++) {
+    const f = '2027-01-' + String(d).padStart(2, '0'), a = MS.elegir(f, todo), b = MS.elegir(f, todo);
+    if (a.join() !== b.join()) errs.push('misiones: la elección no es determinista para ' + f);
+    a.forEach(i => vistas.add(i));
+    if (a.length !== 3 || new Set(a.map(i => MS.misionDe(i).grupo)).size !== 3) errs.push('misiones: deben ser tres de grupos distintos: ' + a);
+    const c = MS.elegir(f, nada);
+    if (c.length !== 3 || c.some(i => ['guia', 'repaso', 'reto', 'rapida'].includes(i))) errs.push('misiones: elige una imposible: ' + c);
+  }
+  if (vistas.size < 6) errs.push('misiones: poca variedad en 28 días (' + [...vistas] + ')');
+  for (const m of MS.MISIONES) if (!TX.misionTxt[m.id] || !(m.n > 0)) errs.push('textos: falta misionTxt.' + m.id);
+  // Progreso, cobro y día completo (+10 por misión, +20 con las tres, una sola vez).
+  {
+    const h = '2026-12-05', s = {...sm.DEF(), day: h, dayXp: 25, leidas: {}, reto: null};
+    MS.asegurar(s, h, nada); s.misiones.ids = ['lec2', 'xp30', 'guia'];
+    if (s.misiones.prog.xp0 !== 25) errs.push('misiones: la de XP parte del XP que ya había');
+    MS.anotar(s, h, 'lecciones'); const e = MS.estado(s, h);
+    if (e[0].v !== 1 || e[0].hecha || MS.cobrar(s, h).nuevas.length) errs.push('misiones: una lección de dos no cumple');
+    MS.anotar(s, h, 'lecciones'); s.dayXp = 55;
+    let r = MS.cobrar(s, h);
+    if (r.nuevas.join() !== 'lec2,xp30' || r.xp !== 20 || r.todas) errs.push('misiones: cobro de dos misiones ' + JSON.stringify(r));
+    s.dayXp += 20;  // el bono propio no cuenta como XP de misión
+    if (MS.progreso(MS.misionDe('xp30'), s, h) !== 30) errs.push('misiones: el XP de las propias misiones cuenta para la de XP');
+    if (MS.cobrar(s, h).nuevas.length) errs.push('misiones: se cobra dos veces');
+    s.leidas = {u1: h}; r = MS.cobrar(s, h);
+    if (r.nuevas.join() !== 'guia' || r.xp !== 30 || !r.todas || s.stats.misionesDias !== 1) errs.push('misiones: las tres dan +10 y +20 y cuentan el día ' + JSON.stringify(r));
+    if (MS.cobrar(s, h).xp !== 0 || s.stats.misionesDias !== 1) errs.push('misiones: el día completo se cuenta una vez');
+    if (MS.estado(s, '2026-12-06').length) errs.push('misiones: otro día no hereda');
+    const q = {...sm.DEF()}; MS.asegurar(q, h, nada); MS.anotar(q, h, 'racha', 3, 'max'); MS.anotar(q, h, 'racha', 2, 'max');
+    if (q.misiones.prog.racha !== 3) errs.push('misiones: la racha guarda el máximo');
+    const bas = sm.limpiarEscalares({...sm.DEF(), misiones: JSON.parse('{"fecha":"2026-12-05","ids":["lec1","falsa","lec1","xp30","reto","guia"],"prog":{"lecciones":-1,"racha":2.5,"repaso":4,"__proto__":{"x":1},"otro":3},"cobradas":["xp30","reto","zzz"]}')});
+    if (bas.misiones.ids.join() !== 'lec1,xp30,reto' || bas.misiones.cobradas.join() !== 'xp30,reto' || bas.misiones.prog.lecciones !== 0 || bas.misiones.prog.racha !== 0 || bas.misiones.prog.repaso !== 4 || 'otro' in bas.misiones.prog) errs.push('misiones: saneado ' + JSON.stringify(bas.misiones));
+    for (const v of ['x', [1], null, 7, {fecha: '2026-02-31'}]) if (sm.limpiarEscalares({...sm.DEF(), misiones: v}).misiones.fecha !== null) errs.push('misiones: valor raro no se descarta');
+    // Fusión: mismo día = mayor contador y unión; otro día = el más reciente; sin depender del orden.
+    const A = {fecha: h, ids: ['lec1', 'reto', 'perfecta'], prog: {lecciones: 1, racha: 4}, cobradas: ['lec1']}, B = {fecha: h, ids: ['lec1', 'reto', 'perfecta'], prog: {lecciones: 3}, cobradas: ['reto']}, C = {fecha: '2026-12-04', ids: ['xp30'], prog: {}, cobradas: []};
+    const f1 = MS.fusionarMisiones(A, B), f2 = MS.fusionarMisiones(B, A);
+    if (f1.prog.lecciones !== 3 || f1.prog.racha !== 4 || [...f1.cobradas].sort().join() !== 'lec1,reto' || JSON.stringify(f1.prog) !== JSON.stringify(f2.prog)) errs.push('misiones: fusión del mismo día ' + JSON.stringify(f1));
+    if (MS.fusionarMisiones(C, A).fecha !== h || MS.fusionarMisiones(A, C).fecha !== h || MS.fusionarMisiones(null, undefined).fecha !== null) errs.push('misiones: gana el día más reciente');
+    const fz = T.fusionar({xp: 1, mod: 1, misiones: A, stats: {ex: {}, min: 0, misionesDias: 2}}, {xp: 1, mod: 2, misiones: B, stats: {ex: {}, min: 0, misionesDias: 5}});
+    if (fz.stats.misionesDias !== 5 || fz.misiones.prog.lecciones !== 3) errs.push('misiones: fusionar() no conserva misiones ni misionesDias');
+  }
+  // Logro «Misiones»: días con las tres completas.
+  {
+    const L = LG.logroDe('misiones'); if (!L || L.umbrales.join() !== '3,10,30') errs.push('logros: falta «Misiones» (3, 10, 30)');
+    const ctx = {lecciones: [], rutas: [], metodo: []}, nv = n => LG.logrosDe({...sm.DEF(), stats: {ex: {}, min: 0, misionesDias: n}}, ctx).misiones;
+    if (nv(2) !== 0 || nv(3) !== 1 || nv(10) !== 2 || nv(30) !== 3) errs.push('logros: umbrales de «Misiones»');
+  }
+
+  const st = T.getState(), copia = JSON.parse(JSON.stringify(st)), hoy = hoyF();
+  try {
+    const lecs = T.FLAT.filter(l => l.kind === 'lesson');
+    const reset = done => { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, JSON.parse(JSON.stringify(sm.DEF())), {legal: 99, objetivo: 'basico', done}); };
+    const wrongOf = ex => ex.t === 'num' ? String(ex.a + 777).replace('.', ',') : ex.t === 'choice' ? (ex.a + 1) % ex.opts.length : right(ex);
+    const jugar = L => { T.startRun(L); let g = 0; while (g++ < 60 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); } };
+    const fijas = (ids, extra = {}) => ({fecha: hoy, ids, prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0, ...extra}, cobradas: []});
+    // «Hoy»: bloque de misiones compacto, sin botones propios, y fila de práctica rápida con 5 ejercicios hechos.
+    reset(Object.fromEntries(lecs.slice(0, 6).map(l => [l.id, {acc: 1}]))); st.xp = 100; st.streak = 2; st.last = hoy;
+    const hi = T.homeHTML();
+    if (!hi.includes('class="misiones"') || (hi.match(/<li class="mision/g) || []).length !== 3) errs.push('misiones: «Hoy» debe mostrar tres misiones');
+    const i0 = hi.indexOf('class="misiones"'), bloque = hi.slice(i0, hi.indexOf('</ul>', i0));
+    if (/<button/.test(bloque) || /undefined|NaN/.test(bloque)) errs.push('misiones: el bloque de «Hoy» no debe llevar botones ni datos rotos');
+    if (!hi.includes('data-act="practica"') || !hi.includes(TX.rapidaFila(5))) errs.push('práctica rápida: falta la fila en «Hoy»');
+    reset({}); st.xp = 100;
+    if (T.homeHTML().includes('data-act="practica"')) errs.push('práctica rápida: no debe ofrecerse sin ejercicios hechos');
+    // Práctica rápida: 5 preguntas mixtas, XP como una lección, no cuenta como lección ni entra en S.done; los fallos van al repaso.
+    reset(Object.fromEntries(lecs.slice(0, 30).map(l => [l.id, {acc: 1}]))); const nDone = Object.keys(st.done).length;
+    T.act('practica');
+    let run = T.getRun();
+    if (!run || run.L.kind !== 'rapida' || run.total !== 5 || new Set(run.queue.map(e => e.id)).size !== 5 || !run.queue.every(e => ['choice', 'num'].includes(e.t) && st.done[e.lesson])) errs.push('práctica rápida: debe lanzar 5 preguntas distintas de lecciones hechas');
+    const ids5 = run.queue.map(e => e.id), xp0 = st.xp;
+    for (let g = 0; g < 20 && T.getView() === 'lesson'; g++) { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+    if (T.getView() !== 'result' || !app.innerHTML.includes(TX.rapidaCompletada) || !app.innerHTML.includes('data-act="home">' + TX.continuar)) errs.push('práctica rápida: el resultado debe decir «Práctica completada» y llevar «Continuar»');
+    if (st.xp - xp0 < 60 || Object.keys(st.done).length !== nDone || st.stats.perfectas !== 0) errs.push('práctica rápida: 60 XP, sin tocar S.done ni las lecciones perfectas: ' + JSON.stringify([st.xp - xp0]));
+    if (st.misiones.prog.rapida !== 1) errs.push('misiones: la práctica rápida debe contar para su misión');
+    if (!ids5.every(i => !st.srs[i])) errs.push('práctica rápida: los aciertos no deben entrar en el repaso');
+    T.goHome();
+    T.act('practica'); run = T.getRun(); const primero = run.queue[0];
+    give(primero, wrongOf(primero)); T.check();
+    if (!st.srs[primero.id]) errs.push('práctica rápida: un fallo debe ir al repaso espaciado');
+    T.goHome();
+    // Prioriza puntos débiles y lo no aprendido.
+    reset(Object.fromEntries(lecs.slice(0, 40).map(l => [l.id, {acc: 1}])));
+    const pool = sm.rapidaPool(), debiles = pool.slice(0, 5);
+    for (const e of pool.slice(5, 400)) st.aprendidos[e.id] = '2026-11-01';
+    for (const e of debiles) st.stats.ex[e.id] = {n: 3, f: 2, u: 0};
+    let hits = 0; for (let i = 0; i < 20; i++) hits += sm.rapidaElegir().filter(e => debiles.includes(e)).length;
+    if (hits < 60) errs.push('práctica rápida: debe elegir primero los puntos débiles (' + hits + ' de 100)');
+    if (sm.rapidaElegir().length !== 5) errs.push('práctica rápida: deben salir 5');
+    reset({a1: {acc: 1}}); if (sm.rapidaElegir().length) errs.push('práctica rápida: sin ejercicios hechos no hay sesión');
+
+    // Una lección perfecta cumple misiones: aviso en el resultado, XP y contador de días con las tres.
+    reset({}); st.xp = 50; st.streak = 1; st.last = hoy;
+    const L1 = lecs[0]; st.misiones = fijas(['lec1', 'perfecta', 'xp30']);
+    jugar(L1);
+    if ([...st.misiones.cobradas].sort().join() !== 'lec1,perfecta,xp30') errs.push('misiones: una lección perfecta debe cumplir las tres: ' + JSON.stringify(st.misiones));
+    const html = app.innerHTML;
+    if (!html.includes(esc0(TX.hitoMision(TX.misionTxt.lec1, 10))) || !html.includes(TX.hitoMisionesTodas(20))) errs.push('misiones: el resultado no celebra las misiones');
+    if (st.stats.misionesDias !== 1) errs.push('misiones: no cuenta el día con las tres');
+    if (st.xp !== 50 + T.getRun().total * 10 + 10 + 30 + 20) errs.push('misiones: XP total inesperado ' + st.xp);
+    // Racha de aciertos a la primera dentro de una lección.
+    reset({}); st.misiones = fijas(['racha5', 'lec2', 'xp60']);
+    T.startRun(lecs.find(l => l.ex.length >= 4)); for (let g = 0; g < 3; g++) { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+    if (st.misiones.prog.racha !== 3) errs.push('misiones: la racha de aciertos debe contarse durante la lección (' + st.misiones.prog.racha + ')');
+    T.goHome();
+    // Guía leída = misión cumplida con +10 XP.
+    reset({}); const ug = T.FLAT.find(l => l.unit.guia && l.unit.guia.length).unit; st.xp = 10;
+    st.misiones = fijas(['guia', 'lec2', 'xp60']);
+    T.act('guiahoy', {id: ug.id});
+    for (let g = 0; g < 8 && T.getView() === 'guia' && !st.leidas[ug.id]; g++) T.act('guianext');
+    if (!st.leidas[ug.id] || !st.misiones.cobradas.includes('guia') || st.xp !== 10 + 10 + 10) errs.push('misiones: leer la guía entera debe dar 10 + 10 XP: ' + JSON.stringify([st.xp, st.misiones.cobradas]));
+    T.goHome();
+
+    // Unidad completada: la última pieza lleva a la pantalla con vela, lo aprendido, barra y siguiente unidad.
+    reset({});
+    const u1 = lecs[0].unit, piezas = T.FLAT.filter(l => l.unit === u1), ultima = piezas[piezas.length - 1];
+    for (const l of piezas.slice(0, -1)) st.done[l.id] = {acc: 0.8};
+    st.xp = 20; st.streak = 1; st.last = hoy;
+    jugar(ultima);
+    const res = app.innerHTML;
+    if (T.getView() !== 'result' || !res.includes('data-act="unidadfin"') || (res.match(/class="btn primary"/g) || []).length !== 1) errs.push('unidad completada: el resultado debe llevar un solo botón principal hacia la pantalla de celebración');
+    T.act('unidadfin');
+    const fin = app.innerHTML;
+    if (T.getView() !== 'unidadfin' || !fin.includes(TX.unidadFinTitulo) || (fin.match(/<h1/g) || []).length !== 1) errs.push('unidad completada: pantalla ausente o sin un único h1');
+    if ((fin.match(/class="btn primary"/g) || []).length !== 1 || !fin.includes('data-act="compartir"')) errs.push('unidad completada: un solo botón principal y «Compartir»');
+    if (!fin.includes(esc0(u1.title)) || !fin.includes('role="progressbar"') || !/aria-valuenow="1"/.test(fin)) errs.push('unidad completada: título o barra de la ruta ausentes');
+    const lineas = (fin.match(/<li>/g) || []).length;
+    if (lineas !== 3) errs.push('unidad completada: deben ser 3 líneas de lo aprendido y hay ' + lineas);
+    const sig = lecs.find(l => l.unit !== u1 && (l.unit.track || 'tecnico') === (u1.track || 'tecnico'));
+    if (!fin.includes(esc0(TX.unidadSig(sig.unit.title))) || !fin.includes('data-id="' + sig.id + '"')) errs.push('unidad completada: falta «Siguiente unidad»');
+    if (/undefined|NaN/.test(fin)) errs.push('unidad completada: HTML roto');
+    T.act('unidadsig', {id: sig.id});
+    if (!['lesson', 'guia'].includes(T.getView())) errs.push('unidad completada: «Siguiente unidad» debe abrir su primera lección (vista ' + T.getView() + ')');
+    reset({}); st.xp = 20; jugar(lecs[0]);
+    if (app.innerHTML.includes('data-act="unidadfin"')) errs.push('unidad completada: no debe salir si la unidad no está completa');
   } finally { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, copia); T.goHome(); }
 }
 

@@ -9,6 +9,7 @@ import {KEY} from './util.js';
 import {t} from './textos.js';
 import {fusionarDiario} from './diario.js';
 import {fusionarLogros} from './logros.js';
+import {fusionarMisiones} from './misiones.js';
 
 const CLAVE='rango.sesion', PENDIENTE='rango.pendiente', SUBIR='rango.subirPendiente', VALIDEZ=3600000;
 // De quién es el progreso de este dispositivo: id del usuario con el que se sincronizó (o cerró sesión) por última vez.
@@ -111,8 +112,9 @@ export function fusionar(a,b){
   for(const k in r.srs)if([a.srs,b.srs].some(x=>x&&x[k]&&x[k].seguro))r.srs[k]=Object.assign({},r.srs[k],{seguro:true});
   for(const k in r.aprendidos)delete r.srs[k];
   r.stats={ex:{},min:Math.max(a.stats&&a.stats.min||0,b.stats&&b.stats.min||0)};
-  for(const k of ['perfectas','repasos','rachaMax'])r.stats[k]=Math.max(a.stats&&a.stats[k]||0,b.stats&&b.stats[k]||0);
+  for(const k of ['perfectas','repasos','rachaMax','misionesDias'])r.stats[k]=Math.max(a.stats&&a.stats[k]||0,b.stats&&b.stats[k]||0);
   r.logros=fusionarLogros(a.logros,b.logros);
+  r.misiones=fusionarMisiones(a.misiones,b.misiones);
   r.stats.conf=confLimpia(null);for(const k in r.stats.conf)r.stats.conf[k]=Math.max(confLimpia(a.stats&&a.stats.conf)[k],confLimpia(b.stats&&b.stats.conf)[k]);
   for(const x of [a.stats&&a.stats.ex,b.stats&&b.stats.ex])for(const k in x||{})if(!r.stats.ex[k]||x[k].n>r.stats.ex[k].n)r.stats.ex[k]=x[k];
   for(const c of ['guias','leidas','dominadas','pruebas','sim'])r[c]=Object.assign({},otro[c],r[c]);

@@ -8,6 +8,7 @@ import {ses,movimiento} from '../ui.js';
 import {TIPOS} from '../exercises/index.js';
 import {glos} from '../glosario.js';
 import {hitosLogrosHTML} from './logros.js';
+import {BONO,BONO_TRES} from '../misiones.js';
 import {t} from '../textos.js';
 
 // Línea discreta bajo «Caso real: …»: fuente y fecha de los datos y que es formación.
@@ -72,7 +73,7 @@ function nivelResultHTML(r){
 }
 // Celebración de una lección perfecta o una unidad hecha: seis velas verdes pequeñas suben y se desvanecen (CSS, una sola vez,
 // ≤1,2 s). Decoración: aria-hidden. Sin movimiento no se dibuja nada.
-function velasSuben(){
+export function velasSuben(){
   if(!movimiento())return '';
   const v=[[8,16,10],[22,22,14],[38,14,8],[60,20,12],[76,24,16],[90,16,10]];  // [x %, alto, cuerpo]
   return `<span class="velas-sube" aria-hidden="true">${v.map(([x,h,c],i)=>`<svg viewBox="0 0 12 ${h}" width="12" height="${h}" style="--x:${x}%;--k:${i}"><line x1="6" x2="6" y1="1" y2="${h-1}"/><rect x="2" y="${(h-c)/2}" width="8" height="${c}" rx="2"/></svg>`).join('')}</span>`;
@@ -84,6 +85,8 @@ function hitosHTML(r,sk){
   if(r.meta)l.push(`<li class="meta"><svg class="anillo" viewBox="0 0 24 24" aria-hidden="true"><circle class="pista" cx="12" cy="12" r="9"/><circle class="llena" cx="12" cy="12" r="9" pathLength="100"/><path class="ok" d="M8 12.3l2.8 2.8 5.2-5.6"/></svg>${t.hitoMeta}</li>`);
   if(r.rachaNueva)l.push(`<li>${icoOk}${t.hitoRacha(sk)}</li>`);
   if(r.unidadHecha)l.push(`<li>${icoOk}${t.hitoUnidad}</li>`);
+  // Misiones diarias cumplidas con esta sesión (una línea por misión) y el bono de las tres.
+  if(r.misiones){for(const id of r.misiones.nuevas)l.push(`<li>${icoOk}${esc(t.hitoMision(t.misionTxt[id],BONO))}</li>`);if(r.misiones.todas)l.push(`<li>${icoOk}${t.hitoMisionesTodas(BONO_TRES)}</li>`)}
   const lg=hitosLogrosHTML(r.logros);
   return l.length||lg?`<ul class="hitos" aria-label="${t.hitosLista}">${l.join('')}${lg}</ul>`:'';
 }
@@ -91,14 +94,17 @@ export function resultHTML(){
   const r=ses.lastRes,sk=streakNow();
   if(r.test)return testResultHTML(r);
   if(r.nivel)return nivelResultHTML(r);
-  return `<div class="res"><div class="res-main"><div class="res-top">${r.perfecta||r.unidadHecha?velasSuben():''}${glyph('done',r.acc,84,108)}<div><h1>${r.kind==='mercado'?t.mercadoCompletado:r.kind==='reto'?t.retoCompletado:r.srs?t.repasoCompletado:t.leccionCompletada}</h1><p>${esc(r.title)}</p></div></div>
+  return `<div class="res"><div class="res-main"><div class="res-top">${r.perfecta||r.unidadHecha?velasSuben():''}${glyph('done',r.acc,84,108)}<div><h1>${r.kind==='mercado'?t.mercadoCompletado:r.kind==='reto'?t.retoCompletado:r.kind==='rapida'?t.rapidaCompletada:r.srs?t.repasoCompletado:t.leccionCompletada}</h1><p>${esc(r.title)}</p></div></div>
   <div class="metrics"><div><b data-cuenta="${r.xp}">+${fmt(r.xp,0)}</b><span>${t.xpGanados}</span></div><div><b>${Math.round(r.acc*100)} %</b><span>${t.precisionM}</span></div><div${r.rachaNueva?' class="late"':''}><b>${sk}</b><span>${t.diasRacha(sk)}</span></div></div>${hitosHTML(r,sk)}
-  <p class="note">${r.dominada?`<b>${t.dominadaNota}</b> `:r.kind==='review'?`${t.examenNota} `:''}${r.kind==='mercado'?t.notaMercado(esc(MERCADO.fuente),esc(MERCADO.fecha)):r.kind==='reto'?t.notaReto(r.acc===1):r.kind==='weak'?t.notaDebiles:r.srs?t.notaRepaso:t.notaVela(r.acc)}</p></div>
-  <div class="stack">${sigHTML(r)}<button class="btn line" data-act="compartir">${t.compartir}</button>${r.sig?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:''}</div></div>`;
+  <p class="note">${r.dominada?`<b>${t.dominadaNota}</b> `:r.kind==='review'?`${t.examenNota} `:''}${r.kind==='mercado'?t.notaMercado(esc(MERCADO.fuente),esc(MERCADO.fecha)):r.kind==='reto'?t.notaReto(r.acc===1):r.kind==='weak'?t.notaDebiles:r.kind==='rapida'?t.notaRapida:r.srs?t.notaRepaso:t.notaVela(r.acc)}</p></div>
+  <div class="stack">${sigHTML(r)}<button class="btn line" data-act="compartir">${t.compartir}</button>${r.sig&&!r.unidadHecha?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:''}</div></div>`;
 }
 // Botón principal del resultado: la siguiente lección (o el examen) si la hay y está abierta; si no, «Volver al inicio»
 // (con siguiente, el inicio pasa a «Volver al inicio», secundario).
 function sigHTML(r){
+  // Última pieza de una unidad: el botón principal lleva a la pantalla «Unidad completada», que ya ofrece la siguiente unidad.
+  if(r.unidadHecha&&r.unidad)return `<button class="btn primary" data-act="unidadfin">${t.unidadFinCont}</button>`;
+  if(r.kind==='rapida')return `<button class="btn primary" data-act="home">${t.continuar}</button>`;
   if(!r.sig)return `<button class="btn primary" data-act="home">${t.volverInicio}</button>`;
   return `<button class="btn primary" data-act="siguiente" data-id="${esc(r.sig.id)}">${r.sig.examen?t.sigExamen:t.sigLeccion(esc((FLAT.find(l=>l.id===r.sig.id)||{}).title||''))}</button>`;
 }

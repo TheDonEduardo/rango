@@ -4,7 +4,7 @@ import {CONTACTO,OPINION} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
-import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente} from '../state.js';
+import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaPool,RAPIDA_N} from '../state.js';
 import {cuentaActiva,sesion} from '../sync.js';
 import {ses,movimiento} from '../ui.js';
 import {simCardHTML} from './sim.js';
@@ -14,6 +14,7 @@ import {ramaFilaHoy} from './rama.js';
 import {plusActivo,puede} from '../plus.js';
 import {guiaSinLeer,guiaLeida,LEER_XP} from './guia.js';
 import {semanaHTML} from './semana.js';
+import {misionesHTML} from './misiones.js';
 
 // Herramientas de desarrollo (desbloquear todo, reiniciar): solo con ?dev en la dirección.
 const DEV=typeof location!=='undefined'&&/[?&]dev\b/.test(location.search||'');
@@ -110,7 +111,7 @@ function hoyHTML(st,TF,dx,crece){
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
   const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
   const cls=k=>prim===k?'primary':'line';
-  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${S.xp?semanaHTML({mini:true,crece}):''}</div>`;
+  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${S.xp?semanaHTML({mini:true,crece}):''}${misionesHTML()}</div>`;
   // Filas en orden de prioridad; «Continuar» y como mucho dos más van a la vista y el resto en un plegable (en escritorio se ve todo).
   const F=[];
   if(sigue)F.push(`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`);
@@ -124,6 +125,8 @@ function hoyHTML(st,TF,dx,crece){
     F.push(m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(Number(m.ok)||0,Number(m.total)||0)}</span></div></div>`
       :`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoExplica(MERCADO.ex.length,esc(MERCADO.hasta))}</span></div><button class="btn line" data-act="mercado">${t.responderMercado}</button></div>`);
   }
+  // Práctica rápida: cinco preguntas mixtas de lo ya hecho (botón secundario).
+  if(rapidaPool().length>=RAPIDA_N)F.push(`<div class="hoy-row rapida"><div><b>${t.rapidaFila(RAPIDA_N)}</b><span>${t.rapidaExplica}</span></div><button class="btn line" data-act="practica">${t.rapidaBtn}</button></div>`);
   const rama=ramaFilaHoy();if(rama)F.push(rama);
   const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
   if(teoria)F.push(`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`);

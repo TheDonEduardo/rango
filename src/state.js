@@ -1,18 +1,19 @@
 // Progreso guardado en el dispositivo (localStorage): formato, migraciones, racha, rutas y repaso espaciado.
-import {KEY,today,yest,addDays,dkey} from './util.js';
+import {KEY,today,yest,addDays,dkey,shuffle} from './util.js';
 import {FLAT,EXBYID,TRACKS,trackOf,libre} from './content.js';
 import {plusLimpio} from './plus.js';
 import {ABIERTO} from './config.js';
 import {diarioLimpio} from './diario.js';
 import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.js';
 import {logrosLimpios} from './logros.js';
+import {misionesVacias,misionesLimpias} from './misiones.js';
 
 // Versión del formato guardado. Cada cambio de formato añade un paso a MIGRAR (de la versión n a la n+1),
 // así el progreso de quien ya usa la app se convierte en vez de perderse.
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0},logros:{},guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 export const DIAS_XP=60, DIA_XP_MAX=10000;  // XP por día: cuántos días se guardan y tope por día (antes de load())
@@ -90,8 +91,9 @@ function limpiarColecciones(s){
     if(num(v.mejorR)&&Math.abs(v.mejorR)<=1e6)o.mejorR=v.mejorR;if(num(v.mejorPct)&&Math.abs(v.mejorPct)<=1e6)o.mejorPct=v.mejorPct;
     o.fecha=v.fecha;s.ramas[k]=o}
   const st=obj(s.stats)?s.stats:{};
-  s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf),perfectas:cont(st.perfectas),repasos:cont(st.repasos),rachaMax:cont(st.rachaMax)});
+  s.stats=Object.assign({},st,{ex:filtrar(st.ex,v=>obj(v)&&num(v.n)&&v.n>=0&&num(v.f)&&v.f>=0&&num(v.u)),min:num(st.min)&&st.min>=0?st.min:0,conf:confLimpia(st.conf),perfectas:cont(st.perfectas),repasos:cont(st.repasos),rachaMax:cont(st.rachaMax),misionesDias:cont(st.misionesDias)});
   s.logros=logrosLimpios(s.logros,fechaValida);
+  s.misiones=misionesLimpias(s.misiones,fechaValida);
   for(const k in s.stats.ex){const v=s.stats.ex[k];s.stats.ex[k]={n:v.n,f:v.f,u:v.u}}
 }
 // Los escalares de una copia o de un estado remoto acaban en el HTML: solo se aceptan valores de su tipo y rango;
@@ -284,6 +286,26 @@ export function retoHoy(){
   if(!pool.length)return null;
   let h=0;for(const c of today())h=(h*31+c.charCodeAt(0))>>>0;
   return pool[h%pool.length];
+}
+// Práctica rápida: RAPIDA_N preguntas (de elegir o calcular) de las lecciones ya hechas, de todas las rutas. Primero los puntos débiles,
+// luego lo que no está aprendido y al final lo aprendido; se reparten entre rutas y lecciones (cada repetición de ruta o de lección resta ventaja).
+export const RAPIDA_N=5;
+export const rapidaPool=()=>FLAT.filter(l=>l.kind==='lesson'&&S.done[l.id]).flatMap(l=>l.ex).filter(e=>e.id&&(e.t==='choice'||e.t==='num'));
+export function rapidaElegir(n=RAPIDA_N){
+  const pool=shuffle(rapidaPool());if(pool.length<n)return [];
+  const ruta=new Map(FLAT.filter(l=>l.kind==='lesson').map(l=>[l.id,trackOf(l.unit)]));
+  const nivel=e=>{const x=S.stats&&S.stats.ex&&S.stats.ex[e.id];return x&&x.u===0?0:S.aprendidos[e.id]?2:1};
+  const rutas={},lecs={},out=[];
+  while(out.length<n){
+    let mejor=null,mv=Infinity;
+    for(const e of pool){
+      if(out.includes(e))continue;
+      const v=nivel(e)+0.9*(rutas[ruta.get(e.lesson)]||0)+0.5*(lecs[e.lesson]||0);
+      if(v<mv){mv=v;mejor=e}
+    }
+    out.push(mejor);rutas[ruta.get(mejor.lesson)]=(rutas[ruta.get(mejor.lesson)]||0)+1;lecs[mejor.lesson]=(lecs[mejor.lesson]||0)+1;
+  }
+  return out;
 }
 export const retoHecho=()=>!!(S.reto&&S.reto.fecha===today());
 export const srsResumen=()=>({enRepaso:Object.keys(S.srs).filter(u=>EXBYID.has(u)).length,aprendidos:Object.keys(S.aprendidos).filter(u=>EXBYID.has(u)).length});

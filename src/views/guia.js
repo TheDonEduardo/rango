@@ -12,6 +12,7 @@ import {S,save,sumarRacha,sumarXp} from '../state.js';
 import {ses,toast} from '../ui.js';
 import {today} from '../util.js';
 import {avisarLogros} from './logros.js';
+import {asegurarMisiones,cobrarMisiones,textoMisiones} from './misiones.js';
 import {t} from '../textos.js';
 
 // Abre la guía de una unidad en la tarjeta indicada. L: lección que empieza al terminar (modo inicio).
@@ -30,9 +31,12 @@ export function guiaVista(){
   g.vistas.add(g.i);
   if(g.vistas.size<g.unit.guia.length||S.leidas[g.unit.id])return;
   const hoy=today();sumarRacha();
-  sumarXp(LEER_XP,hoy);S.leidas[g.unit.id]=hoy;save();
+  asegurarMisiones(hoy);  // antes de sumar XP: las misiones de hoy parten de cero
+  sumarXp(LEER_XP,hoy);S.leidas[g.unit.id]=hoy;
+  const mis=cobrarMisiones(hoy);save();  // «leer una guía» se calcula de S.leidas
   g.ganado=true;
-  if(!avisarLogros(t.teoriaXP(LEER_XP)).length)toast(t.teoriaXP(LEER_XP));
+  const aviso=t.teoriaXP(LEER_XP)+(mis?' '+textoMisiones(mis):'');
+  if(!avisarLogros(aviso).length)toast(aviso);
 }
 export const guiasLeidas=()=>{const c=UNITS.filter(u=>u.guia&&u.guia.length);return {leidas:c.filter(u=>S.leidas[u.id]).length,total:c.length}};
 // La guía sale sola antes de la primera lección de una unidad que aún no se ha visto.

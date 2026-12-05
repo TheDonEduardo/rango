@@ -156,7 +156,21 @@ export const t={
     metodo:{titulo:'Decisiones del método',v:v=>`${v} ${pl(v,'caso con el método completo','casos con el método completo')}`,d:n=>`${n} ${pl(n,'caso ramificado','casos ramificados')} con todas las decisiones del método`,prog:(v,n)=>`${v} de ${n} ${pl(n,'caso','casos')} con todas las decisiones del método`},
     semanas:{titulo:'Operación de la semana',v:v=>`${v} ${pl(v,'operación comprobada','operaciones comprobadas')}`,d:n=>`${n} ${pl(n,'operación comprobada','operaciones comprobadas')}`,prog:(v,n)=>`${v} de ${n} ${pl(n,'operación de la semana','operaciones de la semana')}`},
     xp:{titulo:'Experiencia',v:v=>`${n0(v)} XP`,d:n=>`${n0(n)} XP`,prog:(v,n)=>`${n0(v)} de ${n0(n)} XP`},
+    misiones:{titulo:'Misiones',v:v=>`${v} ${pl(v,'día','días')} con las tres misiones`,d:n=>`${n} días con las tres misiones cumplidas`,prog:(v,n)=>`${v} de ${n} días con las tres misiones`},
   },
+  // Misiones diarias: tres al día; cada una da 10 XP y las tres juntas, 20 más.
+  misionesTitulo:'Misiones de hoy', misionesBono:'+20 XP con las tres', misionesTodas:'Las tres cumplidas', misionesAria:(h,n)=>`Misiones de hoy: ${h} de ${n} cumplidas`,
+  misionTxt:{lec1:'Hacer 1 lección',lec2:'Hacer 2 lecciones',racha5:'Acertar 5 seguidas a la primera',guia:'Leer una guía entera',repaso:'Hacer el repaso del día',xp30:'Ganar 30 XP',xp60:'Ganar 60 XP',reto:'Completar el reto del día',perfecta:'Hacer una lección perfecta',rapida:'Hacer una práctica rápida'},
+  misionProg:(v,n)=>`${v}/${n}`, misionHecha:'hecha',
+  hitoMision:(x,xp)=>`Misión cumplida: ${x.charAt(0).toLowerCase()+x.slice(1)}. +${xp} XP.`, hitoMisionesTodas:xp=>`Las tres misiones de hoy cumplidas: +${xp} XP.`,
+  misionAviso:(n,xp,todas)=>`${n===1?'Misión cumplida':n+' misiones cumplidas'}: +${xp} XP${todas?' (las tres de hoy)':''}.`,
+  // Práctica rápida: cinco preguntas mixtas de lo ya estudiado.
+  rapidaTitulo:'Práctica rápida', rapidaFila:n=>`Práctica rápida · ${n} preguntas`, rapidaExplica:'Mezcla de todo lo que has hecho · XP como una lección', rapidaBtn:'Practicar',
+  rapidaCompletada:'Práctica completada', notaRapida:'Los fallos vuelven mañana en el repaso. Acierta las cinco a la primera para ganar el bonus.',
+  // Unidad completada: pantalla de celebración tras terminar la última pieza de una unidad.
+  unidadFinTitulo:'Unidad completada', unidadFinAprendido:'Lo que has trabajado', unidadFinVela:p=>`Precisión media de la unidad: ${p} %`,
+  unidadProgreso:(n,m)=>`${n} de ${m} ${pl(m,'unidad','unidades')} de la ruta`, unidadProgresoAria:(n,m)=>`Progreso de la ruta: ${n} de ${m} unidades completadas`,
+  unidadSig:u=>`Siguiente unidad: ${u}`, unidadFinCont:'Continuar', logroUnidad:'Unidad completada',
   comboN:n=>`×${n}`, comboAria:n=>`${n} aciertos seguidos`,
   notaDebiles:'Los acertados salen de tus puntos débiles. Los fallados siguen y vuelven mañana en el repaso.',
   notaRepaso:'Los que has acertado volverán dentro de unos días; los que has fallado, mañana.',

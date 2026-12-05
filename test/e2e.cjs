@@ -5,6 +5,7 @@
 //   node test/e2e.cjs --lecciones r2,bb2   esas lecciones en 4 modos
 //   --capturas DIR                         guarda capturas de cada ejercicio (móvil)
 //   --herramientas                         solo las herramientas (tamaño de posición, curva de pago y DCF)
+//   --juego                                misiones, unidad completada, práctica rápida y cabecera estrecha
 //   --diario                               solo el diario de operaciones
 //   --sin-axe                              omite la auditoría de accesibilidad
 // Requiere playwright (y axe-core para la auditoría). En CI se instalan sin tocar package.json.
@@ -48,7 +49,7 @@ function servidor() {
 
 const norm = s => s.replace(/\u00a0/g, ' ');
 async function responder(p) {
-  const q = norm(await p.locator('.q').innerText()); const ex = exs.find(e => e.q === q);
+  const q = norm(await p.locator('.q').innerText()); const ex = exs.find(e => e.q === q) || exs.flatMap(e => (e.variantes || []).map(v => ({...e, ...v}))).find(e => e.q === q);  // la práctica rápida también saca variantes
   if (!ex) throw new Error('sin ejercicio: ' + q);
   if (ex.t === 'choice') await p.click(`[data-act=pick][data-i="${ex.a}"]`);
   else if (ex.t === 'num') await p.fill('#numIn', String(ex.a).replace('.', ','));
@@ -133,6 +134,93 @@ const DIARIO_E2E = [
   {id: 'e4', fecha: '2026-11-27', activo: 'Orión', lado: 'largo', entrada: 21, stop: 20, salida: null, acciones: 150, comision: 0, plan: {siguio: null}, nota: '', mod: 4},
 ];
 // Auditoría de accesibilidad (axe-core) en las pantallas principales, claro y oscuro.
+// Juego: misiones en «Hoy», pantalla «Unidad completada», práctica rápida y cabecera estrecha, con axe en claro y oscuro.
+async function juego(b, url, dir) {
+  const errs = [];
+  let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); }
+  const sd = dir ? path.join(dir, 'juego') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
+  const U = units.find(u => (u.track || 'tecnico') === 'basico'), lec = U.lessons.map(l => l.id), rev = U.id + '-rev';
+  const todasGuias = Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, 1]));
+  const hoy = new Date().toLocaleDateString('sv');
+  const hechas = n => Object.fromEntries(units.filter(u => (u.track || 'tecnico') === 'basico').flatMap(u => u.lessons).slice(0, n).map(l => [l.id, {acc: 1}]));
+  const axeEn = async (p, nom) => {
+    if (!AXE) return;
+    await p.addScriptTag({content: AXE});
+    const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => ({id: v.id, help: v.help, ej: v.nodes[0].target.join(' ')})));
+    for (const v of r) errs.push(`${nom}: axe ${v.id} (${v.help}) en ${v.ej}`);
+  };
+  const nuevaPagina = async (scheme, vp, estado) => {
+    const p = await b.newPage({viewport: vp, colorScheme: scheme, reducedMotion: 'no-preference', bypassCSP: true});
+    p.on('pageerror', e => errs.push(scheme + ': ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(scheme + ': ' + m.text()));
+    await p.goto(url); await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), estado); await p.reload();
+    await p.waitForSelector('#app h1'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    return p;
+  };
+  // El axe mide el contraste en el estado final: sin animaciones para esa parte.
+  const quieta = p => p.emulateMedia({reducedMotion: 'reduce'});
+  for (const scheme of ['light', 'dark']) {
+    const vp = {width: 390, height: 844};
+    // 1) «Hoy» con misiones, práctica rápida y cabecera.
+    const base = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 340, streak: 6, last: hoy, day: hoy, dayXp: 20, done: hechas(12), guias: todasGuias, srs: {}};
+    let p = await nuevaPagina(scheme, vp, base);
+    const mis = p.locator('.hoy .misiones');
+    if (await mis.count() !== 1 || await p.locator('.hoy .misiones li').count() !== 3) errs.push(scheme + ': «Hoy» no muestra tres misiones');
+    else {
+      const h = (await mis.boundingBox()).height; if (h > 100) errs.push(`${scheme}: el bloque de misiones ocupa ${Math.round(h)} px (máx. 100)`);
+      if (await mis.locator('button, a').count()) errs.push(scheme + ': las misiones no llevan botones');
+    }
+    if (sd) await p.locator('.hoy').screenshot({path: `${sd}/hoy-misiones-${scheme}.png`});
+    await quieta(p); await axeEn(p, scheme + ' inicio con misiones');
+    // 2) Práctica rápida en curso y resultado.
+    if (await p.locator('#hoy-mas[hidden]').count()) await p.click('[data-act=hoymas]');
+    if (!(await p.locator('.hoy [data-act=practica]').count())) errs.push(scheme + ': no sale «Práctica rápida» en «Hoy»');
+    else {
+      await p.click('.hoy [data-act=practica]'); await p.waitForSelector('#app h1.q');
+      if (sd) await p.screenshot({path: `${sd}/rapida-en-curso-${scheme}.png`, fullPage: true});
+      await axeEn(p, scheme + ' práctica rápida');
+      let g = 0; while (g++ < 14 && !(await p.locator('.res').count())) { const ex = await responder(p); if (!(await p.locator('.fb.good').count())) errs.push(scheme + ': rápida rechaza «' + ex.q.slice(0, 40) + '»'); await p.click('[data-act=next]'); }
+      if (!(await p.locator('.res h1', {hasText: 'Práctica completada'}).count()) || await p.locator('.res [data-act=home].primary').innerText() !== 'Continuar') errs.push(scheme + ': resultado de la práctica rápida sin «Práctica completada» o «Continuar»');
+      if (g !== 6) errs.push(`${scheme}: la práctica rápida debía tener 5 preguntas (${g - 1})`);
+      if (sd) await p.screenshot({path: `${sd}/rapida-resultado-${scheme}.png`, fullPage: true});
+      await quieta(p); await axeEn(p, scheme + ' resultado práctica rápida');
+      await p.click('.res [data-act=home]'); await p.waitForSelector('.hoy');
+      const st = await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')));
+      if (Object.keys(st.done).length !== 12 || st.xp < 340 + 60) errs.push(scheme + ': la práctica rápida no suma XP o toca lecciones hechas');
+    }
+    await p.close();
+    // 3) Última pieza de una unidad: resultado → «Unidad completada» → siguiente unidad.
+    const done = {}; for (const id of lec.slice(0, -1)) done[id] = {acc: .8}; done[rev] = {acc: 1};
+    p = await nuevaPagina(scheme, vp, {...base, done, xp: 120});
+    await p.click(`[data-act=open][data-id="${lec[lec.length - 1]}"]`); await p.waitForSelector('#app h1.q');
+    for (let g = 0; g < 14 && !(await p.locator('.res').count()); g++) { await responder(p); await p.click('[data-act=next]'); }
+    if (!(await p.locator('.res [data-act=unidadfin].primary').count()) || await p.locator('.res .btn.primary').count() !== 1) errs.push(scheme + ': el resultado de la última pieza no lleva a «Unidad completada» con un solo botón principal');
+    await p.click('[data-act=unidadfin]'); await p.waitForSelector('.unidadfin h1');
+    await p.waitForTimeout(1600);  // fin de la celebración (≤ 1,2 s) y de la barra
+    if (await p.locator('.unidadfin h1').count() !== 1 || await p.locator('h1').count() !== 1) errs.push(scheme + ': la pantalla de unidad completada necesita un único h1');
+    if (await p.locator('.unidadfin .btn.primary').count() !== 1 || !(await p.locator('.unidadfin [data-act=compartir]').count())) errs.push(scheme + ': unidad completada: un botón principal y «Compartir»');
+    if (!(await p.locator('.unidadfin .velas-sube[aria-hidden=true]').count())) errs.push(scheme + ': faltan las velas de celebración (aria-hidden)');
+    if (await p.locator('.unidadfin .ufin-lo li').count() !== 3) errs.push(scheme + ': deben ser 3 líneas de lo aprendido');
+    const pb = p.locator('.unidadfin [role=progressbar]');
+    if (!(await pb.getAttribute('aria-label')) || !(await pb.getAttribute('aria-valuenow'))) errs.push(scheme + ': la barra de la ruta necesita nombre y valor');
+    if (sd) await p.screenshot({path: `${sd}/unidad-completada-${scheme}.png`, fullPage: true});
+    await quieta(p); await axeEn(p, scheme + ' unidad completada');
+    const sig = p.locator('.unidadfin [data-act=unidadsig]');
+    if (!(await sig.count())) errs.push(scheme + ': falta «Siguiente unidad»');
+    else { await sig.click(); await p.waitForSelector('.lesson, .guia'); }
+    await p.close();
+  }
+  // 4) Cabecera: con 5 cifras de XP y racha de 3 cifras todo cabe a 360 y 390 px, con objetivos táctiles de 44 px.
+  for (const w of [360, 390]) for (const [xp, streak] of [[980, 7], [1240, 123], [12400, 123], [99999, 365]]) {
+    const p = await nuevaPagina('light', {width: w, height: 800}, {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp, streak, last: hoy, day: hoy, dayXp: 20, done: hechas(3), guias: todasGuias});
+    const m = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), mb = r('#menu-b'), br = r('.brand'), ch = [...document.querySelectorAll('.top .chip')].map(c => c.getBoundingClientRect()); return {right: mb.right, w: mb.width, h: mb.height, sw: document.documentElement.scrollWidth, vw: window.innerWidth, solapa: br.right > Math.min(...ch.map(c => c.left)) + 0.5, hs: ch.filter(c => c.height < 43).length}; });
+    if (m.right > m.vw - 8 || m.sw > m.vw || m.solapa || m.w < 44 || m.h < 44) errs.push(`cabecera a ${w} px con ${xp} XP y racha ${streak}: ${JSON.stringify(m)}`);
+    if (sd && xp === 12400) await p.screenshot({path: `${sd}/cabecera-${w}.png`, clip: {x: 0, y: 0, width: w, height: 70}});
+    await p.close();
+  }
+  console.log(`  ${errs.length ? errs.join('\n    ') : 'bien'}`);
+  return errs.length;
+}
+
 async function auditar(b, url) {
   let AXE;
   try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); return 0; }
@@ -797,11 +885,13 @@ async function diario(b, url, dir) {
     ids = [...set];
   }
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--diario')) { console.log('Diario de operaciones:'); const f = await diario(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   console.log(`Recorrido de ${ids.length} lecciones en ${modos.length} modo(s):`);
   let fallos = await recorrer(b, url, ids, modos, dir);
   if (!has('--lecciones') && !has('--todas')) { console.log('Guía (teclado y dedo):'); fallos += await guiaNavegacion(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Teoría (XP, «Ver teoría», fila de «Hoy»):'); fallos += await teoria(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Juego (misiones, unidad completada, práctica rápida, cabecera estrecha):'); fallos += await juego(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Estadísticas (destrezas y recordatorio):'); fallos += await estadisticas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición, curva de pago y DCF):'); fallos += await herramientas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Menú de la cabecera:'); fallos += await menu(b, url, dir); }
