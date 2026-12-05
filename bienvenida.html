@@ -25,83 +25,188 @@
 <link rel="stylesheet" href="fonts/fuentes.css">
 <!-- Página de presentación de Rango (independiente de la app). La lista de espera se configura en src/config.js. -->
 <style>
-:root{--bg:#EDF1F5;--surface:#FFFFFF;--ink:#12202F;--ink-2:#4B5B6C;--line:#D5DCE4;--up:#0F9D68;--up-ink:#0A6B47;--accent:#F2B01E;--accent-ink:#2E2200;--banner-bg:#12202F;--banner-fg:#F2F6FA;--font-display:"Bricolage Grotesque",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#0C1622;--surface:#13202F;--ink:#E8EEF5;--ink-2:#9AA9BA;--line:#26364A;--up:#2BC48A;--up-ink:#6BE3B0;--accent:#F5B82E;--banner-bg:#1B2D43}}
+:root{color-scheme:light;--bg:#EDF1F5;--surface:#FFFFFF;--ink:#12202F;--ink-2:#4B5B6C;--line:#D5DCE4;--up:#0F9D68;--up-bg:#DDF4EA;--up-ink:#0A6B47;--down:#D3404B;--accent:#F2B01E;--accent-ink:#2E2200;--accent-edge:#C98F0A;--sel:#2D5BE3;--banner-bg:#12202F;--banner-fg:#F2F6FA;--font-display:"Bricolage Grotesque",system-ui,sans-serif;--font-body:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0C1622;--surface:#13202F;--ink:#E8EEF5;--ink-2:#9AA9BA;--line:#26364A;--up:#2BC48A;--up-bg:#10372B;--up-ink:#6BE3B0;--down:#F06A73;--accent:#F5B82E;--accent-edge:#B98710;--sel:#8AA7FF;--banner-bg:#1B2D43}}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--font-body)}
-main{max-width:1000px;margin:0 auto;padding:24px 16px 48px}
-.hero{display:grid;gap:36px;align-items:center}
-.hero-v{display:flex;gap:14px;justify-content:center;padding-bottom:28px}
-.hero-v img{width:min(46%,236px);height:auto;border-radius:22px;border:1px solid var(--line);box-shadow:0 14px 34px rgba(18,32,47,.16)}
-.hero-v img+img{transform:translateY(28px)}
-@media (min-width:860px){.hero{grid-template-columns:1.05fr .95fr;gap:48px;margin-top:8px}}
-.top{display:flex;align-items:center;gap:10px;font:800 26px var(--font-display)}
-.top svg{width:22px;height:30px}
-.top .w{stroke:var(--up);stroke-width:2.4}.top .b{fill:var(--up)}
-h1{font:800 clamp(34px,7vw,56px)/1.05 var(--font-display);letter-spacing:-.02em;margin:40px 0 14px;text-wrap:balance}
-.lead{font-size:clamp(18px,2.6vw,21px);color:var(--ink-2);max-width:40ch;margin:0 0 24px}
-.cta{display:inline-block;padding:14px 26px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;border-bottom:4px solid #C98F0A}
-.cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.sub{color:var(--ink-2);font-size:15px;margin-top:10px}
-h2{font:700 26px/1.2 var(--font-display);margin:48px 0 16px}
-.rutas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.rutas li{background:var(--banner-bg);color:var(--banner-fg);border-radius:16px;padding:16px 18px}
-.rutas h3{display:block;font:700 20px/1.3 var(--font-display);margin:0 0 4px}
-.rutas span{font-size:15px;opacity:.85}
-.puntos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.puntos li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.puntos h3{display:block;font:700 17px/1.4 var(--font-body);margin:0 0 2px}
-.puntos span{color:var(--ink-2);font-size:15px}
-.espera{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
-.espera form{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.espera label{flex:1 1 220px;display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
+main{max-width:1080px;margin:0 auto;padding:20px 20px 56px;overflow-x:clip}
+:focus-visible{outline:3px solid var(--sel);outline-offset:3px;border-radius:6px}
+a{color:var(--up-ink)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font:800 26px var(--font-display);letter-spacing:-.025em}
+.logo svg{width:18px;height:26px}
+.logo .w{stroke:var(--ink);stroke-width:2}.logo .b{fill:var(--up)}
+.top a.enlace{font-weight:600;color:var(--ink);text-decoration:none;padding:10px 4px;border-bottom:2px solid var(--line)}
+.top a.enlace:hover{border-color:var(--ink)}
+.hero{display:grid;gap:28px;align-items:center;padding:36px 0 8px}
+h1{font:800 clamp(36px,8.4vw,64px)/1.03 var(--font-display);letter-spacing:-.025em;margin:0 0 16px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--up-ink)}
+.lead{font-size:clamp(18px,2.6vw,21px);color:var(--ink-2);max-width:42ch;margin:0 0 26px}
+.cta{display:inline-block;padding:15px 28px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;border-bottom:4px solid var(--accent-edge);transition:transform .13s}
+.cta:active{transform:translateY(2px);border-bottom-width:2px}
+.cta:focus-visible{outline-color:var(--ink)}
+.sub{color:var(--ink-2);font-size:15px;margin:12px 0 0}
+.velas{display:block;width:100%;max-width:340px;height:auto;margin:30px 0 0;overflow:visible}
+.velas line{stroke-width:2.4;stroke-linecap:round}
+.velas .u line{stroke:var(--up)}.velas .u rect{fill:var(--up)}
+.velas .d line{stroke:var(--down)}.velas .d rect{fill:var(--down)}
+.velas .tope{stroke:var(--ink-2);stroke-width:1.4;stroke-dasharray:3 5;opacity:.6}
+@media (prefers-reduced-motion:no-preference){
+  .velas g{transform-box:fill-box;transform-origin:50% 100%;animation:crece .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+  @keyframes crece{from{transform:scaleY(.15);opacity:0}}
+}
+.moviles{display:flex;gap:14px;justify-content:center;align-items:flex-start;padding-bottom:30px}
+.moviles img{display:block;width:min(46%,250px);height:auto;border-radius:24px;border:1px solid var(--line);background:var(--surface)}
+.moviles img+img{transform:translateY(30px)}
+@media (min-width:860px){.hero{grid-template-columns:1.02fr .98fr;gap:56px;padding-top:56px}.moviles{padding-bottom:36px}}
+section{margin-top:72px}
+h2{font:800 clamp(27px,4.4vw,38px)/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.intro{color:var(--ink-2);max-width:56ch;margin:0 0 26px}
+/* Para quién */
+.quien{display:grid;gap:0;border-top:2px solid var(--ink)}
+.quien div{padding:20px 0;border-bottom:1px solid var(--line)}
+.quien h2{font:700 24px/1.2 var(--font-display);letter-spacing:-.01em;margin:0 0 6px}
+.quien p{margin:0;color:var(--ink-2);max-width:48ch}
+@media (min-width:760px){.quien{grid-template-columns:1fr 1fr;column-gap:48px}.quien div{border-bottom:0}}
+/* Camino */
+.camino{display:grid;gap:30px;align-items:center}
+.camino figure{margin:0;justify-self:center}
+.camino img{display:block;width:min(100%,260px);height:auto;border-radius:24px;border:1px solid var(--line);background:var(--surface)}
+.camino ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.camino li{display:flex;gap:12px;align-items:center;color:var(--ink-2)}
+.camino li i{flex:none;width:12px;height:22px;position:relative}
+.camino li i::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:2px;background:currentColor}
+.camino li i::after{content:"";position:absolute;left:0;right:0;top:5px;bottom:5px;border-radius:3px;background:currentColor}
+.camino li.h{color:var(--up)}.camino li.a{color:var(--accent-edge)}.camino li.g i{color:var(--ink-2);opacity:.6}
+.camino li span{color:var(--ink)}
+@media (min-width:860px){.camino{grid-template-columns:.8fr 1.2fr;gap:64px}.camino .tx{order:2}}
+/* Rutas */
+.rutas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 36px;margin:0;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.rutas li{padding:16px 0 18px;border-bottom:1px solid var(--line)}
+.rutas h3{display:flex;align-items:center;gap:10px;font:700 20px/1.3 var(--font-display);margin:0 0 4px}
+.rutas h3::before{content:"";flex:none;width:8px;height:18px;border-radius:2px;background:var(--c,var(--up))}
+.rutas li:nth-child(3n+2){--c:var(--accent)}.rutas li:nth-child(3n){--c:var(--sel)}
+.rutas span{display:block;font-size:15px;color:var(--ink-2)}
+/* Distinto */
+.distinto{display:grid;gap:36px 28px;grid-template-columns:repeat(2,1fr)}
+.distinto figure{margin:0}
+.distinto img{display:block;width:100%;max-width:260px;height:auto;margin:0 auto;border-radius:22px;border:1px solid var(--line);background:var(--surface)}
+.distinto figcaption{margin:14px auto 0;max-width:260px}
+.distinto h3{font:700 19px/1.25 var(--font-display);margin:0 0 4px}
+.distinto p{margin:0;font-size:15px;color:var(--ink-2)}
+@media (min-width:860px){.distinto{grid-template-columns:repeat(4,1fr);gap:28px}}
+.extras{display:grid;gap:0;margin:44px 0 0;padding:0;list-style:none;border-top:2px solid var(--ink)}
+.extras li{padding:16px 0;border-bottom:1px solid var(--line)}
+.extras h3{font:700 18px/1.3 var(--font-body);margin:0 0 2px}
+.extras span{color:var(--ink-2);font-size:15px}
+@media (min-width:760px){.extras{grid-template-columns:repeat(2,1fr);column-gap:48px}}
+/* Lista de espera */
+.espera{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.espera p{margin:0}
+.espera form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.espera label{flex:1 1 240px;display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
 .espera input{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.espera input:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
 .espera label.chk{flex:1 1 100%;display:flex;gap:10px;align-items:flex-start;font-size:13px}
-.espera label.chk input{margin-top:2px;width:18px;height:18px;padding:0;accent-color:var(--up)}
-.espera label.chk a{color:var(--up-ink);text-decoration:underline}
-.espera .priv{margin:12px 0 0;font-size:13px;color:var(--ink-2)}
-.espera .priv a{color:var(--up-ink);text-decoration:underline}
-.espera button,.espera a.btn{font:inherit;font-weight:700;padding:12px 20px;border-radius:12px;border:0;background:var(--up);color:#fff;cursor:pointer;align-self:end;text-decoration:none}
-footer{margin-top:48px;color:var(--ink-2);font-size:14px}
+.espera label.chk input{margin-top:2px;width:20px;height:20px;padding:0;accent-color:var(--up)}
+.espera .priv{margin:14px 0 0;font-size:13px;color:var(--ink-2)}
+.espera button,.espera a.btn{font:inherit;font-weight:700;padding:12px 22px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);border-bottom:3px solid var(--accent-edge);cursor:pointer;align-self:end;text-decoration:none;min-height:44px}
+.espera a.btn{display:inline-block;margin-top:14px}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-2);font-size:14px}
+footer p{max-width:70ch;margin:0}
 footer a{color:inherit}
-footer nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+footer nav{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+footer nav a{padding:8px 0}
 </style>
 </head>
 <body>
 <main>
-  <header class="top"><svg viewBox="0 0 18 26" aria-hidden="true"><line class="w" x1="9" x2="9" y1="1" y2="25"/><rect class="b" x="2" y="7" width="14" height="12" rx="3"/></svg>Rango</header>
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 18 26" aria-hidden="true"><line class="w" x1="9" x2="9" y1="1" y2="25"/><rect class="b" x="2" y="7" width="14" height="12" rx="3"/></svg>Rango</div>
+    <a class="enlace" href="./">Abrir la app</a>
+  </header>
+
   <div class="hero">
     <div>
-      <h1>Aprende a invertir en cinco minutos al día</h1>
-      <p class="lead">Aprende cómo funciona la bolsa con lecciones cortas, ejercicios, teoría con dibujos y casos con datos reales. Desde qué es una acción hasta cómo colocar un stop.</p>
+      <h1>Aprende bolsa e inversión en <em>cinco minutos</em> al día</h1>
+      <p class="lead">Lecciones cortas con ejercicios, teoría con dibujos y casos con datos reales. Para quien empieza desde cero y para quien ya opera.</p>
       <a class="cta" href="./">Empezar gratis</a>
       <p class="sub">Funciona en el navegador y se puede instalar en el móvil. Sin registro.</p>
+      <svg class="velas" viewBox="0 0 280 120" role="img" aria-label="Diez velas japonesas que van subiendo, con alguna bajista por el camino">
+      <g class="u" style="--i:0"><line x1="14" x2="14" y1="92" y2="108"/><rect x="6" y="98" width="16" height="4" rx="3"/></g>
+      <g class="u" style="--i:1"><line x1="42" x2="42" y1="88" y2="104"/><rect x="34" y="90" width="16" height="8" rx="3"/></g>
+      <g class="d" style="--i:2"><line x1="70" x2="70" y1="80" y2="96"/><rect x="62" y="90" width="16" height="4" rx="3"/></g>
+      <g class="u" style="--i:3"><line x1="98" x2="98" y1="78" y2="98"/><rect x="90" y="82" width="16" height="12" rx="3"/></g>
+      <g class="d" style="--i:4"><line x1="126" x2="126" y1="70" y2="88"/><rect x="118" y="82" width="16" height="4" rx="3"/></g>
+      <g class="u" style="--i:5"><line x1="154" x2="154" y1="64" y2="90"/><rect x="146" y="68" width="16" height="18" rx="3"/></g>
+      <g class="d" style="--i:6"><line x1="182" x2="182" y1="52" y2="74"/><rect x="174" y="68" width="16" height="4" rx="3"/></g>
+      <g class="u" style="--i:7"><line x1="210" x2="210" y1="44" y2="76"/><rect x="202" y="48" width="16" height="24" rx="3"/></g>
+      <g class="u" style="--i:8"><line x1="238" x2="238" y1="30" y2="54"/><rect x="230" y="36" width="16" height="12" rx="3"/></g>
+      <g class="u" style="--i:9"><line x1="266" x2="266" y1="22" y2="42"/><rect x="258" y="26" width="16" height="10" rx="3"/></g>
+      </svg>
     </div>
-    <div class="hero-v">
-      <img src="icons/captura-inicio.webp" width="520" height="1040" alt="El camino de lecciones de Rango: cada lección es una vela que se pone verde al completarla">
-      <img src="icons/captura-leccion.webp" width="520" height="1040" alt="Un ejercicio de Rango: marcar el techo y el suelo de una zona sobre un gráfico de velas">
+    <div class="moviles">
+      <img src="icons/captura-inicio.webp" width="520" height="1000" alt="Pantalla de inicio de Rango: la meta de hoy con la semana dibujada en velas, el botón Continuar y el reto del día">
+      <img src="icons/captura-leccion.webp" width="520" height="1000" alt="Un ejercicio de Rango: tocar la vela de clímax vendedor en un gráfico con volumen, con la explicación de la respuesta debajo">
     </div>
   </div>
 
-  <h2>Ocho rutas, 293 unidades</h2>
-  <ul class="rutas">
-    <li><h3>Básico</h3><span>Qué es una acción, riesgo, ETF, impuestos en España, deudas y cómo evitar estafas.</span></li>
-    <li><h3>Inversión pasiva</h3><span>Fondos indexados, reparto de activos, rebalanceo, carteras modelo y jubilación.</span></li>
-    <li><h3>Finanzas personales</h3><span>Hipoteca, nómina, deudas, seguros y cuánto rinde un piso alquilado.</span></li>
-    <li><h3>Materias primas</h3><span>Oro, plata, cobre, futuros y la curva, y cómo invertir sin comprar el metal.</span></li>
-    <li><h3>Análisis fundamental</h3><span>Crecimiento del beneficio, valoración, balance, calidad del negocio y descuento de flujos.</span></li>
-    <li><h3>Análisis técnico</h3><span>Velas, fases de Weinstein, tamaño de posición, VCP, Wyckoff, ondas de Elliott, salidas y backtesting.</span></li>
-    <li><h3>Opciones</h3><span>Call y put, griegas, volatilidad implícita, spreads, collar e impuestos.</span></li>
-    <li><h3>Cripto</h3><span>Cadena de bloques, custodia, estafas, DeFi, impuestos y cuánto poner en tu cartera.</span></li>
-  </ul>
+  <section class="quien" aria-label="Para quién es Rango">
+    <div>
+      <h2>Si empiezas desde cero</h2>
+      <p>La ruta Básico explica qué es una acción, cómo se mide el riesgo, qué son los ETF y qué pasa con los impuestos en España, siempre con un ejemplo con números.</p>
+    </div>
+    <div>
+      <h2>Si ya operas</h2>
+      <p>Las rutas avanzadas enseñan criterio operativo: qué hacer, a qué nivel y con qué riesgo. Tamaño de posición, stops, valoración y análisis de una tesis, no definiciones de manual.</p>
+    </div>
+  </section>
 
-  <h2>Cómo aprendes</h2>
-  <ul class="puntos">
-    <li><h3>Más de 2.800 ejercicios</h3><span>Elegir, calcular, tocar el gráfico, arrastrar el stop o marcar un rango.</span></li>
-    <li><h3>Teoría corta con dibujos</h3><span>Cuatro tarjetas por unidad y un glosario a un toque.</span></li>
-    <li><h3>Repaso espaciado</h3><span>Lo que fallas vuelve hasta que lo aprendes.</span></li>
-    <li><h3>Datos reales</h3><span>Casos con cifras de empresas y una operación simulada cada semana.</span></li>
-  </ul>
+  <section class="camino">
+    <div class="tx">
+      <h2>Tu camino es una línea de precio</h2>
+      <p class="intro">Cada lección es una vela. Cuando la completas se pone verde y su cuerpo se llena según tu precisión; la lección de hoy brilla en ámbar y las que aún no toca son un doji gris.</p>
+      <ul>
+        <li class="h"><i></i><span>Lección hecha: vela verde, tan llena como tu precisión</span></li>
+        <li class="a"><i></i><span>Lección actual: vela ámbar con pulso</span></li>
+        <li class="g"><i></i><span>Lección por llegar: doji gris</span></li>
+      </ul>
+    </div>
+    <figure><img src="icons/captura-camino.webp" width="520" height="1000" alt="El camino de lecciones de Rango: cada lección es una vela y las hechas se ven verdes, con su precisión debajo" loading="lazy"></figure>
+  </section>
+
+  <section>
+    <h2>Ocho rutas, 293 unidades</h2>
+    <p class="intro">Empieza por la que te toque. Cada ruta lleva su propio progreso y termina con un caso completo con los mismos números de principio a fin.</p>
+    <ul class="rutas">
+      <li><h3>Básico</h3><span>Qué es una acción, riesgo, ETF, impuestos en España, deudas y cómo evitar estafas.</span></li>
+      <li><h3>Inversión pasiva</h3><span>Fondos indexados, reparto de activos, rebalanceo, carteras modelo y jubilación.</span></li>
+      <li><h3>Finanzas personales</h3><span>Hipoteca, nómina, deudas, seguros y cuánto rinde un piso alquilado.</span></li>
+      <li><h3>Materias primas</h3><span>Oro, plata, cobre, futuros y la curva, y cómo invertir sin comprar el metal.</span></li>
+      <li><h3>Análisis fundamental</h3><span>Crecimiento del beneficio, valoración, balance, calidad del negocio y descuento de flujos.</span></li>
+      <li><h3>Análisis técnico</h3><span>Velas, fases de Weinstein, tamaño de posición, VCP, Wyckoff, ondas de Elliott, salidas y backtesting.</span></li>
+      <li><h3>Opciones</h3><span>Call y put, griegas, volatilidad implícita, spreads, collar e impuestos.</span></li>
+      <li><h3>Cripto</h3><span>Cadena de bloques, custodia, estafas, DeFi, impuestos y cuánto poner en tu cartera.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Practicar se parece a jugar</h2>
+    <p class="intro">Ejercicios sobre gráficos de verdad, decisiones con consecuencias y un progreso que se nota.</p>
+    <div class="distinto">
+      <figure><img src="icons/captura-leccion.webp" width="520" height="1000" alt="Ejercicio con gráfico de velas y volumen resuelto, con la explicación de por qué es la respuesta correcta" loading="lazy"><figcaption><h3>Ejercicios con gráfico</h3><p>Toca la vela, arrastra el stop, marca un rango o calcula. Cada respuesta se explica con las cifras del enunciado.</p></figcaption></figure>
+      <figure><img src="icons/captura-resultado.webp" width="520" height="1000" alt="Pantalla de lección completada con los XP ganados, la precisión, la racha y un nuevo logro" loading="lazy"><figcaption><h3>Cada lección cuenta</h3><p>XP, racha, meta diaria y logros de bronce a diamante. Lo que fallas vuelve a ti en el repaso espaciado.</p></figcaption></figure>
+      <figure><img src="icons/captura-progreso.webp" width="520" height="1000" alt="Pantalla Tu progreso con la semana de actividad dibujada en velas y los logros conseguidos" loading="lazy"><figcaption><h3>Tu semana en velas</h3><p>Una vela por día, tan alta como el XP que sumaste, y una calibración de cuánto aciertas cuando dices estar seguro.</p></figcaption></figure>
+      <figure><img src="icons/captura-herramientas.webp" width="520" height="1000" alt="Pantalla de Herramientas con casos ramificados y calculadoras rápidas" loading="lazy"><figcaption><h3>Casos y herramientas</h3><p>Casos ramificados donde se valora el método y el resultado por separado, y calculadoras con tus propias cifras.</p></figcaption></figure>
+    </div>
+    <ul class="extras">
+      <li><h3>Más de 2.900 ejercicios</h3><span>Elegir, calcular, tocar el gráfico, ordenar, arrastrar el stop o marcar un rango.</span></li>
+      <li><h3>Datos reales</h3><span>Casos con cifras de empresas e índices y una operación retrospectiva cada semana. Son formación, nunca una recomendación.</span></li>
+      <li><h3>Teoría corta con dibujos</h3><span>Una guía por unidad, con tarjetas de una idea cada una y un glosario a un toque.</span></li>
+      <li><h3>Sin conexión y sin cuenta</h3><span>Tras la primera visita funciona sin red. Tu progreso se guarda en tu dispositivo y no se envía a ningún sitio.</span></li>
+    </ul>
+  </section>
 
   <section id="espera" hidden>
     <h2>Avísame cuando llegue a las tiendas</h2>
