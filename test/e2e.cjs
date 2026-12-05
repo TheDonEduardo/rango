@@ -271,6 +271,18 @@ async function auditar(b, url) {
     ['caso ramificado Fundamental: resultado con mal proceso', {...base, track: 'fundamental', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [0, 1, 2, 0]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
     ['caso ramificado Cripto: consecuencia con pérdida', {...base, track: 'cripto', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [2, 0]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); if (i === 0) break; await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-cons'); }],
     ['caso ramificado Cripto: resultado', {...base, track: 'cripto', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [2, 1, 0, 0]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
+    ['caso ramificado Opciones: inicio con la fila', {...base, track: 'derivados', xp: 50}, async p => { if (!(await p.locator('.rama-fila [data-id=opciones-collar-01]').count())) throw new Error('no sale la fila del caso de Opciones'); }],
+    ['caso ramificado Opciones: decisión', {...base, track: 'derivados', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.waitForSelector('.rama-estado'); }],
+    ['caso ramificado Opciones: ejercicios del collar con el panel', {...base, track: 'derivados', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="1"]'); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); await p.click('[data-act=ramapick][data-i="2"]'); }],
+    ['caso ramificado Opciones: consecuencia con opciones abiertas', {...base, track: 'derivados', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="1"]'); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); await p.click('[data-act=ramapick][data-i="2"]'); await p.click('[data-act=ramaok]'); await p.waitForSelector('.rama-cons'); }],
+    ['caso ramificado Opciones: resultado', {...base, track: 'derivados', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [1, 2, 0, 1]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
+    ['caso ramificado Opciones: resultado con mal proceso', {...base, track: 'derivados', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="2"]'); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); await p.waitForSelector('.rama-fin'); }],
+    ['caso ramificado Hipoteca: inicio con la fila', {...base, track: 'personal', xp: 50}, async p => { if (!(await p.locator('.rama-fila [data-id=finanzas-hipoteca-01]').count())) throw new Error('no sale la fila del caso de Finanzas'); }],
+    ['caso ramificado Hipoteca: decisión', {...base, track: 'personal', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.waitForSelector('[data-act=ramaok]'); }],
+    ['caso ramificado Hipoteca: consecuencia con el panel de la cuota', {...base, track: 'personal', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="0"]'); await p.click('[data-act=ramaok]'); await p.waitForSelector('.rama-estado'); }],
+    ['caso ramificado Hipoteca: segunda decisión con el panel', {...base, track: 'personal', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); await p.click('[data-act=ramapick][data-i="1"]'); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); await p.waitForSelector('.rama-estado'); }],
+    ['caso ramificado Hipoteca: resultado', {...base, track: 'personal', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [1, 2, 2]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
+    ['caso ramificado Hipoteca: resultado con mal proceso', {...base, track: 'personal', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); for (const i of [1, 0, 3]) { await p.click(`[data-act=ramapick][data-i="${i}"]`); await p.click('[data-act=ramaok]'); await p.click('[data-act=ramasig]'); } await p.waitForSelector('.rama-fin'); }],
     ['herramientas con rutas cerradas', {legal: 99, track: 'basico', done: {}, srs: {}, placement: {skipped: true}, objetivo: 'basico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['calculadora rápida', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=meta]'); }],
     ['calculadora rápida con aviso', {...base, track: 'tecnico', rapidas: {aportar: {meta: 5000, inicial: 200000}}}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=rapida][data-id=aportar]'); }],
@@ -764,6 +776,8 @@ async function casoRamificado(b, url, dir, id, esperado) {
     const n = caso.nodos[nodo], i = n.opciones.findIndex(o => o.calidad === 'buena');
     await p.waitForSelector('[data-act=ramaok]');
     if (caso.medida === 'pct' && (!(await p.locator('.rama-estado').count()) || /Stop|Riesgo abierto/.test(await p.locator('.rama-estado').innerText()))) errs.push(`${nodo}: el panel de la cartera debe mostrar liquidez y peso, sin stop`);
+    if ((caso.medida === 'opciones' || (caso.medida === 'hipoteca' && k > 0)) && (!(await p.locator('.rama-estado').count()) || /Stop|Riesgo abierto/.test(await p.locator('.rama-estado').innerText()))) errs.push(`${nodo}: el panel debe mostrar el estado de ${caso.medida}, sin stop`);
+    if (caso.medida === 'hipoteca' && k > 0 && !/Cuota mensual/.test(await p.locator('.rama-estado').innerText())) errs.push(`${nodo}: el panel de la hipoteca debe mostrar la cuota`);
     if (!(await p.locator('[data-act=ramaok]').isDisabled())) errs.push(`${nodo}: «Confirmar» debe estar desactivado hasta elegir`);
     if ((await p.locator('.opt').count()) !== n.opciones.length) errs.push(`${nodo}: número de opciones`);
     await ancho(nodo);
@@ -784,7 +798,7 @@ async function casoRamificado(b, url, dir, id, esperado) {
   if (dir) await p.screenshot({path: path.join(dir, `${esperado.pref}-final.png`), fullPage: true});
   const xp = await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).xp);
   if (xp !== 80) errs.push('XP tras el caso: ' + xp + ' (esperado 80)');
-  if (caso.medida === 'pct' && /\bR\b/.test(f.replace(/\bR\b(?= ÷)/g, ''))) errs.push('el resultado de un caso sin stop no debe hablar de R');
+  if (caso.medida && /\bR\b/.test(f.replace(/\bR\b(?= ÷)/g, ''))) errs.push('el resultado de un caso sin stop no debe hablar de R');
   await p.click('[data-act=ramarepetir]'); await p.waitForSelector('[data-act=ramaok]');
   await p.click('[data-act=ramasalir]'); await p.waitForSelector('.home');
   if (pe.length) errs.push('errores de página: ' + pe.join(' | '));
@@ -905,6 +919,8 @@ async function diario(b, url, dir) {
     console.log('Caso ramificado sin stop (Pasiva, camino del método):'); fallos += await casoRamificado(b, url, dir, 'pasiva-caida-01', {pref: 'rama-pasiva', textos: ['4 de 4', '+5.032,65 €', '+18,8 %', 'total aportado']});
     console.log('Caso ramificado de Fundamental (velas semanales, camino del método):'); fallos += await casoRamificado(b, url, dir, 'fundamental-tesis-01', {pref: 'rama-fundamental', textos: ['4 de 4', '+258,40 €', '+1,0 R']});
     console.log('Caso ramificado sin stop de Cripto (camino del método):'); fallos += await casoRamificado(b, url, dir, 'cripto-caida-01', {pref: 'rama-cripto', textos: ['4 de 4', '+2.380,55 €', '+6,6 %', 'total aportado']});
+    console.log('Caso ramificado con opciones (Opciones, camino del método):'); fallos += await casoRamificado(b, url, dir, 'opciones-collar-01', {pref: 'rama-opciones', textos: ['4 de 4', '−344,00 $', '−3,4 %']});
+    console.log('Caso ramificado de hipoteca (Finanzas, camino del método):'); fallos += await casoRamificado(b, url, dir, 'finanzas-hipoteca-01', {pref: 'rama-hipoteca', textos: ['3 de 3', '60.615,17 €', 'Intereses y comisiones']});
   }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }

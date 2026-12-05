@@ -1,0 +1,1087 @@
+{
+ "id": "opciones-collar-01",
+ "track": "derivados",
+ "titulo": "El collar antes de resultados",
+ "empresa": "Boreal Datos",
+ "medida": "opciones",
+ "moneda": "$",
+ "aviso": "Empresa, precios y primas ficticios. Ejercicio de formación: no valora ninguna inversión real ni recomienda comprar o vender acciones ni opciones.",
+ "reglas": "Tienes 100 acciones de Boreal Datos a 100,00 $ (las compraste a 70,00 $; no quieres vender para no adelantar impuestos) y 3.000 $ en efectivo para primas. La empresa publica resultados dentro de 15 sesiones y las opciones vencen dentro de 25. Quieres conservar la subida si los resultados son buenos, pero no perder más del 8 % del valor de las acciones por los resultados ni gastar más del 1 % en protegerte. Para simplificar, las opciones se liquidan en efectivo por su valor intrínseco al vencer, sin entregar acciones. Cada contrato cubre 100 acciones; comisión de 1 $ por contrato y operación y de 2 $ al vender acciones. Cada vela es una sesión.",
+ "acciones": 100,
+ "efectivo": 3000,
+ "comision": 2,
+ "comisionContrato": 1,
+ "entrada": 100,
+ "inicio": "proteger",
+ "velas": [
+  [
+   83.5,
+   84.64,
+   83.12,
+   84.16
+  ],
+  [
+   84.16,
+   84.58,
+   83.74,
+   84.09
+  ],
+  [
+   84.09,
+   85.36,
+   83.64,
+   84.89
+  ],
+  [
+   84.89,
+   86.53,
+   84.43,
+   86.01
+  ],
+  [
+   86.01,
+   86.41,
+   85.35,
+   85.92
+  ],
+  [
+   85.92,
+   86.64,
+   85.48,
+   86.1
+  ],
+  [
+   86.1,
+   87.43,
+   85.59,
+   87.05
+  ],
+  [
+   87.05,
+   88.05,
+   86.59,
+   87.54
+  ],
+  [
+   87.54,
+   88.03,
+   86.23,
+   86.6
+  ],
+  [
+   86.6,
+   88.98,
+   86.18,
+   88.49
+  ],
+  [
+   88.49,
+   89.09,
+   87.25,
+   87.64
+  ],
+  [
+   87.64,
+   88.57,
+   87.04,
+   88.02
+  ],
+  [
+   88.02,
+   90.17,
+   87.63,
+   89.71
+  ],
+  [
+   89.71,
+   90.11,
+   88.08,
+   88.63
+  ],
+  [
+   88.63,
+   90.02,
+   88.04,
+   89.56
+  ],
+  [
+   89.56,
+   90.03,
+   88.91,
+   89.4
+  ],
+  [
+   89.4,
+   90.23,
+   89,
+   89.88
+  ],
+  [
+   89.88,
+   91.74,
+   89.53,
+   91.25
+  ],
+  [
+   91.25,
+   92.63,
+   90.76,
+   92.06
+  ],
+  [
+   92.06,
+   92.64,
+   91.5,
+   92.29
+  ],
+  [
+   92.29,
+   93,
+   91.9,
+   92.59
+  ],
+  [
+   92.59,
+   93.13,
+   91.55,
+   91.92
+  ],
+  [
+   91.92,
+   93.64,
+   91.45,
+   93.21
+  ],
+  [
+   93.21,
+   93.98,
+   92.67,
+   93.43
+  ],
+  [
+   93.43,
+   93.94,
+   92.89,
+   93.37
+  ],
+  [
+   93.37,
+   95.31,
+   92.79,
+   94.88
+  ],
+  [
+   94.88,
+   95.41,
+   93.55,
+   93.98
+  ],
+  [
+   93.98,
+   96.07,
+   93.5,
+   95.56
+  ],
+  [
+   95.56,
+   95.94,
+   94.46,
+   94.92
+  ],
+  [
+   94.92,
+   95.65,
+   94.52,
+   95.14
+  ],
+  [
+   95.14,
+   97.07,
+   94.58,
+   96.65
+  ],
+  [
+   96.65,
+   97.66,
+   96.17,
+   97.1
+  ],
+  [
+   97.1,
+   98.15,
+   96.56,
+   97.71
+  ],
+  [
+   97.71,
+   98.56,
+   97.28,
+   98.05
+  ],
+  [
+   98.05,
+   98.93,
+   97.6,
+   98.49
+  ],
+  [
+   98.49,
+   99.29,
+   97.97,
+   98.75
+  ],
+  [
+   98.75,
+   99.17,
+   97.57,
+   98.03
+  ],
+  [
+   98.03,
+   99.33,
+   97.67,
+   98.92
+  ],
+  [
+   98.92,
+   99.41,
+   98.35,
+   99.03
+  ],
+  [
+   99.03,
+   100.38,
+   98.44,
+   100
+  ],
+  [
+   100,
+   100.63,
+   99.61,
+   100.07
+  ],
+  [
+   100.07,
+   100.59,
+   99.55,
+   100.16
+  ],
+  [
+   100.16,
+   101.18,
+   99.68,
+   100.78
+  ],
+  [
+   100.78,
+   101.17,
+   99.95,
+   100.52
+  ],
+  [
+   100.52,
+   101.74,
+   100.16,
+   101.19
+  ],
+  [
+   101.19,
+   101.57,
+   100.57,
+   101.08
+  ],
+  [
+   101.08,
+   101.56,
+   100.41,
+   100.93
+  ],
+  [
+   100.93,
+   101.89,
+   100.49,
+   101.34
+  ],
+  [
+   101.34,
+   102.16,
+   100.85,
+   101.61
+  ],
+  [
+   101.61,
+   102.21,
+   101.13,
+   101.64
+  ],
+  [
+   101.64,
+   102.18,
+   101.25,
+   101.7
+  ],
+  [
+   101.7,
+   102.95,
+   101.3,
+   102.36
+  ],
+  [
+   102.36,
+   102.87,
+   101.94,
+   102.32
+  ],
+  [
+   102.32,
+   102.91,
+   101.83,
+   102.4
+  ],
+  [
+   90.2,
+   90.72,
+   89.2,
+   89.6
+  ],
+  [
+   89.6,
+   90.02,
+   89.16,
+   89.63
+  ],
+  [
+   89.63,
+   90.06,
+   88.88,
+   89.42
+  ],
+  [
+   89.42,
+   89.95,
+   88.62,
+   89.17
+  ],
+  [
+   89.17,
+   89.77,
+   88.64,
+   89.17
+  ],
+  [
+   89.17,
+   89.64,
+   88.26,
+   88.82
+  ],
+  [
+   88.82,
+   89.27,
+   88.21,
+   88.59
+  ],
+  [
+   88.59,
+   89.26,
+   88.01,
+   88.82
+  ],
+  [
+   88.82,
+   89.39,
+   88.06,
+   88.66
+  ],
+  [
+   88.66,
+   89.2,
+   88.14,
+   88.49
+  ],
+  [
+   88.49,
+   89.06,
+   87.81,
+   88.4
+  ],
+  [
+   88.4,
+   89.05,
+   87.88,
+   88.61
+  ],
+  [
+   88.61,
+   89.1,
+   88.11,
+   88.55
+  ],
+  [
+   88.55,
+   89.72,
+   88.19,
+   89.35
+  ],
+  [
+   89.35,
+   89.94,
+   88.69,
+   89.14
+  ],
+  [
+   89.14,
+   89.72,
+   88.62,
+   89.32
+  ],
+  [
+   89.32,
+   90.61,
+   88.82,
+   90.15
+  ],
+  [
+   90.15,
+   90.68,
+   89.8,
+   90.2
+  ],
+  [
+   90.2,
+   91.01,
+   89.74,
+   90.45
+  ],
+  [
+   90.45,
+   91.42,
+   89.88,
+   90.95
+  ],
+  [
+   90.95,
+   91.49,
+   90.21,
+   90.65
+  ],
+  [
+   90.65,
+   91.57,
+   90.18,
+   91.08
+  ],
+  [
+   91.08,
+   91.67,
+   90.7,
+   91.25
+  ],
+  [
+   91.25,
+   92.22,
+   90.88,
+   91.69
+  ],
+  [
+   91.69,
+   92.5,
+   91.34,
+   91.97
+  ],
+  [
+   91.97,
+   92.5,
+   91.44,
+   91.86
+  ],
+  [
+   91.86,
+   92.43,
+   91.5,
+   92.07
+  ],
+  [
+   92.07,
+   93.15,
+   91.48,
+   92.66
+  ],
+  [
+   92.66,
+   93.07,
+   91.97,
+   92.41
+  ],
+  [
+   92.41,
+   93.42,
+   91.97,
+   92.88
+  ],
+  [
+   92.88,
+   93.86,
+   92.53,
+   93.3
+  ]
+ ],
+ "nodos": {
+  "proteger": {
+   "tipo": "decision",
+   "paso": 1,
+   "titulo": "Proteger o no",
+   "pregunta": "¿Cómo afrontas los resultados que llegan dentro de 15 sesiones?",
+   "situacion": "Boreal Datos cotiza a 100,00 $ y publica resultados dentro de 15 sesiones. En ocasiones anteriores un mal resultado abrió huecos de más del 10 % a la baja. Tú no quieres vender ni perder más del 8 %. La put de 95 $ a 25 sesiones cuesta 1,95 $ por acción.",
+   "hasta": 39,
+   "alt": "Velas diarias ficticias de Boreal Datos: una subida sostenida durante los últimos meses hasta los 100 $, con la fecha de resultados todavía por delante.",
+   "opciones": [
+    {
+     "id": "put",
+     "label": "Comprar una put de 95 $ por 1,95 $ por acción (195 $ en total)",
+     "calidad": "aceptable",
+     "motivo": "Limita la pérdida a 6,95 $ por acción y deja toda la subida, pero cuesta el 1,95 % del valor de las acciones, casi el doble de lo que querías gastar.",
+     "efectos": [
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 95,
+       "prima": 1.95
+      },
+      {
+       "op": "valorar",
+       "vela": 54
+      }
+     ],
+     "revela": 54,
+     "suceso": "Resultados: la acción abre con un hueco a 90,20 $ (−11,9 % frente a los 102,40 $ del cierre anterior) y cierra a 89,60 $.",
+     "next": "gestion_put"
+    },
+    {
+     "id": "collar",
+     "label": "Montar un collar: comprar una put y vender una call a 25 sesiones",
+     "calidad": "buena",
+     "motivo": "La call vendida paga casi toda la put: proteges las acciones por una fracción de lo que costaría la put sola, sin vender. Queda elegir bien los ejercicios.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 39
+      }
+     ],
+     "revela": 39,
+     "next": "strikes"
+    },
+    {
+     "id": "vender",
+     "label": "Vender las 100 acciones ahora a 100,00 $ y olvidarte de los resultados",
+     "calidad": "mala",
+     "motivo": "Elimina el riesgo, pero adelanta los impuestos de una ganancia de 30 $ por acción y te saca de una posición que querías mantener. El riesgo era un evento y se cubre sin vender.",
+     "efectos": [
+      {
+       "op": "sell",
+       "all": true,
+       "price": 100
+      }
+     ],
+     "revela": 39,
+     "next": "fin"
+    },
+    {
+     "id": "nada",
+     "label": "No hacer nada y afrontar los resultados con las acciones sin cobertura",
+     "calidad": "mala",
+     "motivo": "Con un evento binario a la vista y un límite de pérdida del 8 %, quedarse sin cobertura deja el riesgo al azar: un hueco como los anteriores superaría lo que aceptabas perder.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 54
+      }
+     ],
+     "revela": 54,
+     "suceso": "Resultados: la acción abre con un hueco a 90,20 $ (−11,9 % frente a los 102,40 $ del cierre anterior) y cierra a 89,60 $.",
+     "next": "gestion_nada"
+    }
+   ]
+  },
+  "strikes": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Elegir los ejercicios",
+   "pregunta": "¿Con qué ejercicios montas el collar?",
+   "situacion": "El mercado descuenta un movimiento de unos 6,50 $ (6,5 %) con los resultados: la call y la put en el dinero (100 $) cuestan 3,30 $ y 3,20 $. Tu límite es perder como mucho el 8 % y gastar como mucho el 1 % del valor de las acciones, 100 $ por contrato.",
+   "hasta": 39,
+   "alt": "Velas diarias ficticias de Boreal Datos: una subida sostenida durante los últimos meses hasta los 100 $, con la fecha de resultados todavía por delante.",
+   "opciones": [
+    {
+     "id": "sincoste",
+     "label": "Put de 95 $ por 1,95 $ y call de 103 $ por 1,95 $ (collar sin coste)",
+     "calidad": "aceptable",
+     "motivo": "Pérdida máxima de 5,00 $ sin coste, pero el techo de 103 $ queda dentro del movimiento que descuenta el mercado: cedes una subida probable. Que no cueste nada no lo hace bueno.",
+     "efectos": [
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 95,
+       "prima": 1.95
+      },
+      {
+       "op": "opcion",
+       "tipo": "call",
+       "lado": "venta",
+       "ejercicio": 103,
+       "prima": 1.95
+      },
+      {
+       "op": "valorar",
+       "vela": 54
+      }
+     ],
+     "revela": 54,
+     "suceso": "Resultados: la acción abre con un hueco a 90,20 $ (−11,9 % frente a los 102,40 $ del cierre anterior) y cierra a 89,60 $.",
+     "next": "gestion_collar"
+    },
+    {
+     "id": "lejano",
+     "label": "Put de 90 $ por 0,85 $ y call de 112 $ por 0,45 $ (coste neto: 40 $)",
+     "calidad": "mala",
+     "motivo": "Es barato, pero la pérdida máxima sería de 10,40 $ (10,4 %), por encima de tu límite del 8 %: un hueco como los anteriores te llevaría más allá de lo que aceptabas perder.",
+     "efectos": [
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 90,
+       "prima": 0.85
+      },
+      {
+       "op": "opcion",
+       "tipo": "call",
+       "lado": "venta",
+       "ejercicio": 112,
+       "prima": 0.45
+      },
+      {
+       "op": "valorar",
+       "vela": 54
+      }
+     ],
+     "revela": 54,
+     "suceso": "Resultados: la acción abre con un hueco a 90,20 $ (−11,9 % frente a los 102,40 $ del cierre anterior) y cierra a 89,60 $.",
+     "next": "gestion_collar"
+    },
+    {
+     "id": "equilibrado",
+     "label": "Put de 93 $ por 1,35 $ y call de 109 $ por 0,75 $ (coste neto: 60 $)",
+     "calidad": "buena",
+     "motivo": "Pérdida máxima de 7,60 $ (7,6 %), dentro de tu 8 %, y techo de 109 $, por encima del movimiento de 6,50 $ descontado. Cuesta 60 $: el 0,6 % de las acciones.",
+     "efectos": [
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 93,
+       "prima": 1.35
+      },
+      {
+       "op": "opcion",
+       "tipo": "call",
+       "lado": "venta",
+       "ejercicio": 109,
+       "prima": 0.75
+      },
+      {
+       "op": "valorar",
+       "vela": 54
+      }
+     ],
+     "revela": 54,
+     "suceso": "Resultados: la acción abre con un hueco a 90,20 $ (−11,9 % frente a los 102,40 $ del cierre anterior) y cierra a 89,60 $.",
+     "next": "gestion_collar"
+    }
+   ]
+  },
+  "gestion_collar": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "Después de los resultados",
+   "pregunta": "Con el hueco ya ocurrido, ¿qué haces con el collar?",
+   "situacion": "Tras el hueco, el evento que querías cubrir ya ha ocurrido: la put ya refleja el hueco y la call vendida vale muy poco. Quedan 10 sesiones para el vencimiento.",
+   "hasta": 54,
+   "alt": "Velas diarias ficticias de Boreal Datos hasta el día de los resultados, con un hueco bajista en la última vela.",
+   "opciones": [
+    {
+     "id": "cerrar",
+     "label": "Cerrar el collar ahora: vender la put y recomprar la call por casi nada",
+     "calidad": "buena",
+     "motivo": "El evento que cubrías ya pasó: cobras el valor de la put, quitas el techo de la call por unos céntimos y decides con las acciones solas, sin mantener protección por inercia.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 54
+      },
+      {
+       "op": "cerrarOpcion",
+       "tipo": "put",
+       "vela": 54,
+       "tv": 0.6
+      },
+      {
+       "op": "cerrarOpcion",
+       "tipo": "call",
+       "vela": 54,
+       "tv": 0.1
+      },
+      {
+       "op": "valorar",
+       "vela": 64
+      }
+     ],
+     "revela": 64,
+     "next": "cierre"
+    },
+    {
+     "id": "vencer",
+     "label": "Dejar vencer el collar y esperar a ver dónde cierra la acción",
+     "calidad": "aceptable",
+     "motivo": "Ahorras comisiones, pero sigues apostando a una caída que ya ocurrió. En la realidad, una put que vence dentro del dinero se ejerce: vende tus acciones y adelanta el impuesto. Mejor cerrarla antes.",
+     "efectos": [
+      {
+       "op": "vencer",
+       "vela": 64
+      }
+     ],
+     "revela": 64,
+     "next": "cierre"
+    },
+    {
+     "id": "rolar",
+     "label": "Rolar: cerrar el collar y abrir otro más bajo con vencimiento 20 sesiones después",
+     "calidad": "mala",
+     "motivo": "Es pagar protección nueva sin un evento que la justifique, por la esperanza de que la caída continúe. Suma comisiones y deja un techo en 94 $: no se rola por esperanza.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 54
+      },
+      {
+       "op": "cerrarOpcion",
+       "tipo": "put",
+       "vela": 54,
+       "tv": 0.6
+      },
+      {
+       "op": "cerrarOpcion",
+       "tipo": "call",
+       "vela": 54,
+       "tv": 0.1
+      },
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 88,
+       "prima": 1.9
+      },
+      {
+       "op": "opcion",
+       "tipo": "call",
+       "lado": "venta",
+       "ejercicio": 94,
+       "prima": 0.9
+      },
+      {
+       "op": "vencer",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    }
+   ]
+  },
+  "gestion_put": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Después de los resultados",
+   "pregunta": "Con el hueco ya ocurrido, ¿qué haces con la put?",
+   "situacion": "Tras el hueco, el evento que querías cubrir ya ha ocurrido: la put ya refleja el hueco. Quedan 10 sesiones para el vencimiento.",
+   "hasta": 54,
+   "alt": "Velas diarias ficticias de Boreal Datos hasta el día de los resultados, con un hueco bajista en la última vela.",
+   "opciones": [
+    {
+     "id": "rolar",
+     "label": "Rolar: vender la put y comprar otra más baja con vencimiento 20 sesiones después",
+     "calidad": "mala",
+     "motivo": "Es pagar protección nueva sin un evento que la justifique, por la esperanza de que la caída continúe. Suma prima y comisiones: no se rola por esperanza.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 54
+      },
+      {
+       "op": "cerrarOpcion",
+       "tipo": "put",
+       "vela": 54,
+       "tv": 0.6
+      },
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 88,
+       "prima": 1.9
+      },
+      {
+       "op": "vencer",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    },
+    {
+     "id": "cerrar",
+     "label": "Cerrar la put ahora y cobrar su valor, que es casi todo intrínseco",
+     "calidad": "buena",
+     "motivo": "El evento que cubrías ya pasó: la put ha cumplido su función y quedan 10 sesiones de valor temporal pequeño. Se cobra y se decide con las acciones solas.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 54
+      },
+      {
+       "op": "cerrarOpcion",
+       "tipo": "put",
+       "vela": 54,
+       "tv": 0.6
+      },
+      {
+       "op": "valorar",
+       "vela": 64
+      }
+     ],
+     "revela": 64,
+     "next": "cierre_put"
+    },
+    {
+     "id": "vencer",
+     "label": "Dejar vencer la put y esperar a ver dónde cierra la acción",
+     "calidad": "aceptable",
+     "motivo": "Ahorras comisiones, pero sigues apostando a una caída que ya ocurrió. En la realidad, una put que vence dentro del dinero se ejerce: vende tus acciones y adelanta el impuesto. Mejor cerrarla antes.",
+     "efectos": [
+      {
+       "op": "vencer",
+       "vela": 64
+      }
+     ],
+     "revela": 64,
+     "next": "cierre_put"
+    }
+   ]
+  },
+  "gestion_nada": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Después de los resultados",
+   "pregunta": "Con el hueco ya ocurrido y sin cobertura, ¿qué haces?",
+   "situacion": "Las acciones cierran a 89,60 $ tras abrir con un hueco bajista: has perdido 10,40 $ por acción desde los 100,00 $. El evento ya ha pasado y no hay otro a la vista.",
+   "hasta": 54,
+   "alt": "Velas diarias ficticias de Boreal Datos hasta el día de los resultados, con un hueco bajista en la última vela.",
+   "opciones": [
+    {
+     "id": "vender",
+     "label": "Vender las 100 acciones ahora a 89,60 $ para no perder más",
+     "calidad": "mala",
+     "motivo": "Vender tras el hueco fija la pérdida y adelanta impuestos cuando el evento que temías ya pasó. Si la tesis no ha cambiado, el hueco no es motivo para vender.",
+     "efectos": [
+      {
+       "op": "sell",
+       "all": true,
+       "price": 89.6
+      }
+     ],
+     "revela": 54,
+     "next": "fin"
+    },
+    {
+     "id": "put",
+     "label": "Comprar ahora una put de 88 $ por 1,90 $ para protegerte de más caídas",
+     "calidad": "aceptable",
+     "motivo": "Limita nuevas caídas, pero pagas protección sin un evento que la justifique y por encima de tu presupuesto de costes. Cubrirse a toro pasado casi siempre sale caro.",
+     "efectos": [
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 88,
+       "prima": 1.9
+      },
+      {
+       "op": "vencer",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    },
+    {
+     "id": "mantener",
+     "label": "Mantener las acciones sin cobertura y revisar la tesis con calma",
+     "calidad": "buena",
+     "motivo": "El evento binario ya pasó. Lo que toca es comprobar si la tesis sigue en pie, no reaccionar a la última vela: vender o comprar protección ahora sería decidir por impulso.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    }
+   ]
+  },
+  "cierre": {
+   "tipo": "decision",
+   "paso": 4,
+   "titulo": "Después del vencimiento",
+   "pregunta": "Sin opciones abiertas y con las acciones a 88,40 $, ¿qué haces?",
+   "situacion": "Las opciones ya no existen: vencieron o las cerraste. Las acciones cotizan a 88,40 $ tras el hueco y no queda ningún evento a la vista. Tu límite sigue siendo no perder más del 8 % por un evento concreto, no por cada oscilación.",
+   "hasta": 64,
+   "alt": "Velas diarias ficticias de Boreal Datos hasta el vencimiento de las opciones, con la cotización por debajo de los 90 $.",
+   "opciones": [
+    {
+     "id": "vender",
+     "label": "Vender las acciones ahora a 88,40 $ para cortar la pérdida",
+     "calidad": "mala",
+     "motivo": "Sin un evento pendiente, vender tras la caída convierte una pérdida latente en real y adelanta impuestos. El riesgo que querías cubrir era el de los resultados, y ya pasó.",
+     "efectos": [
+      {
+       "op": "sell",
+       "all": true,
+       "price": 88.4
+      }
+     ],
+     "revela": 64,
+     "next": "fin"
+    },
+    {
+     "id": "mantener",
+     "label": "Mantener las acciones sin cobertura y revisar la posición con calma",
+     "calidad": "buena",
+     "motivo": "El riesgo de los resultados ya pasó y no hay otro evento a la vista: pagar protección sin motivo solo resta. Se decide con la tesis, no con la última vela.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    },
+    {
+     "id": "collar2",
+     "label": "Montar otro collar con put de 85 $ y call de 95 $ por si acaso (coste neto: 40 $)",
+     "calidad": "aceptable",
+     "motivo": "Cuesta poco (40 $ netos), pero es protección sin un evento que la justifique, con techo en 95 $ y comisiones. Cubrirse sin motivo es costumbre, no método.",
+     "efectos": [
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 85,
+       "prima": 1.1
+      },
+      {
+       "op": "opcion",
+       "tipo": "call",
+       "lado": "venta",
+       "ejercicio": 95,
+       "prima": 0.7
+      },
+      {
+       "op": "vencer",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    }
+   ]
+  },
+  "cierre_put": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "Después del vencimiento",
+   "pregunta": "Sin opciones abiertas y con las acciones a 88,40 $, ¿qué haces?",
+   "situacion": "Las opciones ya no existen: vencieron o las cerraste. Las acciones cotizan a 88,40 $ tras el hueco y no queda ningún evento a la vista. Tu límite sigue siendo no perder más del 8 % por un evento concreto, no por cada oscilación.",
+   "hasta": 64,
+   "alt": "Velas diarias ficticias de Boreal Datos hasta el vencimiento de las opciones, con la cotización por debajo de los 90 $.",
+   "opciones": [
+    {
+     "id": "vender",
+     "label": "Vender las acciones ahora a 88,40 $ para cortar la pérdida",
+     "calidad": "mala",
+     "motivo": "Sin un evento pendiente, vender tras la caída convierte una pérdida latente en real y adelanta impuestos. El riesgo que querías cubrir era el de los resultados, y ya pasó.",
+     "efectos": [
+      {
+       "op": "sell",
+       "all": true,
+       "price": 88.4
+      }
+     ],
+     "revela": 64,
+     "next": "fin"
+    },
+    {
+     "id": "mantener",
+     "label": "Mantener las acciones sin cobertura y revisar la posición con calma",
+     "calidad": "buena",
+     "motivo": "El riesgo de los resultados ya pasó y no hay otro evento a la vista: pagar protección sin motivo solo resta. Se decide con la tesis, no con la última vela.",
+     "efectos": [
+      {
+       "op": "valorar",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    },
+    {
+     "id": "collar2",
+     "label": "Montar otro collar con put de 85 $ y call de 95 $ por si acaso (coste neto: 40 $)",
+     "calidad": "aceptable",
+     "motivo": "Cuesta poco (40 $ netos), pero es protección sin un evento que la justifique, con techo en 95 $ y comisiones. Cubrirse sin motivo es costumbre, no método.",
+     "efectos": [
+      {
+       "op": "opcion",
+       "tipo": "put",
+       "lado": "compra",
+       "ejercicio": 85,
+       "prima": 1.1
+      },
+      {
+       "op": "opcion",
+       "tipo": "call",
+       "lado": "venta",
+       "ejercicio": 95,
+       "prima": 0.7
+      },
+      {
+       "op": "vencer",
+       "vela": 84
+      }
+     ],
+     "revela": 84,
+     "next": "fin"
+    }
+   ]
+  },
+  "fin": {
+   "tipo": "fin",
+   "hasta": 84,
+   "alt": "Velas diarias ficticias de Boreal Datos hasta el último día, con una recuperación parcial tras el hueco.",
+   "cierre": "La acción cerró el último día a 93,30 $, un 6,7 % por debajo de los 100,00 $ de partida. Proteger un evento binario con un coste razonable fue lo que pidió el método; la caída posterior no cambia si la decisión era buena, solo lo que costó o ahorró."
+  }
+ }
+}

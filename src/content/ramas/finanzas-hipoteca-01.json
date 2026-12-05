@@ -1,0 +1,571 @@
+{
+ "id": "finanzas-hipoteca-01",
+ "track": "personal",
+ "titulo": "Fija, variable o mixta",
+ "empresa": "Tu primera hipoteca",
+ "medida": "hipoteca",
+ "unidad": "año",
+ "aviso": "Hipoteca, Euríbor y cifras ficticios. Ejercicio de formación: no valora ningún producto real ni recomienda contratar una hipoteca concreta.",
+ "reglas": "Pides 150.000 € a 25 años, con unos ingresos netos de 2.400 € al mes y gastos de 1.800 € al mes. Tu regla: al firmar, que la cuota no pase del 35 % de tus ingresos (840 €) ni con el Euríbor dos puntos más alto; después, que la cuota de cada año quepa en el 35 %; y mantener un colchón de seis meses de gastos (10.800 €). Empiezas con 12.000 € de ahorros y ahorras 6.000 € al año. Amortizar en tipo fijo cuesta un 0,25 % del importe; en tipo variable, nada, y cambiar a fijo tampoco. Las comisiones del caso son orientativas: compruébalo con la norma vigente. Cada vela es un año y su cierre es el Euríbor a 12 meses con el que se fija el tipo del año siguiente. La cuota sigue el sistema francés y se revisa cada año.",
+ "capital": 150000,
+ "anios": 25,
+ "ingresos": 2400,
+ "tope": 0.35,
+ "ahorro": 12000,
+ "ahorroAnual": 6000,
+ "colchon": 10800,
+ "comisionAmort": 0.0025,
+ "velaInicio": 4,
+ "productos": {
+  "fija": {
+   "tin": 3.3
+  },
+  "variable": {
+   "dif": 0.7
+  },
+  "mixta": {
+   "tin": 2.9,
+   "fijoAnios": 5,
+   "dif": 0.9
+  }
+ },
+ "inicio": "producto",
+ "velas": [
+  [
+   0.5,
+   0.72,
+   0.38,
+   0.6
+  ],
+  [
+   0.6,
+   1.12,
+   0.48,
+   1
+  ],
+  [
+   1,
+   1.52,
+   0.88,
+   1.4
+  ],
+  [
+   1.4,
+   2.12,
+   1.28,
+   2
+  ],
+  [
+   2,
+   2.52,
+   1.88,
+   2.4
+  ],
+  [
+   2.4,
+   3.12,
+   2.28,
+   3
+  ],
+  [
+   3,
+   3.92,
+   2.88,
+   3.8
+  ],
+  [
+   3.8,
+   4.42,
+   3.68,
+   4.3
+  ],
+  [
+   4.3,
+   4.72,
+   4.18,
+   4.6
+  ],
+  [
+   4.6,
+   4.72,
+   4.18,
+   4.3
+  ],
+  [
+   4.3,
+   4.42,
+   3.58,
+   3.7
+  ],
+  [
+   3.7,
+   3.82,
+   2.88,
+   3
+  ],
+  [
+   3,
+   3.12,
+   2.28,
+   2.4
+  ],
+  [
+   2.4,
+   2.52,
+   1.68,
+   1.8
+  ],
+  [
+   1.8,
+   1.92,
+   1.28,
+   1.4
+  ],
+  [
+   1.4,
+   1.52,
+   1.08,
+   1.2
+  ],
+  [
+   1.2,
+   1.32,
+   0.98,
+   1.1
+  ],
+  [
+   1.1,
+   1.22,
+   0.98,
+   1.1
+  ],
+  [
+   1.1,
+   1.32,
+   0.98,
+   1.2
+  ],
+  [
+   1.2,
+   1.32,
+   1.08,
+   1.2
+  ],
+  [
+   1.2,
+   1.42,
+   1.08,
+   1.3
+  ],
+  [
+   1.3,
+   1.42,
+   1.18,
+   1.3
+  ],
+  [
+   1.3,
+   1.52,
+   1.18,
+   1.4
+  ],
+  [
+   1.4,
+   1.52,
+   1.28,
+   1.4
+  ],
+  [
+   1.4,
+   1.52,
+   1.28,
+   1.4
+  ],
+  [
+   1.4,
+   1.52,
+   1.28,
+   1.4
+  ],
+  [
+   1.4,
+   1.52,
+   1.28,
+   1.4
+  ],
+  [
+   1.4,
+   1.52,
+   1.28,
+   1.4
+  ],
+  [
+   1.4,
+   1.52,
+   1.28,
+   1.4
+  ]
+ ],
+ "nodos": {
+  "producto": {
+   "tipo": "decision",
+   "paso": 1,
+   "titulo": "Elegir el producto",
+   "pregunta": "¿Qué hipoteca eliges?",
+   "hasta": 4,
+   "alt": "Velas anuales ficticias del Euríbor a 12 meses, en %, durante los cinco años anteriores a la firma: una subida continua hasta el 2,4 %.",
+   "situacion": "Vas a firmar 150.000 € a 25 años. El Euríbor está en el 2,40 % tras subir cada año. Fija: 3,30 %, cuota de 734,94 € (30,6 % de tus ingresos). Variable: Euríbor + 0,70 %, hoy 3,10 % y 719,14 € (30,0 %); con el Euríbor dos puntos más alto, al 5,10 %, serían 885,65 € (36,9 %). Mixta: 2,90 % cinco años y después Euríbor + 0,90 %.",
+   "opciones": [
+    {
+     "id": "variable",
+     "label": "Hipoteca variable a Euríbor + 0,70 %: hoy 3,10 % y cuota de 719,14 €",
+     "calidad": "mala",
+     "motivo": "Hoy es la cuota más baja, pero con el Euríbor dos puntos más alto pasaría a 885,65 € (36,9 % de tus ingresos), por encima del 35 %. Tu regla no admite ese riesgo.",
+     "efectos": [
+      {
+       "op": "prestamo",
+       "tipo": "variable"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 1,
+       "hasta": 5
+      }
+     ],
+     "revela": 9,
+     "next": "alza_variable"
+    },
+    {
+     "id": "fija",
+     "label": "Hipoteca fija al 3,30 %: cuota de 734,94 € que no cambia en 25 años",
+     "calidad": "buena",
+     "motivo": "Es la única que pasa tu prueba al firmar aunque el Euríbor suba: 734,94 € son el 30,6 % de tus ingresos y no dependen del mercado. Pagas algo más al principio por esa certeza.",
+     "efectos": [
+      {
+       "op": "prestamo",
+       "tipo": "fija"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 1,
+       "hasta": 5
+      }
+     ],
+     "revela": 9,
+     "next": "alza_fija"
+    },
+    {
+     "id": "mixta",
+     "label": "Hipoteca mixta: 2,90 % cinco años y después Euríbor + 0,90 %",
+     "calidad": "aceptable",
+     "motivo": "Cinco años a 703,54 € (29,3 %) dan margen para ahorrar o amortizar, pero también incumple la prueba: con el Euríbor dos puntos más alto rondaría 866,16 € (36,1 %). Menos grave que la variable.",
+     "efectos": [
+      {
+       "op": "prestamo",
+       "tipo": "mixta"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 1,
+       "hasta": 5
+      }
+     ],
+     "revela": 9,
+     "next": "alza_mixta"
+    }
+   ]
+  },
+  "alza_fija": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "El Euríbor se dispara",
+   "pregunta": "¿Qué haces ahora con tu hipoteca y tus ahorros?",
+   "hasta": 9,
+   "alt": "Velas anuales ficticias del Euríbor a 12 meses, en %, hasta el quinto año del préstamo, con un máximo claro en los últimos años.",
+   "situacion": "Han pasado cinco años y el Euríbor está en el 4,30 %. Tu cuota fija sigue en 734,94 € (30,6 % de tus ingresos) y debes unos 129.000 €. Tienes 42.000 € ahorrados, de los que 10.800 € son tu colchón de seis meses de gastos.",
+   "opciones": [
+    {
+     "id": "a20",
+     "label": "Amortizar 20.000 € de tus ahorros reduciendo el plazo",
+     "calidad": "aceptable",
+     "motivo": "Con el Euríbor al 4,30 % tus ahorros pueden rendir más que el 3,30 % que ahorras al amortizar, y con tipo fijo no hay prisa. Razonable, pero no lo que pedía el método.",
+     "efectos": [
+      {
+       "op": "amortizar",
+       "importe": 20000,
+       "modo": "plazo"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    },
+    {
+     "id": "todo",
+     "label": "Amortizar todos tus ahorros reduciendo el plazo",
+     "calidad": "mala",
+     "motivo": "Te quedas sin colchón: un imprevisto o una bajada de ingresos te obligaría a endeudarte más caro. Ahorrar intereses no justifica quedarte sin red de seguridad.",
+     "efectos": [
+      {
+       "op": "amortizar",
+       "todo": true,
+       "modo": "plazo"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    },
+    {
+     "id": "seguir",
+     "label": "Seguir como estás, sin tocar la hipoteca ni los ahorros",
+     "calidad": "buena",
+     "motivo": "Tu cuota no depende del Euríbor y cabe en el 35 %: no hay urgencia. Los 31.200 € por encima del colchón puedes destinarlos a amortizar cuando quieras, sin prisa.",
+     "efectos": [
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    }
+   ]
+  },
+  "alza_variable": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "El Euríbor se dispara",
+   "pregunta": "¿Qué haces ahora con tu hipoteca y tus ahorros?",
+   "hasta": 9,
+   "alt": "Velas anuales ficticias del Euríbor a 12 meses, en %, hasta el quinto año del préstamo, con un máximo claro en los últimos años.",
+   "situacion": "Han pasado cinco años y el Euríbor está en el 4,30 %. Tu tipo es ya del 5,00 % (4,30 % + 0,70 %) y la cuota sube a 866,91 € (36,1 % de tus ingresos, por encima del 35 %). Debes unos 131.000 €. Tienes 42.000 € ahorrados, de los que 10.800 € son tu colchón de seis meses de gastos.",
+   "opciones": [
+    {
+     "id": "nada",
+     "label": "Dejar la hipoteca como está y pagar la cuota de 866,91 €",
+     "calidad": "mala",
+     "motivo": "Aguantas, pero la cuota supera el 35 % de tus ingresos y no has usado 42.000 € de ahorros. Sin margen ante una nueva subida, esperar es una apuesta.",
+     "efectos": [
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    },
+    {
+     "id": "amortizar",
+     "label": "Amortizar 20.000 € de tus ahorros reduciendo la cuota",
+     "calidad": "buena",
+     "motivo": "La cuota baja a 734,92 € (30,6 %), dentro del 35 %, y te quedan unos 22.000 €, el doble del colchón. Resuelves el riesgo con dinero que sobraba, sin tocar tu red.",
+     "efectos": [
+      {
+       "op": "amortizar",
+       "importe": 20000,
+       "modo": "cuota"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    },
+    {
+     "id": "fijar",
+     "label": "Cambiar a tipo fijo del 4,20 % sin comisión por el cambio",
+     "calidad": "aceptable",
+     "motivo": "La cuota fija sería de 809,92 € (33,7 %), dentro del 35 %, y sin comisión, pero fija el tipo cerca del máximo reciente del Euríbor (4,60 %): si baja, seguirás pagando el 4,20 %.",
+     "efectos": [
+      {
+       "op": "cambiar",
+       "tipo": "fija",
+       "tin": 4.2,
+       "comision": 0
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    }
+   ]
+  },
+  "alza_mixta": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "El Euríbor se dispara",
+   "pregunta": "¿Qué haces ahora con tu hipoteca y tus ahorros?",
+   "hasta": 9,
+   "alt": "Velas anuales ficticias del Euríbor a 12 meses, en %, hasta el quinto año del préstamo, con un máximo claro en los últimos años.",
+   "situacion": "Han pasado cinco años y el Euríbor está en el 4,30 %. Termina el tramo fijo: tu tipo pasa a ser del 5,20 % (4,30 % + 0,90 %) y la cuota sube a 859,00 € (35,8 % de tus ingresos, por encima del 35 %). Debes unos 128.000 €. Tienes 42.000 € ahorrados, de los que 10.800 € son tu colchón de seis meses de gastos.",
+   "opciones": [
+    {
+     "id": "amortizar",
+     "label": "Amortizar 20.000 € de tus ahorros reduciendo la cuota",
+     "calidad": "buena",
+     "motivo": "La cuota baja a 724,79 € (30,2 %), dentro del 35 %, y te quedan unos 22.000 €, el doble del colchón. Resuelves el riesgo con dinero que sobraba, sin tocar tu red.",
+     "efectos": [
+      {
+       "op": "amortizar",
+       "importe": 20000,
+       "modo": "cuota"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    },
+    {
+     "id": "nada",
+     "label": "Dejar la hipoteca como está y pagar la cuota de 859,00 €",
+     "calidad": "mala",
+     "motivo": "Aguantas, pero la cuota supera el 35 % de tus ingresos y no has usado 42.000 € de ahorros. Sin margen ante una nueva subida, esperar es una apuesta.",
+     "efectos": [
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    },
+    {
+     "id": "fijar",
+     "label": "Cambiar a tipo fijo del 4,20 % sin comisión por el cambio",
+     "calidad": "aceptable",
+     "motivo": "La cuota fija sería de 789,26 € (32,9 %), dentro del 35 %, y sin comisión, pero fija el tipo cerca del máximo reciente del Euríbor (4,60 %): si baja, seguirás pagando el 4,20 %.",
+     "efectos": [
+      {
+       "op": "cambiar",
+       "tipo": "fija",
+       "tin": 4.2,
+       "comision": 0
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 6,
+       "hasta": 11
+      }
+     ],
+     "revela": 15,
+     "next": "bajada"
+    }
+   ]
+  },
+  "bajada": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "Los tipos bajan",
+   "pregunta": "¿Qué haces con los ahorros que sobran?",
+   "hasta": 15,
+   "alt": "Velas anuales ficticias del Euríbor a 12 meses, en %, hasta el undécimo año del préstamo, tras el máximo y con una bajada marcada.",
+   "situacion": "Han pasado once años y el Euríbor ha bajado al 1,20 %. Tu cuota cabe en el 35 % de tus ingresos y tus ahorros superan con creces el colchón de 10.800 €. Decides qué hacer con lo que sobra.",
+   "opciones": [
+    {
+     "id": "cuota",
+     "label": "Amortizar 20.000 € de tus ahorros reduciendo la cuota",
+     "calidad": "aceptable",
+     "motivo": "Mantiene el colchón, pero tu cuota ya cabe en el 35 %: bajarla da un aire que no necesitas y ahorra menos intereses que acortar el plazo.",
+     "efectos": [
+      {
+       "op": "amortizar",
+       "importe": 20000,
+       "modo": "cuota"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 12,
+       "hasta": 25
+      }
+     ],
+     "revela": 28,
+     "next": "fin"
+    },
+    {
+     "id": "nada",
+     "label": "No amortizar y dejar los ahorros en la cuenta",
+     "calidad": "aceptable",
+     "motivo": "Conservas liquidez, pero con el colchón ya cubierto el excedente ahorra más intereses amortizando que parado. Es una opción prudente, no la que más reduce el coste.",
+     "efectos": [
+      {
+       "op": "avanzarAnios",
+       "desde": 12,
+       "hasta": 25
+      }
+     ],
+     "revela": 28,
+     "next": "fin"
+    },
+    {
+     "id": "plazo",
+     "label": "Amortizar 20.000 € de tus ahorros reduciendo el plazo",
+     "calidad": "buena",
+     "motivo": "Con el colchón a salvo y la cuota cómoda, acortar el plazo ahorra más intereses que bajar la cuota. Usas solo dinero que sobraba y mantienes la red de seguridad.",
+     "efectos": [
+      {
+       "op": "amortizar",
+       "importe": 20000,
+       "modo": "plazo"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 12,
+       "hasta": 25
+      }
+     ],
+     "revela": 28,
+     "next": "fin"
+    },
+    {
+     "id": "todo",
+     "label": "Amortizar todos tus ahorros reduciendo el plazo para acabar antes",
+     "calidad": "mala",
+     "motivo": "Vuelves a quedarte sin colchón: un imprevisto te obligaría a endeudarte más caro. Acabar antes de pagar no compensa dejarte sin red de seguridad.",
+     "efectos": [
+      {
+       "op": "amortizar",
+       "todo": true,
+       "modo": "plazo"
+      },
+      {
+       "op": "avanzarAnios",
+       "desde": 12,
+       "hasta": 25
+      }
+     ],
+     "revela": 28,
+     "next": "fin"
+    }
+   ]
+  },
+  "fin": {
+   "tipo": "fin",
+   "hasta": 28,
+   "alt": "Velas anuales ficticias del Euríbor a 12 meses, en %, durante los veinticinco años del préstamo.",
+   "cierre": "El Euríbor cerró el último año en el 1,40 %, tras un máximo del 4,60 % en el año 4 del préstamo. Nadie sabía al firmar qué haría: por eso el método se fijó en que la cuota quepa en el 35 % y en mantener el colchón, no en acertar el tipo."
+  }
+ }
+}

@@ -3,18 +3,19 @@
 import {fmt,esc,tx,today} from '../util.js';
 import {icoX,icoOk,icoHerr} from '../icons.js';
 import {candlesSVG,glyph} from '../charts.js';
-import {RAMAS} from '../content.js';
+import {RAMAS,libre} from '../content.js';
 import {S,save,sumarRacha,sumarXp,advancedOpen} from '../state.js';
 import {ses,toast} from '../ui.js';
 import {avisarLogros} from './logros.js';
 import {t} from '../textos.js';
-import {estadoInicial,elegir,resultado,precioMedio,riesgoAbierto,caminos,caminoMetodo,sesionN,esPct,valorFondo,valorTotal,pesoFondo} from '../ramas.js';
+import {estadoInicial,elegir,resultado,precioMedio,riesgoAbierto,caminos,caminoMetodo,sesionN,esPct,modo,valorFondo,valorTotal,pesoFondo,valorOpciones} from '../ramas.js';
 
 export const RAMA_XP=30;
-const eur=v=>fmt(v,2)+' €';
+let MON='€';   // moneda del caso en pantalla (ramaHTML la fija al dibujar)
+const eur=v=>fmt(v,2)+' '+MON;
 const sg=(v,d)=>Math.round(Math.abs(v)*10**d)===0?'':v>0?'+':'−';
-const eurs=v=>sg(v,2)+fmt(Math.abs(v),2)+' €', rs=v=>sg(v,1)+fmt(Math.abs(v),1)+' R', pcs=v=>sg(v,1)+fmt(Math.abs(v),1)+' %';
-const medida=(c,res)=>esPct(c)?pcs(res.pct):rs(res.r);   // segunda cifra del resultado: % sobre lo aportado (sin stop) o R
+const eurs=v=>sg(v,2)+fmt(Math.abs(v),2)+' '+MON, rs=v=>sg(v,1)+fmt(Math.abs(v),1)+' R', pcs=v=>sg(v,1)+fmt(Math.abs(v),1)+' %';
+const medida=(c,res)=>c.medida?pcs(res.pct):rs(res.r);   // segunda cifra del resultado: % sobre lo aportado (sin stop) o R
 const memo=new WeakMap();
 // Camino del método y todos los caminos de un caso (se calculan una vez).
 function analisis(c){
@@ -25,11 +26,12 @@ export const ramasDisponibles=()=>RAMAS;
 // Casos de una ruta: «Hoy» ofrece el de la ruta actual; Herramientas lista todos.
 export const ramasDeRuta=ruta=>RAMAS.filter(c=>c.track===ruta);
 const total=c=>{const m=analisis(c).metodo;return m?m.decisiones.length:Object.values(c.nodos).filter(n=>n.tipo==='decision').length};
-const ndec=c=>Object.values(c.nodos).filter(n=>n.tipo==='decision').length;
+const ndec=total;   // decisiones del camino del método (el grafo puede tener nodos distintos según lo elegido antes)
+const MK=c=>t.ramaModo[modo(c)]||null;   // textos propios de los modos con opciones o hipoteca
 
 // Fila de «Hoy» (secundaria) y de Herramientas.
 export function ramaFilaHoy(){
-  if(!advancedOpen())return '';
+  if(!libre(S.track)&&!advancedOpen())return '';   // Finanzas está siempre abierta, como Básico
   const L=ramasDeRuta(S.track);if(!L.length)return '';
   const c=L.find(x=>!S.ramas[x.id])||L[0],r=S.ramas[c.id];
   const sub=r?t.ramaHecho(r.intentos,r.mejorProceso,total(c)):`${t.ramaExplica(esc(c.empresa),ndec(c))} ${t.ramaPrimera(RAMA_XP)}.`;
@@ -71,12 +73,12 @@ function ramaFinalizar(){
     if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
     sumarXp(xp,hoy);
   }
-  const eurN=Math.round(res.neto*100)/100,pct=esPct(c),mk=pct?'mejorPct':'mejorR',rN=Math.round((pct?res.pct:res.r)*100)/100;
+  const eurN=Math.round(res.neto*100)/100,pct=!!c.medida,mk=pct?'mejorPct':'mejorR',rN=Math.round((pct?res.pct:res.r)*100)/100;
   // Con stop se guarda la mejor R; sin stop (medida «pct») el mejor % sobre lo aportado, nunca R.
   S.ramas[c.id]={intentos:(prev?prev.intentos:0)+1,mejorProceso:Math.max(prev?prev.mejorProceso:0,buenas),mejorEur:prev?Math.max(prev.mejorEur,eurN):eurN,[mk]:prev&&prev[mk]!=null?Math.max(prev[mk],rN):rN,fecha:hoy};
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-R.t0)/60000);
   save();avisarLogros();
-  R.fin={res,buenas,xp,primera,metodo:A.metodo?resultado(c,A.metodo.estado):null,maxEur:Math.max(...A.todos.map(x=>resultado(c,x.estado).neto)),maxR:Math.max(...A.todos.map(x=>esPct(c)?resultado(c,x.estado).pct:resultado(c,x.estado).r))};
+  R.fin={res,buenas,xp,primera,metodo:A.metodo?resultado(c,A.metodo.estado):null,maxEur:Math.max(...A.todos.map(x=>resultado(c,x.estado).neto)),maxR:Math.max(...A.todos.map(x=>c.medida?resultado(c,x.estado).pct:resultado(c,x.estado).r))};
 }
 
 // --- Vista ---
@@ -86,6 +88,8 @@ const lineasEstado=(c,e,ini)=>{
   if(e.pos>0&&e.stop!=null)L.push({y:e.stop,label:t.ramaLineaStop(eur(e.stop))});
   return L;
 };
+// Líneas de las opciones abiertas (ejercicio de cada una) sobre el gráfico.
+const lineasOps=e=>(e.ops||[]).map(o=>({y:o.k,label:t.ramaLineaOp(o.tipo,o.lado,fmt(o.k,0===o.k%1?0:2))}));
 function grafico(c,hasta,lineas,alt,split){
   const sp={type:'candles',data:c.velas.slice(0,hasta+1),h:270,lines:lineas,alt};
   if(split!=null)sp.split=split;
@@ -97,7 +101,22 @@ function estadoPctHTML(c,e,marca){
   const w=pesoFondo(x)*100,fuera=Math.abs(w/100-c.pesoObjetivo)>c.banda+1e-9;
   return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.liq,eur(x.cash))}${k(E.part,fmt(x.pos,2))}${k(E.fondo,eur(valorFondo(x)))}${k(E.peso,`${fmt(w,1)} % · ${fuera?t.ramaFueraBanda:t.ramaEnBanda}`)}${k(E.total,eur(valorTotal(x)))}${k(E.aportado,eur(x.aportado))}${k(E.res,`${eurs(resultado(c,x).neto)} · ${pcs(resultado(c,x).pct)}`)}</dl>`;
 }
+// Opciones: acciones, opciones abiertas, efectivo y resultado hasta ahora (las opciones abiertas se valoran por su valor intrínseco).
+function estadoOpcHTML(c,e,marca){
+  const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,E=t.ramaEstadoOpc,x=marca==null?e:Object.assign({},e,{last:marca}),r=resultado(c,x);
+  const ops=(e.ops||[]).length?(e.ops||[]).map(o=>t.ramaOpDesc(o.n,o.tipo,o.lado,eur(o.k))).join('; '):t.ramaSinOps;
+  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.acc,e.pos>0?`${fmt(e.pos,0)} · ${eur(e.pos*x.last)}`:t.ramaSinPos)}${k(E.ops,ops)}${k(E.cash,eur(e.cash))}${k(E.res,`${eurs(r.neto)} · ${pcs(r.pct)}`)}</dl>`;
+}
+// Hipoteca: cuota (y su peso sobre los ingresos frente al tope), capital pendiente, plazo, intereses, comisiones, ahorros frente al colchón y coste hasta ahora.
+function estadoHipHTML(c,e){
+  const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,E=t.ramaEstadoHip,r=resultado(c,e);
+  if(!e.prod)return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.ahorro,`${eur(e.cash)} · ${t.ramaColchon(eur(c.colchon),e.cash>=c.colchon-1e-9)}`)}${k(E.cap,eur(c.capital))}${k(E.plazo,t.ramaPlazo(c.anios*12))}</dl>`;
+  const p=e.cuota/c.ingresos;
+  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.cuota,e.n>0?`${eur(e.cuota)} · ${t.ramaSobreIngresos(fmt(p*100,1)+' %',p<=c.tope+1e-9,fmt(c.tope*100,0)+' %')}`:t.ramaPagada)}${k(E.cap,eur(e.cap))}${k(E.plazo,e.n>0?t.ramaPlazo(e.n):'—')}${k(E.int,eur(e.intereses))}${k(E.com,eur(e.comisiones))}${k(E.ahorro,`${eur(e.cash)} · ${t.ramaColchon(eur(c.colchon),e.cash>=c.colchon-1e-9)}`)}${k(E.res,eur(r.coste))}</dl>`;
+}
 function estadoHTML(c,e,marca){
+  if(modo(c)==='opciones')return estadoOpcHTML(c,e,marca);
+  if(modo(c)==='hipoteca')return estadoHipHTML(c,e);
   if(esPct(c))return estadoPctHTML(c,e,marca);
   const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,E=t.ramaEstado;
   const pos=e.pos>0;
@@ -112,8 +131,8 @@ function decisionHTML(R){
   return `<div class="lesson sim-view rama">${cabecera(c)}
   <div class="qwrap"><p class="etapa">${t.ramaEtapa(esc(n.titulo),n.paso,M)}</p><h1 class="q">${esc(n.pregunta)}</h1>
   <p class="intro">${tx(n.situacion)}</p>
-  ${grafico(c,n.hasta,(n.lineas||[]).concat(!esPct(c)&&R.estado.pos>0&&R.estado.stop!=null?[{y:R.estado.stop,label:t.ramaLineaStop(eur(R.estado.stop))}]:[]),n.alt)}
-  ${R.camino.length||esPct(c)?estadoHTML(c,R.estado,c.velas[n.hasta][3]):''}
+  ${grafico(c,n.hasta,(n.lineas||[]).concat(modo(c)==='stop'&&R.estado.pos>0&&R.estado.stop!=null?[{y:R.estado.stop,label:t.ramaLineaStop(eur(R.estado.stop))}]:[],modo(c)==='opciones'?lineasOps(R.estado):[]),n.alt)}
+  ${R.camino.length||esPct(c)||modo(c)==='opciones'?estadoHTML(c,R.estado,c.velas[n.hasta][3]):''}
   <div class="opts" role="group" aria-label="${esc(n.pregunta)}">${n.opciones.map((o,i)=>`<button class="opt" data-act="ramapick" data-i="${i}" aria-pressed="false">${tx(o.label)}</button>`).join('')}</div>
   ${aviso(c)}</div>
   <div><button class="btn primary" data-act="ramaok" disabled>${t.ramaConfirmar}</button></div></div>`;
@@ -130,6 +149,13 @@ function eventosHTML(R){
     if(e.t==='desinvierte')return t.ramaEvDesinvierte(eur(e.importe),eur(e.p),V);
     if(e.t==='enbanda')return t.ramaEvBanda(fmt(e.peso*100,1)+' %',V);
     if(e.t==='pierde')return t.ramaEvPierde(fmt(e.n,2),eur(e.importe));
+    if(e.t==='opcion')return t.ramaEvOpcion(e.lado==='compra',e.tipo,eur(e.k),eur(e.prima),e.n,eur(e.total),eur(e.com));
+    if(e.t==='cierraop')return t.ramaEvCierraOp(e.tipo,e.lado==='compra',eur(e.k),eur(e.prima),e.n,eurs(e.pl),eur(e.com));
+    if(e.t==='vence')return t.ramaEvVence(e.tipo,e.lado==='compra',eur(e.k),eur(e.S),e.valor===0?null:e.valor>0,eur(Math.abs(e.valor)));
+    if(e.t==='prestamo')return t.ramaEvPrestamo(t.ramaProductos[e.tipo],fmt(e.tasa,2)+' %',eur(e.cuota),fmt(e.cuota/R.caso.ingresos*100,1)+' %');
+    if(e.t==='anios')return t.ramaEvAnios(e.desde,e.hasta,eur(e.intereses),eur(e.cap),e.n>0?eur(e.cuota):null,e.n>0?fmt(e.cuota/R.caso.ingresos*100,1)+' %':'');
+    if(e.t==='amortiza')return t.ramaEvAmortiza(eur(e.importe),e.modo==='plazo',eur(e.com),eur(e.cuota),t.ramaPlazo(e.n),e.n<=0,eur(e.ahorro),t.ramaColchon(eur(R.caso.colchon),e.ahorro>=R.caso.colchon-1e-9));
+    if(e.t==='cambia')return t.ramaEvCambia(t.ramaProductos[e.tipo],fmt(e.tasa,2)+' %',eur(e.com),eur(e.cuota),fmt(e.cuota/R.caso.ingresos*100,1)+' %');
     if(e.t==='stop')return t.ramaEvStop(eur(e.p),eur(e.riesgo),fmt(e.riesgo/R.caso.capital*100,2)+' %');
     if(e.t==='sinstop')return t.ramaEvSinStop;
     return '';
@@ -141,7 +167,7 @@ function consecuenciaHTML(R){
   const tag=`<div class="fb-h">${op.calidad==='buena'?icoOk:op.calidad==='mala'?icoX:''}<span>${t.ramaCalidad[op.calidad]}</span></div>`;
   return `<div class="lesson sim-view rama">${cabecera(c)}
   <div class="qwrap"><p class="etapa">${t.ramaEtapa(esc(n.titulo),n.paso,M)}</p><h1 class="q">${tx(op.label)}</h1>
-  ${grafico(c,op.revela,esPct(c)?(n.lineas||[]):lineasEstado(c,R.estado),t.ramaAltMas(c.empresa,esPct(c)?'mes':c.unidad),n.hasta+1)}
+  ${grafico(c,op.revela,modo(c)==='stop'?lineasEstado(c,R.estado):modo(c)==='opciones'?[{y:c.entrada,label:''}].concat(lineasOps(R.estado)):(n.lineas||[]),t.ramaAltMas(c.empresa,esPct(c)?'mes':c.unidad),n.hasta+1)}
   ${op.suceso?`<p class="intro">${tx(op.suceso)}</p>`:''}
   <section class="rama-cons" aria-labelledby="rc-t"><h2 id="rc-t">${t.ramaConsecuencia}</h2>${eventosHTML(R)}${estadoHTML(c,R.estado)}</section>
   <section class="fb ${op.calidad==='buena'?'good':op.calidad==='mala'?'bad':'ok'}" aria-labelledby="rv-t"><h2 id="rv-t" class="sr-only">${t.ramaProceso}</h2>${tag}<p>${tx(op.motivo)}</p><p class="src">${t.ramaProcesoNota}</p></section></div>
@@ -151,32 +177,32 @@ function finalHTML(R){
   const c=R.caso,F=R.fin,A=analisis(c),M=R.camino.length,fin=c.nodos[R.nodo];
   const e0=c.entrada;
   // Línea del stop elegido (primer stop colocado en el camino).
-  let stopIni=null;if(!esPct(c))for(const d of R.camino){const o=c.nodos[d.nodo].opciones.find(x=>x.id===d.opcion),f=(o.efectos||[]).find(x=>x.op==='setStop');if(f&&f.price!=null){stopIni=f.price;break}}
-  const lineas=esPct(c)?(fin.lineas||[]):[{y:e0,label:''}].concat(stopIni!=null?[{y:stopIni,label:t.ramaLineaStop(eur(stopIni))}]:[]);
+  let stopIni=null;if(modo(c)==='stop')for(const d of R.camino){const o=c.nodos[d.nodo].opciones.find(x=>x.id===d.opcion),f=(o.efectos||[]).find(x=>x.op==='setStop');if(f&&f.price!=null){stopIni=f.price;break}}
+  const lineas=modo(c)==='hipoteca'||esPct(c)?(fin.lineas||[]):modo(c)==='opciones'?[{y:e0,label:''}]:[{y:e0,label:''}].concat(stopIni!=null?[{y:stopIni,label:t.ramaLineaStop(eur(stopIni))}]:[]);
   const lista=R.camino.map(d=>{
     const n=c.nodos[d.nodo],o=n.opciones.find(x=>x.id===d.opcion),b=n.opciones.find(x=>x.calidad==='buena');
     return `<li><b>${esc(n.titulo)}</b><span>${tx(o.label)} <em class="rv ${d.calidad}">${t.ramaCalidad[d.calidad]}</em></span>${d.calidad!=='buena'&&b?`<small>${t.ramaMetodoEs}: ${tx(b.label)}</small>`:''}</li>`;
   }).join('');
   const all=F.buenas===M;
-  const m2=x=>x==null?null:esPct(c)?x.pct:x.r;
+  const m2=x=>x==null?null:c.medida?x.pct:x.r,K=MK(c);
   // Sin stop se decide por euros: un % mayor con menos euros viene de haber aportado menos.
-  const extra=all&&(F.res.neto<F.maxEur-0.005||m2(F.res)<F.maxR-0.005)?(esPct(c)?t.ramaMenosQuePct:t.ramaMenosQue):!all&&F.metodo&&(F.res.neto>F.metodo.neto+0.005||m2(F.res)>m2(F.metodo)+0.005)?(esPct(c)?(F.res.neto>F.metodo.neto+0.005?t.ramaMasQuePct:t.ramaMasQuePctSolo):t.ramaMasQue):'';
+  const extra=all&&(F.res.neto<F.maxEur-0.005||m2(F.res)<F.maxR-0.005)?(K?K.menosQue:esPct(c)?t.ramaMenosQuePct:t.ramaMenosQue):!all&&F.metodo&&(F.res.neto>F.metodo.neto+0.005||m2(F.res)>m2(F.metodo)+0.005)?(K?K.masQue:esPct(c)?(F.res.neto>F.metodo.neto+0.005?t.ramaMasQuePct:t.ramaMasQuePctSolo):t.ramaMasQue):'';
   const rec=S.ramas[c.id],cls=F.res.neto>0.004?'up':F.res.neto<-0.004?'dn':'';
   return `<div class="res rama-fin"><div class="res-main"><div class="res-top">${glyph('done',F.buenas/M,84,108)}<div><h1 tabindex="-1">${t.ramaFinTitulo}</h1><p>${esc(c.titulo)}</p></div></div>
-  <div class="rama-dos"><div><span>${t.ramaProcesoEtq}</span><b>${t.ramaDecisionesMetodo(F.buenas,M)}</b></div><div><span>${t.ramaResultadoEtq}</span><b class="${cls}">${eurs(F.res.neto)}</b><small class="${cls}">${medida(c,F.res)}</small></div></div>
-  <p class="src def-r">${esPct(c)?t.ramaDefPct:t.ramaDefR}</p>
-  <p class="note">${esPct(c)?t.ramaCapitalPct(eur(F.res.aportado),eur(F.res.capital)):t.ramaCapital(eur(c.capital),eur(F.res.capital))} ${F.xp?t.ramaXp(F.xp):t.ramaSinXp}</p>
+  <div class="rama-dos"><div><span>${t.ramaProcesoEtq}</span><b>${t.ramaDecisionesMetodo(F.buenas,M)}</b></div>${K&&K.coste?`<div><span>${K.resEtq}</span><b>${eur(F.res.coste)}</b><small>${K.resPct(fmt(F.res.coste/c.capital*100,1)+' %')}</small></div>`:`<div><span>${t.ramaResultadoEtq}</span><b class="${cls}">${eurs(F.res.neto)}</b><small class="${cls}">${medida(c,F.res)}</small></div>`}</div>
+  <p class="src def-r">${K?K.def:esPct(c)?t.ramaDefPct:t.ramaDefR}</p>
+  <p class="note">${K?K.capital(F.res,c,eur):esPct(c)?t.ramaCapitalPct(eur(F.res.aportado),eur(F.res.capital)):t.ramaCapital(eur(c.capital),eur(F.res.capital))} ${F.xp?t.ramaXp(F.xp):t.ramaSinXp}</p>
   ${grafico(c,fin.hasta,lineas,fin.alt,c.nodos[R.camino[M-1].nodo].hasta+1)}
   ${fin.cierre?`<p class="intro">${tx(fin.cierre)}</p>`:''}
   <section aria-labelledby="rf-t"><h2 id="rf-t" class="rama-h">${t.ramaTuCamino}</h2><ol class="rama-lista">${lista}</ol></section>
-  <p class="note">${F.metodo?t.ramaMetodoRes(eurs(F.metodo.neto),medida(c,F.metodo)):''}</p>${extra?`<p class="note">${extra}</p>`:''}
+  <p class="note">${F.metodo?(K&&K.coste?K.metodoRes(eur(F.metodo.coste)):t.ramaMetodoRes(eurs(F.metodo.neto),medida(c,F.metodo))):''}</p>${extra?`<p class="note">${extra}</p>`:''}
   <p class="note">${t.ramaNota}</p>
-  ${rec&&rec.intentos>1?`<p class="note">${t.ramaHecho(rec.intentos,rec.mejorProceso,total(c))}. ${t.ramaRecord(eurs(rec.mejorEur),esPct(c)?pcs(rec.mejorPct):rs(rec.mejorR))}</p>`:''}
+  ${rec&&rec.intentos>1?`<p class="note">${t.ramaHecho(rec.intentos,rec.mejorProceso,total(c))}. ${K&&K.coste?K.record(eur(-rec.mejorEur)):t.ramaRecord(eurs(rec.mejorEur),c.medida?pcs(rec.mejorPct):rs(rec.mejorR))}</p>`:''}
   ${aviso(c)}</div>
   <div class="stack"><button class="btn primary" data-act="home">${t.volverInicio}</button><button class="btn line" data-act="ramarepetir">${t.ramaRepetir}</button></div></div>`;
 }
 export function ramaHTML(){
-  const R=ses.rama;
+  const R=ses.rama;MON=R&&R.caso.moneda||'€';
   if(!R)return `<div class="lesson"><div class="qwrap"><h1 class="q">${t.ramaTitulo}</h1></div><div><button class="btn primary" data-act="home">${t.volverInicio}</button></div></div>`;
   return R.fase==='decidir'?decisionHTML(R):R.fase==='consecuencia'?consecuenciaHTML(R):finalHTML(R);
 }

@@ -468,10 +468,45 @@ export const t={
   ramaDefPct:'Resultado en % = ganancia o pérdida ÷ total aportado (capital inicial más todas las aportaciones). Es una medida simple: no pondera cuándo aportaste cada euro.',
   ramaCapitalPct:(a,b)=>`Aportaste ${a} en total y tu cartera vale ${b}.`,
   ramaDefR:'R = resultado ÷ riesgo inicial previsto de la primera compra (acciones × (entrada − stop)), sin comisiones. Comprar más después no lo cambia.',
-  ramaAltMas:(emp,u)=>`Gráfico de velas ficticio de ${emp} con ${u===true||u==='mes'?'los meses posteriores':u==='semana'?'las semanas posteriores':'las sesiones posteriores'} a tu decisión, a la derecha de la línea «Después».`,
+  ramaAltMas:(emp,u)=>`Gráfico de velas ficticio de ${emp} con ${u===true||u==='mes'?'los meses posteriores':u==='semana'?'las semanas posteriores':u==='año'?'los años posteriores':'las sesiones posteriores'} a tu decisión, a la derecha de la línea «Después».`,
   ramaNota:'Un buen resultado no prueba que la decisión fuera buena, ni uno malo que fuera mala: por eso el método y el resultado se miden por separado. Cifras ficticias. '+FORMACION,
   ramaXp:n=>`+${n} XP por completar el caso por primera vez.`, ramaSinXp:'Ya habías completado este caso: repetirlo no da más XP.',
   ramaRecord:(eur,r)=>`Tu mayor resultado hasta ahora: ${eur} (${r}).`,
+  // Casos con opciones (en dólares) y con hipoteca (coste en intereses y comisiones): panel, líneas del gráfico, eventos y cierre propios
+  ramaEstadoOpc:{acc:'Acciones',ops:'Opciones abiertas',cash:'Efectivo',res:'Resultado hasta ahora'}, ramaSinOps:'Ninguna',
+  ramaOpDesc:(n,tipo,lado,k)=>`${n} ${tipo} de ${k} ${lado==='compra'?'comprada':'vendida'}`,
+  ramaLineaOp:(tipo,lado,k)=>`${tipo==='put'?'Put':'Call'} ${k} (${lado==='compra'?'comprada':'vendida'})`,
+  ramaEvOpcion:(compra,tipo,k,prima,n,total,com)=>`${compra?'Compras':'Vendes'} ${n} ${pl(n,'contrato','contratos')} de ${tipo} de ${k} a ${prima} por acción: ${compra?'pagas':'cobras'} ${total} (comisión: ${com}).`,
+  ramaEvCierraOp:(tipo,compra,k,prima,n,res,com)=>`Cierras la ${tipo} de ${k} que habías ${compra?'comprado':'vendido'}: ${compra?'la vendes':'la recompras'} a ${prima} por acción. Resultado de esa opción: ${res} (comisión: ${com}).`,
+  ramaEvVence:(tipo,compra,k,S,cobra,imp)=>cobra===null?`La ${tipo} de ${k} ${compra?'comprada':'vendida'} vence sin valor con la acción a ${S}.`:`La ${tipo} de ${k} ${compra?'comprada':'vendida'} vence con la acción a ${S}: ${cobra?'cobras':'pagas'} ${imp}.`,
+  ramaEstadoHip:{cuota:'Cuota mensual',cap:'Capital pendiente',plazo:'Plazo que queda',int:'Intereses pagados',com:'Comisiones pagadas',ahorro:'Ahorros',res:'Coste hasta ahora'},
+  ramaSobreIngresos:(p,ok,tope)=>`${p} de tus ingresos (${ok?'dentro del':'por encima del'} ${tope})`,
+  ramaColchon:(c,ok)=>ok?`colchón de ${c} cubierto`:`por debajo del colchón de ${c}`,
+  ramaPlazo:n=>n%12===0?`${n/12} ${pl(n/12,'año','años')}`:`${Math.floor(n/12)} ${pl(Math.floor(n/12),'año','años')} y ${n%12} ${pl(n%12,'mes','meses')}`,
+  ramaPagada:'Hipoteca pagada',
+  ramaProductos:{fija:'una hipoteca fija',variable:'una hipoteca variable',mixta:'una hipoteca mixta'},
+  ramaEvPrestamo:(prod,tasa,cuota,pct)=>`Contratas ${prod}: el tipo del primer año es del ${tasa} y la cuota, de ${cuota} (${pct} de tus ingresos).`,
+  ramaEvAnios:(d,h,int,cap,cuota,pct)=>`Pasan los años ${d} a ${h}: pagas ${int} de intereses y ${cap==='0,00 €'||cuota===null?'terminas de pagar la hipoteca':`la deuda baja a ${cap}. La cuota del año siguiente es de ${cuota} (${pct} de tus ingresos)`}.`,
+  ramaEvAmortiza:(imp,plazo,com,cuota,queda,pagada,ahorro,colchon)=>`${pagada?`Amortizas ${imp} (comisión: ${com}) y terminas de pagar la hipoteca`:`Amortizas ${imp} (comisión: ${com}) reduciendo ${plazo?`el plazo: te quedan ${queda}, con una cuota de ${cuota}`:`la cuota: pasa a ${cuota}`}`}. Te quedan ${ahorro} de ahorros: ${colchon}.`,
+  ramaEvCambia:(prod,tasa,com,cuota,pct)=>`Cambias a ${prod} al ${tasa} y pagas ${com} de comisión: la cuota pasa a ser de ${cuota} (${pct} de tus ingresos).`,
+  ramaModo:{
+    opciones:{
+      def:'Resultado = efectivo + valor de las acciones + lo cobrado o pagado con las opciones − comisiones, frente a lo que tenías al empezar. El % se calcula sobre el valor inicial de las acciones.',
+      capital:(res,c,eur)=>`Tu patrimonio (acciones más efectivo) pasó de ${eur(c.efectivo+c.acciones*c.entrada)} a ${eur(res.capital)}.`,
+      metodoRes:(eur,r)=>`El camino del método terminó en ${eur} (${r}). Es el camino con todas las decisiones acordes al método, no el de más dólares.`,
+      masQue:'Superaste al camino del método en dólares o en % con decisiones que se apartan de él: el resultado dependió del precio posterior, no de una regla que puedas repetir. Ni los dólares ni el % recogen el riesgo extra que asumiste.',
+      menosQue:'Seguiste el método y otros caminos obtuvieron más dólares. Pasa: una buena decisión puede salir mal y una mala puede salir bien. El método se juzga repitiéndolo muchas veces, no por un solo caso.'
+    },
+    hipoteca:{
+      coste:true, resEtq:'Intereses y comisiones', resPct:p=>`${p} del préstamo`,
+      def:'Coste = intereses y comisiones pagados hasta el final del préstamo (la cuota se calcula con el sistema francés). Menos es mejor, pero no es lo único que importa: también cuentan una cuota que quepa en tus ingresos y mantener el colchón.',
+      capital:(res,c,eur)=>`Pagarías ${eur(res.coste)} entre intereses y comisiones por un préstamo de ${eur(c.capital)}.`,
+      metodoRes:eur=>`El camino del método costó ${eur} entre intereses y comisiones. Es el camino con todas las decisiones acordes al método, no el más barato.`,
+      masQue:'Pagaste menos que el método con decisiones que se apartan de él, como vaciar el colchón o dejar que la cuota pasara del 35 %: ese ahorro asumió un riesgo que el coste no recoge.',
+      menosQue:'Seguiste el método y otros caminos pagaron menos. Pasa: el método protege tu cuota y tu colchón frente a lo que no sabías, el Euríbor, y no pretende minimizar intereses.',
+      record:eur=>`Tu menor coste hasta ahora: ${eur}.`
+    }
+  },
   rapidas:{
     meta:{titulo:'Años hasta una meta',desc:'Cuánto tardas en llegar a un importe aportando cada mes.',
       ctrl:{inicial:'Capital inicial',mensual:'Aportación mensual',rent:'Rentabilidad anual neta',meta:'Meta'},
