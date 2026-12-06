@@ -45,7 +45,8 @@ export function homeHTML(){
     const items=FLAT.filter(l=>l.unit===u),doneN=items.filter(l=>S.done[l.id]).length,completa=doneN===items.length,abierta=ses.abiertas.has(u.id);
     const lejana=!completa&&curI>=0&&!S.all&&UTR.indexOf(u)>curI+1&&!doneN&&!(itiSig&&items.includes(itiSig));
     const pliegue=completa||lejana?`<button class="btn ghost unfold" data-act="unfold" data-id="${u.id}" aria-expanded="${abierta}">${abierta?t.plegar:t.verLecciones}</button>`:'';
-    h+=`<section class="unit${completa?' hecha':''}${u.caso?' final':''}" aria-label="${t.unidadN(u.n)}: ${u.title}"><div class="ban"><div><div class="u">${u.caso?`<span class="fin">${t.casoFinal}</span> · `:''}${t.unidadN(u.n)}</div><h2>${u.title}</h2><p>${u.blurb}</p>${u.guia?`<button class="btn ghost unfold" data-act="guia" data-id="${u.id}" aria-label="${t.verGuia(esc(u.title))}">${t.guia}</button>${guiaLeida(u)?`<span class="leida">${icoOk}${t.teoriaMarca}</span>`:''}`:''}${pliegue}</div><span class="cnt">${S.dominadas[u.id]?`<span class="dom">${ico('star')} ${t.dominada}</span>`:completa?t.completada:`${doneN} / ${items.length}`}</span>${completa?'':`<i class="uprog" aria-hidden="true" style="--p:${Math.round(doneN/items.length*100)}%"></i>`}</div>`;
+    const lig=lejana&&!abierta;  // lejana y plegada: fila ligera (sin descripción ni «Guía»), no otra cabecera navy
+    h+=`<section class="unit${completa?' hecha':''}${u.caso?' final':''}${lig?' lejos':''}" aria-label="${t.unidadN(u.n)}: ${u.title}"><div class="ban"><div><div class="u">${u.caso?`<span class="fin">${t.casoFinal}</span> · `:''}${t.unidadN(u.n)}</div><h2>${u.title}</h2>${lig?'':`<p>${u.blurb}</p>`}${u.guia&&!lig?`<button class="btn ghost unfold" data-act="guia" data-id="${u.id}" aria-label="${t.verGuia(esc(u.title))}">${t.guia}</button>${guiaLeida(u)?`<span class="leida">${icoOk}${t.teoriaMarca}</span>`:''}`:''}${pliegue}</div><span class="cnt">${S.dominadas[u.id]?`<span class="dom">${ico('star')} ${t.dominada}</span>`:completa?t.completada:`${doneN} / ${items.length}`}</span>${completa?'':`<i class="uprog" aria-hidden="true" style="--p:${Math.round(doneN/items.length*100)}%"></i>`}</div>`;
     if((completa||lejana)&&!abierta){h+='</section>';return}
     h+=`<div class="path${nueva===u.id?' abre':''}" style="--n:${items.length}"><svg class="route" viewBox="0 0 100 ${items.length*RH}" preserveAspectRatio="none" aria-hidden="true">`;
     for(let k=0;k<items.length-1;k++){
@@ -81,11 +82,12 @@ export function menuHTML(){
 // Decisiones de quien empieza: solo la primera que aplique, para no apilar tarjetas.
 function avisoHTML(TF,hoyPrimary){
   if(!S.objetivo&&!Object.keys(S.done).length){
-    const O=TRACKS.map(r=>r.id),opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}"><b>${t.objetivos[r][0]}</b><span>${t.objetivos[r][1]}</span></button>`;
-    return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn ${hoyPrimary?'line':'primary'} rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><div class="obj-opc compacto">${O.slice(1).map(opc).join('')}</div><div class="row"><button class="btn ghost" data-act="itinerarios">${t.itinVer}</button><button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;
+    // Las demás rutas van plegadas tras «Ya sé algo» (en el DOM, ocultas, como «Más para hoy»): la tarjeta mide poco y deja ver el camino.
+    const O=TRACKS.map(r=>r.id),opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}" title="${esc(t.objetivos[r][1])}">${t.objetivos[r][0]}</button>`,ab=!!ses.objMas;
+    return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn ${hoyPrimary?'line':'primary'} rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><button class="btn line obj-mas" data-act="objmas" aria-expanded="${ab}" aria-controls="obj-mas">${t.objetivoYaSe}</button><div class="obj-opc compacto" id="obj-mas"${ab?'':' hidden'}>${O.slice(1).map(opc).join('')}</div><div class="obj-enl"><button class="btn ghost" data-act="itinerarios">${t.itinVer}</button><button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;
   }
   if(!libre(S.track)&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
-  if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.objetivos.basico[0]}</button></div></section>`;
+  if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn line" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.ahoraNo}</button></div></section>`;
   // Prueba de nivel de las rutas avanzadas: para quien aún no ha hecho ninguna lección de la ruta.
   // Con Plus activo y sin acceso, la prueba solo cubre unidades gratuitas: si la ruta no tiene ninguna, no se ofrece.
   const hayPrueba=!plusActivo()||UNITS.some(u=>trackOf(u)===S.track&&u.lessons&&puede(u,S));
@@ -118,7 +120,7 @@ function hoyHTML(st,TF,dx,crece){
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
   const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
   const cls=k=>prim===k?'primary':'line';
-  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${rachaPeligroHTML()}${S.xp?semanaHTML({mini:true,crece}):''}${misionesHTML()}</div>`;
+  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${rachaPeligroHTML()}${S.xp&&Object.values(S.diasXp||{}).filter(x=>x>0).length>=2?semanaHTML({mini:true,crece}):''}${misionesHTML()}</div>`;
   // Filas en orden de prioridad; «Continuar» y como mucho dos más van a la vista y el resto en un plegable (en escritorio se ve todo).
   const F=[];
   if(sigue)F.push(`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`);
@@ -127,13 +129,15 @@ function hoyHTML(st,TF,dx,crece){
   if(reto)F.push(hecho?`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoHecho(S.reto.ok)}</span></div></div>`
     :`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoExplica}</span></div><button class="btn ${cls('reto')}" data-act="reto">${t.responder}</button></div>`);
   if(due)F.push(`<div class="hoy-row srs"><div><b>${t.repasoDia}</b><span>${t.repasoPendiente(due)}${(n=>n?` · ${t.aprendidos(n)}`:'')(srsResumen().aprendidos)}</span></div><button class="btn ${cls('srs')}" data-act="srs">${t.repasar}</button></div>`);
-  if(MERCADO){
+  // Mercado y práctica rápida son para quien ya ha empezado: con menos de 3 lecciones hechas, «Hoy» queda más corto.
+  const hechas=Object.keys(S.done).length,veterano=hechas>=3;
+  if(MERCADO&&veterano){
     const m=S.mercado&&S.mercado.semana===MERCADO.semana?S.mercado:null;
     F.push(m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(Number(m.ok)||0,Number(m.total)||0)}</span></div></div>`
       :`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoExplica(MERCADO.ex.length,esc(MERCADO.hasta))}</span></div><button class="btn line" data-act="mercado">${t.responderMercado}</button></div>`);
   }
   // Práctica rápida: cinco preguntas mixtas de lo ya hecho (botón secundario).
-  if(rapidaPool().length>=RAPIDA_N)F.push(`<div class="hoy-row rapida"><div><b>${t.rapidaFila(RAPIDA_N)}</b><span>${t.rapidaExplica}</span></div><button class="btn line" data-act="practica">${t.rapidaBtn}</button></div>`);
+  if(veterano&&rapidaPool().length>=RAPIDA_N)F.push(`<div class="hoy-row rapida"><div><b>${t.rapidaFila(RAPIDA_N)}</b><span>${t.rapidaExplica}</span></div><button class="btn line" data-act="practica">${t.rapidaBtn}</button></div>`);
   const rama=ramaFilaHoy();if(rama)F.push(rama);
   const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
   if(teoria)F.push(`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`);

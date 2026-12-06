@@ -265,8 +265,14 @@ if (/animoFallo:\[[^\]]*después/i.test(fs.readFileSync(path.join(root, 'src/tex
   if (!hn.includes('<section class="objetivo"')) errs.push('el usuario nuevo no ve el selector de objetivo');
   if (hn.includes('node current') || !/class="node calma"[^>]*data-act="open"[^>]*aria-label="[^"]+, /.test(hn)) errs.push('con el selector de objetivo, el nodo actual debe ser neutro (node calma) y seguir siendo un botón con nombre');
 }
+{ // Las demás rutas van plegadas tras «Ya sé algo»; el aviso del test lleva «Hacer el test» secundario y «Ahora no».
+  const hn = T.homeHTML();
+  if (!/data-act="objmas" aria-expanded="false" aria-controls="obj-mas">Ya sé algo: elegir mi ruta/.test(hn) || !/id="obj-mas" hidden>/.test(hn)) errs.push('el selector de objetivo no pliega las demás rutas tras «Ya sé algo»');
+  if ((hn.match(/<button[^>]*data-act="objetivo"/g) || []).length !== 8) errs.push('el selector de objetivo no ofrece las ocho rutas'); }
 T.getState().objetivo = 'basico';
 if (!T.homeHTML().includes('data-act="test"')) errs.push('no se ofrece el test de nivel a un usuario nuevo');
+{ const ht = T.homeHTML();
+  if (!/class="btn line" data-act="test"/.test(ht) || !/class="btn ghost" data-act="notest">Ahora no</.test(ht) || /class="btn primary"[^>]*data-act="test"/.test(ht)) errs.push('el aviso del test de nivel debe llevar «Hacer el test» secundario y «Ahora no»'); }
 const lecDe = id => id.slice(0, id.lastIndexOf('-'));
 for (const id of T.PLACEMENT) if (!exIds.has(id)) errs.push('el test de nivel usa un ejercicio inexistente: ' + id);
 for (const u of units.filter(u => u.track === 'basico' && u.gate !== false && u.lessons))
@@ -1676,7 +1682,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Inicio: la fila mínima sale solo con XP y no añade botones.
   const b0 = {track: st.track, objetivo: st.objetivo, xp: st.xp}; st.track = 'basico'; st.objetivo = 'basico';
   st.xp = 0; if (T.homeHTML().includes('class="semana mini"')) errs.push('semana: la fila mínima sale sin XP');
-  st.xp = 60; st.diasXp = {[hoy]: 10}; const hi = T.homeHTML();
+  const ayer = new Date(hoy + 'T12:00:00'); ayer.setDate(ayer.getDate() - 1); const ayerS = ayer.toISOString().slice(0, 10);
+  st.xp = 60; st.diasXp = {[hoy]: 10}; if (T.homeHTML().includes('class="semana mini"')) errs.push('semana: la fila mínima no debe salir con un solo día con XP');
+  st.diasXp = {[hoy]: 10, [ayerS]: 10}; const hi = T.homeHTML();
   if (!hi.includes('class="semana mini"') || hi.indexOf('class="goal"') > hi.indexOf('class="semana mini"')) errs.push('semana: la fila mínima no sale bajo la meta de «Hoy»');
   Object.assign(st, b0);
   Object.assign(st, {xp: g.xp, day: g.day, dayXp: g.dayXp, diasXp: g.diasXp, meta: g.meta});
@@ -3042,7 +3050,8 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     jugar(L1);
     if ([...st.misiones.cobradas].sort().join() !== 'lec1,perfecta,xp30') errs.push('misiones: una lección perfecta debe cumplir las tres: ' + JSON.stringify(st.misiones));
     const html = app.innerHTML;
-    if (!html.includes(esc0(TX.hitoMision(TX.misionTxt.lec1, 10))) || !html.includes(TX.hitoMisionesTodas(20))) errs.push('misiones: el resultado no celebra las misiones');
+    // Con 2 o más en la misma lección, una sola línea agrupada (las tres: 3 × 10 + 20 de bono = 50 XP).
+    if (!html.includes(TX.hitoMisionesGrupoTodas(50)) || html.includes('Misión cumplida')) errs.push('misiones: el resultado debe agrupar las misiones en una línea');
     if (st.stats.misionesDias !== 1) errs.push('misiones: no cuenta el día con las tres');
     if (st.xp !== 50 + T.getRun().total * 10 + 10 + 30 + 20) errs.push('misiones: XP total inesperado ' + st.xp);
     // Racha de aciertos a la primera dentro de una lección.

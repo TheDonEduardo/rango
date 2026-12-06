@@ -488,6 +488,7 @@ const ACCIONES={
   meta(b){S.meta=+b.dataset.m;save();renderAqui('meta')},
   sonido(){S.sonido=S.sonido===false;save();renderAqui('sonido');if(S.sonido===false)suspenderSonido();else sonAcierto()},
   objetivo(b){S.objetivo=b.dataset.track;S.track=b.dataset.track;save();ses.homeY=0;render()},
+  objmas(b){const m=$app.querySelector('#obj-mas');if(!m)return;ses.objMas=m.hidden;m.hidden=!ses.objMas;b.setAttribute('aria-expanded',String(ses.objMas));if(ses.objMas){const p=m.querySelector('button');if(p)p.focus()}},
   noobjetivo(){S.objetivo='ninguno';save();render()},
   nonivel(b){S.pruebas[b.dataset.track]={saltada:true};save();render()},
   notest(){S.placement={skipped:true};save();render()},

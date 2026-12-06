@@ -17,7 +17,7 @@ export function toast(msg){
 export const ses={view:'home',run:null,lastRes:null,homeY:0,goCur:false,resetArm:false,installEvt:null,abiertas:new Set(),simDraft:null,guia:null,copia:null,glosDesde:null,herrDesde:false,rapida:null,rama:null,diario:null,
   // Movimiento: vista ya dibujada (para animar solo los cambios de pantalla), ya pintado el inicio en esta sesión, lo que el inicio
   // debe animar al volver de una lección ({xpDe, hecho}) y la unidad que se acaba de desplegar.
-  hoyMas:false,reqId:0,pintada:null,inicioVisto:false,anim:null,rachaPulso:false,unidadNueva:null,guiaDir:null};
+  hoyMas:false,objMas:false,reqId:0,pintada:null,inicioVisto:false,anim:null,rachaPulso:false,unidadNueva:null,guiaDir:null};
 // Región aria-live persistente (fuera de #app, que se redibuja entera): los lectores de pantalla anuncian su texto al cambiar.
 const $anuncio=document.createElement?document.createElement('div'):null;
 if($anuncio&&document.body){$anuncio.className='sr-only';$anuncio.setAttribute('role','status');$anuncio.setAttribute('aria-live','polite');document.body.appendChild($anuncio)}

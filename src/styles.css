@@ -81,7 +81,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tracks button[aria-pressed="true"]{background:var(--sel-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--sel)}
 .src{margin:24px 0 0;font-size:13px;color:var(--ink-2)}
 .qwrap>.src.caso{margin:-6px 0 8px}
-.test{margin:16px 0 0;padding:16px;border-radius:16px;border:2px solid var(--sel);display:grid;gap:12px}
+.test{margin:16px 0 0;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:grid;gap:12px}
 /* Aviso de copia: una fila compacta bajo «Hoy», con el estilo de tarjeta normal */
 .respaldo-fila{margin:12px 0 0;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .respaldo-fila span{flex:1 1 150px;min-width:0;font-size:14px;color:var(--ink-2)}
@@ -357,6 +357,8 @@ ul.itin-l{list-style:'✓  '}
 .stack{display:grid;gap:10px}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;max-width:calc(100% - 32px);z-index:40}
+/* Con barra de acción abajo (lección), el aviso sube por encima del botón «Comprobar» */
+body:has(#app>.lesson) .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 
 .simhist{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
 .simhist b{font-variant-numeric:tabular-nums}
@@ -427,19 +429,32 @@ ul.itin-l{list-style:'✓  '}
 .ban .dom{display:inline-flex;align-items:center;gap:4px;color:var(--accent-ink);background:var(--accent);padding:3px 9px;border-radius:999px;font-size:13px}
 .ban .dom .ico{width:14px;height:14px}
 
-.objetivo{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:grid;gap:12px}
+.objetivo{padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:grid;gap:10px}
 .objetivo>b{font:700 20px/1.2 var(--font-display)}
 .obj-opc{display:grid;gap:8px}
 .obj-opc .btn{display:grid;gap:2px;text-align:left;padding:12px 14px;width:100%}
 .obj-opc .btn span{font-weight:400;font-size:14px;color:var(--ink-2)}
-.objetivo .btn.ghost{justify-self:start}
-.obj-opc .btn.rec{padding:14px 16px}
+.objetivo .obj-mas{width:100%;min-height:44px;justify-content:center}
+.obj-opc[hidden]{display:none}
+.obj-enl{display:flex;flex-wrap:wrap;gap:0 20px;justify-content:flex-start;margin:-6px 0 -4px}
+.obj-enl .btn.ghost{width:auto;min-height:44px;padding:6px 4px;font-size:14px;border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
+/* Lecciones lejanas plegadas: una fila ligera, no otra cabecera de color */
+.unit.lejos{margin-top:10px}
+.unit.lejos .ban{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px 8px 8px 14px;align-items:center}
+.unit.lejos .ban>div:first-child{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.unit.lejos .ban .u{grid-column:1/-1}
+.unit.lejos .ban h2{font-size:16px;margin:0}
+.unit.lejos .ban .u{font-size:12px;opacity:1;color:var(--ink-2)}
+.unit.lejos .ban .cnt{color:var(--ink-2);opacity:1;font-size:13px}
+.unit.lejos .ban .uprog{display:none}
+.unit.lejos .ban .btn.unfold{margin:0;min-height:44px;padding:4px 0;font-size:13px;color:var(--ink-2);border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
+.obj-opc .btn.rec{padding:12px 16px}
 .obj-opc .btn.rec .rec-tag{justify-self:start;padding:2px 10px;border:1.5px solid currentColor;border-radius:999px;font-size:12px;font-weight:600;color:inherit;margin-bottom:4px}
 .obj-opc .btn.rec b{font-size:17px}
 .obj-opc .btn.rec>span:last-child{color:inherit;opacity:.85}
 .obj-opc.compacto{grid-template-columns:1fr 1fr}
 .obj-opc.compacto>:last-child:nth-child(odd){grid-column:1/-1}
-.obj-opc.compacto .btn{padding:8px 12px;align-content:start}
+.obj-opc.compacto .btn{padding:8px 12px;min-height:48px;align-content:center;font-size:14px;font-weight:600;line-height:1.2}
 .obj-opc.compacto .btn b{font-size:15px}
 .obj-opc.compacto .btn span{font-size:13px;line-height:1.3}
 @media (max-width:359px){.obj-opc.compacto{grid-template-columns:1fr}}

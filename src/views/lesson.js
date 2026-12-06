@@ -86,7 +86,12 @@ function hitosHTML(r,sk){
   if(r.rachaNueva)l.push(`<li>${icoOk}${t.hitoRacha(sk)}</li>`);
   if(r.unidadHecha)l.push(`<li>${icoOk}${t.hitoUnidad}</li>`);
   // Misiones diarias cumplidas con esta sesión (una línea por misión) y el bono de las tres.
-  if(r.misiones){for(const id of r.misiones.nuevas)l.push(`<li>${icoOk}${esc(t.hitoMision(t.misionTxt[id],BONO))}</li>`);if(r.misiones.todas)l.push(`<li>${icoOk}${t.hitoMisionesTodas(BONO_TRES)}</li>`)}
+  // Con 2 o más en la misma lección se agrupan en una línea (con el bono de las tres sumado si se completaron).
+  if(r.misiones){
+    const m=r.misiones,n=m.nuevas.length;
+    if(n>=2)l.push(`<li>${icoOk}${m.todas?t.hitoMisionesGrupoTodas(m.xp):t.hitoMisionesGrupo(n,m.xp)}</li>`);
+    else{for(const id of m.nuevas)l.push(`<li>${icoOk}${esc(t.hitoMision(t.misionTxt[id],BONO))}</li>`);if(m.todas)l.push(`<li>${icoOk}${t.hitoMisionesTodas(BONO_TRES)}</li>`)}
+  }
   const lg=hitosLogrosHTML(r.logros);
   return l.length||lg?`<ul class="hitos" aria-label="${t.hitosLista}">${l.join('')}${lg}</ul>`:'';
 }

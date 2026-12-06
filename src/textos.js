@@ -21,7 +21,7 @@ export const t={
   metaDiaria:'Meta diaria', metaHoy:'Meta de hoy', hoy:'Hoy', metaXP:m=>`${m} XP`,
   protectores:(n,max)=>`Protectores: ${n} de ${max}. Ganas uno cada 7 días seguidos. Si un día no practicas, gastas uno y la racha sigue.`,
   protectorUsado:'Usaste un protector: tu racha sigue.', protectorGanado:'¡7 días seguidos! Ganas un protector de racha.',
-  objetivoTitulo:'¿Qué quieres aprender?', ahoraNo:'Ahora no',
+  objetivoTitulo:'¿Qué quieres aprender?', ahoraNo:'Ahora no', objetivoYaSe:'Ya sé algo: elegir mi ruta',
   sigLeccion:n=>`Siguiente: ${n}`, sigExamen:'Siguiente: Examen de la unidad',
   respaldoTitulo:'Guarda tu progreso', respaldoExplica:'Vive solo en este navegador y puede borrarse.', respaldoBreve:'Tu progreso vive solo en este navegador.', objetivoRecomendado:'Recomendado si empiezas', crearCuenta:'Crear cuenta',
   pistaDecimal:'Revisa el paso entre porcentaje y decimal: 0,05 es un 5 %.', pistaRedondeo:'Casi: revisa el redondeo o los decimales que pide el enunciado.', pistaMiles:'Revisa la escala: ¿la cifra está en miles o en unidades? Recuerda la coma decimal.',
@@ -162,7 +162,7 @@ export const t={
   misionesTitulo:'Misiones de hoy', misionesBono:'+20 XP con las tres', misionesTodas:'Las tres cumplidas', misionesAria:(h,n)=>`Misiones de hoy: ${h} de ${n} cumplidas`,
   misionTxt:{lec1:'Hacer 1 lección',lec2:'Hacer 2 lecciones',racha5:'Acertar 5 seguidas a la primera',guia:'Leer una guía entera',repaso:'Hacer el repaso del día',xp30:'Ganar 30 XP',xp60:'Ganar 60 XP',reto:'Completar el reto del día',perfecta:'Hacer una lección perfecta',rapida:'Hacer una práctica rápida'},
   misionProg:(v,n)=>`${v}/${n}`, misionHecha:'hecha',
-  hitoMision:(x,xp)=>`Misión cumplida: ${x.charAt(0).toLowerCase()+x.slice(1)}. +${xp} XP.`, hitoMisionesTodas:xp=>`Las tres misiones de hoy cumplidas: +${xp} XP.`,
+  hitoMision:(x,xp)=>`Misión cumplida: ${x.charAt(0).toLowerCase()+x.slice(1)}. +${xp} XP.`, hitoMisionesTodas:xp=>`Las tres misiones de hoy cumplidas: +${xp} XP.`, hitoMisionesGrupo:(n,xp)=>`${n} misiones cumplidas: +${xp} XP.`, hitoMisionesGrupoTodas:xp=>`Las tres misiones del día: +${xp} XP.`,
   misionAviso:(n,xp,todas)=>`${n===1?'Misión cumplida':n+' misiones cumplidas'}: +${xp} XP${todas?' (las tres de hoy)':''}.`,
   // Práctica rápida: cinco preguntas mixtas de lo ya estudiado.
   rapidaTitulo:'Práctica rápida', rapidaFila:n=>`Práctica rápida · ${n} preguntas`, rapidaExplica:'Mezcla de todo lo que has hecho · XP como una lección', rapidaBtn:'Practicar',
