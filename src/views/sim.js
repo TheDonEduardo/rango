@@ -7,7 +7,7 @@ import {SEMANA} from '../content.js';
 import {S,save} from '../state.js';
 import {$app,ses} from '../ui.js';
 import {fineHTML} from '../drag.js';
-import {avisarLogros} from './logros.js';
+import {registrarLogrosSinAviso,hitosLogrosListaHTML} from './logros.js';
 import {t} from '../textos.js';
 
 export const SIM_PLACE=[{id:'entry',label:t.entrada},{id:'stop',label:t.stop},{id:'target',label:t.objetivo}];
@@ -16,7 +16,7 @@ export function simSave(){
   const k=SEMANA.semana;if(S.sim[k])return S.sim[k];
   const plan=Object.assign({},ses.simDraft),r=simulate(plan,SEMANA.despues);
   S.sim[k]={ticker:SEMANA.ticker,plan,fecha:today(),res:{estado:r.estado,r:Math.round(r.r*100)/100,nombre:SEMANA.nombre,sesiones:SEMANA.despues.length}};
-  save();avisarLogros();return S.sim[k];
+  save();ses.simLogros=registrarLogrosSinAviso();return S.sim[k];
 }
 // Simula un plan de compra en ruptura sobre las sesiones posteriores. Reglas conservadoras:
 // la entrada se activa al tocarla (si abre por encima con hueco, a la apertura); el stop y el objetivo igual;
@@ -102,6 +102,6 @@ export function simResHTML(){
   <div class="qwrap"><h1 class="q">${esc(P.nombre)} (${esc(P.ticker)}): <span class="${r.r>0?'up':r.r<0?'dn':''}">${r.estado==='sin entrada'?t.sinEntrada:fR(r.r)}</span></h1>
   <figure class="chart">${candlesSVG(sp,{mode:'plan',vals:plan,fijo:true,place:SIM_PLACE})}</figure>
   <p class="intro">${txt}</p>
-  <p class="src">${t.resNota(P.despues.length,fechaES(P.hasta),esc(P.fuente))}</p>${simHistHTML(true)}</div>
+  <p class="src">${t.resNota(P.despues.length,fechaES(P.hasta),esc(P.fuente))}</p>${simHistHTML(true)}${hitosLogrosListaHTML(ses.simLogros)}</div>
   <div><button class="btn primary" data-act="home">${t.volverInicio}</button></div></div>`;
 }

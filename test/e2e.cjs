@@ -180,6 +180,7 @@ async function juego(b, url, dir) {
       await axeEn(p, scheme + ' práctica rápida');
       let g = 0; while (g++ < 14 && !(await p.locator('.res').count())) { const ex = await responder(p); if (!(await p.locator('.fb.good').count())) errs.push(scheme + ': rápida rechaza «' + ex.q.slice(0, 40) + '»'); await p.click('[data-act=next]'); }
       if (!(await p.locator('.res h1', {hasText: 'Práctica completada'}).count()) || await p.locator('.res [data-act=home].primary').innerText() !== 'Continuar') errs.push(scheme + ': resultado de la práctica rápida sin «Práctica completada» o «Continuar»');
+      if (await p.locator('.res [data-act=home]').count() !== 1 || (await p.locator('.res').innerText()).includes('Volver al inicio') || !(await p.locator('.res [data-act=practica]', {hasText: 'Otra ronda'}).count())) errs.push(scheme + ': resultado de la práctica rápida: un solo botón al inicio («Continuar») y «Otra ronda» como secundario');
       if (g !== 6) errs.push(`${scheme}: la práctica rápida debía tener 5 preguntas (${g - 1})`);
       if (sd) await p.screenshot({path: `${sd}/rapida-resultado-${scheme}.png`, fullPage: true});
       await quieta(p); await axeEn(p, scheme + ' resultado práctica rápida');

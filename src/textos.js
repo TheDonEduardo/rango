@@ -166,6 +166,7 @@ export const t={
   misionAviso:(n,xp,todas)=>`${n===1?'Misión cumplida':n+' misiones cumplidas'}: +${xp} XP${todas?' (las tres de hoy)':''}.`,
   // Práctica rápida: cinco preguntas mixtas de lo ya estudiado.
   rapidaTitulo:'Práctica rápida', rapidaFila:n=>`Práctica rápida · ${n} preguntas`, rapidaExplica:'Mezcla de todo lo que has hecho · XP como una lección', rapidaBtn:'Practicar',
+  rapidaOtra:'Otra ronda', repasoSeguir:n=>`Seguir repasando (${n})`,
   rapidaCompletada:'Práctica completada', notaRapida:'Los fallos vuelven mañana en el repaso. Acierta las cinco a la primera para ganar el bonus.',
   // Unidad completada: pantalla de celebración tras terminar la última pieza de una unidad.
   unidadFinTitulo:'Unidad completada', unidadFinAprendido:'Lo que has trabajado', unidadFinVela:p=>`Precisión media de la unidad: ${p} %`,

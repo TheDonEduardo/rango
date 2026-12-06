@@ -346,7 +346,7 @@ const ACCIONES={
     startRun(L)
   },
   quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
-  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
+  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.simLogros=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;irHerr('sim')},
   calc(){irHerr('calc')},
   tamano(){irHerr('tamano')},

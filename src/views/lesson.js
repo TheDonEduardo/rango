@@ -2,7 +2,7 @@
 import {esc,tx,fmt} from '../util.js';
 import {P,icoX,icoOk} from '../icons.js';
 import {candlesSVG,lineSVG,glyph} from '../charts.js';
-import {S,streakNow} from '../state.js';
+import {S,streakNow,srsDue,SRS_MAX,rapidaPool,RAPIDA_N} from '../state.js';
 import {CASOS,MERCADO,FLAT} from '../content.js';
 import {ses,movimiento} from '../ui.js';
 import {TIPOS} from '../exercises/index.js';
@@ -97,14 +97,25 @@ export function resultHTML(){
   return `<div class="res"><div class="res-main"><div class="res-top">${r.perfecta||r.unidadHecha?velasSuben():''}${glyph('done',r.acc,84,108)}<div><h1>${r.kind==='mercado'?t.mercadoCompletado:r.kind==='reto'?t.retoCompletado:r.kind==='rapida'?t.rapidaCompletada:r.srs?t.repasoCompletado:t.leccionCompletada}</h1><p>${esc(r.title)}</p></div></div>
   <div class="metrics"><div><b data-cuenta="${r.xp}">+${fmt(r.xp,0)}</b><span>${t.xpGanados}</span></div><div><b>${Math.round(r.acc*100)} %</b><span>${t.precisionM}</span></div><div${r.rachaNueva?' class="late"':''}><b>${sk}</b><span>${t.diasRacha(sk)}</span></div></div>${hitosHTML(r,sk)}
   <p class="note">${r.dominada?`<b>${t.dominadaNota}</b> `:r.kind==='review'?`${t.examenNota} `:''}${r.kind==='mercado'?t.notaMercado(esc(MERCADO.fuente),esc(MERCADO.fecha)):r.kind==='reto'?t.notaReto(r.acc===1):r.kind==='weak'?t.notaDebiles:r.kind==='rapida'?t.notaRapida:r.srs?t.notaRepaso:t.notaVela(r.acc)}</p></div>
-  <div class="stack">${sigHTML(r)}<button class="btn line" data-act="compartir">${t.compartir}</button>${r.sig&&!r.unidadHecha?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:''}</div></div>`;
+  <div class="stack">${sigHTML(r)}<button class="btn line" data-act="compartir">${t.compartir}</button>${secundarioHTML(r)}</div></div>`;
+}
+// Tipos de sesión sin «siguiente lección»: un solo principal «Continuar» (al inicio) y, solo si ofrecen algo distinto, un secundario.
+const SIN_SIG=['rapida','srs','reto','mercado','weak'];
+const sinSig=r=>SIN_SIG.includes(r.kind)||(r.srs&&!r.kind);
+function secundarioHTML(r){
+  if(sinSig(r)){
+    if(r.kind==='rapida'&&rapidaPool().length>=RAPIDA_N)return `<button class="btn ghost" data-act="practica">${t.rapidaOtra}</button>`;
+    if(r.kind==='srs'){const n=Math.min(srsDue().length,SRS_MAX);if(n)return `<button class="btn ghost" data-act="srs">${t.repasoSeguir(n)}</button>`}
+    return '';
+  }
+  return r.sig&&!r.unidadHecha?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:'';
 }
 // Botón principal del resultado: la siguiente lección (o el examen) si la hay y está abierta; si no, «Volver al inicio»
 // (con siguiente, el inicio pasa a «Volver al inicio», secundario).
 function sigHTML(r){
   // Última pieza de una unidad: el botón principal lleva a la pantalla «Unidad completada», que ya ofrece la siguiente unidad.
   if(r.unidadHecha&&r.unidad)return `<button class="btn primary" data-act="unidadfin">${t.unidadFinCont}</button>`;
-  if(r.kind==='rapida')return `<button class="btn primary" data-act="home">${t.continuar}</button>`;
+  if(sinSig(r))return `<button class="btn primary" data-act="home">${t.continuar}</button>`;
   if(!r.sig)return `<button class="btn primary" data-act="home">${t.volverInicio}</button>`;
   return `<button class="btn primary" data-act="siguiente" data-id="${esc(r.sig.id)}">${r.sig.examen?t.sigExamen:t.sigLeccion(esc((FLAT.find(l=>l.id===r.sig.id)||{}).title||''))}</button>`;
 }

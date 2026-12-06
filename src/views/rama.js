@@ -6,7 +6,7 @@ import {candlesSVG,glyph} from '../charts.js';
 import {RAMAS,libre} from '../content.js';
 import {S,save,sumarRacha,sumarXp,advancedOpen} from '../state.js';
 import {ses,toast} from '../ui.js';
-import {avisarLogros} from './logros.js';
+import {registrarLogrosSinAviso,hitosLogrosListaHTML} from './logros.js';
 import {t} from '../textos.js';
 import {estadoInicial,elegir,resultado,precioMedio,riesgoAbierto,caminos,caminoMetodo,sesionN,esPct,modo,valorFondo,valorTotal,pesoFondo,valorOpciones} from '../ramas.js';
 
@@ -77,8 +77,8 @@ function ramaFinalizar(){
   // Con stop se guarda la mejor R; sin stop (medida «pct») el mejor % sobre lo aportado, nunca R.
   S.ramas[c.id]={intentos:(prev?prev.intentos:0)+1,mejorProceso:Math.max(prev?prev.mejorProceso:0,buenas),mejorEur:prev?Math.max(prev.mejorEur,eurN):eurN,[mk]:prev&&prev[mk]!=null?Math.max(prev[mk],rN):rN,fecha:hoy};
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-R.t0)/60000);
-  save();avisarLogros();
-  R.fin={res,buenas,xp,primera,metodo:A.metodo?resultado(c,A.metodo.estado):null,maxEur:Math.max(...A.todos.map(x=>resultado(c,x.estado).neto)),maxR:Math.max(...A.todos.map(x=>c.medida?resultado(c,x.estado).pct:resultado(c,x.estado).r))};
+  save();const logros=registrarLogrosSinAviso();
+  R.fin={logros,res,buenas,xp,primera,metodo:A.metodo?resultado(c,A.metodo.estado):null,maxEur:Math.max(...A.todos.map(x=>resultado(c,x.estado).neto)),maxR:Math.max(...A.todos.map(x=>c.medida?resultado(c,x.estado).pct:resultado(c,x.estado).r))};
 }
 
 // --- Vista ---
@@ -197,6 +197,7 @@ function finalHTML(R){
   <section aria-labelledby="rf-t"><h2 id="rf-t" class="rama-h">${t.ramaTuCamino}</h2><ol class="rama-lista">${lista}</ol></section>
   <p class="note">${F.metodo?(K&&K.coste?K.metodoRes(eur(F.metodo.coste)):t.ramaMetodoRes(eurs(F.metodo.neto),medida(c,F.metodo))):''}</p>${extra?`<p class="note">${extra}</p>`:''}
   <p class="note">${t.ramaNota}</p>
+  ${hitosLogrosListaHTML(F.logros)}
   ${rec&&rec.intentos>1?`<p class="note">${t.ramaHecho(rec.intentos,rec.mejorProceso,total(c))}. ${K&&K.coste?K.record(eur(-rec.mejorEur)):t.ramaRecord(eurs(rec.mejorEur),c.medida?pcs(rec.mejorPct):rs(rec.mejorR))}</p>`:''}
   ${aviso(c)}</div>
   <div class="stack"><button class="btn primary" data-act="home">${t.volverInicio}</button><button class="btn line" data-act="ramarepetir">${t.ramaRepetir}</button></div></div>`;

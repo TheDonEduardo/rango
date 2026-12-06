@@ -1559,7 +1559,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Repaso del día y reto: «Continuar» al inicio.
   st.done = {[L0.id]: {acc: 1}}; st.srs = {}; T.startReto();
   g = 0; while (g++ < 5 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
-  if (T.getView() === 'result' && (!T.resultHTML().includes('data-act="home">Volver al inicio') || T.resultHTML().includes('data-act="siguiente"'))) errs.push('el reto no termina con «Volver al inicio»');
+  if (T.getView() === 'result') { const hr = T.resultHTML(); if (!hr.includes('data-act="home">Continuar') || hr.includes('Volver al inicio') || hr.includes('data-act="siguiente"') || hr.includes('data-act="practica"') || hr.includes('data-act="srs"')) errs.push('el reto debe terminar solo con «Continuar»'); }
   // Segunda lección del mismo día con un fallo a la primera: ni perfecta, ni meta (ya cruzada), ni racha nueva. Si completa su unidad, lo marca.
   st.done = {}; T.startRun(L0);
   let primera = true; g = 0;
@@ -2985,10 +2985,24 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     const ids5 = run.queue.map(e => e.id), xp0 = st.xp;
     for (let g = 0; g < 20 && T.getView() === 'lesson'; g++) { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
     if (T.getView() !== 'result' || !app.innerHTML.includes(TX.rapidaCompletada) || !app.innerHTML.includes('data-act="home">' + TX.continuar)) errs.push('práctica rápida: el resultado debe decir «Práctica completada» y llevar «Continuar»');
+    { const hr = app.innerHTML, nHome = (hr.match(/data-act="home"/g) || []).length;
+      if (hr.includes('Volver al inicio') || nHome !== 1) errs.push('práctica rápida: el resultado no debe llevar «Volver al inicio» junto a «Continuar»');
+      if (!hr.includes('data-act="practica">' + TX.rapidaOtra)) errs.push('práctica rápida: con ejercicios suficientes debe ofrecer «Otra ronda»');
+      // Sin lecciones hechas no hay preguntas para otra ronda: solo «Continuar».
+      const doneG = st.done; st.done = {}; const h2 = T.resultHTML(); st.done = doneG;
+      if (h2.includes('data-act="practica"') || h2.includes('Volver al inicio')) errs.push('práctica rápida: sin preguntas suficientes no debe ofrecerse «Otra ronda»'); }
     if (st.xp - xp0 < 60 || Object.keys(st.done).length !== nDone || st.stats.perfectas !== 0) errs.push('práctica rápida: 60 XP, sin tocar S.done ni las lecciones perfectas: ' + JSON.stringify([st.xp - xp0]));
     if (st.misiones.prog.rapida !== 1) errs.push('misiones: la práctica rápida debe contar para su misión');
     if (!ids5.every(i => !st.srs[i])) errs.push('práctica rápida: los aciertos no deben entrar en el repaso');
     T.goHome();
+    // Repaso del día: «Continuar» y, solo si quedan vencidos, «Seguir repasando (N)».
+    { const ids = Object.keys(st.done).length ? lecs.slice(0, 30).flatMap(l => l.ex).filter(e => e.id).slice(0, 14).map(e => e.id) : [];
+      st.srs = Object.fromEntries(ids.map(i => [i, {step: 0, due: hoy}])); T.startSrs();
+      const nQ = T.getRun().total; for (let g = 0; g < 40 && T.getView() === 'lesson'; g++) { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+      const hs = T.resultHTML(), quedan = Math.min(Object.values(st.srs).filter(x => x.due <= hoy).length, 10);
+      if (hs.includes('Volver al inicio') || !hs.includes('data-act="home">' + TX.continuar)) errs.push('repaso del día: el resultado debe llevar «Continuar» y no «Volver al inicio»');
+      if (quedan > 0 ? !hs.includes('data-act="srs">' + TX.repasoSeguir(quedan)) : hs.includes('data-act="srs"')) errs.push('repaso del día: «Seguir repasando» debe salir solo si quedan vencidos (' + quedan + ', sesión de ' + nQ + ')');
+      st.srs = {}; T.goHome(); }
     T.act('practica'); run = T.getRun(); const primero = run.queue[0];
     give(primero, wrongOf(primero)); T.check();
     if (!st.srs[primero.id]) errs.push('práctica rápida: un fallo debe ir al repaso espaciado');

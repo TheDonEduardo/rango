@@ -50,3 +50,11 @@ export function avisarLogros(antes=''){
   if(nuevos.length){save();toast((antes?antes+' ':'')+textoLogros(nuevos))}
   return nuevos;
 }
+// Pantallas finales con botones abajo (caso ramificado, Operación de la semana): registra y guarda sin toast, que taparía el contenido;
+// el logro se muestra como línea de hito en la propia pantalla (`hitosLogrosListaHTML`).
+export function registrarLogrosSinAviso(){
+  const nuevos=registrarLogros(S,contextoLogros(),today());
+  if(nuevos.length)save();
+  return nuevos;
+}
+export const hitosLogrosListaHTML=nuevos=>nuevos&&nuevos.length?`<ul class="hitos" aria-label="${t.hitosLista}">${hitosLogrosHTML(nuevos)}</ul>`:'';
