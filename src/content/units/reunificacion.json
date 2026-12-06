@@ -15,7 +15,28 @@
       "id": "g2",
       "titulo": "Compara el total",
       "texto": "Multiplica cuota por meses y compáralo con lo que te queda por pagar hoy. Con un tipo parecido, alargar el plazo hace pagar más.",
-      "ejemplo": "390 × 30 = 11.700 €; 210 × 60 = 12.600 €: 900 € más. Con una cuota de 195 € durante 60 meses, empatas."
+      "ejemplo": "390 × 30 = 11.700 €; 210 × 60 = 12.600 €: 900 € más. Con una cuota de 195 € durante 60 meses, empatas.",
+      "figura": {
+        "type": "barras",
+        "alt": "Tres barras de lo que pagas: 11.700 euros con 390 al mes durante 30 meses, 12.600 con 210 durante 60 y 11.700 con 195 durante 60.",
+        "barras": [
+          {
+            "texto": "390 × 30",
+            "valor": 11700,
+            "tono": "sel"
+          },
+          {
+            "texto": "210 × 60",
+            "valor": 12600,
+            "tono": "dn"
+          },
+          {
+            "texto": "195 × 60",
+            "valor": 11700,
+            "tono": "up"
+          }
+        ]
+      }
     },
     {
       "id": "g3",

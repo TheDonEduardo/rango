@@ -10,7 +10,30 @@
       "id": "g1",
       "titulo": "Qué cuesta la cuenta",
       "texto": "Muchas cuentas cobran comisión de mantenimiento y de tarjeta, y la quitan si domicilias la nómina y algunos recibos. Suma todo al año, no al mes.",
-      "ejemplo": "3 € al mes de mantenimiento y 12 € de tarjeta: 3 × 12 + 12 = 48 € al año."
+      "ejemplo": "3 € al mes de mantenimiento y 12 € de tarjeta: 3 × 12 + 12 = 48 € al año.",
+      "figura": {
+        "type": "barras",
+        "h": 220,
+        "ancho": 140,
+        "alt": "Una barra con el coste anual de la cuenta, 48 euros: 36 de mantenimiento (3 al mes) y 12 de tarjeta.",
+        "barras": [
+          {
+            "texto": "Al año",
+            "segmentos": [
+              {
+                "valor": 36,
+                "texto": "Mantenim. 36",
+                "tono": "sel"
+              },
+              {
+                "valor": 12,
+                "texto": "Tarjeta 12",
+                "tono": "dn"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "g2",

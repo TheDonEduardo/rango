@@ -9,7 +9,43 @@
       "id": "g1",
       "titulo": "Suma todo lo que cuesta",
       "texto": "Suma pérdida de valor, seguro, combustible, mantenimiento, impuestos y aparcamiento. Lo que más pesa suele ser lo que no sale en ninguna factura: la pérdida de valor.",
-      "ejemplo": "Un coche de 12.000 € vale 10.000 € un año después: 2.000 €. Con 600 € de seguro, 1.050 € de combustible, 650 € de mantenimiento, 100 € de impuestos y 600 € de plaza: 5.000 € al año."
+      "ejemplo": "Un coche de 12.000 € vale 10.000 € un año después: 2.000 €. Con 600 € de seguro, 1.050 € de combustible, 650 € de mantenimiento, 100 € de impuestos y 600 € de plaza: 5.000 € al año.",
+      "figura": {
+        "type": "barras",
+        "alt": "Seis barras del coste anual de un coche, 5.000 euros en total: pérdida de valor 2.000, seguro 600, combustible 1.050, mantenimiento 650, impuestos 100 y plaza 600.",
+        "barras": [
+          {
+            "texto": "Pérdida",
+            "valor": 2000,
+            "tono": "dn"
+          },
+          {
+            "texto": "Seguro",
+            "valor": 600,
+            "tono": "sel"
+          },
+          {
+            "texto": "Combust.",
+            "valor": 1050,
+            "tono": "sel"
+          },
+          {
+            "texto": "Manten.",
+            "valor": 650,
+            "tono": "sel"
+          },
+          {
+            "texto": "Impuestos",
+            "valor": 100,
+            "tono": "sel"
+          },
+          {
+            "texto": "Plaza",
+            "valor": 600,
+            "tono": "sel"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

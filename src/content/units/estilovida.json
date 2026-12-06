@@ -74,7 +74,23 @@
       "id": "g3",
       "titulo": "El gasto fijo se queda",
       "texto": "Un gasto fijo nuevo se paga todos los meses y cuesta más recortarlo que haberlo evitado. Además sube el colchón: colchón = meses de cobertura × gasto mensual. Un gasto puntual, como un viaje, se puede dejar de repetir; una cuota, no.",
-      "ejemplo": "Si el gasto pasa de 1.440 a 1.590 €, el colchón de 6 meses sube de 8.640 € a 9.540 €."
+      "ejemplo": "Si el gasto pasa de 1.440 a 1.590 €, el colchón de 6 meses sube de 8.640 € a 9.540 €.",
+      "figura": {
+        "type": "barras",
+        "alt": "Dos barras: colchón de 6 meses con 1.440 euros de gasto, 8.640; con 1.590, 9.540.",
+        "barras": [
+          {
+            "texto": "Gasto 1.440",
+            "valor": 8640,
+            "tono": "sel"
+          },
+          {
+            "texto": "Gasto 1.590",
+            "valor": 9540,
+            "tono": "dn"
+          }
+        ]
+      }
     },
     {
       "id": "g4",

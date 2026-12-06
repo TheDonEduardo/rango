@@ -38,7 +38,23 @@
       "id": "g3",
       "titulo": "El efectivo pierde, la deuda fija pesa menos",
       "texto": "Con inflación, el dinero parado compra menos cada año, y una deuda a tipo fijo pesa menos en términos reales.",
-      "ejemplo": "10.000 € al 0 % con precios +3 %: un año después compran lo que 9.709 € de hoy."
+      "ejemplo": "10.000 € al 0 % con precios +3 %: un año después compran lo que 9.709 € de hoy.",
+      "figura": {
+        "type": "barras",
+        "alt": "Dos barras: 10.000 euros hoy y lo que compran un año después con precios un 3 % más altos: 9.709.",
+        "barras": [
+          {
+            "texto": "Hoy",
+            "valor": 10000,
+            "tono": "sel"
+          },
+          {
+            "texto": "En 1 año",
+            "valor": 9709,
+            "tono": "dn"
+          }
+        ]
+      }
     },
     {
       "id": "g4",

@@ -15,7 +15,35 @@
       "id": "g2",
       "titulo": "Financiar el coche",
       "texto": "Multiplica la cuota por los meses para ver lo que pagas de verdad. Los descuentos por financiar suelen costar más de lo que ahorran: compara el total con el precio al contado.",
-      "ejemplo": "20.500 € más 3.200 € de intereses: 1.700 € más que los 22.000 € al contado."
+      "ejemplo": "20.500 € más 3.200 € de intereses: 1.700 € más que los 22.000 € al contado.",
+      "figura": {
+        "type": "barras",
+        "h": 260,
+        "ancho": 120,
+        "alt": "Dos barras: 22.000 euros al contado; financiado, 20.500 más 3.200 de intereses, 23.700 en total, 1.700 más.",
+        "barras": [
+          {
+            "texto": "Contado",
+            "valor": 22000,
+            "tono": "sel"
+          },
+          {
+            "texto": "Financiado",
+            "segmentos": [
+              {
+                "valor": 20500,
+                "texto": "Coche 20.500",
+                "tono": "sel"
+              },
+              {
+                "valor": 3200,
+                "texto": "Intereses 3.200",
+                "tono": "dn"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "g3",

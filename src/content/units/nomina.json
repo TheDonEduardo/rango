@@ -10,7 +10,35 @@
       "id": "g1",
       "titulo": "Bruto y neto",
       "texto": "El bruto es lo que la empresa te paga; el neto, lo que llega a tu cuenta tras descontar tu cotización y la retención. Compara ofertas por el bruto anual y presupuesta con el neto.",
-      "ejemplo": "2.500 € brutos menos 162,50 € y 375 €: te llega el 78,5 %."
+      "ejemplo": "2.500 € brutos menos 162,50 € y 375 €: te llega el 78,5 %.",
+      "figura": {
+        "type": "barras",
+        "h": 300,
+        "ancho": 150,
+        "alt": "Una barra con un bruto de 2.500 euros: 162,50 de cotización, 375 de retención y 1.962,50 de neto, el 78,5 %.",
+        "barras": [
+          {
+            "texto": "Bruto mensual",
+            "segmentos": [
+              {
+                "valor": 1962.5,
+                "texto": "Neto 1.962,50",
+                "tono": "up"
+              },
+              {
+                "valor": 162.5,
+                "texto": "Cotiz. 162,50",
+                "tono": "acc"
+              },
+              {
+                "valor": 375,
+                "texto": "Retención 375",
+                "tono": "dn"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "g2",

@@ -16,13 +16,51 @@
       "id": "g2",
       "titulo": "No se divide entre los años",
       "texto": "La anual compuesta no es la acumulada entre los años, porque cada año se gana sobre lo ganado antes. Dividir exagera la rentabilidad.",
-      "ejemplo": "Un 100 % en 10 años no es un 10 % anual, sino un 7,2 %: 1,072¹⁰ ≈ 2."
+      "ejemplo": "Un 100 % en 10 años no es un 10 % anual, sino un 7,2 %: 1,072¹⁰ ≈ 2.",
+      "figura": {
+        "type": "curvas",
+        "alt": "Dos curvas a 10 años desde 100: con un 7,2 % anual compuesto acaba en 200, el doble; con un 10 % anual compuesto, en 259.",
+        "series": [
+          {
+            "data": [100.0,110.0,121.0,133.1,146.4,161.1,177.2,194.9,214.4,235.8,259.4],
+            "texto": "10 % (100 ÷ 10)",
+            "tono": "dn"
+          },
+          {
+            "data": [100.0,107.2,114.9,123.2,132.1,141.6,151.8,162.7,174.4,187.0,200.4],
+            "texto": "7,2 %",
+            "tono": "up"
+          }
+        ]
+      }
     },
     {
       "id": "g3",
       "titulo": "Las caídas pesan más",
       "texto": "Un −50 % seguido de un +50 % no te deja igual: pierdes un 25 %. La media de los porcentajes engaña; cuenta lo que pasa con el dinero.",
-      "ejemplo": "1.000 € → 500 € → 750 €."
+      "ejemplo": "1.000 € → 500 € → 750 €.",
+      "figura": {
+        "type": "barras",
+        "alt": "Tres barras: 1.000 euros, 500 tras caer un 50 % y 750 tras subir un 50 %.",
+        "unidad": "€",
+        "barras": [
+          {
+            "texto": "Inicio",
+            "valor": 1000,
+            "tono": "sel"
+          },
+          {
+            "texto": "−50 %",
+            "valor": 500,
+            "tono": "dn"
+          },
+          {
+            "texto": "+50 %",
+            "valor": 750,
+            "tono": "up"
+          }
+        ]
+      }
     },
     {
       "id": "g4",

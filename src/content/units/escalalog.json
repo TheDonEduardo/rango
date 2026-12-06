@@ -94,13 +94,75 @@
       "id": "g3",
       "titulo": "La regla del 72",
       "texto": "Una rentabilidad constante dibuja una recta en escala logarítmica. La regla del 72 dice cuánto tarda en duplicarse: 72 entre la rentabilidad anual.",
-      "ejemplo": "Al 8 % anual, unos 9 años: de 100 € a 200, 400 y 800 € en 27 años."
+      "ejemplo": "Al 8 % anual, unos 9 años: de 100 € a 200, 400 y 800 € en 27 años.",
+      "figura": {
+        "type": "curvas",
+        "alt": "Curva en escala lineal de 100 euros al 8 % anual: se empina con el tiempo y el capital se duplica cada 9 años: 200 a los 9, 400 a los 18 y 800 a los 27.",
+        "series": [
+          {
+            "data": [100.0,108.0,116.6,126.0,136.0,146.9,158.7,171.4,185.1,199.9,215.9,233.2,251.8,272.0,293.7,317.2,342.6,370.0,399.6,431.6,466.1,503.4,543.7,587.1,634.1,684.8,739.6,798.8],
+            "texto": "8 % · escala lineal",
+            "tono": "up"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 0,
+            "y": 100,
+            "texto": "100 €"
+          },
+          {
+            "i": 9,
+            "y": 200,
+            "texto": "200 · 9 años"
+          },
+          {
+            "i": 18,
+            "y": 400,
+            "texto": "400 · 18 años"
+          },
+          {
+            "i": 27,
+            "y": 800,
+            "texto": "800 · 27 años",
+            "lado": "i"
+          }
+        ]
+      }
     },
     {
       "id": "g4",
       "titulo": "Caídas en perspectiva",
       "texto": "Una caída se mide en porcentaje, no en puntos. En escala lineal, las caídas antiguas parecen pequeñas aunque fueran enormes. Lo mismo vale después para el riesgo de una operación.",
-      "ejemplo": "De 1.500 a 750 y de 300 a 150: 750 y 150 puntos, pero las dos son un 50 %."
+      "ejemplo": "De 1.500 a 750 y de 300 a 150: 750 y 150 puntos, pero las dos son un 50 %.",
+      "figura": {
+        "type": "barras",
+        "h": 240,
+        "unidad": "",
+        "alt": "Cuatro barras: de 1.500 a 750 puntos y de 300 a 150, dos caídas del 50 %.",
+        "barras": [
+          {
+            "texto": "Antes",
+            "valor": 1500,
+            "tono": "sel"
+          },
+          {
+            "texto": "−50 %",
+            "valor": 750,
+            "tono": "dn"
+          },
+          {
+            "texto": "Antes",
+            "valor": 300,
+            "tono": "sel"
+          },
+          {
+            "texto": "−50 %",
+            "valor": 150,
+            "tono": "dn"
+          }
+        ]
+      }
     }
   ],
   "lessons": [

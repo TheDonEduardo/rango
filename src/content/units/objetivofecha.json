@@ -9,7 +9,41 @@
       "id": "g1",
       "titulo": "Cuánto apartar al mes",
       "texto": "Divide lo que te falta entre los meses que quedan. Sin contar rentabilidad es una división simple y es la cifra prudente. Si ya tienes algo ahorrado, réstalo de la meta antes de dividir.",
-      "ejemplo": "Meta de 7.200 € en 3 años (36 meses): 200 € al mes. Con 1.800 € ya ahorrados, faltan 5.400 €: 150 € al mes."
+      "ejemplo": "Meta de 7.200 € en 3 años (36 meses): 200 € al mes. Con 1.800 € ya ahorrados, faltan 5.400 €: 150 € al mes.",
+      "figura": {
+        "type": "barras",
+        "h": 260,
+        "ancho": 110,
+        "margen": 0,
+        "alt": "Dos barras de la meta de 7.200 euros: sin ahorro previo, 200 euros al mes durante 36 meses; con 1.800 ya ahorrados, 150 euros al mes.",
+        "barras": [
+          {
+            "texto": "Desde cero",
+            "segmentos": [
+              {
+                "valor": 7200,
+                "texto": "200 × 36",
+                "tono": "sel"
+              }
+            ]
+          },
+          {
+            "texto": "Con 1.800 ya",
+            "segmentos": [
+              {
+                "valor": 1800,
+                "texto": "Ahorrado 1.800",
+                "tono": "up"
+              },
+              {
+                "valor": 5400,
+                "texto": "150 × 36",
+                "tono": "sel"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "g2",

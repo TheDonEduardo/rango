@@ -10,7 +10,28 @@
       "id": "g1",
       "titulo": "Las caídas son habituales",
       "texto": "Una caída del 10 % desde máximos, o corrección, llega de media cada año o dos; una del 20 %, o mercado bajista, cada pocos años. Son cifras orientativas, no un calendario.",
-      "ejemplo": "Con 10.000 € en un índice, una caída del 10 % lo deja en 9.000 € y una del 20 %, en 8.000 €."
+      "ejemplo": "Con 10.000 € en un índice, una caída del 10 % lo deja en 9.000 € y una del 20 %, en 8.000 €.",
+      "figura": {
+        "type": "barras",
+        "alt": "Tres barras de una inversión de 10.000 euros: 10.000, 9.000 tras caer un 10 % y 8.000 tras caer un 20 %.",
+        "barras": [
+          {
+            "texto": "Inicio",
+            "valor": 10000,
+            "tono": "sel"
+          },
+          {
+            "texto": "−10 %",
+            "valor": 9000,
+            "tono": "dn"
+          },
+          {
+            "texto": "−20 %",
+            "valor": 8000,
+            "tono": "dn"
+          }
+        ]
+      }
     },
     {
       "id": "g2",
@@ -46,13 +67,61 @@
       "id": "g3",
       "titulo": "Vender en pánico",
       "texto": "Vender tras la caída convierte una pérdida temporal en definitiva y te deja fuera del rebote, que casi nunca avisa. Mantener el plan es la opción que no exige adivinar.",
-      "ejemplo": "Con 500 € que caen a 400 €: si vendes y el fondo sube un 25 %, sigues con 400 €. Si mantienes, vuelves a 500 €."
+      "ejemplo": "Con 500 € que caen a 400 €: si vendes y el fondo sube un 25 %, sigues con 400 €. Si mantienes, vuelves a 500 €.",
+      "figura": {
+        "type": "barras",
+        "alt": "Cuatro barras: 500 euros, 400 tras la caída, 400 si vendes y el fondo sube un 25 %, y 500 si mantienes.",
+        "barras": [
+          {
+            "texto": "Antes",
+            "valor": 500,
+            "tono": "sel"
+          },
+          {
+            "texto": "Caída",
+            "valor": 400,
+            "tono": "dn"
+          },
+          {
+            "texto": "Vendes",
+            "valor": 400,
+            "tono": "dn"
+          },
+          {
+            "texto": "Mantienes",
+            "valor": 500,
+            "tono": "up"
+          }
+        ]
+      }
     },
     {
       "id": "g4",
       "titulo": "Aportar y revisar",
       "texto": "Con aportaciones fijas, una caída te hace comprar más participaciones por el mismo dinero. Y si te quita el sueño, revisa con calma si tu reparto tenía más bolsa de la que toleras.",
-      "ejemplo": "Con 200 € al mes a 50, 40 y 25 € por participación compras 4, 5 y 8: 17 en total, a 35,3 € de media."
+      "ejemplo": "Con 200 € al mes a 50, 40 y 25 € por participación compras 4, 5 y 8: 17 en total, a 35,3 € de media.",
+      "figura": {
+        "type": "barras",
+        "alt": "Tres barras con las participaciones que compran 200 euros: 4 a 50 euros, 5 a 40 y 8 a 25; en total 17.",
+        "unidad": "",
+        "barras": [
+          {
+            "texto": "A 50 €",
+            "valor": 4,
+            "tono": "sel"
+          },
+          {
+            "texto": "A 40 €",
+            "valor": 5,
+            "tono": "sel"
+          },
+          {
+            "texto": "A 25 €",
+            "valor": 8,
+            "tono": "up"
+          }
+        ]
+      }
     }
   ],
   "lessons": [
