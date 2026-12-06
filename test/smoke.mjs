@@ -1960,7 +1960,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     casosR.push(c);
     if (c.id !== id) errs.push(`${w}: el id del archivo no coincide`);
     for (const k of ['titulo', 'empresa', 'aviso', 'reglas', 'inicio']) if (typeof c[k] !== 'string' || !c[k]) errs.push(`${w}: falta ${k}`);
-    if (!['tecnico', 'pasiva', 'fundamental', 'cripto', 'derivados', 'personal'].includes(c.track)) errs.push(`${w}: track no válido`);
+    if (!['basico', 'tecnico', 'pasiva', 'fundamental', 'cripto', 'derivados', 'personal'].includes(c.track)) errs.push(`${w}: track no válido`);
     const PCT = c.medida === 'pct';   // sin stop: cartera con fondo y liquidez, resultado en % sobre lo aportado
     const OPC = c.medida === 'opciones', HIP = c.medida === 'hipoteca', MODO = c.medida === undefined ? 'stop' : c.medida;   // opciones: acciones con opciones en $; hipoteca: coste en intereses y comisiones
     if (c.medida !== undefined && !PCT && !OPC && !HIP) errs.push(`${w}: medida no válida`);
@@ -2288,6 +2288,64 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       const mC = R.caminoMetodo(c), rC = R.resultado(c, mC.estado);
       if (mC.decisiones.map(x => x.opcion).join() !== 'reb,guardar,plan,plan' || rC.neto !== 2380.55 || Math.abs(rC.pct - 2380.55 / 36000 * 100) > 1e-9 || rC.aportado !== 36000) errs.push('ramas: el camino del método de Moneda Norte debe dar +2.380,55 € sobre 36.000 €: ' + JSON.stringify(rC));
     }
+    // Caso de la primera inversión (Básico, velas mensuales, sin stop): calculadora independiente con las reglas del texto.
+    if (id === 'basico-primera-01') {
+      const cierre = V.map(v => v[3]), c2 = x => Math.round(x * 100) / 100;
+      const sim = d => {
+        let liq = c.liquidez, part = (c.capital - c.liquidez) / cierre[0], ap = 200, aportado = c.capital;
+        const val = i => part * cierre[i], peso = i => val(i) / (val(i) + liq);
+        const meses = (a, b) => { for (let i = a; i <= b; i++) if (ap) { part += ap * 0.9 / cierre[i]; liq += ap * 0.1; aportado += ap; } };
+        const comprar = (imp, i) => { part += imp / cierre[i]; liq -= imp; };
+        const aPeso = (p, i, banda) => { if (banda !== undefined && Math.abs(peso(i) - p) <= banda) return; comprar(p * (val(i) + liq) - val(i), i); };
+        const vender = (f, i) => { liq += val(i) * f; part *= 1 - f; };
+        meses(1, 8);
+        const w = {a8: peso(8), v8: val(8) + liq, aportado8: aportado};
+        if (d.caida15 === 'pausar') ap = 0; else if (d.caida15 === 'vender') { vender(1, 8); ap = 0; }
+        meses(9, 14);
+        w.a14 = peso(14);
+        if (d.caida30 === 'mitad') { vender(0.5, 14); ap = 0; } else if (d.caida30 === 'seguir') ap = 200; else if (d.caida30 === 'todo') { comprar(liq, 14); ap = 200; }
+        else if (d.fuera === 'volver') { aPeso(0.9, 14); ap = 200; } else if (d.fuera === 'parte') { aPeso(0.45, 14); ap = 200; } else ap = 0;
+        meses(15, 20);
+        w.a20 = peso(20);
+        if (d.rebote === 'plan') { ap = 200; aPeso(0.9, 20, 0.1); } else if (d.rebote === 'todo') { comprar(liq, 20); ap = 200; } else ap = 0;
+        meses(21, 38);
+        if (d.maximos === 'subir') ap = 300; else if (d.maximos === 'mantener') ap = 200; else { vender(1, 38); ap = 0; }
+        meses(39, 44);
+        const total = val(44) + liq;
+        return {neto: total - aportado, pct: (total - aportado) / aportado * 100, aportado, w, peso: peso(44)};
+      };
+      for (const p of P) {
+        const d = Object.fromEntries(p.decisiones.map(x => [x.nodo, x.opcion])), nom = p.decisiones.map(x => x.opcion).join(' > ');
+        const ref = sim(d), r = R.resultado(c, p.estado);
+        if (Math.abs(r.neto - c2(ref.neto)) > 0.02) errs.push(`ramas: ${nom}: neto ${r.neto} ≠ referencia ${c2(ref.neto)}`);
+        if (Math.abs(r.pct - ref.pct) > 0.001) errs.push(`ramas: ${nom}: % ${r.pct} ≠ referencia ${ref.pct}`);
+        if (Math.abs(r.aportado - ref.aportado) > 0.001) errs.push(`ramas: ${nom}: aportado ${r.aportado} ≠ referencia ${ref.aportado}`);
+        if (Math.abs(R.pesoFondo(p.estado) - ref.peso) > 1e-6) errs.push(`ramas: ${nom}: peso final ${R.pesoFondo(p.estado)} ≠ referencia ${ref.peso}`);
+        if (r.r !== 0) errs.push(`ramas: ${nom}: un caso sin stop no debe tener R`);
+      }
+      if (P.length !== 81) errs.push('ramas: la primera inversión debe tener 81 caminos, tiene ' + P.length);
+      // Cifras de los textos frente a las velas: máximo de 110,00 € en el mes 5, caídas del 15 % y del 30 %, rebote del 20 % y nuevo máximo en el mes 39.
+      const mx = Math.max(...cierre.slice(0, 5)), caida = i => (1 - cierre[i] / mx) * 100;
+      if (mx !== 110 || cierre[4] !== mx || cierre.slice(0, 4).some(x => x >= mx) || cierre.slice(5, 38).some(x => x >= mx)) errs.push('ramas: el máximo de cierre debe ser 110,00 € en el mes 5 y no repetirse hasta el mes 39');
+      if (Math.abs(caida(8) - 15) > 0.01 || Math.abs(caida(14) - 30) > 0.01 || Math.min(...cierre) !== cierre[14] || cierre[14] !== 77) errs.push(`ramas: las caídas no son del 15 % (${caida(8)}) y del 30 % (${caida(14)}), o el mínimo no es 77,00 €`);
+      if (Math.abs((cierre[20] / 77 - 1) * 100 - 20) > 0.01 || Math.round((1 - cierre[20] / mx) * 100) !== 16) errs.push('ramas: el rebote debe ser del 20 % sobre 77,00 € y dejar un 16 % bajo el máximo');
+      if (cierre[38] !== 112.2 || !(cierre[38] > mx) || cierre[44] !== 118 || cierre.slice(39).some(x => x > 118)) errs.push('ramas: el mes 39 (112,20 €) debe ser el primero sobre el máximo y el final, 118,00 €');
+      // Meses citados en los textos frente a `hasta` del JSON (el cierre del mes n está en cierre[n - 1]).
+      const N = c.nodos, mot = (n, o) => N[n].opciones.find(x => x.id === o).motivo, mes = n => N[n].hasta + 1;
+      if (N.caida15.hasta !== 8 || N.caida30.hasta !== 14 || N.maximos.hasta !== 38) errs.push('ramas: los nodos caida15, caida30 y maximos deben terminar en las velas 8, 14 y 38');
+      if (!N.caida15.situacion.includes(`mes ${mes('caida15')}`) || !N.caida30.situacion.includes(`mes ${mes('caida30')}`) || !N.maximos.situacion.includes(`mes ${mes('maximos')}`) || !N.maximos.situacion.includes(`${mes('maximos') - 5} meses después`) || !N.fin.cierre.includes(`${mes('caida30') - 5 === 10 ? 'diez' : '?'} meses`) || !N.fin.cierre.includes(`${mes('maximos') - 5} meses en superar`)) errs.push('ramas: los meses citados en los textos no coinciden con las velas (9, 15, 39; 34 meses; diez meses)');
+      const fm = (x, d) => Number(x).toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always'});
+      const part = (imp, i) => imp / cierre[i], aporteFondo = N.caida15.opciones.find(x => x.id === 'seguir').efectos[0], fondo = aporteFondo.importe * aporteFondo.aFondo;
+      const pct43 = Math.round((part(fondo, 14) / part(fondo, 4) - 1) * 100), extra = (N.maximos.opciones.find(x => x.id === 'subir').efectos[0].importe - N.maximos.opciones.find(x => x.id === 'mantener').efectos[0].importe) * 12;
+      const falta = [[mot('caida15', 'seguir'), fm(c2(part(fondo, 8)), 2)], [mot('caida15', 'seguir'), fm(c2(part(fondo, 4)), 2)], [mot('caida30', 'seguir'), fm(c2(part(fondo, 14)), 2)], [mot('caida30', 'seguir'), pct43 + ' %'], [mot('fuera', 'fuera'), Math.round((110 / 77 - 1) * 100) + ' %'], [mot('maximos', 'mantener'), fm(extra, 0) + ' €']].filter(([m, s]) => !m.includes(s));
+      if (fondo !== 180 || pct43 !== 43 || Math.round((110 / 77 - 1) * 100) !== 43 || extra !== 1200 || falta.length) errs.push('ramas: las cifras de los motivos (1,93; 1,64; 2,34; 43 %; 1.200 €) deben salir de las velas y la aportación y estar en el JSON: ' + JSON.stringify(falta.map(x => x[1])));
+      const w0 = sim({caida15: 'seguir', caida30: 'seguir', rebote: 'plan', maximos: 'subir'});
+      if (!(w0.w.v8 < w0.w.aportado8) || w0.w.aportado8 !== 11600) errs.push('ramas: en el mes 9 la cartera debe valer menos de lo aportado (11.600 €)');
+      if (!(Math.abs(w0.w.a14 - 0.9) <= 0.1 && Math.abs(sim({caida15: 'vender', fuera: 'volver', rebote: 'plan', maximos: 'subir'}).w.a14 - 0.9) > 0.1)) errs.push('ramas: el método debe seguir dentro de la banda y vender debe dejar el peso fuera de ella');
+      const m = R.caminoMetodo(c), rm = R.resultado(c, m.estado);
+      if (m.decisiones.map(x => x.opcion).join() !== 'seguir,seguir,plan,subir' || rm.neto !== 3277.34 || Math.abs(rm.pct - 3277.34 / 19400 * 100) > 1e-9 || rm.aportado !== 19400) errs.push('ramas: el camino del método debe dar +3.277,34 € y +16,9 % sobre 19.400 €: ' + JSON.stringify(rm));
+      if (!P.some(p => p.buenas < m.buenas && R.resultado(c, p.estado).neto > rm.neto)) errs.push('ramas: la primera inversión necesita un camino de peor proceso que supere al método');
+    }
     // Caso del collar (opciones, en $): calculadora independiente con las reglas del texto y la curva de pago de herramientas.js.
     if (id === 'opciones-collar-01') {
       const cl = V.map(v => v[3]), c2 = x => Math.round(x * 100) / 100, T = JSON.stringify(c), HE = await import(pathToFileURL(path.join(root, 'src/herramientas.js')).href);
@@ -2495,7 +2553,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (h.includes('data-id="pasiva-caida-01"')) errs.push('ramas: «Hoy» de Técnico ofrece el caso de Pasiva');
     T.setTrack('pasiva'); h = T.homeHTML();
     if (!/class="hoy-row rama-fila"[\s\S]*?<button class="btn line" data-act="rama" data-id="pasiva-caida-01"/.test(h) || h.includes('data-id="tecnico-brisal-01"')) errs.push('ramas: «Hoy» de Pasiva debe ofrecer solo su caso');
-    for (const [ruta, idc] of [['fundamental', 'fundamental-tesis-01'], ['cripto', 'cripto-caida-01'], ['derivados', 'opciones-collar-01'], ['personal', 'finanzas-hipoteca-01']]) {
+    for (const [ruta, idc] of [['fundamental', 'fundamental-tesis-01'], ['cripto', 'cripto-caida-01'], ['derivados', 'opciones-collar-01'], ['personal', 'finanzas-hipoteca-01'], ['basico', 'basico-primera-01']]) {
       T.setTrack(ruta); h = T.homeHTML();
       if (!new RegExp(`class="hoy-row rama-fila"[\\s\\S]*?<button class="btn line" data-act="rama" data-id="${idc}"`).test(h) || (h.match(/data-act="rama"/g) || []).length !== 1) errs.push(`ramas: «Hoy» de ${ruta} debe ofrecer solo su caso`);
     }
@@ -2629,6 +2687,23 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       T.act('ramarepetir');
       r = jugarCaso(cc2, ['nada', 'todo', 'colchon', 'cien'], 'cripto');
       if (!r.fin.includes(TX.ramaMasQue.slice(0, 30)) && !r.fin.includes(TX.ramaMasQuePct.slice(0, 30))) errs.push('ramas: Moneda Norte: falta el aviso cuando un mal proceso supera al método');
+      T.act('ramasalir');
+    }
+    const cb = casosR.find(x => x.id === 'basico-primera-01');
+    if (cb) {
+      st.ramas = {};
+      let r = jugarCaso(cb, ['seguir', 'seguir', 'plan', 'subir'], 'basico');
+      for (const x of ['Caso completado', '4 de 4', '+3.277,34 €', '+16,9 %', '19.400,00 €', '22.677,34 €', '+30 XP por completar']) if (!r.fin.includes(x)) errs.push('ramas: primera inversión: el resultado no muestra «' + x + '»');
+      if (!r.pasos[0].includes('Dinero sin invertir') || /Liquidez|Stop|Riesgo abierto/.test(r.pasos[0].replace(/<p class="src">[\s\S]*?<\/p>/g, '')) || !/Aportas [\d.,]+\s€ en 6 meses: [\d.,]+\s€ al fondo y [\d.,]+\s€ a tu dinero sin invertir/.test(r.pasos[0].replace(/<[^>]*>/g, ''))) errs.push('ramas: primera inversión: el panel y los eventos deben usar «dinero sin invertir»');
+      if (/ R<|\d R\b/.test(r.fin.replace(/<[^>]*>/g, ' ').replace(/\bR\b(?= ÷)/g, ''))) errs.push('ramas: primera inversión: el resultado no debe hablar de R');
+      if (st.ramas[cb.id].mejorProceso !== 4 || st.ramas[cb.id].mejorEur !== 3277.34 || st.ramas[cb.id].mejorR !== undefined) errs.push('ramas: primera inversión: resumen guardado ' + JSON.stringify(st.ramas[cb.id]));
+      T.act('ramarepetir');
+      r = jugarCaso(cb, ['vender', 'volver', 'plan', 'subir'], 'basico');
+      if (!r.fin.includes('3 de 4') || !r.fin.includes('Método:')) errs.push('ramas: primera inversión: vender y volver debe contar 3 de 4 y mostrar el método');
+      if (!r.fin.includes(TX.ramaMasQue.slice(0, 30)) && !r.fin.includes(TX.ramaMasQuePct.slice(0, 30))) errs.push('ramas: primera inversión: falta el aviso cuando un camino de peor proceso supera al método');
+      T.act('ramarepetir');
+      r = jugarCaso(cb, ['vender', 'fuera', 'esperar', 'vender'], 'basico');
+      if (!r.fin.includes('0 de 4') || !/−\d/.test(r.fin.replace(/<[^>]*>/g, ''))) errs.push('ramas: primera inversión: el peor camino debe mostrar 0 de 4 y pérdida');
       T.act('ramasalir');
     }
     // Casos con opciones (en $) y con hipoteca (coste): la pantalla habla de dólares o de intereses y comisiones, nunca de R ni de ganancia.
