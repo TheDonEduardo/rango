@@ -1,7 +1,7 @@
 // Misiones diarias en la app: contexto de lo que es posible, cobro (XP) y el bloque compacto de «Hoy».
 import {today,esc} from '../util.js';
 import {UNITS,trackOf} from '../content.js';
-import {S,sumarXp,srsDue,retoHoy,retoHecho,rapidaPool,RAPIDA_N} from '../state.js';
+import {S,sumarXp,srsDue,retoHoy,retoHecho,rapidaVisible} from '../state.js';
 import {asegurar,anotar,cobrar,estado,MISIONES_N} from '../misiones.js';
 import {plusActivo,puedeGuia} from '../plus.js';
 import {icoOk} from '../icons.js';
@@ -15,7 +15,7 @@ export function misionesCtx(hoy=today()){
     guia:!leidaHoy&&UNITS.some(u=>trackOf(u)===S.track&&u.guia&&u.guia.length&&!S.leidas[u.id]&&(!plusActivo()||puedeGuia(u,S))),
     repaso:srsDue().length>0,
     reto:!!retoHoy()&&!retoHecho(),
-    rapida:rapidaPool().length>=RAPIDA_N,
+    rapida:rapidaVisible(),
   };
 }
 // Crea las misiones de hoy si faltan (antes de que la actividad del día las toque, para que sus contadores partan de cero).

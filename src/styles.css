@@ -126,6 +126,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .unit.hecha .ban{background:var(--surface);color:var(--ink);border:2px solid var(--up)}
 .unit.hecha .ban .cnt{color:var(--up-ink);opacity:1}
 .unit.hecha .ban p{color:var(--ink-2)}
+/* Lecciones lejanas plegadas: una fila ligera, no otra cabecera de color */
+.unit.lejos{margin-top:10px}
+.unit.lejos .ban{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px 8px 8px 14px;align-items:center}
+.unit.lejos .ban>div:first-child{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.unit.lejos .ban h2{font-size:16px;margin:0}
+.unit.lejos .ban .u{grid-column:1/-1;font-size:12px;opacity:1;color:var(--ink-2)}
+.unit.lejos .ban .cnt{color:var(--ink-2);opacity:1;font-size:13px}
+.unit.lejos .ban .uprog{display:none}
+.unit.lejos .ban .btn.unfold{margin:0;min-height:44px;padding:4px 0;font-size:13px;color:var(--ink-2);border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 .ban .unfold{margin-top:10px;width:auto;min-width:44px;min-height:44px;padding:6px 12px;font-size:14px;color:inherit;border-color:currentColor}
 .path{--rh:132px;position:relative;height:calc(var(--n)*var(--rh));margin-top:8px}
 .route{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -438,16 +447,6 @@ body:has(#app>.lesson) .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px
 .obj-opc[hidden]{display:none}
 .obj-enl{display:flex;flex-wrap:wrap;gap:0 20px;justify-content:flex-start;margin:-6px 0 -4px}
 .obj-enl .btn.ghost{width:auto;min-height:44px;padding:6px 4px;font-size:14px;border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
-/* Lecciones lejanas plegadas: una fila ligera, no otra cabecera de color */
-.unit.lejos{margin-top:10px}
-.unit.lejos .ban{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:8px 8px 8px 14px;align-items:center}
-.unit.lejos .ban>div:first-child{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
-.unit.lejos .ban .u{grid-column:1/-1}
-.unit.lejos .ban h2{font-size:16px;margin:0}
-.unit.lejos .ban .u{font-size:12px;opacity:1;color:var(--ink-2)}
-.unit.lejos .ban .cnt{color:var(--ink-2);opacity:1;font-size:13px}
-.unit.lejos .ban .uprog{display:none}
-.unit.lejos .ban .btn.unfold{margin:0;min-height:44px;padding:4px 0;font-size:13px;color:var(--ink-2);border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 .obj-opc .btn.rec{padding:12px 16px}
 .obj-opc .btn.rec .rec-tag{justify-self:start;padding:2px 10px;border:1.5px solid currentColor;border-radius:999px;font-size:12px;font-weight:600;color:inherit;margin-bottom:4px}
 .obj-opc .btn.rec b{font-size:17px}

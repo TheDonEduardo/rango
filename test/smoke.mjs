@@ -588,6 +588,8 @@ if (fs.existsSync(semPath)) {
 {
   const st = T.getState(), antes = st.done; st.done = {}; st.pruebas = {}; st.skipBasics = true; st.track = 'tecnico';
   if (!T.homeHTML().includes('data-act="nivel"')) errs.push('la ruta técnica no ofrece la prueba de nivel');
+  { const ht = T.homeHTML();
+    if (!/class="btn line" data-act="nivel"/.test(ht) || !/class="btn ghost" data-act="nonivel"[^>]*>Ahora no</.test(ht) || /class="btn primary"[^>]*data-act="nivel"/.test(ht)) errs.push('el aviso de la prueba por unidades debe llevar «Hacer la prueba» secundario y «Ahora no»'); }
   T.startNivel('tecnico');
   const run = T.getRun();
   const nTec = 2 * new Set(T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'tecnico').map(l => l.unit.id)).size;
@@ -3043,6 +3045,17 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (hits < 60) errs.push('práctica rápida: debe elegir primero los puntos débiles (' + hits + ' de 100)');
     if (sm.rapidaElegir().length !== 5) errs.push('práctica rápida: deben salir 5');
     reset({a1: {acc: 1}}); if (sm.rapidaElegir().length) errs.push('práctica rápida: sin ejercicios hechos no hay sesión');
+    // La misión `rapida` solo es posible cuando la fila de «Hoy» sale (3 lecciones hechas o más y pool suficiente).
+    {
+      const VM = await import(pathToFileURL(path.join(root, 'src/views/misiones.js')).href);
+      reset(Object.fromEntries(lecs.slice(0, 1).map(l => [l.id, {acc: 1}])));
+      if (sm.rapidaPool().length >= sm.RAPIDA_N && (sm.rapidaVisible() || VM.misionesCtx(hoy).rapida)) errs.push('práctica rápida: con 1 lección hecha no debe ser visible ni posible como misión');
+      for (let d = 1; d <= 28; d++) { const f = '2027-02-' + String(d).padStart(2, '0'); if (MS.elegir(f, VM.misionesCtx(f)).includes('rapida')) errs.push('misiones: «rapida» elegida con 1 lección hecha'); }
+      reset(Object.fromEntries(lecs.slice(0, 3).map(l => [l.id, {acc: 1}])));
+      if (sm.rapidaPool().length >= sm.RAPIDA_N && (!sm.rapidaVisible() || !VM.misionesCtx(hoy).rapida)) errs.push('práctica rápida: con 3 lecciones hechas debe ser visible y posible');
+      let sale = false; for (let d = 1; d <= 60; d++) if (MS.elegir('2027-02-' + String(d % 28 + 1).padStart(2, '0') + (d > 28 ? '' : ''), VM.misionesCtx(hoy)).includes('rapida')) sale = true;
+      if (!sale) errs.push('misiones: «rapida» nunca sale con 3 lecciones hechas');
+    }
 
     // Una lección perfecta cumple misiones: aviso en el resultado, XP y contador de días con las tres.
     reset({}); st.xp = 50; st.streak = 1; st.last = hoy;

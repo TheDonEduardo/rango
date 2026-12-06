@@ -4,7 +4,7 @@ import {CONTACTO,OPINION} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
-import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaPool,RAPIDA_N,rachaEnPeligro} from '../state.js';
+import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaVisible,esVeterano,RAPIDA_N,rachaEnPeligro} from '../state.js';
 import {cuentaActiva,sesion} from '../sync.js';
 import {ses,movimiento} from '../ui.js';
 import {simCardHTML} from './sim.js';
@@ -91,7 +91,7 @@ function avisoHTML(TF,hoyPrimary){
   // Prueba de nivel de las rutas avanzadas: para quien aún no ha hecho ninguna lección de la ruta.
   // Con Plus activo y sin acceso, la prueba solo cubre unidades gratuitas: si la ruta no tiene ninguna, no se ofrece.
   const hayPrueba=!plusActivo()||UNITS.some(u=>trackOf(u)===S.track&&u.lessons&&puede(u,S));
-  if(S.track!=='basico'&&hayPrueba&&!S.pruebas[S.track]&&!TF.some(l=>S.done[l.id]))return `<section class="test" aria-label="${t.pruebaNivel}"><div><b>${t.nivelPregunta}</b><span>${t.nivelExplica}</span></div><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="nivel" data-track="${esc(S.track)}">${t.hacerPrueba}</button><button class="btn ghost" data-act="nonivel" data-track="${esc(S.track)}">${t.objetivos.basico[0]}</button></div></section>`;
+  if(S.track!=='basico'&&hayPrueba&&!S.pruebas[S.track]&&!TF.some(l=>S.done[l.id]))return `<section class="test" aria-label="${t.pruebaNivel}"><div><b>${t.nivelPregunta}</b><span>${t.nivelExplica}</span></div><div class="row"><button class="btn line" data-act="nivel" data-track="${esc(S.track)}">${t.hacerPrueba}</button><button class="btn ghost" data-act="nonivel" data-track="${esc(S.track)}">${t.ahoraNo}</button></div></section>`;
   return '';
 }
 
@@ -130,14 +130,14 @@ function hoyHTML(st,TF,dx,crece){
     :`<div class="hoy-row reto"><div><b>${t.retoDia}</b><span>${t.retoExplica}</span></div><button class="btn ${cls('reto')}" data-act="reto">${t.responder}</button></div>`);
   if(due)F.push(`<div class="hoy-row srs"><div><b>${t.repasoDia}</b><span>${t.repasoPendiente(due)}${(n=>n?` · ${t.aprendidos(n)}`:'')(srsResumen().aprendidos)}</span></div><button class="btn ${cls('srs')}" data-act="srs">${t.repasar}</button></div>`);
   // Mercado y práctica rápida son para quien ya ha empezado: con menos de 3 lecciones hechas, «Hoy» queda más corto.
-  const hechas=Object.keys(S.done).length,veterano=hechas>=3;
+  const veterano=esVeterano();
   if(MERCADO&&veterano){
     const m=S.mercado&&S.mercado.semana===MERCADO.semana?S.mercado:null;
     F.push(m?`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoHecho(Number(m.ok)||0,Number(m.total)||0)}</span></div></div>`
       :`<div class="hoy-row merc"><div><b>${t.mercadoTitulo}</b><span>${t.mercadoExplica(MERCADO.ex.length,esc(MERCADO.hasta))}</span></div><button class="btn line" data-act="mercado">${t.responderMercado}</button></div>`);
   }
   // Práctica rápida: cinco preguntas mixtas de lo ya hecho (botón secundario).
-  if(veterano&&rapidaPool().length>=RAPIDA_N)F.push(`<div class="hoy-row rapida"><div><b>${t.rapidaFila(RAPIDA_N)}</b><span>${t.rapidaExplica}</span></div><button class="btn line" data-act="practica">${t.rapidaBtn}</button></div>`);
+  if(rapidaVisible())F.push(`<div class="hoy-row rapida"><div><b>${t.rapidaFila(RAPIDA_N)}</b><span>${t.rapidaExplica}</span></div><button class="btn line" data-act="practica">${t.rapidaBtn}</button></div>`);
   const rama=ramaFilaHoy();if(rama)F.push(rama);
   const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
   if(teoria)F.push(`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`);

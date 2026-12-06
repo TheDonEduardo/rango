@@ -300,6 +300,11 @@ export function retoHoy(){
 // luego lo que no está aprendido y al final lo aprendido; se reparten entre rutas y lecciones (cada repetición de ruta o de lección resta ventaja).
 export const RAPIDA_N=5;
 export const rapidaPool=()=>FLAT.filter(l=>l.kind==='lesson'&&S.done[l.id]).flatMap(l=>l.ex).filter(e=>e.id&&(e.t==='choice'||e.t==='num'));
+// Mercado y práctica rápida son para quien ya ha empezado: con menos de VETERANO_N lecciones hechas no salen.
+export const VETERANO_N=3;
+export const esVeterano=()=>Object.keys(S.done).length>=VETERANO_N;
+// Fila de «Hoy» y misión `rapida`: la misma condición para que nunca salga una misión sin su botón.
+export const rapidaVisible=()=>esVeterano()&&rapidaPool().length>=RAPIDA_N;
 export function rapidaElegir(n=RAPIDA_N){
   const pool=shuffle(rapidaPool());if(pool.length<n)return [];
   const ruta=new Map(FLAT.filter(l=>l.kind==='lesson').map(l=>[l.id,trackOf(l.unit)]));
