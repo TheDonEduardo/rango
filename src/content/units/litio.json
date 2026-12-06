@@ -1,0 +1,256 @@
+{
+  "n": 8,
+  "id": "litio",
+  "track": "materias",
+  "title": "Litio y metales de las baterías",
+  "blurb": "Demanda por batería, oferta lenta, ciclos con caídas grandes, refino concentrado y cómo se invierte.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Demanda por batería",
+      "texto": "La demanda de litio depende sobre todo de las baterías de coches eléctricos: kg de litio por batería × unidades fabricadas. Si se venden más coches o la batería usa menos, la demanda cambia.",
+      "ejemplo": "10 kg por batería × 2 millones de coches = 20.000 t. Si se venden más coches, un 25 % más: 25.000 t."
+    },
+    {
+      "id": "g2",
+      "titulo": "Mina o salmuera: oferta lenta",
+      "texto": "El litio se extrae de roca en mina o de salmuera, evaporada en piscinas. La salmuera suele ser más barata, pero más lenta y dependiente del clima. En ambos casos la oferta tarda años.",
+      "ejemplo": "Demanda anual creciendo 20.000 t cada año y 5 años hasta producir: la demanda anual es 100 mil t mayor cuando llega la oferta."
+    },
+    {
+      "id": "g3",
+      "titulo": "Ciclos y caídas grandes",
+      "texto": "Con la oferta lenta, hay ciclos de escasez y exceso con caídas muy grandes. Tras una caída, la subida necesaria es mayor: subida = precio inicial ÷ precio final − 1.",
+      "ejemplo": "De 80 a 20 $ por kg: −75 %. Para volver a 80 hace falta ×4, un +300 %. Tras −60 % (a 20 desde 50), +150 %.",
+      "figura": {
+        "type": "barras",
+        "h": 260,
+        "unidad": " $",
+        "ancho": 80,
+        "alt": "Tres barras: el precio del litio en 80 dólares, tras una caída en 20 dólares y la barra de 80 dólares a la que habría que volver.",
+        "barras": [
+          {
+            "texto": "Máximo",
+            "valor": 80,
+            "tono": "sel"
+          },
+          {
+            "texto": "Tras caer",
+            "valor": 20,
+            "tono": "dn"
+          },
+          {
+            "texto": "A recuperar",
+            "valor": 80,
+            "tono": "up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g4",
+      "titulo": "Refino, sustitución e inversión",
+      "texto": "El refino está concentrado en pocos países y una química con menos litio reduce la demanda. Se invierte con productoras (muy sensibles al precio) o fondos temáticos, concentrados en pocos nombres.",
+      "ejemplo": "Fondo temático de diez empresas: las tres mayores pesan 18 %, 14 % y 12 %, el 44 % de la cartera."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp27",
+      "title": "Demanda y oferta de las baterías",
+      "ex": [
+        {
+          "id": "mp27-1",
+          "t": "num",
+          "q": "Cada batería de coche eléctrico lleva el equivalente a 10 kg de litio y se fabrican 2 millones de coches. ¿Cuántos miles de t de litio se necesitan?",
+          "unit": "mil t",
+          "a": 20,
+          "why": "10 kg × 2 millones = 20 millones de kg = 20.000 t, es decir, 20 mil t.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp27-2",
+          "t": "num",
+          "q": "Cada batería lleva el equivalente a 10 kg de litio y se fabrican 2 millones de coches. Si las ventas suben un 25 %, ¿cuántos miles de t más de litio se necesitan?",
+          "unit": "mil t",
+          "a": 5,
+          "why": "Demanda de partida: 20 mil t; el 25 % de 20 = 5 mil t más.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp27-3",
+          "t": "slide",
+          "q": "Cada batería lleva 10 kg de litio. ¿Cuántos millones de coches se pueden fabricar con 30 mil t?",
+          "label": "Coches fabricados",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "start": 5,
+          "a": 3,
+          "unit": "millones",
+          "why": "30 mil t = 30 millones de kg; ÷ 10 kg = 3 millones de coches. Con 5 millones harían falta 50 mil t.",
+          "show": [
+            {
+              "label": "Litio necesario",
+              "k": 10,
+              "b": 0,
+              "unit": "mil t"
+            }
+          ],
+          "guia": "g1"
+        },
+        {
+          "id": "mp27-4",
+          "t": "choice",
+          "q": "¿Qué diferencia general hay entre obtener litio de una mina de roca y de salmuera?",
+          "opts": [
+            "La salmuera es más rápida y barata porque no necesita obras ni permisos",
+            "La salmuera suele costar menos, pero tarda más y depende más del clima",
+            "La mina de roca depende del clima y la salmuera de la dureza de la roca",
+            "Las dos cuestan parecido, pero la salmuera tarda menos en dar litio"
+          ],
+          "a": 1,
+          "why": "La salmuera se evapora en piscinas durante meses o años; la roca se extrae y procesa más deprisa, pero cuesta más.",
+          "guia": "g2",
+          "porque": [
+            "Toda planta necesita obras y permisos; además, la salmuera es más lenta.",
+            null,
+            "Es al revés: la salmuera depende del clima (evaporación) y la roca se extrae y procesa.",
+            "La salmuera suele ser más barata, pero más lenta: tarda más, no menos."
+          ]
+        },
+        {
+          "id": "mp27-5",
+          "t": "num",
+          "q": "La demanda anual de litio crece 20.000 t cada año y una mina nueva tarda 5 años en producir. ¿Cuántos miles de t al año más se piden al cabo de esos 5 años?",
+          "unit": "mil t",
+          "a": 100,
+          "why": "20.000 t × 5 años = 100.000 t: al cabo de 5 años, la demanda anual es 100 mil t mayor, antes de que llegue la oferta nueva.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp28",
+      "title": "Ciclos, refino e inversión",
+      "ex": [
+        {
+          "id": "mp28-1",
+          "t": "num",
+          "q": "El litio cae de 80 $ a 20 $ por kg. ¿Cuánto ha caído, en %?",
+          "unit": "%",
+          "a": 75,
+          "why": "(80 − 20) ÷ 80 = 0,75: una caída del 75 %.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp28-2",
+          "t": "num",
+          "q": "El litio ha caído de 80 $ a 20 $ por kg. ¿Qué subida en % necesita para volver a 80 $?",
+          "unit": "%",
+          "a": 300,
+          "why": "80 ÷ 20 = 4: hay que multiplicar por 4, una subida del 300 %. Las caídas grandes exigen subidas mucho mayores.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp28-3",
+          "t": "slide",
+          "q": "El litio cae un 60 % hasta 20 $ por kg. ¿Qué subida en % necesita para volver a su precio de partida (50 $)?",
+          "label": "Subida necesaria",
+          "min": 0,
+          "max": 300,
+          "step": 25,
+          "start": 50,
+          "a": 150,
+          "unit": "%",
+          "why": "20 × (1 + 1,5) = 50 $: hace falta un +150 %. Con +50 % solo llegaría a 30 $.",
+          "show": [
+            {
+              "label": "Precio resultante",
+              "k": 0.2,
+              "b": 20,
+              "unit": "$/kg"
+            }
+          ],
+          "guia": "g3"
+        },
+        {
+          "id": "mp28-4",
+          "t": "choice",
+          "q": "Aparece una química de baterías que usa menos litio por unidad. ¿Qué efecto puede tener sobre su demanda?",
+          "opts": [
+            "Solo la sube, porque toda batería nueva necesita más litio por cada unidad",
+            "Ninguno, porque el litio solo se usa en baterías de esa química",
+            "Puede reducir la demanda por cada coche y frenar la subida esperada",
+            "Convierte el litio en un subproducto de otro metal y reduce su oferta"
+          ],
+          "a": 2,
+          "why": "Menos kg por batería significa menos demanda por coche: el riesgo de sustitución es un riesgo real para las productoras.",
+          "guia": "g4",
+          "porque": [
+            "Una batería con menos litio lo reduce; no lo sube.",
+            "No es cierto: la demanda de litio depende de cuánto use cada química.",
+            null,
+            "Sustituir una química no convierte el litio en subproducto de nada ni cambia la oferta."
+          ]
+        },
+        {
+          "id": "mp28-5",
+          "t": "num",
+          "q": "Un fondo temático de diez empresas de litio pesa 18 %, 14 % y 12 % en sus tres mayores posiciones. ¿Qué % de la cartera suman esas tres?",
+          "unit": "%",
+          "a": 44,
+          "why": "18 + 14 + 12 = 44 %: el fondo temático está concentrado en pocos nombres.",
+          "table": {
+            "cols": [
+              "Empresa del fondo",
+              "Peso"
+            ],
+            "rows": [
+              [
+                "Productora A",
+                "18 %"
+              ],
+              [
+                "Productora B",
+                "14 %"
+              ],
+              [
+                "Productora C",
+                "12 %"
+              ],
+              [
+                "Otras siete empresas",
+                "56 %"
+              ]
+            ],
+            "note": "Fondo temático ficticio de diez empresas de litio y baterías."
+          },
+          "guia": "g4"
+        },
+        {
+          "id": "mp28-6",
+          "t": "choice",
+          "q": "¿Qué riesgo añade que el refino de litio esté concentrado en pocos países?",
+          "opts": [
+            "Que las minas no puedan vender el litio sin refinar a ningún comprador",
+            "Que el litio refinado deje de poder usarse en baterías de coche",
+            "Que el precio de la mina lo fijen los países que refinan, no el mercado",
+            "Que un problema o una restricción allí afecte al suministro aunque haya minas"
+          ],
+          "a": 3,
+          "why": "Sin refino, el litio extraído no llega a las baterías: la concentración añade un punto único de fallo.",
+          "guia": "g4",
+          "porque": [
+            "El litio sin refinar sí se vende; el problema es dónde se refina.",
+            "El litio refinado sigue sirviendo para baterías; el riesgo es de suministro.",
+            "El precio se forma en el mercado; el refino concentrado añade riesgo de suministro, no fija el precio.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

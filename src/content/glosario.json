@@ -633,7 +633,14 @@
  },
  {
   "termino": "diferencial",
-  "d": "Lo que el banco suma al Euríbor en una hipoteca variable. Se pacta al firmar y no cambia."
+  "d": "Lo que el banco suma al Euríbor en una hipoteca variable. Se pacta al firmar y no cambia.",
+  "no": [
+   "diferencial de calidad"
+  ]
+ },
+ {
+  "termino": "diferencial de calidad",
+  "d": "Diferencia de precio entre dos calidades o grados del mismo metal."
  },
  {
   "termino": "coste de oportunidad",
@@ -2334,5 +2341,24 @@
  {
   "termino": "rendimiento total",
   "d": "En un fondo de futuros: cambio del precio al contado + roll + interés de la garantía."
+ },
+ {
+  "termino": "relación de intercambio",
+  "d": "Precios de lo que un país exporta frente a los de lo que importa (índice de exportación ÷ índice de importación × 100). Si sube, su moneda tiende a fortalecerse."
+ },
+ {
+  "termino": "subproducto",
+  "alias": [
+   "subproductos"
+  ],
+  "d": "Metal que sale junto a otro de una mina cuyo objetivo principal es distinto: su oferta responde al precio del metal principal, no al suyo."
+ },
+ {
+  "termino": "salmuera",
+  "d": "Agua muy salada bajo salares de la que se extrae litio por evaporación en piscinas: suele costar menos que la mina de roca, pero tarda más."
+ },
+ {
+  "termino": "cobertura de divisa",
+  "d": "Fijar con derivados el tipo de cambio de una inversión en otra moneda para eliminar el efecto de la divisa, bueno o malo. Tiene coste."
  }
 ]

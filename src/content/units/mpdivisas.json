@@ -1,0 +1,243 @@
+{
+  "n": 14,
+  "id": "mpdivisas",
+  "track": "materias",
+  "title": "Divisas de materias primas",
+  "blurb": "La relación de intercambio, la rentabilidad en euros, la cobertura de divisa y por qué la relación no es fija.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Relación de intercambio",
+      "texto": "La relación de intercambio compara los precios de lo que un país exporta con los de lo que importa: índice de exportación ÷ índice de importación × 100. En países exportadores de materias primas, su moneda tiende a seguirla.",
+      "ejemplo": "135 ÷ 90 × 100 = 150. Si los precios de exportación caen un 10 %: 121,5 ÷ 90 × 100 = 135."
+    },
+    {
+      "id": "g2",
+      "titulo": "Tu rentabilidad en euros",
+      "texto": "Un inversor en euros gana o pierde también por la divisa: rentabilidad en euros = (1 + rentabilidad local) × (1 + variación de la divisa) − 1. La variación es de la moneda local frente al euro.",
+      "ejemplo": "Activo +10 % en moneda local y divisa −5 %: 1,10 × 0,95 − 1 = 4,5 %.",
+      "figura": {
+        "type": "barras",
+        "h": 260,
+        "unidad": "",
+        "ancho": 80,
+        "alt": "Tres barras: valor inicial de 100, valor final de 110 en moneda local y valor final de 104,5 euros una vez restada la caída de la divisa.",
+        "barras": [
+          {
+            "texto": "Inicio",
+            "valor": 100,
+            "tono": "sel"
+          },
+          {
+            "texto": "Final local",
+            "valor": 110,
+            "tono": "up"
+          },
+          {
+            "texto": "Final en €",
+            "valor": 104.5,
+            "tono": "acc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Cobertura de divisa",
+      "texto": "La cobertura de divisa fija el tipo de cambio con derivados y elimina el efecto de la divisa, bueno o malo, pero tiene coste. Restar el coste a la rentabilidad local da una aproximación.",
+      "ejemplo": "Activo +10 % y cobertura que cuesta 1,5 % al año: ≈ 10 − 1,5 = 8,5 % en euros."
+    },
+    {
+      "id": "g4",
+      "titulo": "La relación no es fija",
+      "texto": "Metal y divisa se mueven juntos con frecuencia, pero tipos de interés, crisis y otros factores pueden romper la relación. Una pauta pasada no es una ley.",
+      "ejemplo": "Metal +12 % los dos años: con la divisa +4 %, 16,48 % en euros; con −4 %, 7,52 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp31",
+      "title": "Relación de intercambio y rentabilidad en euros",
+      "ex": [
+        {
+          "id": "mp31-1",
+          "t": "num",
+          "q": "Un país exporta sobre todo metales. El índice de precios de sus exportaciones es 135 y el de sus importaciones, 90. ¿Cuánto vale su relación de intercambio (exportación ÷ importación × 100)?",
+          "unit": "",
+          "a": 150,
+          "why": "135 ÷ 90 × 100 = 150: sus exportaciones compran un 50 % más de importaciones que en la base.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp31-2",
+          "t": "num",
+          "q": "Un país exporta sobre todo metales: índice de exportación 135 y de importación 90. Si el precio de sus exportaciones cae un 10 % y el de las importaciones no cambia, ¿cuánto vale su relación de intercambio?",
+          "unit": "",
+          "a": 135,
+          "why": "Exportación: 135 × 0,9 = 121,5; 121,5 ÷ 90 × 100 = 135. La relación empeora y su moneda suele debilitarse.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp31-3",
+          "t": "choice",
+          "q": "¿Por qué la moneda de un país que exporta sobre todo metales tiende a moverse con los precios de esos metales?",
+          "opts": [
+            "Porque la moneda sube cuando los precios de exportación bajan",
+            "Porque su banco central fija la moneda cada día según el precio del metal",
+            "Porque los metales se pagan siempre en la moneda del país comprador",
+            "Porque, al subir, entran más divisas y crece la demanda de su moneda"
+          ],
+          "a": 3,
+          "why": "Mayores ingresos por exportar elevan la demanda de la moneda local. Es una tendencia: otros factores pueden pesar más.",
+          "guia": "g1",
+          "porque": [
+            "Al revés: cuando los precios bajan, entran menos divisas.",
+            "Los bancos centrales no fijan la moneda día a día según un metal.",
+            "Los metales no se pagan siempre en una sola moneda.",
+            null
+          ]
+        },
+        {
+          "id": "mp31-4",
+          "t": "num",
+          "q": "Un activo sube un 10 % en la moneda local y la moneda local baja un 5 % frente al euro. ¿Cuál es la rentabilidad en euros?",
+          "unit": "%",
+          "a": 4.5,
+          "why": "1,10 × 0,95 − 1 = 0,045: un 4,5 % en euros, en vez del 10 % en moneda local.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "mp31-5",
+          "t": "slide",
+          "q": "Un activo sube un 25 % en moneda local. ¿Cuánto debe caer la moneda local frente al euro para que la rentabilidad en euros sea 0 %?",
+          "label": "Caída de la divisa",
+          "min": 0,
+          "max": 30,
+          "step": 5,
+          "start": 5,
+          "a": 20,
+          "unit": "%",
+          "why": "1,25 × (1 − 0,20) = 1,00: con una caída del 20 % la ganancia en euros desaparece.",
+          "show": [
+            {
+              "label": "Rentabilidad en euros",
+              "k": -1.25,
+              "b": 25,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "mp31-6",
+          "t": "num",
+          "q": "Un activo baja un 8 % en moneda local y la moneda local sube un 10 % frente al euro. ¿Cuál es la rentabilidad en euros?",
+          "unit": "%",
+          "a": 1.2,
+          "why": "0,92 × 1,10 − 1 = 0,012: un 1,2 % positivo, porque la divisa compensa la caída.",
+          "tol": 0.06,
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "mp32",
+      "title": "Cobertura y relación inestable",
+      "ex": [
+        {
+          "id": "mp32-1",
+          "t": "num",
+          "q": "Un activo sube un 10 % en moneda local. Cubrir la divisa cuesta un 1,5 % al año y, con la cobertura, no cuenta lo que haga la divisa. Restando el coste, ¿cuál es la rentabilidad aproximada en euros?",
+          "unit": "%",
+          "a": 8.5,
+          "why": "10 % − 1,5 % = 8,5 % aproximado: la cobertura elimina el efecto divisa, pero cuesta (multiplicando saldría 8,35 %; la diferencia es pequeña).",
+          "guia": "g3",
+          "tol": 0.15
+        },
+        {
+          "id": "mp32-2",
+          "t": "num",
+          "q": "Un activo sube un 10 % en moneda local y la moneda local sube un 5 % frente al euro. Cubrir cuesta un 1,5 % anual (rentabilidad cubierta ≈ 10 % − 1,5 %). ¿Cuántos puntos de rentabilidad dejas de ganar por haber cubierto?",
+          "unit": "puntos",
+          "a": 7,
+          "why": "Sin cubrir: 1,10 × 1,05 − 1 = 15,5 %. Cubierto: 8,5 %. 15,5 − 8,5 = 7 puntos que se dejan de ganar.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp32-3",
+          "t": "choice",
+          "q": "Cubres la divisa de un activo y la moneda local sube un 5 % frente al euro. ¿Qué ocurre con esa subida?",
+          "opts": [
+            "Se suma entera a tu rentabilidad, además de pagar el coste de cobertura",
+            "Se pierde, porque la cobertura fija el tipo, y se paga además su coste",
+            "Se reparte a medias entre tú y quien te vende la cobertura",
+            "Se devuelve el coste de la cobertura con intereses"
+          ],
+          "a": 1,
+          "why": "La cobertura elimina el efecto divisa en las dos direcciones: no pierdes con una caída ni ganas con una subida, y cuesta dinero.",
+          "guia": "g3",
+          "porque": [
+            "La divisa no se suma: la cobertura la neutraliza.",
+            null,
+            "Nadie se reparte ese efecto con el vendedor de la cobertura.",
+            "El coste de la cobertura no se devuelve."
+          ]
+        },
+        {
+          "id": "mp32-4",
+          "t": "num",
+          "q": "Con la tabla, ¿cuántos puntos porcentuales más rindió el año 1 que el año 2 en euros (metal +12 % los dos años)?",
+          "unit": "puntos",
+          "a": 8.96,
+          "why": "Año 1: 1,12 × 1,04 − 1 = 16,48 %. Año 2: 1,12 × 0,96 − 1 = 7,52 %. Diferencia: 8,96 puntos.",
+          "tol": 0.01,
+          "table": {
+            "cols": [
+              "Año",
+              "Metal (moneda local)",
+              "Divisa frente al euro"
+            ],
+            "rows": [
+              [
+                "Año 1",
+                "+12 %",
+                "+4 %"
+              ],
+              [
+                "Año 2",
+                "+12 %",
+                "−4 %"
+              ]
+            ],
+            "note": "Datos ficticios. Rentabilidad en euros = (1 + metal) × (1 + divisa) − 1."
+          },
+          "guia": "g4"
+        },
+        {
+          "id": "mp32-5",
+          "t": "choice",
+          "q": "Un metal sube un 12 % dos años seguidos, pero la divisa del exportador se mueve distinto cada año. ¿Qué enseña eso?",
+          "opts": [
+            "Que la divisa se mueve igual que el metal, pero con retraso",
+            "Que la relación entre metal y divisa no es fija y puede romperse",
+            "Que la divisa solo cambia cuando cambia la rentabilidad del metal",
+            "Que la divisa solo importa cuando el metal baja en moneda local"
+          ],
+          "a": 1,
+          "why": "Tipos de interés, crisis y otros factores también mueven la divisa: la relación entre metal y divisa es una pauta, no una ley.",
+          "guia": "g4",
+          "porque": [
+            "La divisa no copia al metal con retraso fijo: se mueve por muchos factores.",
+            null,
+            "La divisa se mueve por muchos factores, no solo por el metal.",
+            "La divisa afecta a la rentabilidad en euros tanto si el metal sube como si baja."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

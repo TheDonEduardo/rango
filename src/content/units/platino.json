@@ -1,0 +1,275 @@
+{
+  "n": 9,
+  "id": "platino",
+  "track": "materias",
+  "title": "Platino y paladio",
+  "blurb": "Catalizadores de coches, oferta concentrada y como subproducto, ratio entre ambos, balance y vehículo eléctrico.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Catalizadores",
+      "texto": "La demanda principal de platino y paladio son los catalizadores, que reducen las emisiones de los coches con motor de combustión. Más coches de combustión significa más demanda.",
+      "ejemplo": "3 g de paladio por catalizador × 50 millones de coches = 150 t."
+    },
+    {
+      "id": "g2",
+      "titulo": "Oferta: concentrada y subproducto",
+      "texto": "Pocos países producen estos metales y parte de la oferta es un subproducto de minas de otros metales: no responde al precio de estos metales. Es un mercado pequeño y más volátil que el del oro.",
+      "ejemplo": "Oferta de 200 t, con el 30 % de subproducto: 60 t que no dependen del precio de estos metales."
+    },
+    {
+      "id": "g3",
+      "titulo": "Ratio y sustitución",
+      "texto": "El ratio platino ÷ paladio compara sus precios. Si uno es mucho más caro, los fabricantes tienden a cambiarlo por el otro donde es técnicamente posible. Es una tendencia, no una certeza.",
+      "ejemplo": "Platino a 1.000 $ y paladio a 800 $: ratio 1,25. Con el paladio a 1.250 $, el ratio baja a 0,8."
+    },
+    {
+      "id": "g4",
+      "titulo": "Balance y vehículo eléctrico",
+      "texto": "Balance = oferta − demanda: superávit si es positivo, déficit si es negativo. El coche eléctrico no lleva catalizador y puede restar demanda a largo plazo.",
+      "ejemplo": "Demanda de 210 t y oferta de 200 t: déficit de 10 t. Si el vehículo eléctrico quita un 10 % (189 t), hay un superávit de 11 t.",
+      "figura": {
+        "type": "barras",
+        "h": 260,
+        "unidad": " t",
+        "ancho": 80,
+        "alt": "Tres barras en toneladas: la demanda actual, la oferta y la demanda tras restarle el efecto del vehículo eléctrico; una línea marca la oferta.",
+        "barras": [
+          {
+            "texto": "Demanda",
+            "valor": 210,
+            "tono": "sel"
+          },
+          {
+            "texto": "Con eléctrico",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 189,
+                "texto": "189 t",
+                "tono": "up"
+              }
+            ]
+          },
+          {
+            "texto": "Oferta",
+            "valor": 200,
+            "tono": "acc"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 200,
+            "texto": "Oferta: 200 t",
+            "tono": "dn"
+          }
+        ],
+        "margen": 90
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp29",
+      "title": "Catalizadores y oferta",
+      "ex": [
+        {
+          "id": "mp29-1",
+          "t": "num",
+          "q": "Un catalizador lleva 3 g de paladio y se fabrican 50 millones de coches de combustión. ¿Cuántas toneladas de paladio se necesitan?",
+          "unit": "t",
+          "a": 150,
+          "why": "3 g × 50 millones = 150 millones de g = 150 t de paladio.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp29-2",
+          "t": "slide",
+          "q": "Se fabrican 50 millones de coches y la demanda de paladio de los catalizadores es de 200 t. ¿Cuántos gramos lleva cada catalizador?",
+          "label": "Paladio por catalizador",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "start": 2,
+          "a": 4,
+          "unit": "g",
+          "why": "200 t = 200 millones de g; ÷ 50 millones de coches = 4 g por catalizador. Con 2 g serían 100 t.",
+          "show": [
+            {
+              "label": "Demanda total",
+              "k": 50,
+              "b": 0,
+              "unit": "t"
+            }
+          ],
+          "guia": "g1"
+        },
+        {
+          "id": "mp29-3",
+          "t": "choice",
+          "q": "¿Por qué la demanda de platino y paladio depende tanto de los coches con motor de combustión?",
+          "opts": [
+            "Porque un coche eléctrico usa el doble de estos metales que uno de combustión",
+            "Porque los motores de combustión se fabrican con platino puro",
+            "Porque cada catalizador de esos coches lleva una pequeña cantidad",
+            "Porque cada gobierno fija cuánto platino compra cada fabricante"
+          ],
+          "a": 2,
+          "why": "El catalizador reduce las emisiones del motor de combustión y contiene estos metales: más coches de combustión, más demanda.",
+          "guia": "g1",
+          "porque": [
+            "Un coche eléctrico no lleva catalizador, así que no usa más.",
+            "Los motores no llevan platino puro; solo el catalizador lo contiene.",
+            null,
+            "Las compras las deciden los fabricantes, no los gobiernos."
+          ]
+        },
+        {
+          "id": "mp29-4",
+          "t": "num",
+          "q": "La oferta anual de platino y paladio es de 200 t y el 30 % sale como subproducto de minas de otros metales. ¿Cuántas toneladas son subproducto?",
+          "unit": "t",
+          "a": 60,
+          "why": "30 % de 200 = 60 t que no se producen por el precio de estos metales, sino como subproducto de otra mina.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp29-5",
+          "t": "choice",
+          "q": "El precio del platino sube con fuerza. ¿Por qué la oferta responde poco y despacio?",
+          "opts": [
+            "Porque las minas de platino deciden no producir cuando el precio sube",
+            "Porque parte sale como subproducto de otras minas y abrir minas nuevas tarda años",
+            "Porque casi todo el platino sale de reciclaje y no de las minas",
+            "Porque la oferta crece al mismo ritmo que la demanda de los coches"
+          ],
+          "a": 1,
+          "why": "Una parte de la oferta depende de otros metales, así que no reacciona al precio del platino; abrir minas nuevas, además, tarda años.",
+          "guia": "g2",
+          "porque": [
+            "Las minas de platino producen más cuando el precio sube, no menos.",
+            null,
+            "El reciclaje aporta una parte, pero la oferta depende sobre todo de minas lentas y de subproductos.",
+            "La oferta no sigue a la demanda: tarda años en reaccionar."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp30",
+      "title": "Ratio, balance y vehículo eléctrico",
+      "ex": [
+        {
+          "id": "mp30-1",
+          "t": "num",
+          "q": "El platino cotiza a 1.000 $ por onza y el paladio a 800 $. ¿Cuánto vale el ratio platino ÷ paladio?",
+          "unit": "",
+          "a": 1.25,
+          "why": "1.000 ÷ 800 = 1,25: el platino cuesta 1,25 veces lo que el paladio.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp30-2",
+          "t": "num",
+          "q": "Con el platino a 1.000 $ por onza, el paladio sube de 800 $ a 1.250 $. ¿Cuánto vale ahora el ratio platino ÷ paladio?",
+          "unit": "",
+          "a": 0.8,
+          "why": "1.000 ÷ 1.250 = 0,8: el platino pasa a costar solo el 80 % del paladio.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp30-3",
+          "t": "choice",
+          "q": "El ratio platino ÷ paladio baja de 1,25 a 0,8 y el paladio sale más caro. ¿Qué puede ocurrir donde la sustitución es técnicamente posible?",
+          "opts": [
+            "Que el ratio vuelva a 1,25 solo porque el platino pase a ser más raro",
+            "Que todos los fabricantes dejen de usar ambos metales de inmediato",
+            "Que el platino pase a ser un subproducto del paladio en las minas",
+            "Que algunos fabricantes cambien paladio por platino donde sea posible"
+          ],
+          "a": 3,
+          "why": "Si un metal es mucho más caro, los fabricantes tienden a cambiarlo por el otro cuando se puede. Es una tendencia, no una certeza.",
+          "guia": "g3",
+          "porque": [
+            "El ratio solo se mueve si cambian los precios; el platino no se vuelve más raro por ese cambio.",
+            "Nadie deja de usar ambos de golpe: los catalizadores los necesitan.",
+            "Que un metal sea subproducto depende de la mina, no del precio relativo.",
+            null
+          ]
+        },
+        {
+          "id": "mp30-4",
+          "t": "num",
+          "q": "La demanda es de 210 t y la oferta de 200 t. Si el vehículo eléctrico recorta la demanda un 10 %, ¿cuántas toneladas de superávit (oferta − demanda) hay?",
+          "unit": "t",
+          "a": 11,
+          "why": "Demanda: 210 × 0,9 = 189 t; superávit: 200 − 189 = 11 t.",
+          "table": {
+            "cols": [
+              "Concepto",
+              "Toneladas"
+            ],
+            "rows": [
+              [
+                "Demanda actual",
+                "210"
+              ],
+              [
+                "Efecto del vehículo eléctrico (% de la demanda)",
+                "−10 %"
+              ],
+              [
+                "Oferta",
+                "200"
+              ]
+            ],
+            "note": "Cifras ficticias. Superávit = oferta − demanda."
+          },
+          "guia": "g4"
+        },
+        {
+          "id": "mp30-5",
+          "t": "choice",
+          "q": "El vehículo eléctrico no lleva catalizador. ¿Qué efecto tiene sobre la demanda de estos metales a largo plazo?",
+          "opts": [
+            "Ninguno, porque los eléctricos usan la misma cantidad que los de combustión",
+            "Solo la sube, porque los eléctricos necesitan más catalizadores",
+            "Tiende a reducirla a medida que sustituye a coches de combustión",
+            "La hace depender solo del precio del oro en cada trimestre"
+          ],
+          "a": 2,
+          "why": "Menos coches de combustión significa menos catalizadores y menos demanda; el ritmo depende de cuánto crezcan los eléctricos.",
+          "guia": "g4",
+          "porque": [
+            "Los eléctricos no llevan catalizador: no usan lo mismo.",
+            "Los eléctricos no llevan catalizadores, ni pocos ni muchos.",
+            null,
+            "La demanda depende de los coches, no del precio del oro."
+          ]
+        },
+        {
+          "id": "mp30-6",
+          "t": "choice",
+          "q": "¿Por qué platino y paladio suelen oscilar más que el oro?",
+          "opts": [
+            "Porque su precio lo fija cada año un organismo internacional",
+            "Porque el oro está respaldado por bancos centrales que fijan su precio",
+            "Porque su mercado es pequeño y su demanda depende de un sector",
+            "Porque no tienen ningún uso industrial que los afecte"
+          ],
+          "a": 2,
+          "why": "Un mercado pequeño y una demanda concentrada en un sector amplifican los movimientos; el oro tiene un mercado mucho mayor.",
+          "guia": "g2",
+          "porque": [
+            "Los precios se forman en el mercado, no los fija un organismo.",
+            "Los bancos centrales tienen oro, pero no fijan su precio: se forma en un mercado mucho mayor.",
+            null,
+            "Tienen un uso industrial muy claro: los catalizadores."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "n": 7,
+  "id": "metalesbase",
+  "track": "materias",
+  "title": "Aluminio, níquel y zinc",
+  "blurb": "La energía en el aluminio, la oferta concentrada del níquel, las existencias en días y los diferenciales de calidad.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "La energía en el aluminio",
+      "texto": "El aluminio se obtiene por electrólisis y consume mucha electricidad: la energía es una parte grande de su coste. Si la electricidad sube, suben el coste de producir y el suelo del precio.",
+      "ejemplo": "14.000 kWh × 0,05 €/kWh = 700 € por t; con un coste total de 2.000 €, el 35 %. A 0,08 €/kWh serían 1.120 €.",
+      "figura": {
+        "type": "barras",
+        "h": 270,
+        "unidad": " €",
+        "ancho": 130,
+        "alt": "Dos barras apiladas del coste de una tonelada de aluminio: con la electricidad a 0,05 €/kWh y a 0,08 €/kWh, con el resto del coste igual.",
+        "barras": [
+          {
+            "texto": "A 0,05 €/kWh",
+            "segmentos": [
+              {
+                "valor": 700,
+                "texto": "Electricidad 700",
+                "tono": "acc"
+              },
+              {
+                "valor": 1300,
+                "texto": "Resto 1.300",
+                "tono": "sel"
+              }
+            ]
+          },
+          {
+            "texto": "A 0,08 €/kWh",
+            "segmentos": [
+              {
+                "valor": 1120,
+                "texto": "Electricidad 1.120",
+                "tono": "acc"
+              },
+              {
+                "valor": 1300,
+                "texto": "Resto 1.300",
+                "tono": "sel"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Níquel: pocos países",
+      "texto": "El níquel va sobre todo al acero inoxidable y, cada vez más, a las baterías. Su oferta está concentrada en pocos países: una decisión política o una parada allí mueve el precio mundial.",
+      "ejemplo": "Oferta de 3,2 millones de t: un país produce 1,6 y otro 0,8, el 75 %. Si el primero recorta un 10 %, desaparece el 5 % de la oferta."
+    },
+    {
+      "id": "g3",
+      "titulo": "Existencias en días",
+      "texto": "Las existencias de los almacenes de la bolsa de metales se miden en días de consumo: existencias ÷ consumo anual × 365. Pocos días dejan poco colchón; la tonelada sola no dice nada.",
+      "ejemplo": "Níquel: 0,2 ÷ 3,2 × 365 = 22,8 días. Zinc: 0,3 ÷ 14 × 365 = 7,8 días. Aluminio: 1,0 ÷ 70 × 365 = 5,2 días."
+    },
+    {
+      "id": "g4",
+      "titulo": "Diferencial de calidad y ciclo industrial",
+      "texto": "Cada metal cotiza en una calidad de referencia y las demás llevan un diferencial de calidad. Estos metales siguen la producción industrial y la amplifican: supón que el zinc se mueve 2,5 veces lo que ella. Es contexto, no predicción.",
+      "ejemplo": "Referencia de 16.000 $ por t y calidad para baterías a 16.800 $: diferencial de calidad de 800 $, un 5 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp25",
+      "title": "Energía y oferta concentrada",
+      "ex": [
+        {
+          "id": "mp25-1",
+          "t": "num",
+          "q": "Producir una tonelada de aluminio consume 14.000 kWh y el kWh cuesta 0,05 €. ¿Cuántos euros de electricidad hay en cada tonelada?",
+          "unit": "€",
+          "a": 700,
+          "why": "14.000 kWh × 0,05 €/kWh = 700 € de electricidad por tonelada.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp25-2",
+          "t": "num",
+          "q": "Producir una tonelada de aluminio consume 14.000 kWh a 0,05 € el kWh y el coste total es de 2.000 € por t. ¿Qué % del coste es electricidad?",
+          "unit": "%",
+          "a": 35,
+          "why": "Electricidad: 14.000 × 0,05 = 700 €; 700 ÷ 2.000 = 0,35, un 35 %.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp25-3",
+          "t": "slide",
+          "q": "Una fundición gasta 14.000 kWh por tonelada de aluminio. ¿A qué precio del kWh, en céntimos, la electricidad cuesta 1.120 € por tonelada?",
+          "label": "Precio de la electricidad",
+          "min": 3,
+          "max": 10,
+          "step": 1,
+          "start": 4,
+          "a": 8,
+          "unit": "cént./kWh",
+          "why": "1.120 ÷ 14.000 = 0,08 €/kWh, es decir, 8 céntimos. A 5 céntimos serían 700 €.",
+          "show": [
+            {
+              "label": "Electricidad por tonelada",
+              "k": 140,
+              "b": 0,
+              "unit": "€"
+            }
+          ],
+          "guia": "g1"
+        },
+        {
+          "id": "mp25-4",
+          "t": "choice",
+          "q": "Dos países aportan el 75 % de la oferta mundial de níquel. ¿Qué implica?",
+          "opts": [
+            "Que el precio de mercado ya no depende de la demanda de los compradores",
+            "Que su demanda depende solo de lo que decidan esos dos países",
+            "Que un cupo de exportación de uno de ellos puede mover el precio",
+            "Que el níquel deja de servir para el acero inoxidable y las baterías"
+          ],
+          "a": 2,
+          "why": "Con la oferta concentrada, un cambio de política o una parada en uno de esos países afecta a gran parte del suministro mundial.",
+          "guia": "g2",
+          "porque": [
+            "El precio sigue dependiendo de la demanda; la concentración solo hace más sensible la oferta.",
+            "La demanda la deciden muchos compradores, no solo esos dos países.",
+            null,
+            "El níquel sigue sirviendo para ambos usos; la concentración no cambia eso."
+          ]
+        },
+        {
+          "id": "mp25-5",
+          "t": "num",
+          "q": "La oferta mundial de níquel es de 3,2 millones de t y un país produce 1,6. Si ese país recorta su producción un 10 %, ¿qué % de la oferta mundial desaparece?",
+          "unit": "%",
+          "a": 5,
+          "why": "10 % de 1,6 = 0,16 millones de t; 0,16 ÷ 3,2 = 0,05, un 5 % de la oferta mundial.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp26",
+      "title": "Existencias, calidades y ciclo",
+      "ex": [
+        {
+          "id": "mp26-1",
+          "t": "num",
+          "q": "En los almacenes de la bolsa de metales hay 0,2 millones de t de níquel y el consumo mundial es de 3,2 millones de t al año. ¿Para cuántos días de consumo alcanzan?",
+          "unit": "",
+          "a": 22.8,
+          "why": "0,2 ÷ 3,2 × 365 = 22,8 días de consumo en los almacenes.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Metal",
+              "Existencias (Mt)",
+              "Consumo anual (Mt)"
+            ],
+            "rows": [
+              [
+                "Aluminio",
+                "1,0",
+                "70"
+              ],
+              [
+                "Níquel",
+                "0,2",
+                "3,2"
+              ],
+              [
+                "Zinc",
+                "0,3",
+                "14"
+              ]
+            ],
+            "note": "Datos ficticios. Mt = millones de t. Un año = 365 días."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp26-2",
+          "t": "num",
+          "q": "En los almacenes hay 0,3 millones de t de zinc y el consumo mundial es de 14 millones de t al año. ¿Para cuántos días de consumo alcanzan?",
+          "unit": "",
+          "a": 7.8,
+          "why": "0,3 ÷ 14 × 365 = 7,8 días de consumo.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Metal",
+              "Existencias (Mt)",
+              "Consumo anual (Mt)"
+            ],
+            "rows": [
+              [
+                "Aluminio",
+                "1,0",
+                "70"
+              ],
+              [
+                "Níquel",
+                "0,2",
+                "3,2"
+              ],
+              [
+                "Zinc",
+                "0,3",
+                "14"
+              ]
+            ],
+            "note": "Datos ficticios. Mt = millones de t. Un año = 365 días."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp26-3",
+          "t": "choice",
+          "q": "Con las existencias y consumos de la tabla, ¿qué metal deja menos colchón de oferta?",
+          "opts": [
+            "Los tres por igual, porque todos tienen existencias positivas",
+            "Níquel, porque tiene las existencias más pequeñas en toneladas",
+            "Zinc, porque su consumo anual es el más bajo de los tres",
+            "Aluminio, porque sus existencias cubren menos días de consumo"
+          ],
+          "a": 3,
+          "why": "Aluminio: 1,0 ÷ 70 × 365 = 5,2 días; zinc, 7,8; níquel, 22,8. Lo que importa son los días, no las toneladas.",
+          "table": {
+            "cols": [
+              "Metal",
+              "Existencias (Mt)",
+              "Consumo anual (Mt)"
+            ],
+            "rows": [
+              [
+                "Aluminio",
+                "1,0",
+                "70"
+              ],
+              [
+                "Níquel",
+                "0,2",
+                "3,2"
+              ],
+              [
+                "Zinc",
+                "0,3",
+                "14"
+              ]
+            ],
+            "note": "Datos ficticios. Mt = millones de t. Un año = 365 días."
+          },
+          "guia": "g3",
+          "porque": [
+            "Tener existencias no iguala los días de consumo: cada metal tiene un valor distinto.",
+            "Tiene menos toneladas, pero su consumo también es pequeño: le quedan 22,8 días.",
+            "Su consumo anual es de 14 Mt, mayor que el del níquel (3,2 Mt), y le quedan 7,8 días.",
+            null
+          ]
+        },
+        {
+          "id": "mp26-4",
+          "t": "num",
+          "q": "El precio de referencia del níquel es de 16.000 $ por t y una calidad para baterías cotiza a 16.800 $ por t. ¿Qué % de la referencia es el diferencial de calidad?",
+          "unit": "%",
+          "a": 5,
+          "why": "Diferencial de calidad: 16.800 − 16.000 = 800 $; 800 ÷ 16.000 = 0,05, un 5 %.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp26-5",
+          "t": "num",
+          "q": "Supón que el zinc se mueve 2,5 veces lo que la producción industrial. Si esta cae un 4 %, ¿cuánto cae el zinc?",
+          "unit": "%",
+          "a": 10,
+          "why": "4 % × 2,5 = 10 %. La relación es solo una pauta pasada, no una predicción.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp26-6",
+          "t": "choice",
+          "q": "¿Cómo debe usarse la relación pasada entre el zinc y la producción industrial?",
+          "opts": [
+            "Como regla fija que permite acertar el precio del mes siguiente",
+            "Como señal de que el zinc se moverá hoy exactamente lo que la industria",
+            "Como sustituto de mirar las existencias, los costes y los diferenciales de calidad",
+            "Como contexto que puede romperse, junto con existencias y costes"
+          ],
+          "a": 3,
+          "why": "La relación ha sido frecuente pero puede fallar: sirve para leer el contexto, no para predecir.",
+          "guia": "g4",
+          "porque": [
+            "Una pauta pasada no permite acertar un mes concreto.",
+            "La relación es una pauta pasada y aproximada (2,5 veces): no garantiza el mismo movimiento ni deja de poder romperse.",
+            "Existencias, costes y calidades siguen siendo necesarios.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}
