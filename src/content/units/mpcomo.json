@@ -42,7 +42,7 @@
           "opts": [
             "Elimina por completo el riesgo del emisor y del custodio",
             "No cobra ninguna comisión anual por mantenerlo",
-            "Se compra y se vende en bolsa como una acción, sin guardar el metal",
+            "Se compra y se vende en bolsa como una acción",
             "Entrega un lingote en tu casa cada vez que compras"
           ],
           "a": 2,
@@ -200,7 +200,7 @@
           "q": "¿Qué distingue comprar acciones de una productora de un metal frente a comprar el propio metal?",
           "opts": [
             "La acción reproduce exactamente el precio del metal, sin otros factores",
-            "Su valor depende también de los costes, la deuda y la gestión de la empresa",
+            "Su valor depende también de los costes, la deuda y la gestión",
             "La acción da derecho a recibir metal físico cuando lo pides",
             "La acción no pierde valor si el metal sube"
           ],
@@ -219,7 +219,7 @@
           "t": "choice",
           "q": "Quieres exposición a varias materias primas con una sola compra. ¿Qué producto encaja mejor?",
           "opts": [
-            "Un lingote de oro guardado en casa",
+            "Un lingote de oro guardado en una caja fuerte",
             "Un futuro sobre un único metal",
             "Acciones de una sola minera",
             "Un fondo diversificado de materias primas"

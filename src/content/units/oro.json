@@ -78,7 +78,7 @@
           "t": "choice",
           "q": "¿Qué se puede afirmar del comportamiento del oro en una crisis bursátil?",
           "opts": [
-            "A veces sube y a veces cae junto a las acciones: no sigue una regla fija",
+            "A veces sube y a veces cae con las acciones: no sigue una regla fija",
             "Sube en las crisis bursátiles y por eso elimina el riesgo de la cartera",
             "Cae cuando caen las acciones, porque ambos están ligados por contrato",
             "Deja de cotizar mientras dura la crisis, hasta que se calma el mercado"

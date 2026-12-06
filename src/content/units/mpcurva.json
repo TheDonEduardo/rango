@@ -100,7 +100,7 @@
           "t": "choice",
           "q": "El precio al contado de un metal no cambia en todo el año, pero el fondo de futuros que lo sigue pierde valor. ¿Qué lo explica?",
           "opts": [
-            "Con contango, cada roll compra el contrato siguiente más caro que el que vence",
+            "Con contango, cada roll compra más caro que el contrato que vence",
             "El fondo cobra su comisión en metal físico, que se va agotando",
             "Los inversores venden el fondo por pánico y lo hunden sin motivo",
             "Los futuros no pueden seguir al contado y el fondo cae por definición"
@@ -139,7 +139,7 @@
           "opts": [
             "Pasa a backwardation fuerte, porque nadie quiere esperar para recibir el metal",
             "La curva se queda plana y el precio al contado se dispara de golpe",
-            "El contango aumenta: almacenar el sobrante cuesta y los plazos lejanos se encarecen",
+            "El contango aumenta: almacenar el sobrante cuesta y los plazos lejanos suben",
             "Los futuros lejanos dejan de cotizar hasta que se vacían los almacenes"
           ],
           "a": 2,
@@ -158,8 +158,8 @@
           "q": "En situaciones extremas, un contrato de futuros cercano ha llegado a cotizar a precio negativo. ¿Qué lo explica?",
           "opts": [
             "Los futuros no están sujetos a la oferta y la demanda del mercado",
-            "Quien debía recibir la mercancía no tenía dónde guardarla y pagaba por evitarlo",
-            "Un organismo fija un precio mínimo negativo para vaciar los almacenes",
+            "Quien debía recibir la mercancía no podía guardarla y pagaba por evitarlo",
+            "Un organismo fija un precio mínimo negativo para vaciar los almacenes llenos",
             "Al vencer, los contratos regalan margen a quien los compra"
           ],
           "a": 1,
@@ -186,10 +186,10 @@
           "t": "choice",
           "q": "Quieres seguir el precio de un metal durante años y dudas entre un producto que usa futuros y uno con respaldo físico. ¿Qué miras antes en la curva de futuros?",
           "opts": [
-            "Si el contango anuncia una subida del contado en los próximos meses",
+            "Si el contango anuncia una subida del contado en los próximos meses o años",
             "El nombre del emisor, porque el roll no depende de la curva",
             "El precio de ayer del contrato más cercano, que fija el de mañana",
-            "Si hay contango, porque el roll resta rentabilidad aunque el contado no cambie"
+            "Si hay contango: el roll resta rentabilidad aunque el contado no cambie"
           ],
           "a": 3,
           "why": "En contango, un producto de futuros pierde en cada roll. Ni el contango ni el backwardation predicen el precio: solo describen el coste o el premio de rolar.",

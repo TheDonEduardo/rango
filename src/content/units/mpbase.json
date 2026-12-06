@@ -40,7 +40,7 @@
           "t": "choice",
           "q": "¿A qué familia de materias primas pertenece el cobre?",
           "opts": [
-            "Energía",
+            "Energía y combustibles",
             "Metales preciosos",
             "Metales industriales",
             "Agrícolas"
@@ -85,7 +85,7 @@
           "t": "choice",
           "q": "¿Por qué no se valora una materia prima con el PER?",
           "opts": [
-            "No da beneficio por acción: no hay beneficio entre el que dividir el precio",
+            "No da beneficio por acción, así que no hay con qué dividir el precio",
             "Porque el PER solo puede calcularse con precios en dólares, y no en euros",
             "Porque su precio es fijo y no cambia, así que no hay nada que comparar",
             "Porque no cotiza en ningún mercado organizado y no tiene precio"
@@ -212,7 +212,7 @@
             "Las minas más baratas cierran primero y la oferta baja, lo que acelera la caída",
             "La producción sube en todas las minas a la vez para compensar la caída",
             "La producción se mantiene intacta durante años, sin reaccionar al precio",
-            "Las minas más caras recortan o cierran, la oferta baja y eso tiende a frenar la caída"
+            "Las minas más caras recortan o cierran, baja la oferta y se frena la caída"
           ],
           "a": 3,
           "why": "Las minas con coste superior al precio pierden dinero y son las primeras en recortar. Menos oferta tiende a frenar la caída, aunque no lo garantiza.",
@@ -263,8 +263,8 @@
           "t": "choice",
           "q": "Un incendio corta una semana el 10 % de la oferta de dos metales. El A tiene existencias para 5 días de consumo y el B para 40 días. ¿Cuál suele reaccionar más en precio?",
           "opts": [
-            "El A: con pocas existencias no hay colchón para cubrir la oferta que falta",
-            "El B: tener más existencias lo hace más sensible a cualquier noticia",
+            "El A: con tan pocas existencias no hay colchón que amortigüe el corte",
+            "El B: tener más existencias lo hace más sensible a cualquier noticia del mercado",
             "Los dos igual: las existencias no influyen en la reacción del precio",
             "Ninguno: el precio solo depende de la demanda y no de la oferta"
           ],

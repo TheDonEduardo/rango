@@ -102,7 +102,7 @@
           "q": "El inversor duda entre un ETC de oro respaldado con metal y el fondo diversificado en contango. ¿Qué coste tiene el fondo que no tiene el ETC?",
           "opts": [
             "Una comisión de gestión, que el ETC de oro respaldado nunca cobra",
-            "El roll en contango: compra más caro de lo que vende; el ETC respaldado no rola",
+            "El roll en contango: compra más caro de lo que vende; el ETC no rola",
             "El riesgo de que el oro caiga, que el fondo diversificado no sufre en absoluto",
             "El interés de la garantía, que resta cada año al fondo y no al ETC"
           ],
@@ -250,7 +250,7 @@
           "t": "choice",
           "q": "Tras la subida del 20 %, las materias primas pesan más del 10 % que fijó el inversor. ¿Qué hace según su plan?",
           "opts": [
-            "Vende el exceso para volver al 10 %, aunque el precio pueda seguir subiendo",
+            "Vende el exceso para volver al 10 %, aunque siga subiendo",
             "Compra más materias primas, porque lo que sube tiende a seguir subiendo",
             "Vende todas las materias primas y vuelve a decidir el peso desde cero",
             "No hace nada, porque el peso objetivo solo se mira cuando las materias caen"

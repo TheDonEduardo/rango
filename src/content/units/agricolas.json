@@ -49,10 +49,10 @@
           "t": "choice",
           "q": "¿Por qué el precio puede subir, en %, más de lo que cae la cosecha?",
           "opts": [
-            "Porque la demanda de alimentos cambia poco aunque falte oferta, y los compradores pagan más para conseguirla",
+            "Porque la demanda de alimentos cambia poco aunque falte oferta, y se paga más por tenerla",
             "Porque en una sequía los compradores dejan de necesitar soja y la demanda cae a cero",
             "Porque el precio de la soja depende solo del tipo de cambio y no de la cosecha",
-            "Porque una cosecha menor reduce siempre el precio, al haber menos grano que transportar"
+            "Porque una cosecha menor reduce el precio, al haber menos grano que transportar y almacenar"
           ],
           "a": 0,
           "why": "La demanda de alimentos es poco elástica: si falta oferta, el precio sube con fuerza para repartir lo que hay.",
@@ -165,7 +165,7 @@
           "q": "El euro se debilita frente al dólar y el trigo no cambia de precio en dólares. ¿Qué pasa con su precio en euros?",
           "opts": [
             "Baja, porque cada euro compra más dólares que antes",
-            "Sube, porque cada euro compra menos dólares y hacen falta más euros por el mismo grano",
+            "Sube, porque cada euro compra menos dólares y hacen falta más euros",
             "No cambia, porque el trigo se paga siempre en euros en Europa",
             "Queda fijado por la cosecha del año y deja de depender del tipo de cambio"
           ],
@@ -186,18 +186,78 @@
           "chart": {
             "type": "candles",
             "data": [
-              [4.55,4.7,4.45,4.62],
-              [4.62,4.8,4.58,4.75],
-              [4.75,4.78,4.52,4.56],
-              [4.56,4.64,4.4,4.48],
-              [4.48,4.62,4.44,4.6],
-              [4.6,4.72,4.55,4.68],
-              [4.68,4.8,4.62,4.66],
-              [4.66,4.7,4.5,4.54],
-              [4.54,4.6,4.4,4.45],
-              [4.45,4.58,4.42,4.56],
-              [4.56,4.68,4.52,4.64],
-              [4.64,4.74,4.58,4.7]
+              [
+                4.55,
+                4.7,
+                4.45,
+                4.62
+              ],
+              [
+                4.62,
+                4.8,
+                4.58,
+                4.75
+              ],
+              [
+                4.75,
+                4.78,
+                4.52,
+                4.56
+              ],
+              [
+                4.56,
+                4.64,
+                4.4,
+                4.48
+              ],
+              [
+                4.48,
+                4.62,
+                4.44,
+                4.6
+              ],
+              [
+                4.6,
+                4.72,
+                4.55,
+                4.68
+              ],
+              [
+                4.68,
+                4.8,
+                4.62,
+                4.66
+              ],
+              [
+                4.66,
+                4.7,
+                4.5,
+                4.54
+              ],
+              [
+                4.54,
+                4.6,
+                4.4,
+                4.45
+              ],
+              [
+                4.45,
+                4.58,
+                4.42,
+                4.56
+              ],
+              [
+                4.56,
+                4.68,
+                4.52,
+                4.64
+              ],
+              [
+                4.64,
+                4.74,
+                4.58,
+                4.7
+              ]
             ],
             "h": 270,
             "alt": "Doce velas de un maíz ficticio moviéndose en un rango, con dos líneas para colocar"

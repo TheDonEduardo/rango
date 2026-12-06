@@ -68,7 +68,7 @@
           "opts": [
             "Son el mismo crudo con dos nombres distintos según la bolsa en la que cotiza cada uno",
             "El WTI es el crudo que produce la OPEP+ y el Brent solo se vende dentro de Estados Unidos",
-            "El Brent, del mar del Norte, es referencia del comercio internacional y el WTI es el crudo de EE. UU.",
+            "El Brent, del mar del Norte, es referencia internacional y el WTI, el crudo de EE. UU.",
             "El Brent es un crudo de EE. UU. y el WTI, uno de Oriente Medio con otra cotización"
           ],
           "a": 2,
@@ -122,9 +122,9 @@
           "q": "¿Por qué un recorte de la OPEP+ puede no subir el precio del crudo?",
           "opts": [
             "Porque un recorte siempre aumenta la oferta disponible en el mercado",
-            "Porque el precio del crudo lo fija cada año la propia OPEP+ y no depende de la oferta",
+            "Porque el precio del crudo lo fija cada año la propia OPEP+ y no depende de la oferta ni de la demanda",
             "Porque los recortes solo afectan al Brent y nunca al precio del WTI",
-            "Porque la demanda puede caer a la vez o los demás productores pueden compensarlo con más oferta"
+            "Porque la demanda puede caer a la vez o los demás productores pueden compensar el recorte"
           ],
           "a": 3,
           "why": "El efecto depende del conjunto: si la demanda se debilita o los demás producen más, la oferta neta se reduce menos de lo anunciado.",
@@ -183,7 +183,7 @@
           "t": "choice",
           "q": "Una recesión debilita la actividad de las empresas. ¿Qué suele ocurrir con el petróleo?",
           "opts": [
-            "La demanda de crudo se debilita y suele presionar el precio a la baja, salvo que la oferta caiga a la vez",
+            "La demanda de crudo se debilita y el precio suele bajar",
             "El precio sube siempre, porque en una recesión se consume más combustible que nunca",
             "El precio no se mueve, porque la demanda de crudo no depende de la economía real",
             "La OPEP+ pasa a producir más para compensar, de modo que el precio sube con seguridad"
@@ -205,15 +205,60 @@
           "chart": {
             "type": "candles",
             "data": [
-              [78.0,79.0,77.4,78.6],
-              [78.6,79.4,77.8,78.2],
-              [78.2,79.1,77.9,78.8],
-              [78.8,79.6,78.2,79.2],
-              [79.2,79.5,78.4,78.7],
-              [78.7,78.9,73.9,74.8],
-              [74.8,76.4,74.2,76.0],
-              [76.0,77.0,75.5,76.4],
-              [76.4,77.2,75.8,76.9]
+              [
+                78.0,
+                79.0,
+                77.4,
+                78.6
+              ],
+              [
+                78.6,
+                79.4,
+                77.8,
+                78.2
+              ],
+              [
+                78.2,
+                79.1,
+                77.9,
+                78.8
+              ],
+              [
+                78.8,
+                79.6,
+                78.2,
+                79.2
+              ],
+              [
+                79.2,
+                79.5,
+                78.4,
+                78.7
+              ],
+              [
+                78.7,
+                78.9,
+                73.9,
+                74.8
+              ],
+              [
+                74.8,
+                76.4,
+                74.2,
+                76.0
+              ],
+              [
+                76.0,
+                77.0,
+                75.5,
+                76.4
+              ],
+              [
+                76.4,
+                77.2,
+                75.8,
+                76.9
+              ]
             ],
             "h": 240,
             "alt": "Nueve velas diarias de un crudo ficticio, con rangos distintos entre sesiones"

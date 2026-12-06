@@ -52,7 +52,7 @@
             "Porque en invierno los gasoductos dejan de funcionar y el suministro se encarece",
             "Porque el calendario fija por ley un precio mayor para los meses fríos del año",
             "Porque la producción se detiene por completo durante el verano y hay que reponerla",
-            "Porque la demanda de calefacción sube y hay que tener gas almacenado para cubrirla"
+            "Porque la demanda de calefacción sube y hay que tener gas almacenado"
           ],
           "a": 3,
           "why": "La demanda de calefacción se concentra en invierno y el gas hay que guardarlo antes: ese coste y esa demanda se reflejan en el precio.",
@@ -118,7 +118,7 @@
           "q": "Antes del invierno, el llenado de los almacenes está en el 55 %, por debajo de lo habitual. ¿Cómo se interpreta?",
           "opts": [
             "Como señal de que no habrá picos de precio, porque la demanda de gas es baja",
-            "Como menos colchón: un invierno frío puede provocar picos de precio, sin garantizarlos",
+            "Como menos colchón: un invierno frío podría provocar picos de precio",
             "Como un dato sin relación con el precio, porque el gas no se almacena nunca",
             "Como garantía de que el gas subirá de forma segura durante todo el invierno"
           ],
@@ -163,8 +163,8 @@
           "q": "¿Cuándo compensa enviar GNL de una región a otra?",
           "opts": [
             "Cuando el precio es igual en las dos regiones, porque así no hay riesgo en el viaje",
-            "Cuando el gas del origen cuesta más que el del destino, porque el barco abarata el trayecto",
-            "Cuando la diferencia de precio entre las dos regiones supera el coste de licuar, transportar y regasificar",
+            "Cuando el gas del origen cuesta más que el del destino, porque el barco abarata el trayecto frente al gasoducto",
+            "Cuando la diferencia de precio entre regiones supera el coste de licuar, transportar y regasificar",
             "Cuando la diferencia de precio es menor que el coste de licuar y transportar el gas"
           ],
           "a": 2,

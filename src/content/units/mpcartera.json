@@ -58,7 +58,7 @@
           "t": "choice",
           "q": "El precio al contado de una materia prima sube un 5 % y un fondo de futuros sobre ella gana mucho menos. ¿Por qué puede ocurrir?",
           "opts": [
-            "Porque el fondo suma al precio contado el roll, negativo en contango, y el interés de la garantía",
+            "Porque el fondo suma al contado el roll, negativo en contango, y el interés",
             "Porque el fondo solo cobra comisiones y no tiene relación con el precio de la materia",
             "Porque los fondos de futuros siguen siempre el precio al contado sin ninguna diferencia",
             "Porque el interés de la garantía siempre es negativo y resta cada año al fondo"
@@ -106,7 +106,7 @@
           "opts": [
             "Que diversifican igual que antes, porque la correlación es una cifra fija",
             "Que dejan de moverse con las acciones, así que protegen siempre en una crisis",
-            "Que diversifican menos cuando las acciones caen, así que no es una cifra fija",
+            "Que diversifican menos cuando caen las acciones: la correlación no es fija",
             "Que su precio depende únicamente de la inflación y no del ciclo económico"
           ],
           "a": 2,

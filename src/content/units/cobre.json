@@ -110,7 +110,7 @@
           "q": "¿Por qué la demanda de cobre tiene un componente cíclico?",
           "opts": [
             "El cobre se agota en cada recesión y hay que esperar a que se renueve",
-            "Construcción e industria compran menos si la economía se enfría y más si se recupera",
+            "Construcción e industria compran menos si la economía se enfría",
             "Un organismo internacional fija cada año cuánto cobre se puede comprar",
             "La electrificación se detiene en cuanto empiezan los años de crecimiento"
           ],
@@ -141,7 +141,7 @@
           "opts": [
             "Como garantía de que el precio subirá en las próximas semanas",
             "Como señal de exceso de oferta que presiona el precio a la baja",
-            "Como escasez a corto plazo que suele presionar el precio al alza, sin garantizarlo",
+            "Como escasez que suele presionar el precio al alza, sin garantizarlo",
             "Como un dato sin relación con el precio, porque el cobre no se guarda en almacenes"
           ],
           "a": 2,
@@ -177,7 +177,7 @@
           "q": "¿Por qué la oferta de cobre tarda en reaccionar a un precio alto?",
           "opts": [
             "Abrir una mina exige años de exploración, permisos y construcción",
-            "Las minas existentes no pueden producir más ni un solo día",
+            "Las minas existentes no pueden producir más ni un solo día, aunque quieran",
             "La ley prohíbe producir cuando el precio supera cierto nivel",
             "Los productores prefieren esperar a que suba aún más"
           ],
@@ -218,9 +218,9 @@
           "t": "choice",
           "q": "¿Cómo debe usarse la relación entre el precio del cobre y la producción industrial?",
           "opts": [
-            "Como señal que predice con exactitud el precio del mes siguiente",
+            "Como señal adelantada que anticipa el precio del cobre de los próximos meses",
             "Como indicador de contexto que puede fallar, no como predicción segura",
-            "Como una ley que el cobre cumple cada año sin excepción",
+            "Como una regla fija que el cobre sigue en la mayoría de los ciclos",
             "Como sustituto del análisis de existencias y costes"
           ],
           "a": 1,

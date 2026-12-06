@@ -151,7 +151,7 @@
             "La plata es menos arriesgada, porque tuvo dos años de subidas de más del 20 %",
             "El oro oscila más porque su mejor año fue +12 %",
             "Cuatro años bastan para prever con precisión el siguiente",
-            "La plata subió y cayó con más fuerza que el oro: exige tolerar caídas mayores"
+            "La plata subió y cayó más que el oro: exige tolerar caídas mayores"
           ],
           "a": 3,
           "why": "La plata cayó un 18 % en su peor año (el oro, un 5 %) y subió un 30 % en el mejor. Más oscilación significa más riesgo a corto plazo.",
@@ -223,7 +223,7 @@
           "t": "choice",
           "q": "El ratio oro/plata baja de 75 a 60. ¿Qué dice ese descenso?",
           "opts": [
-            "Que la plata se ha encarecido más que el oro, sin decir qué hará después",
+            "Que la plata se encareció más que el oro, sin decir qué hará luego",
             "Que la plata va a seguir subiendo hasta que el ratio llegue a 40 o menos",
             "Que el oro ha perdido valor, aunque se mantenga en 1.800 $ por unidad",
             "Que la plata está ahora más barata que el oro en términos relativos"
@@ -253,8 +253,8 @@
           "q": "¿Por qué el mismo flujo de dinero mueve más el precio de la plata que el del oro?",
           "opts": [
             "La plata se negocia en horarios más cortos fijados por ley",
-            "La plata no se puede almacenar y hay que venderla enseguida",
-            "El mercado de la plata es mucho más pequeño, así que cada compra pesa más",
+            "La plata no se puede almacenar y hay que venderla enseguida tras comprarla",
+            "El mercado de la plata es mucho más pequeño: cada compra pesa más",
             "El oro está vedado a los inversores particulares"
           ],
           "a": 2,
