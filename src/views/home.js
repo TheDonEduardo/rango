@@ -1,10 +1,10 @@
 // Inicio: cabecera, selector de ruta, un aviso como mucho, «Hoy» (meta, siguiente lección y repaso), la herramienta de la ruta y el camino.
-import {RH,OFFS,esc,fmt,opinionEnlace} from '../util.js';
+import {RH,OFFS,esc,fmt,opinionEnlace,reloj} from '../util.js';
 import {CONTACTO,OPINION} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
-import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaPool,RAPIDA_N} from '../state.js';
+import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaPool,RAPIDA_N,rachaEnPeligro} from '../state.js';
 import {cuentaActiva,sesion} from '../sync.js';
 import {ses,movimiento} from '../ui.js';
 import {simCardHTML} from './sim.js';
@@ -99,6 +99,13 @@ function respaldoHTML(){
   return `<section class="respaldo-fila" aria-label="${t.respaldoTitulo}"><span>${t.respaldoBreve}</span><div class="acc"><button class="btn ghost" data-act="exportar">${t.copiaGuardar}</button>${cuentaActiva()?`<button class="btn ghost" data-act="stats">${t.crearCuenta}</button>`:''}<button class="btn ghost" data-act="norespaldo">${t.ahoraNo}</button></div></section>`;
 }
 
+// Línea discreta dentro de la tarjeta de la meta: racha viva sin práctica hoy y ya de tarde. Un único pulso suave por sesión.
+function rachaPeligroHTML(){
+  const p=rachaEnPeligro(reloj());
+  if(!p)return '';
+  const pulsa=movimiento()&&!ses.rachaPulso;ses.rachaPulso=true;
+  return `<p class="racha-p${pulsa?' pulsa':''}"><svg viewBox="0 0 12 20" width="10" height="16" aria-hidden="true"><line x1="6" x2="6" y1="1" y2="19"/><rect x="2" y="5" width="8" height="10" rx="2"/></svg><span>${t.rachaPeligro(p.n,p.protector)}</span></p>`;
+}
 // «Hoy»: meta diaria, siguiente lección y repaso en una sola tarjeta. Sin nada que hacer ni XP, no sale.
 function hoyHTML(st,TF,dx,crece){
   const due=srsDue().length;
@@ -111,7 +118,7 @@ function hoyHTML(st,TF,dx,crece){
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
   const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
   const cls=k=>prim===k?'primary':'line';
-  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${S.xp?semanaHTML({mini:true,crece}):''}${misionesHTML()}</div>`;
+  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${rachaPeligroHTML()}${S.xp?semanaHTML({mini:true,crece}):''}${misionesHTML()}</div>`;
   // Filas en orden de prioridad; «Continuar» y como mucho dos más van a la vista y el resto en un plegable (en escritorio se ve todo).
   const F=[];
   if(sigue)F.push(`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`);

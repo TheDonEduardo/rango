@@ -198,6 +198,8 @@ for (const m of fs.readFileSync(path.join(root, 'fonts/fuentes.css'), 'utf8').ma
 // Textos de la interfaz: toda clave t.xxx usada en src/ existe en textos.js (evita «undefined» en pantalla).
 {
   const {t} = await import(pathToFileURL(path.join(root, 'src/textos.js')));
+  // Notas del resultado: solo lo que aplica (sin fallos no se habla de fallos; con el bonus ganado no se pide ganarlo).
+  if (/fallo|fallad|para ganar/i.test(t.notaRapida(0, 5)) || !/bonus/.test(t.notaRapida(0, 5)) || !/fallos/.test(t.notaRapida(2, 5)) || /fallad/.test(t.notaDebiles(0, 5)) || /fallad|fallo/.test(t.notaRepaso(0, 5)) || /acertad/.test(t.notaRepaso(3, 3))) errs.push('las notas del resultado no distinguen aciertos y fallos');
   for (const f of fs.readdirSync(path.join(root, 'src'), {recursive: true}).filter(f => f.endsWith('.js') && !f.endsWith('textos.js'))) {
     const src = fs.readFileSync(path.join(root, 'src', f), 'utf8');
     if (!/import \{t\} from/.test(src)) continue;
@@ -613,6 +615,23 @@ if (fs.existsSync(semPath)) {
     r = T.sumarRacha(); if (st.streak !== 5 || st.protector !== 1 || st.last !== dia(1) || r.usado || r.ganado) errs.push('racha: con last = mañana, sumarRacha suma, gasta protector o cambia last');
     Object.assign(st, {last: dia(2), streak: 5, protector: 1});
     if (streakNow() !== 0) errs.push('racha: last dos días por delante no se descarta'); }
+  // Racha en peligro: racha ≥ 2, sin XP hoy y desde las 18:00 locales (reloj inyectado); línea dentro de «Hoy», no un botón.
+  { const S2 = await import(pathToFileURL(path.join(root, 'src/state.js')).href), U2 = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
+    const hora = (h, m = 0) => () => { const d = new Date(); d.setHours(h, m, 0, 0); return d; };
+    const salvo = {xp: st.xp, day: st.day, dayXp: st.dayXp, diasXp: st.diasXp, done: st.done, objetivo: st.objetivo, last: st.last, streak: st.streak, protector: st.protector};
+    const hay = (h, extra = {}) => { Object.assign(st, {xp: Math.max(50, st.xp), day: dia(-1), dayXp: 0, diasXp: {}, last: dia(-1), streak: 4, protector: 0}, extra); U2.ponerReloj(hora(h)); return T.homeHTML().includes('class="racha-p'); };
+    if (!hay(18)) errs.push('racha en peligro: no aparece a las 18:00 con racha 4 y sin XP');
+    if (!T.homeHTML().includes('Tu racha de 4 días acaba hoy: una lección la mantiene<')) errs.push('racha en peligro: texto');
+    if (T.homeHTML().includes('gastará un protector')) errs.push('racha en peligro: habla de protector sin que aplique');
+    if (hay(17)) errs.push('racha en peligro: aparece antes de las 18:00');
+    if (hay(23)) { if (!S2.rachaEnPeligro(hora(23)())) errs.push('racha en peligro: no sale a las 23:00'); } else errs.push('racha en peligro: no aparece a las 23:00');
+    if (hay(19, {day: dia(0), dayXp: 10})) errs.push('racha en peligro: aparece con XP hoy (dayXp)');
+    if (hay(19, {day: dia(-1), diasXp: {[dia(0)]: 20}})) errs.push('racha en peligro: aparece con XP hoy (diasXp)');
+    if (hay(19, {streak: 1, last: dia(-1)})) errs.push('racha en peligro: aparece con racha 1');
+    if (hay(19, {streak: 6, last: dia(-5)})) errs.push('racha en peligro: aparece con la racha ya perdida');
+    if (!hay(19, {streak: 6, last: dia(-2), protector: 1}) || !T.homeHTML().includes('gastará un protector')) errs.push('racha en peligro: con protector no avisa de que se gastará');
+    if (T.homeHTML().includes('<section class="hoy"') && /<button[^>]*racha-p/.test(T.homeHTML())) errs.push('racha en peligro: es un botón');
+    U2.ponerReloj(); Object.assign(st, salvo); }
   // migrar con v corrupto: no lanza y deja la versión actual.
   for (const v of [1.5, -1, true, 'abc', NaN, null]) {
     try { const m = T.migrar({v, xp: 3}); if (m.v !== 3 || m.xp !== 3) errs.push('migrar: v corrupto ' + String(v) + ' no se normaliza'); }

@@ -193,6 +193,15 @@ export function importar(estado){
 
 // Racha: sigue viva si practicaste hoy o ayer, o anteayer con un protector disponible (se gastará al practicar).
 export const streakNow=()=>(S.last===today()||S.last===addDays(1)||S.last===yest()||(S.last===addDays(-2)&&S.protector>0))?S.streak:0;
+// «Racha en peligro»: racha viva de 2 días o más, sin XP hoy y a partir de las 18:00 locales. `ahora` es inyectable (tests).
+// Devuelve null o {n, protector}: protector = la racha solo sigue porque se gastará uno al practicar (último día = anteayer).
+export const HORA_RACHA=18;
+export function rachaEnPeligro(ahora=new Date()){
+  const n=streakNow();
+  if(n<2||ahora.getHours()<HORA_RACHA)return null;
+  if(dayXpNow()>0||(S.diasXp&&S.diasXp[today()]>0))return null;
+  return {n,protector:S.last===addDays(-2)};
+}
 // Protectores de racha: uno por cada 7 días seguidos, como mucho PROTECTOR_MAX guardados.
 export function sumarRacha(){
   const hoy=today();if(S.last===hoy||S.last===addDays(1))return {};  // addDays(1): el último día es «mañana» (otro huso): ya cuenta

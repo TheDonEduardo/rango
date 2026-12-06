@@ -181,6 +181,7 @@ async function juego(b, url, dir) {
       let g = 0; while (g++ < 14 && !(await p.locator('.res').count())) { const ex = await responder(p); if (!(await p.locator('.fb.good').count())) errs.push(scheme + ': rápida rechaza «' + ex.q.slice(0, 40) + '»'); await p.click('[data-act=next]'); }
       if (!(await p.locator('.res h1', {hasText: 'Práctica completada'}).count()) || await p.locator('.res [data-act=home].primary').innerText() !== 'Continuar') errs.push(scheme + ': resultado de la práctica rápida sin «Práctica completada» o «Continuar»');
       if (await p.locator('.res [data-act=home]').count() !== 1 || (await p.locator('.res').innerText()).includes('Volver al inicio') || !(await p.locator('.res [data-act=practica]', {hasText: 'Otra ronda'}).count())) errs.push(scheme + ': resultado de la práctica rápida: un solo botón al inicio («Continuar») y «Otra ronda» como secundario');
+      { const ord = await p.locator('.res .stack > button').evaluateAll(bs => bs.map(x => x.dataset.act)); if (ord.join() !== 'home,practica,compartir') errs.push(`${scheme}: orden de botones del resultado de la práctica: ${ord.join()} (debe ser home,practica,compartir)`); }
       if (g !== 6) errs.push(`${scheme}: la práctica rápida debía tener 5 preguntas (${g - 1})`);
       if (sd) await p.screenshot({path: `${sd}/rapida-resultado-${scheme}.png`, fullPage: true});
       await quieta(p); await axeEn(p, scheme + ' resultado práctica rápida');
@@ -189,6 +190,23 @@ async function juego(b, url, dir) {
       if (Object.keys(st.done).length !== 12 || st.xp < 340 + 60) errs.push(scheme + ': la práctica rápida no suma XP o toca lecciones hechas');
     }
     await p.close();
+    // 2b) Racha en peligro: racha de 6, sin XP hoy y a las 19:00 (reloj fijado): una línea dentro de la tarjeta de la meta, sin botón nuevo.
+    {
+      const ayer = new Date(Date.now() - 864e5).toLocaleDateString('sv'), tarde = new Date(); tarde.setHours(19, 0, 0, 0);
+      const q = await b.newPage({viewport: vp, colorScheme: scheme, reducedMotion: 'no-preference', bypassCSP: true});
+      q.on('pageerror', e => errs.push(scheme + ': ' + e.message));
+      await q.clock.setFixedTime(tarde);
+      await q.goto(url); await q.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), {...base, last: ayer, day: ayer, dayXp: 0});
+      await q.reload(); await q.waitForSelector('.hoy'); await q.waitForSelector('html[data-extras]', {state: 'attached'});
+      const li = q.locator('.hoy .goal .racha-p');
+      if (await li.count() !== 1 || !(await li.innerText()).includes('Tu racha de 6 días acaba hoy')) errs.push(scheme + ': «Hoy» no muestra la racha en peligro a las 19:00');
+      else if (await li.locator('button, a').count() || await q.locator('.hoy .btn.primary').count() > 1) errs.push(scheme + ': la racha en peligro añade un botón o un segundo principal');
+      if (sd) await q.locator(".hoy").screenshot({path: `${sd}/racha-peligro-${scheme}.png`});
+      await quieta(q); await axeEn(q, scheme + ' racha en peligro');
+      await q.clock.setFixedTime(new Date(tarde.getTime() - 3 * 36e5)); await q.reload(); await q.waitForSelector('.hoy'); await q.waitForSelector('html[data-extras]', {state: 'attached'});
+      if (await q.locator('.racha-p').count()) errs.push(scheme + ': la racha en peligro sale antes de las 18:00');
+      await q.close();
+    }
     // 3) Última pieza de una unidad: resultado → «Unidad completada» → siguiente unidad.
     const done = {}; for (const id of lec.slice(0, -1)) done[id] = {acc: .8}; done[rev] = {acc: 1};
     p = await nuevaPagina(scheme, vp, {...base, done, xp: 120});
@@ -398,7 +416,8 @@ async function plegadas(b, url, dir) {
     const p = await b.newPage({viewport: vp, colorScheme: esq});
     await p.goto(url);
     await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, skipBasics: true, track: 'tecnico', objetivo: 'tecnico', xp: 50, guias: {}, done: {v1: {acc: 1}}})));
-    await p.reload(); await p.waitForSelector('.unit');
+    // Lo diferido (semana, mercado, ramas, casos…) redibuja el inicio al llegar (alCargar): hay que esperarlo antes de localizar y pulsar.
+    await p.reload(); await p.waitForSelector('.unit'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
     const bt = p.locator('.unit:not(.hecha) [data-act=unfold][aria-expanded=false]');
     if (!(await bt.count())) { errs.push(nom + ': no hay unidades plegadas'); await p.close(); continue; }
     if (dir) { await bt.first().scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, -250)); await p.screenshot({path: `${dir}/plegadas-${nom}.png`}); }
@@ -904,6 +923,7 @@ async function diario(b, url, dir) {
     ids = [...set];
   }
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--plegadas')) { console.log('Unidades plegadas:'); const f = await plegadas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--diario')) { console.log('Diario de operaciones:'); const f = await diario(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   console.log(`Recorrido de ${ids.length} lecciones en ${modos.length} modo(s):`);

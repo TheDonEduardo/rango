@@ -4,6 +4,9 @@ export const RH=132, OFFS=[0,14,20,14,0,-14,-20,-14];
 export const fmt=(v,d=2)=>Number(v).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});  // es-ES no separa los miles de 4 cifras sin 'always'
 export const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// Reloj inyectable (solo para tests): la hora local de «ahora» decide el aviso de racha en peligro.
+export let reloj=()=>new Date();
+export const ponerReloj=f=>{reloj=f||(()=>new Date())};
 export const today=()=>dkey(new Date());
 export const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
 export const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};

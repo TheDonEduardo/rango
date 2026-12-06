@@ -284,7 +284,7 @@ function finish(){
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
+  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
   ses.view='result';render();
   if(logros.length)anunciar(textoLogros(logros));
 }

@@ -787,6 +787,16 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 .mision.hecha .mt,.mision.hecha .mc{color:var(--up-ink)}
 .mision.hecha .mb i{background:var(--up)}
 
+/* Racha en peligro: una línea discreta en la tarjeta de la meta con una vela ámbar (sin ser otro botón ni otra tarjeta). */
+.racha-p{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;line-height:18px;color:var(--ink-2)}
+.racha-p svg{flex:none}
+.racha-p line{stroke:var(--accent-edge);stroke-width:1.5}
+.racha-p rect{fill:var(--accent);stroke:var(--accent-edge);stroke-width:1.5}
+@media (prefers-reduced-motion:no-preference){
+  .racha-p.pulsa svg{animation:rachap .9s ease-in-out .3s 1}
+  @keyframes rachap{50%{transform:scale(1.25)}}
+}
+
 /* Unidad completada: vela grande, lo trabajado y la barra de la ruta (crece con movimiento). */
 .ufin-acc{font-size:14px}
 .ufin-lo .sub{margin:0 0 6px;font-size:16px}
