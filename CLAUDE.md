@@ -293,6 +293,7 @@ Decisiones tomadas:
 - **Reparto de trabajo con subagentes (`.claude/agents/`)**: el agente principal planifica y coordina; no lee, no busca y no escribe código él mismo.
   - Cualquier lectura o búsqueda en el repositorio (localizar código, entender un flujo, comprobar si un tema existe, reunir contexto) se delega en `explore` (solo lectura).
   - Cualquier escritura de código (funciones, correcciones, refactorizaciones, tests, scripts, contenido con `tools/contenido.py`) se delega en `implementer`, con instrucciones concretas: archivos, cambio y criterio de aceptación.
+  - Revisión con `revisor-codigo` (diff de cada cambio de código antes del commit), `revisor-seguridad` (cambios en sync.js, carga e importación del estado, HTML con CSP, sw.js, config.js, workflows o docs/supabase.sql, y antes de activar cuentas o cobro) y `revisor-e2e` (ejecutar y diagnosticar las pruebas tras cambios de interfaz o fallos de CI). Los tres solo leen y sus correcciones las hace `implementer`. Adaptados de ECC (MIT), sin sus hooks ni servicios externos.
   - El agente principal reparte las tareas, revisa los informes, decide y se encarga de git (commit, push, PR) y de publicar el artefacto. La verificación de cifras sigue en `verificador-cifras`.
 
 - Responde en español, directo, con datos y sin relleno.
