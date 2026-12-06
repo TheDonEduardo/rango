@@ -133,7 +133,7 @@ export const t={
   bajar:x=>`Bajar ${x}`, subir:x=>`Subir ${x}`, valorCorrecto:(l,v)=>`${l} correcto: ${v}`,
 
   // Resultados
-  leccionCompletada:'Lección completada', repasoCompletado:'Repaso completado', xpGanados:'XP ganados', precisionM:'Precisión',
+  leccionCompletada:'Lección completada', repasoCompletado:'Repaso completado', xpGanados:'XP ganados', xpDesglose:(l,m)=>`${n0(l)} de la lección · ${n0(m)} de misiones`, precisionM:'Precisión',
   diasRacha:n=>pl(n,'día de racha','días de racha'),
   // Hitos del resultado (una línea por hito) y contador de aciertos seguidos junto a la barra.
   hitoPerfecta:'Lección perfecta: ningún fallo a la primera.', hitoMeta:'Meta diaria cumplida.', hitoUnidad:'Unidad completada.',

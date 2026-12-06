@@ -3023,6 +3023,23 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (st.xp - xp0 < 60 || Object.keys(st.done).length !== nDone || st.stats.perfectas !== 0) errs.push('práctica rápida: 60 XP, sin tocar S.done ni las lecciones perfectas: ' + JSON.stringify([st.xp - xp0]));
     if (st.misiones.prog.rapida !== 1) errs.push('misiones: la práctica rápida debe contar para su misión');
     if (!ids5.every(i => !st.srs[i])) errs.push('práctica rápida: los aciertos no deben entrar en el repaso');
+    // Resultado: la cifra grande suma lo de la lección y las misiones cobradas, con el desglose debajo (solo si hubo misiones).
+    { const {ses: sesUi} = await import(pathToFileURL(path.join(root, 'src/ui.js')).href);
+      const base = Object.assign({}, sesUi.lastRes, {kind: 'lesson', srs: false});
+      sesUi.lastRes = Object.assign({}, base, {xp: 70, xpMis: 60}); const hm = T.resultHTML();
+      if (!hm.includes('data-cuenta="130">+130') || !hm.includes(TX.xpDesglose(70, 60)) || !hm.includes('70 de la lección · 60 de misiones')) errs.push('resultado: la cifra de XP debe sumar lección y misiones con su desglose');
+      sesUi.lastRes = Object.assign({}, base, {xp: 70, xpMis: 0});
+      if (T.resultHTML().includes('xp-desglose')) errs.push('resultado: sin misiones no debe haber desglose de XP'); }
+    // Lección normal: el primer ejercicio fijo sale siempre primero y el resto se baraja (no en repasos ni exámenes).
+    { let probadas = 0;
+      for (const L of lecs.filter(l => l.ex.length >= 4).slice(0, 12)) {
+        const firmas = new Set(); let primero = true;
+        for (let k = 0; k < 12; k++) { T.startRun(Object.assign({}, L, {casos: []})); const q = T.getRun().queue; if (q[0] !== L.ex[0]) primero = false; firmas.add(q.map(e => e.id).join()); T.goHome(); }
+        if (!primero) errs.push('orden: la lección ' + L.id + ' no empieza siempre por su primer ejercicio');
+        if (firmas.size < 2) errs.push('orden: la lección ' + L.id + ' no baraja el resto de ejercicios');
+        probadas++;
+      }
+      if (probadas < 5) errs.push('orden: pocas lecciones probadas (' + probadas + ')'); }
     T.goHome();
     // Repaso del día: «Continuar» y, solo si quedan vencidos, «Seguir repasando (N)».
     { const ids = Object.keys(st.done).length ? lecs.slice(0, 30).flatMap(l => l.ex).filter(e => e.id).slice(0, 14).map(e => e.id) : [];

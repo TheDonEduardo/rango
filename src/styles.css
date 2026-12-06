@@ -362,12 +362,13 @@ ul.itin-l{list-style:'✓  '}
 .metrics div+div{padding-left:16px;border-left:1px solid var(--line)}
 .metrics b{display:block;font:700 28px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
 .metrics span{font-size:13px;color:var(--ink-2)}
+.xp-desglose{margin:-12px 0 0;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .note{margin:0;color:var(--ink-2);font-size:15px}
 .stack{display:grid;gap:10px}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;max-width:calc(100% - 32px);z-index:40}
-/* Con barra de acción abajo (lección), el aviso sube por encima del botón «Comprobar» */
-body:has(#app>.lesson) .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;width:max-content;max-width:calc(100% - 32px);z-index:40}
+/* En una lección el aviso sale arriba, bajo la barra de progreso: abajo lo taparía el panel de explicación o el botón */
+body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-top,0px))}
 
 .simhist{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
 .simhist b{font-variant-numeric:tabular-nums}
@@ -461,6 +462,10 @@ body:has(#app>.lesson) .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px
 .meta-opc .btn[aria-pressed="true"]{background:var(--sel-bg);border-color:var(--sel);color:var(--ink)}
 .conf{display:flex;gap:8px;margin:0 0 8px}.conf .btn{flex:1;min-height:44px;padding:6px 12px;font-size:15px}.conf.off{visibility:hidden}
 .conf .btn[aria-pressed="true"]{background:var(--sel-bg);border-color:var(--sel);color:var(--ink)}
+/* En la lección, «Seguro / Con dudas» pesa poco: botones estrechos y centrados, sin relleno salvo el elegido (el área sigue en 44 px) */
+.lesson .conf{justify-content:center;gap:6px}
+.lesson .conf .btn.line{flex:0 0 auto;width:auto;padding:0 16px;border-width:1px;font-size:13px;font-weight:500;background:transparent;color:var(--ink-2);box-shadow:none}
+.lesson .conf .btn.line[aria-pressed="true"]{background:var(--sel-bg);border-color:var(--sel);color:var(--ink)}
 .fb .confnota{font-size:14px;font-weight:600}
 .cal{margin:0 0 6px;padding-left:20px}
 .switch{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--line);color:var(--ink);font-weight:600;font-size:16px;text-align:left}
@@ -613,6 +618,10 @@ body:has(#app>.lesson) .toast{bottom:calc(112px + env(safe-area-inset-bottom,0px
   .toast.sale{animation:toastSale .2s ease-in forwards}
   @keyframes toastEntra{from{opacity:0;transform:translate(-50%,14px)}}
   @keyframes toastSale{to{opacity:0;transform:translate(-50%,10px)}}
+  body:has(#app>.lesson) .toast{animation-name:toastEntraArriba}
+  body:has(#app>.lesson) .toast.sale{animation-name:toastSaleArriba}
+  @keyframes toastEntraArriba{from{opacity:0;transform:translate(-50%,-14px)}}
+  @keyframes toastSaleArriba{to{opacity:0;transform:translate(-50%,-10px)}}
   .guia{overflow-x:clip}
   .qwrap.tarj-sig{animation:tarjSig .24s cubic-bezier(.2,.8,.3,1)}
   .qwrap.tarj-ant{animation:tarjAnt .24s cubic-bezier(.2,.8,.3,1)}
@@ -796,10 +805,10 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 .mision .mt{display:flex;align-items:center;gap:6px;min-width:0}
 .mision .mc{flex:none;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .mision .ico{width:14px;height:14px;flex:none}
-.mision .mb{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.mision .mb{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink-2) 32%,var(--surface));overflow:hidden}
 .mision .mb i{display:block;height:100%;background:var(--sel);border-radius:2px}
-.mision.hecha .mt,.mision.hecha .mc{color:var(--up-ink)}
-.mision.hecha .mb i{background:var(--up)}
+.mision.hecha .mt,.mision.hecha .mc{color:var(--ink-2)}
+.mision .vela{width:10px;height:14px;flex:none}.mision .vela line{stroke:var(--up);stroke-width:1.5}.mision .vela rect{fill:var(--up)}
 
 /* Racha en peligro: una línea discreta en la tarjeta de la meta con una vela ámbar (sin ser otro botón ni otra tarjeta). */
 .racha-p{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;line-height:18px;color:var(--ink-2)}

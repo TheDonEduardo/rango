@@ -4,7 +4,6 @@ import {UNITS,trackOf} from '../content.js';
 import {S,sumarXp,srsDue,retoHoy,retoHecho,rapidaVisible} from '../state.js';
 import {asegurar,anotar,cobrar,estado,MISIONES_N} from '../misiones.js';
 import {plusActivo,puedeGuia} from '../plus.js';
-import {icoOk} from '../icons.js';
 import {t} from '../textos.js';
 
 // Qué misiones se pueden cumplir hoy para este usuario: una guía sin leer en su ruta (y ninguna leída hoy), un repaso pendiente,
@@ -42,7 +41,9 @@ export function misionesHTML(){
   const hechas=L.filter(m=>m.hecha).length;
   const filas=L.map(m=>{
     const x=t.misionTxt[m.id],p=Math.round(m.v/m.n*100);
-    return `<li class="mision${m.hecha?' hecha':''}"><span class="mt">${m.hecha?icoOk:''}${esc(x)}</span><span class="mc">${m.hecha?t.misionHecha:t.misionProg(m.v,m.n)}</span><span class="mb" aria-hidden="true"><i style="width:${p}%"></i></span></li>`;
+    // Cumplida: vela verde (decorativa; el estado va en el texto «hecha») en vez de la barra. Pendiente: barra de progreso.
+    const vela='<svg class="vela" viewBox="0 0 10 14" aria-hidden="true"><line x1="5" x2="5" y1="1" y2="13"/><rect x="2" y="4" width="6" height="6" rx="1.5"/></svg>';
+    return `<li class="mision${m.hecha?' hecha':''}"><span class="mt">${m.hecha?vela:''}${esc(x)}</span><span class="mc">${m.hecha?t.misionHecha:t.misionProg(m.v,m.n)}</span>${m.hecha?'':`<span class="mb" aria-hidden="true"><i style="width:${p}%"></i></span>`}</li>`;
   }).join('');
   return `<div class="misiones" role="group" aria-label="${esc(t.misionesAria(hechas,L.length))}"><div class="mis-h"><b>${t.misionesTitulo}</b><span>${hechas===MISIONES_N?t.misionesTodas:t.misionesBono}</span></div><ul>${filas}</ul></div>`;
 }

@@ -130,7 +130,7 @@ const abrirPlus=()=>{ses.plusDesde=ses.view==='herramientas'?'herramientas':'hom
 const irHerr=v=>{if(plusActivo()&&!puede(v,S)){abrirPlus();return}ir(v)};
 const ir=v=>{if(ses.view==='home'){ses.homeY=window.scrollY;ses.herrDesde=false}else if(ses.view==='herramientas')ses.herrDesde=true;ses.view=v;render()};
 
-// Lección: ejercicios fijos barajados y, al final, un caso real al azar (si hay datos).
+// Lección: el primer ejercicio fijo sale siempre primero, el resto se baraja y, al final, un caso real al azar (si hay datos).
 // Repaso de unidad: 5 al azar de sus lecciones. Repaso del día: los fallos que tocan hoy.
 // Puntos débiles: los ejercicios que más fallas (estadísticas locales).
 // Prueba de nivel de una ruta avanzada: dos preguntas por unidad, en orden; se para en la primera unidad con un fallo.
@@ -179,7 +179,7 @@ function startRun(L,pre){
     :L.kind==='mercado'?(MERCADO?MERCADO.ex.slice():[])
     :L.kind==='weak'?sel.map(conVariante)
     :L.kind==='review'?shuffle(L.unit.lessons.flatMap(l=>l.ex)).slice(0,EXAMEN_N).map(conVariante)
-    :shuffle(L.ex).concat(puede('casos',S)?shuffle(L.casos).slice(0,1):[]);
+    :L.ex.slice(0,1).concat(shuffle(L.ex.slice(1))).concat(puede('casos',S)?shuffle(L.casos).slice(0,1):[]);
   if(!ex.length){ses.view='home';render();return}
   ses.run={L,res:{},queue:ex.slice(),total:ex.length,done:0,lives:3,firstWrong:0,seen:new Set(),perm:new Map(),sel:null,val:'',checked:false,ok:null,t0:Date.now()};
   ses.view='lesson';render();
@@ -284,7 +284,7 @@ function finish(){
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
+  ses.lastRes={xp,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
   ses.view='result';render();
   if(logros.length)anunciar(textoLogros(logros));
 }
