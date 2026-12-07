@@ -2399,5 +2399,40 @@
    "hechos posteriores"
   ],
   "d": "Sucesos ocurridos entre la fecha del balance y la publicación de las cuentas: no cambian las cifras del año, pero pueden cambiar la tesis."
+ },
+ {
+  "termino": "punto pivote",
+  "alias": [
+   "puntos pivote",
+   "pivotes diarios",
+   "pivotes semanales"
+  ],
+  "d": "Nivel de referencia calculado con el máximo, mínimo y cierre del periodo anterior: P = (H + L + C) ÷ 3. De él salen dos resistencias (R1, R2) y dos soportes (S1, S2)."
+ },
+ {
+  "termino": "dominancia de bitcoin",
+  "alias": [
+   "dominancia"
+  ],
+  "d": "Capitalización de bitcoin dividida entre la del mercado cripto completo. Mide qué parte del valor es bitcoin, no si sube o baja."
+ },
+ {
+  "termino": "altcoin",
+  "alias": [
+   "altcoins"
+  ],
+  "d": "Cualquier criptomoneda que no es bitcoin."
+ },
+ {
+  "termino": "riesgo de divisa",
+  "d": "Ganancia o pérdida que añade el tipo de cambio cuando tus inversiones están en una moneda distinta de la tuya, aunque el fondo cotice en euros."
+ },
+ {
+  "termino": "existencias sobre consumo",
+  "alias": [
+   "existencias entre consumo",
+   "ratio existencias/consumo"
+  ],
+  "d": "Existencias almacenadas divididas entre el consumo anual de una materia prima. Es el colchón que amortigua una mala cosecha: con poco colchón, el precio salta más."
  }
 ]

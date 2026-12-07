@@ -1,0 +1,257 @@
+{
+  "n": 15,
+  "id": "crdominancia",
+  "track": "cripto",
+  "title": "La dominancia de bitcoin",
+  "blurb": "Qué parte del mercado cripto es bitcoin, por qué cambia y por qué no te dice qué comprar.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué mide la dominancia",
+      "texto": "La dominancia de bitcoin es su capitalización dividida entre la capitalización de todo el mercado cripto. Mide qué parte del valor total es bitcoin; no mide si sube o baja.",
+      "ejemplo": "Bitcoin vale 1.000 mil millones de $ y el mercado entero, 2.000: dominancia = 1.000 ÷ 2.000 = 50 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Por qué sube o baja",
+      "texto": "La dominancia baja si el resto sube más o cae menos que bitcoin, aunque bitcoin también suba; y sube si el resto cae más o sube menos. Hay que recalcular el total.",
+      "ejemplo": "Bitcoin +10 % (1.100) y el resto +40 % (de 1.000 a 1.400): total 2.500 y dominancia 1.100 ÷ 2.500 = 44 %.",
+      "figura": {
+        "type": "barras",
+        "h": 250,
+        "unidad": "",
+        "ancho": 120,
+        "alt": "Dos barras apiladas en mil millones de dólares: antes, bitcoin 1.000 y resto 1.000, total 2.000; después, bitcoin 1.100 y resto 1.400, total 2.500.",
+        "barras": [
+          {
+            "texto": "Antes",
+            "segmentos": [
+              {
+                "valor": 1000,
+                "texto": "Resto 1.000",
+                "tono": "sel"
+              },
+              {
+                "valor": 1000,
+                "texto": "Bitcoin 1.000",
+                "tono": "acc"
+              }
+            ]
+          },
+          {
+            "texto": "Después",
+            "segmentos": [
+              {
+                "valor": 1400,
+                "texto": "Resto 1.400",
+                "tono": "sel"
+              },
+              {
+                "valor": 1100,
+                "texto": "Bitcoin 1.100",
+                "tono": "acc"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Estables, altcoins y caídas",
+      "texto": "Las monedas estables suman al total sin ser apuesta cripto: sin ellas, la dominancia es mayor. En una «temporada de altcoins» las demás suben más que bitcoin; pasó, sin garantía de repetirse. En las caídas todo cae a la vez.",
+      "ejemplo": "Total 2.000 con 400 en estables: sin ellas, 1.600. Bitcoin: 1.000 ÷ 1.600 = 62,5 % y no el 50 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Ponderar o repartir a partes iguales",
+      "texto": "Una cartera ponderada por capitalización reparte según el valor de cada moneda; a partes iguales, lo mismo en cada una y más peso a las pequeñas. La dominancia no dice qué comprar.",
+      "ejemplo": "Cuatro monedas de 500, 300, 150 y 50: pesos del 50, 30, 15 y 5 %. A partes iguales, 25 % cada una."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "kf1",
+      "title": "Calcular la dominancia",
+      "ex": [
+        {
+          "id": "kf1-1",
+          "t": "num",
+          "q": "Bitcoin vale 780 mil millones de $ y todo el mercado cripto, 1.500 mil millones de $. ¿Cuál es la dominancia de bitcoin, en %?",
+          "unit": "%",
+          "a": 52,
+          "why": "Dominancia = 780 ÷ 1.500 = 0,52, es decir, el 52 %: bitcoin es algo más de la mitad del valor del mercado.",
+          "guia": "g1"
+        },
+        {
+          "id": "kf1-2",
+          "t": "match",
+          "q": "Empareja cada concepto de la dominancia de bitcoin con su significado.",
+          "pairs": [
+            [
+              "Capitalización de bitcoin",
+              "Precio × bitcoins en circulación"
+            ],
+            [
+              "Capitalización total",
+              "Suma de lo que valen todas las monedas"
+            ],
+            [
+              "Dominancia",
+              "Parte del total que es bitcoin"
+            ],
+            [
+              "Dominancia del 50 %",
+              "La mitad del valor del mercado es bitcoin"
+            ]
+          ],
+          "why": "La dominancia es el cociente entre la capitalización de bitcoin y la total; al ser una parte del total, se expresa en porcentaje.",
+          "guia": "g1"
+        },
+        {
+          "id": "kf1-3",
+          "t": "num",
+          "q": "El mercado cripto vale 1.600 mil millones de $ y la dominancia de bitcoin es del 55 %. ¿Cuánto vale bitcoin, en mil millones de $?",
+          "unit": "mil mill. $",
+          "a": 880,
+          "why": "55 % × 1.600 = 880 mil millones de $: se despeja bitcoin multiplicando la dominancia por el total.",
+          "guia": "g1"
+        },
+        {
+          "id": "kf1-4",
+          "t": "choice",
+          "q": "La dominancia de bitcoin pasa del 50 % al 44 % en unas semanas. ¿Qué dice ese dato por sí solo?",
+          "opts": [
+            "Que al resto le ha ido mejor que a bitcoin",
+            "Que el precio de bitcoin ha caído un 6 % en ese tiempo",
+            "Que bitcoin ha perdido valor frente al dólar en esas semanas",
+            "Que ha subido el número de bitcoins en circulación"
+          ],
+          "a": 0,
+          "why": "La dominancia baja si el resto sube más o cae menos que bitcoin; no dice si bitcoin ha subido o bajado, solo cómo se reparte el valor.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "Seis puntos de dominancia no son un 6 % de precio. La dominancia puede caer con bitcoin al alza si el resto sube más.",
+            "No necesariamente: la dominancia compara bitcoin con el resto de cripto, no con el dólar. Puede caer aunque el precio de bitcoin suba.",
+            "La oferta de bitcoin crece muy despacio y está limitada a 21 millones. Un cambio de seis puntos viene del reparto del valor, no de eso."
+          ]
+        },
+        {
+          "id": "kf1-5",
+          "t": "num",
+          "q": "Bitcoin vale 600 y el resto del mercado, 400 (en mil millones de $). Bitcoin sube un 20 % y el resto, un 80 %. ¿Cuál es la nueva dominancia de bitcoin, en %?",
+          "unit": "%",
+          "a": 50,
+          "why": "Bitcoin: 600 × 1,20 = 720. Resto: 400 × 1,80 = 720. Total 1.440 y dominancia 720 ÷ 1.440 = 50 %, aunque bitcoin haya subido.",
+          "guia": "g2"
+        },
+        {
+          "id": "kf1-6",
+          "t": "num",
+          "q": "Bitcoin se queda en 1.000 mil millones de $ y el resto del mercado sube de 1.000 a 1.500. ¿Cuál es la nueva dominancia de bitcoin, en %?",
+          "unit": "%",
+          "a": 40,
+          "why": "Total = 1.000 + 1.500 = 2.500. Dominancia = 1.000 ÷ 2.500 = 40 %: baja del 50 % sin que bitcoin se mueva.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "kf2",
+      "title": "Estables, temporadas y carteras",
+      "ex": [
+        {
+          "id": "kf2-1",
+          "t": "num",
+          "q": "El mercado cripto vale 1.500 mil millones de $, de los que 300 son monedas estables. Bitcoin vale 720. ¿Cuál es la dominancia de bitcoin sin contar las estables, en %?",
+          "unit": "%",
+          "a": 60,
+          "why": "Sin estables, el total es 1.500 − 300 = 1.200. Dominancia = 720 ÷ 1.200 = 60 %, frente al 48 % de contarlas.",
+          "guia": "g3"
+        },
+        {
+          "id": "kf2-2",
+          "t": "choice",
+          "q": "En el pasado hubo «temporadas de altcoins», periodos en los que las altcoins subieron más que bitcoin. ¿Qué se puede concluir sobre el futuro?",
+          "opts": [
+            "Que ocurrirá en cada ciclo, así que conviene esperarla",
+            "Que las altcoins rinden más que bitcoin a largo plazo",
+            "Que puede repetirse, pero nada lo garantiza",
+            "Que bitcoin dejará de subir cuando empiece una de ellas"
+          ],
+          "a": 2,
+          "why": "Un patrón histórico describe lo que pasó, no lo que pasará: sirve como contexto, no como señal de entrada.",
+          "guia": "g3",
+          "porque": [
+            "Un patrón de pocos ciclos no es una ley. Cada periodo tuvo causas distintas y nada obliga a que se repita ni dice cuándo.",
+            "Hubo periodos en que sí y otros en que no, y muchas altcoins perdieron casi todo su valor. El patrón no prueba que rindan más.",
+            null,
+            "La temporada de altcoins es relativa: las demás suben más que bitcoin, y bitcoin también puede subir. No marca su final."
+          ]
+        },
+        {
+          "id": "kf2-3",
+          "t": "choice",
+          "q": "El mercado cripto cae con fuerza durante varias semanas. ¿Qué suele ocurrir con las monedas pequeñas?",
+          "opts": [
+            "Suelen caer a la vez que bitcoin y, a menudo, más",
+            "Suben, porque se usan como refugio frente a bitcoin",
+            "Se mueven al revés que bitcoin, y así compensan",
+            "No les afecta, porque su precio depende de otros factores"
+          ],
+          "a": 0,
+          "why": "Con correlación alta, la diversificación entre monedas cripto protege poco en las caídas, y las pequeñas suelen caer más.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "En las caídas fuertes los inversores venden primero lo más arriesgado. Las monedas pequeñas no suelen actuar de refugio, sino al contrario.",
+            "La correlación entre monedas cripto suele ser alta, sobre todo en caídas: se mueven en el mismo sentido y no compensan.",
+            "Aunque tengan factores propios, en una caída general domina la salida de dinero del mercado entero, que arrastra a casi todas."
+          ]
+        },
+        {
+          "id": "kf2-4",
+          "t": "num",
+          "q": "Cartera de cuatro monedas con capitalizaciones de 500, 300, 150 y 50 (mil millones de $), repartida según su capitalización. En un periodo las monedas cambian +10 %, 0 %, −20 % y −50 %. ¿Cuánto pierde la cartera, en %?",
+          "unit": "%",
+          "a": 0.5,
+          "why": "Pesos: 50, 30, 15 y 5 %. Resultado = 0,50 × 10 + 0,30 × 0 + 0,15 × (−20) + 0,05 × (−50) = 5 − 3 − 2,5 = −0,5 %.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "kf2-5",
+          "t": "num",
+          "q": "Cartera de cuatro monedas con el mismo peso (25 % cada una). En un periodo las monedas cambian +10 %, 0 %, −20 % y −50 %. ¿Cuánto pierde la cartera, en %?",
+          "unit": "%",
+          "a": 15,
+          "why": "Resultado = (10 + 0 − 20 − 50) ÷ 4 = −60 ÷ 4 = −15 %. Repartir a partes iguales da más peso a las pequeñas, que aquí caen más.",
+          "guia": "g4"
+        },
+        {
+          "id": "kf2-6",
+          "t": "choice",
+          "q": "La dominancia de bitcoin baja del 55 % al 45 %. ¿Te dice qué moneda conviene comprar?",
+          "opts": [
+            "Sí: al bajar la dominancia hay que comprar las demás monedas",
+            "No: solo describe cómo se reparte el valor",
+            "Sí: bitcoin está barato cuando su dominancia baja",
+            "No, aunque sí te dice cuándo vender bitcoin"
+          ],
+          "a": 1,
+          "why": "La dominancia mide el reparto del valor, no si algo está barato ni qué subirá: no sustituye a un plan con peso y riesgo definidos.",
+          "guia": "g4",
+          "porque": [
+            "La dominancia describe un reparto ya ocurrido. Que baje no obliga a nada ni dice qué subirá después; es un dato, no una señal de compra.",
+            null,
+            "Una dominancia baja no mide si bitcoin está barato o caro; solo qué parte del total representa. El precio no se deduce de ella.",
+            "Tampoco dice cuándo vender: es un reparto del valor y no incluye información de precios futuros ni de tu plan."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

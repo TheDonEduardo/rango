@@ -1,0 +1,441 @@
+{
+  "n": 13,
+  "id": "puntospivote",
+  "track": "tecnico",
+  "title": "Puntos pivote",
+  "blurb": "Calcula puntos pivote, soportes y resistencias con el día o la semana anterior y úsalos como referencia, no como predicción.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Cinco niveles con tres datos",
+      "texto": "Con el máximo (H), mínimo (L) y cierre (C) anteriores: P = (H + L + C) ÷ 3, R1 = 2P − L, S1 = 2P − H, R2 = P + (H − L) y S2 = P − (H − L).",
+      "ejemplo": "H 55,00 €, L 47,00 €, C 54,00 €: P = 52,00; R1 = 57,00; S1 = 49,00; R2 = 60,00; S2 = 44,00 €.",
+      "figura": {
+        "type": "velas",
+        "h": 260,
+        "alt": "Una vela de ayer con cinco líneas horizontales: R2 en 60,00, R1 en 57,00, P en 52,00, S1 en 49,00 y S2 en 44,00 euros.",
+        "data": [
+          [
+            50,
+            55,
+            47,
+            54
+          ],
+          null,
+          null,
+          null,
+          null
+        ],
+        "lineas": [
+          {
+            "y": 60,
+            "texto": "R2 60,00 €",
+            "tono": "dn"
+          },
+          {
+            "y": 57,
+            "texto": "R1 57,00 €",
+            "tono": "dn"
+          },
+          {
+            "y": 52,
+            "texto": "P 52,00 €",
+            "tono": "sel"
+          },
+          {
+            "y": 49,
+            "texto": "S1 49,00 €",
+            "tono": "up"
+          },
+          {
+            "y": 44,
+            "texto": "S2 44,00 €",
+            "tono": "up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Referencia, no predicción",
+      "texto": "Los puntos pivote diarios se usan en intradía; en swing, los semanales, con la semana anterior. Se miran porque muchos los miran: son referencias. Si coinciden con un soporte o el VWAP, la zona se vigila más.",
+      "ejemplo": "S1 en 49,00 € y VWAP anclado en 49,05 €: dos referencias en la misma zona, sin garantía de rebote."
+    },
+    {
+      "id": "g3",
+      "titulo": "Rebote sobre S1",
+      "texto": "Compra en el rebote sobre S1, con el stop bajo S1 y el objetivo en P. Acciones = riesgo en € ÷ (entrada − stop), redondeando hacia abajo. R = ganancia por acción ÷ riesgo por acción.",
+      "ejemplo": "Entrada 49,40 €, stop 48,60 €, riesgo 200 €: 200 ÷ 0,80 = 250 acciones. Objetivo P 52,00 €: 2,60 ÷ 0,80 = 3,25 R."
+    },
+    {
+      "id": "g4",
+      "titulo": "Abrir sobre R1",
+      "texto": "Si el precio abre por encima de R1, acepta precios sobre un nivel que muchos veían como techo: se lee como fuerza. Abrir bajo S1 se lee al revés. No es una predicción: hacen falta stop y riesgo definidos.",
+      "ejemplo": "R1 = 57,00 €: abrir en 57,40 € muestra fuerza. Si vuelve a perder 57,00 € y cae hacia P (52,00 €), la señal falló."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "dn1",
+      "title": "Calcular los niveles",
+      "ex": [
+        {
+          "id": "dn1-1",
+          "t": "num",
+          "q": "Ayer una acción tuvo un máximo de 36,90 €, un mínimo de 34,50 € y cerró en 35,10 €. ¿Cuál es el punto pivote de hoy, en €?",
+          "unit": "€",
+          "a": 35.5,
+          "why": "P = (36,90 + 34,50 + 35,10) ÷ 3 = 106,50 ÷ 3 = 35,50 €.",
+          "tol": 0.01,
+          "guia": "g1"
+        },
+        {
+          "id": "dn1-2",
+          "t": "num",
+          "q": "El día anterior un valor marcó un máximo de 21,40 €, un mínimo de 19,60 € y un cierre de 20,80 €. ¿Cuál es el primer soporte S1 de hoy, en €?",
+          "unit": "€",
+          "a": 19.8,
+          "why": "P = (21,40 + 19,60 + 20,80) ÷ 3 = 20,60 €. S1 = 2P − H = 41,20 − 21,40 = 19,80 €.",
+          "tol": 0.01,
+          "guia": "g1"
+        },
+        {
+          "id": "dn1-3",
+          "t": "match",
+          "q": "Empareja cada nivel de los puntos pivote con su fórmula (H = máximo, L = mínimo, C = cierre, P = punto pivote).",
+          "pairs": [
+            [
+              "P",
+              "(H + L + C) ÷ 3"
+            ],
+            [
+              "R1",
+              "2P − L"
+            ],
+            [
+              "S1",
+              "2P − H"
+            ],
+            [
+              "R2",
+              "P + (H − L)"
+            ],
+            [
+              "S2",
+              "P − (H − L)"
+            ]
+          ],
+          "why": "El punto pivote es la media de los tres datos del periodo anterior; R1 y S1 reflejan el punto pivote respecto al mínimo y al máximo; R2 y S2 suman o restan el rango H − L.",
+          "guia": "g1"
+        },
+        {
+          "id": "dn1-4",
+          "t": "level",
+          "q": "Ayer: máximo 21,40 €, mínimo 19,60 € y cierre 20,80 €. Toca la línea que marca el soporte S2 de hoy.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [
+                20.2,
+                20.9,
+                19.9,
+                20.6
+              ],
+              [
+                20.6,
+                21.1,
+                20.3,
+                20.9
+              ],
+              [
+                20.9,
+                21.2,
+                20.5,
+                20.7
+              ],
+              [
+                20.7,
+                21.0,
+                20.2,
+                20.4
+              ],
+              [
+                20.4,
+                20.8,
+                19.9,
+                20.1
+              ],
+              [
+                20.1,
+                20.5,
+                19.7,
+                20.0
+              ],
+              [
+                20.0,
+                20.7,
+                19.8,
+                20.3
+              ],
+              [
+                20.3,
+                20.9,
+                20.1,
+                20.5
+              ],
+              [
+                20.5,
+                21.0,
+                20.0,
+                20.3
+              ],
+              [
+                20.0,
+                21.4,
+                19.6,
+                20.8
+              ]
+            ],
+            "h": 260,
+            "levels": [
+              {
+                "id": "A",
+                "y": 22.4
+              },
+              {
+                "id": "B",
+                "y": 20.6
+              },
+              {
+                "id": "C",
+                "y": 19.8
+              },
+              {
+                "id": "D",
+                "y": 18.8
+              }
+            ],
+            "alt": "Gráfico de diez velas diarias con cuatro niveles horizontales marcados A, B, C y D"
+          },
+          "a": "D",
+          "why": "P = 20,60 € y H − L = 1,80 €, así que S2 = 20,60 − 1,80 = 18,80 € (D). A es R2 (22,40), B el punto pivote y C, S1 (19,80).",
+          "guia": "g1"
+        },
+        {
+          "id": "dn1-5",
+          "t": "choice",
+          "q": "¿Por qué los puntos pivote se usan como referencia en el gráfico?",
+          "opts": [
+            "Porque predicen con exactitud dónde girará el precio",
+            "Porque muchos operadores los vigilan y ponen órdenes",
+            "Porque el mercado está obligado a respetarlos al cierre",
+            "Porque se calculan con las noticias de cada empresa"
+          ],
+          "a": 1,
+          "why": "Un nivel que muchos vigilan puede concentrar órdenes y reacciones, pero eso lo hace una referencia, no una predicción.",
+          "guia": "g2",
+          "porque": [
+            "Ningún cálculo predice el giro exacto. Los puntos pivote son referencias que mucha gente mira; el precio puede rebotar, atravesarlos o ignorarlos.",
+            null,
+            "Nada obliga al mercado a respetar un nivel. Es una convención de cálculo, y el precio puede cruzarlo sin ningún efecto.",
+            "Se calculan solo con el máximo, el mínimo y el cierre del periodo anterior. No intervienen noticias ni datos de la empresa."
+          ]
+        },
+        {
+          "id": "dn1-6",
+          "t": "choice",
+          "q": "Operas swing, con posiciones de varios días. ¿Qué puntos pivote encajan mejor con tu horizonte?",
+          "opts": [
+            "Los semanales, con la semana anterior como base",
+            "Los diarios, con la vela de hace cinco minutos",
+            "Los diarios, que son los únicos que se pueden calcular",
+            "Ninguno: los puntos pivote solo sirven para operar al minuto"
+          ],
+          "a": 0,
+          "why": "Los puntos pivote diarios se usan en intradía; en swing se usan los semanales, calculados con la semana anterior.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "Un punto pivote diario se calcula con la sesión del día anterior, no con una vela de minutos; y para varios días de operación, un nivel diario se queda corto.",
+            "Se pueden calcular con cualquier periodo: día, semana o mes. La fórmula es la misma; cambian el máximo, el mínimo y el cierre usados.",
+            "Los puntos pivote semanales existen justo para operaciones de varios días. Los diarios se usan sobre todo en intradía, pero la fórmula vale para cualquier periodo."
+          ]
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "dn2",
+      "title": "Operar un rebote",
+      "ex": [
+        {
+          "id": "dn2-1",
+          "t": "choice",
+          "q": "El S1 de hoy está en 19,80 € y el VWAP anclado a un hueco de resultados, en 19,85 €. ¿Qué aporta que coincidan?",
+          "opts": [
+            "Garantizan que el precio rebotará en esa zona sin falta",
+            "Más operadores vigilan esa zona, sin garantizar un rebote",
+            "Anulan el S1, porque dos niveles juntos se cancelan entre sí",
+            "Obligan a comprar en cuanto el precio toque esa zona exacta"
+          ],
+          "a": 1,
+          "why": "La confluencia de un punto pivote con un soporte o con el VWAP hace la zona más vigilada, pero sigue siendo una referencia y no una promesa.",
+          "guia": "g2",
+          "porque": [
+            "Ninguna coincidencia garantiza un rebote. El precio puede perforar la zona; por eso el stop va bajo el nivel y el riesgo se fija de antemano.",
+            null,
+            "Los niveles no se cancelan: se refuerzan. Que dos referencias coincidan hace la zona más relevante, no menos.",
+            "Nada obliga a comprar. La zona es un candidato a entrada; hace falta un rebote confirmado y un stop con el riesgo calculado."
+          ]
+        },
+        {
+          "id": "dn2-2",
+          "t": "num",
+          "q": "El S1 de hoy es 19,80 €. Compras en el rebote a 20,00 € con el stop en 19,70 € y arriesgas 100 € en la operación. ¿Cuántas acciones compras, redondeando hacia abajo?",
+          "unit": "acciones",
+          "a": 333,
+          "why": "Riesgo por acción = 20,00 − 19,70 = 0,30 €. 100 ÷ 0,30 = 333,3: se compran 333 acciones, redondeando hacia abajo.",
+          "guia": "g3"
+        },
+        {
+          "id": "dn2-3",
+          "t": "num",
+          "q": "Compras a 20,00 € con el stop en 19,70 € y el objetivo en el punto pivote de hoy, 20,60 €. ¿Cuál es el cociente de ganancia sobre riesgo, en R?",
+          "unit": "R",
+          "a": 2,
+          "why": "Ganancia por acción = 20,60 − 20,00 = 0,60 €; riesgo por acción = 0,30 €. 0,60 ÷ 0,30 = 2 R.",
+          "guia": "g3"
+        },
+        {
+          "id": "dn2-4",
+          "t": "plan",
+          "q": "Ayer: máximo 21,40 €, mínimo 19,60 € y cierre 20,80 €. Monta la operación de rebote: entrada en 20,00 €, stop 0,10 € bajo S1 y objetivo en el punto pivote de hoy.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [
+                20.2,
+                20.9,
+                19.9,
+                20.6
+              ],
+              [
+                20.6,
+                21.1,
+                20.3,
+                20.9
+              ],
+              [
+                20.9,
+                21.2,
+                20.5,
+                20.7
+              ],
+              [
+                20.7,
+                21.0,
+                20.2,
+                20.4
+              ],
+              [
+                20.4,
+                20.8,
+                19.9,
+                20.1
+              ],
+              [
+                20.1,
+                20.5,
+                19.7,
+                20.0
+              ],
+              [
+                20.0,
+                20.7,
+                19.8,
+                20.3
+              ],
+              [
+                20.3,
+                20.9,
+                20.1,
+                20.5
+              ],
+              [
+                20.5,
+                21.0,
+                20.0,
+                20.3
+              ],
+              [
+                20.0,
+                21.4,
+                19.6,
+                20.8
+              ]
+            ],
+            "h": 270,
+            "alt": "Diez velas diarias con tres líneas para colocar"
+          },
+          "place": [
+            {
+              "id": "entry",
+              "label": "Entrada",
+              "a": 20.0,
+              "start": 20.5
+            },
+            {
+              "id": "stop",
+              "label": "Stop",
+              "a": 19.7,
+              "start": 19.2
+            },
+            {
+              "id": "target",
+              "label": "Objetivo",
+              "a": 20.6,
+              "start": 21.2
+            }
+          ],
+          "step": 0.1,
+          "why": "P = (21,40 + 19,60 + 20,80) ÷ 3 = 20,60 €. S1 = 2 × 20,60 − 21,40 = 19,80 €, así que el stop va en 19,70 €. Riesgo 0,30 €, ganancia 0,60 €: 2 R.",
+          "guia": "g3"
+        },
+        {
+          "id": "dn2-5",
+          "t": "choice",
+          "q": "Un valor abre hoy en 57,40 € y su R1 es 57,00 €. ¿Cómo se suele leer esa apertura?",
+          "opts": [
+            "Como señal de debilidad: abrir sobre un nivel anuncia una caída",
+            "Como un error de precio, que se corrige al instante",
+            "Como señal de fuerza, aunque no asegura que siga subiendo",
+            "Como una orden de compra automática, sin necesidad de stop"
+          ],
+          "a": 2,
+          "why": "Abrir sobre R1 (57,40 > 57,00) muestra que el precio acepta valores por encima de ese techo, pero no predice lo que ocurrirá después.",
+          "guia": "g4",
+          "porque": [
+            "Abrir sobre R1 significa que el mercado acepta precios por encima de un nivel que muchos tomaban como techo. Se lee como fuerza, no como debilidad.",
+            "Una apertura por encima de R1 es un dato normal, a menudo tras noticias o mucha demanda. No es un error ni se corrige sola.",
+            null,
+            "No hay compra automática: es un dato a favor, no una orden. Hay que definir entrada, stop y tamaño por riesgo como en cualquier operación."
+          ]
+        },
+        {
+          "id": "dn2-6",
+          "t": "order",
+          "q": "Ordena los pasos para preparar una operación de rebote sobre S1.",
+          "items": [
+            "Anotas el máximo, el mínimo y el cierre de ayer",
+            "Calculas el punto pivote y los niveles R1, S1, R2 y S2",
+            "Buscas si S1 coincide con un soporte o con el VWAP",
+            "Fijas la entrada, el stop bajo S1 y el tamaño por riesgo"
+          ],
+          "why": "Primero se necesitan los datos de ayer, luego los niveles, después se comprueba la confluencia y solo al final se fijan entrada, stop y tamaño.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

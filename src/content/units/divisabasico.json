@@ -1,0 +1,257 @@
+{
+  "n": 22,
+  "id": "divisabasico",
+  "track": "basico",
+  "title": "Invertir en otra moneda",
+  "blurb": "Ganar en dólares no es ganar en euros: la divisa se multiplica con la rentabilidad. En Pasiva lo verás más a fondo en «La divisa en la cartera».",
+  "gate": false,
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Dos movimientos en uno",
+      "texto": "Si compras en otra moneda, ganas o pierdes por la inversión y por la divisa. En euros: (1 + rentabilidad local) × (1 + variación de la divisa) − 1. Se multiplican, no se suman.",
+      "ejemplo": "Acción +10 % en dólares y dólar −5 % frente al euro: 1,10 × 0,95 = 1,045, es decir, +4,5 % en euros."
+    },
+    {
+      "id": "g2",
+      "titulo": "El dólar sube o baja",
+      "texto": "Si 1 € compra menos dólares, el dólar sube y lo que tienes en dólares vale más euros. Si compra más, baja. Para pasar de dólares a euros, divide entre el tipo.",
+      "ejemplo": "500 $ con 1,00 $ por euro son 500 €. Con 1,25 $ por euro, 500 ÷ 1,25 = 400 €: el dólar ha bajado un 20 %.",
+      "figura": {
+        "type": "barras",
+        "h": 240,
+        "ancho": 90,
+        "alt": "Dos barras: 500 dólares valen 500 euros con 1,00 dólares por euro y 400 euros con 1,25 dólares por euro.",
+        "barras": [
+          {
+            "texto": "1,00 $ por €",
+            "valor": 500,
+            "tono": "sel"
+          },
+          {
+            "texto": "1,25 $ por €",
+            "valor": 400,
+            "tono": "acc"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Cambiar cuesta dos veces",
+      "texto": "Cada conversión suele llevar una comisión de cambio de divisa: una al comprar en dólares y otra al vender. El coste de ida y vuelta es la suma de las dos.",
+      "ejemplo": "Con un 0,5 % por cambio y 800 € convertidos: 4 € al comprar y 4 € al vender, 8 € en total, un 1 % de 800 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Fondo en euros, inversión en dólares",
+      "texto": "Un fondo en euros con acciones de EE. UU. tiene riesgo de divisa: su moneda no es la de sus inversiones. La cobertura lo reduce, con coste. En un año la divisa puede pesar tanto como las acciones; a largo plazo, más las acciones.",
+      "ejemplo": "Acciones +8 %, dólar −6 %: 1,08 × 0,94 = +1,5 % en euros. En 10 años, +100 % y dólar −10 %: +80 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "di1",
+      "title": "La rentabilidad en euros",
+      "ex": [
+        {
+          "id": "di1-1",
+          "t": "choice",
+          "q": "Hoy 1 € compra 1,25 $. Dentro de un año, 1 € compra 1,00 $. ¿Qué ha pasado con tus 400 $ guardados?",
+          "opts": [
+            "El dólar ha bajado frente al euro: tus 400 $ pasan de valer 400 € a 320 €",
+            "El dólar ha subido: tus 400 $ pasan de valer 320 € a 400 €",
+            "El dólar ha subido frente al euro: tus 400 $ pasan de valer 320 € a 500 €",
+            "El dólar no ha cambiado: solo cambia cuántos dólares compra un euro"
+          ],
+          "a": 1,
+          "why": "Con 1,25 $ por euro, 400 $ ÷ 1,25 = 320 €. Con 1,00 $ por euro, 400 ÷ 1,00 = 400 €. Un euro compra menos dólares: el dólar sube.",
+          "guia": "g2",
+          "porque": [
+            "Es al revés: si 1 € compra menos dólares, cada dólar vale más euros. Tus 400 $ ganan valor, no lo pierden.",
+            null,
+            "La dirección es buena, pero la cuenta falla: 400 ÷ 1,00 = 400 €, no 500 €. Para pasar de dólares a euros se divide entre el tipo.",
+            "Que un euro compre menos dólares es lo mismo que decir que cada dólar vale más euros. Es el mismo hecho contado al revés."
+          ]
+        },
+        {
+          "id": "di1-2",
+          "t": "num",
+          "q": "Tienes 600 $ y hoy 1 € compra 1,20 $. ¿Cuántos euros valen tus 600 $?",
+          "unit": "€",
+          "a": 500,
+          "why": "600 ÷ 1,20 = 500 €. Para pasar de dólares a euros se divide entre los dólares que compra un euro.",
+          "guia": "g2"
+        },
+        {
+          "id": "di1-3",
+          "t": "num",
+          "q": "Una acción sube un 20 % en dólares y, en ese tiempo, el dólar baja un 10 % frente al euro. ¿Cuál es tu rentabilidad en euros, en %?",
+          "unit": "%",
+          "a": 8,
+          "why": "1,20 × 0,90 = 1,08: ganas un 8 % en euros. Las dos variaciones se multiplican, no se suman.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "di1-4",
+          "t": "choice",
+          "q": "Compras en euros acciones de EE. UU. que suben un 6 % en dólares, y el dólar sube un 3 % frente al euro. ¿Cuál es tu rentabilidad en euros?",
+          "opts": [
+            "Algo más del 9 %: se multiplican, 1,06 × 1,03",
+            "Un 6 %: la divisa no cambia lo que ganas con la acción",
+            "Un 9 % exacto: se suman los dos porcentajes, 6 + 3",
+            "Un 3 %: solo cuenta lo que se mueve la divisa"
+          ],
+          "a": 0,
+          "why": "1,06 × 1,03 = 1,0918: ganas un 9,18 % en euros, algo más que el 6 % de la acción.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "La divisa sí cuenta: si el dólar sube, cada dólar ganado vale más euros. La rentabilidad en euros combina las dos variaciones.",
+            "No se suman, se multiplican: 1,06 × 1,03 = 1,0918, es decir, 9,18 %. La suma solo se acerca y falla más con cifras grandes.",
+            "También cuenta la acción, que sube un 6 % en dólares. La rentabilidad en euros combina el movimiento de la acción y el de la divisa."
+          ]
+        },
+        {
+          "id": "di1-5",
+          "t": "slide",
+          "q": "Una acción ha subido un 25 % en dólares. ¿Cuánto debe caer el dólar frente al euro para que tu rentabilidad en euros sea justo 0 %?",
+          "label": "Caída del dólar",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "start": 5,
+          "a": 20,
+          "unit": "%",
+          "why": "1,25 × (1 − 0,20) = 1,00: una caída del dólar del 20 % anula una subida de la acción del 25 %. No basta con el 25 %.",
+          "show": [
+            {
+              "label": "Rentabilidad en euros",
+              "k": -1.25,
+              "b": 25,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g1"
+        },
+        {
+          "id": "di1-6",
+          "t": "match",
+          "q": "Una acción sube un 10 % en dólares. Empareja cada variación del dólar frente al euro con tu rentabilidad en euros.",
+          "pairs": [
+            [
+              "Dólar +5 %",
+              "+15,5 %"
+            ],
+            [
+              "Dólar 0 %",
+              "+10 %"
+            ],
+            [
+              "Dólar −10 %",
+              "−1 %"
+            ],
+            [
+              "Dólar −20 %",
+              "−12 %"
+            ]
+          ],
+          "why": "1,10 × 1,05 = 1,155; 1,10 × 1,00 = 1,10; 1,10 × 0,90 = 0,99 y 1,10 × 0,80 = 0,88. Con el dólar bajando, la ganancia se reduce o se vuelve pérdida.",
+          "guia": "g1"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "di2",
+      "title": "Costes y fondos",
+      "ex": [
+        {
+          "id": "di2-1",
+          "t": "num",
+          "q": "Cambias el equivalente a 600 € a dólares para comprar acciones y, al vender, cambias de vuelta el equivalente a 600 €. Cada cambio de divisa cuesta un 0,75 %. ¿Cuántos euros pagas en total en comisiones de cambio?",
+          "unit": "€",
+          "a": 9,
+          "why": "0,75 % de 600 € = 4,50 € al comprar y otros 4,50 € al vender: 9 € en total, un 1,5 % de 600 €.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "di2-2",
+          "t": "order",
+          "q": "Ordena lo que ocurre cuando compras y vendes una acción en dólares desde una cuenta en euros.",
+          "items": [
+            "Cambias euros a dólares y pagas la comisión de cambio",
+            "Compras la acción en dólares",
+            "Vendes la acción en dólares",
+            "Cambias los dólares a euros y pagas otra comisión de cambio"
+          ],
+          "why": "Primero hay que tener dólares (cambio de ida), luego se compra y se vende en dólares, y al final se vuelve a euros (cambio de vuelta): el cambio se paga dos veces.",
+          "guia": "g3"
+        },
+        {
+          "id": "di2-3",
+          "t": "choice",
+          "q": "Un fondo cotiza en euros e invierte en acciones de EE. UU. Si el dólar baja frente al euro, ¿afecta a tu rentabilidad?",
+          "opts": [
+            "Sí: sus inversiones están en dólares, aunque el fondo cotice en euros",
+            "No: el fondo está en euros y la divisa solo afecta a quien compra acciones sueltas",
+            "No: la divisa solo importa si vendes el fondo en dólares",
+            "Solo si el fondo invierte en un único valor de EE. UU."
+          ],
+          "a": 0,
+          "why": "El riesgo de divisa depende de la moneda de las inversiones, no de la del fondo. Con acciones en dólares, un dólar más barato resta rentabilidad en euros.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "La moneda del fondo no es la de sus inversiones. Si lo que posee está en dólares, el tipo de cambio le afecta aunque tú lo veas en euros.",
+            "No depende de en qué moneda vendas: lo que posee el fondo se mueve con el dólar cada día, aunque tú no cambies nada.",
+            "Da igual cuántos valores tenga: todos cotizan en dólares y el tipo de cambio afecta a todos por igual al pasarlos a euros."
+          ]
+        },
+        {
+          "id": "di2-4",
+          "t": "num",
+          "q": "Un fondo en euros tiene acciones de EE. UU. que suben un 5 % en dólares, mientras el dólar baja un 8 % frente al euro. ¿Cuánto pierdes en euros, en %?",
+          "unit": "%",
+          "a": 3.4,
+          "why": "1,05 × 0,92 = 0,966: pierdes un 3,4 % en euros aunque las acciones hayan subido, porque la caída del dólar pesa más.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "di2-5",
+          "t": "choice",
+          "q": "¿Qué hace un fondo con cobertura de divisa?",
+          "opts": [
+            "Garantiza que el fondo no pierda dinero mientras el dólar esté bajando",
+            "Elimina el riesgo de las acciones y deja solo el riesgo de la divisa",
+            "Reduce el efecto del tipo de cambio, a cambio de un coste",
+            "Cambia todas las inversiones a euros para que no haya tipo de cambio"
+          ],
+          "a": 2,
+          "why": "La cobertura fija el tipo de cambio con contratos, lo que cuesta dinero cada año y renuncia también a las ganancias que daría una divisa a favor.",
+          "guia": "g4",
+          "porque": [
+            "No garantiza nada: quita el efecto del tipo de cambio, no el de las acciones. Si las acciones caen, el fondo también cae.",
+            "Es al revés: la cobertura quita el efecto de la divisa y deja el riesgo de las acciones.",
+            null,
+            "No cambia las inversiones: usa contratos para fijar el tipo de cambio. Y quita lo malo y lo bueno de la divisa, no solo una parte."
+          ]
+        },
+        {
+          "id": "di2-6",
+          "t": "num",
+          "q": "A 10 años, las acciones de EE. UU. de un fondo en euros suben un 60 % en dólares y el dólar baja un 10 % frente al euro. ¿Cuánto ganas en euros, en %?",
+          "unit": "%",
+          "a": 44,
+          "why": "1,60 × 0,90 = 1,44: ganas un 44 % en euros. A largo plazo pesa más lo que rinden las acciones que lo que se mueve la divisa.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

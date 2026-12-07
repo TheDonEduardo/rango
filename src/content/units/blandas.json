@@ -1,0 +1,250 @@
+{
+  "n": 13,
+  "id": "blandas",
+  "track": "materias",
+  "title": "Café, cacao y azúcar",
+  "blurb": "Por qué las materias primas blandas se mueven tanto: oferta concentrada, cultivos lentos y una demanda que casi no cede.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Pocos países, un precio mundial",
+      "texto": "Café, cacao y azúcar se cultivan en pocos países. Si dos producen el 60 % del total, una mala cosecha allí (clima o plaga) mueve el precio mundial: el resto no cubre enseguida el hueco.",
+      "ejemplo": "Dos países, 60 % de la oferta (cifras ficticias). Una plaga recorta el 20 % de su cosecha: 60 % × 20 % = 12 % menos de oferta mundial.",
+      "figura": {
+        "type": "barras",
+        "h": 250,
+        "unidad": "%",
+        "ancho": 120,
+        "alt": "Dos barras apiladas de oferta mundial: antes, 60 de dos países y 40 del resto, 100 en total; después de la plaga, 48 de los dos países y 40 del resto, 88 en total.",
+        "barras": [
+          {
+            "texto": "Antes",
+            "segmentos": [
+              {
+                "valor": 40,
+                "texto": "Resto 40",
+                "tono": "sel"
+              },
+              {
+                "valor": 60,
+                "texto": "Dos países 60",
+                "tono": "acc"
+              }
+            ]
+          },
+          {
+            "texto": "Tras la plaga",
+            "segmentos": [
+              {
+                "valor": 40,
+                "texto": "Resto 40",
+                "tono": "sel"
+              },
+              {
+                "valor": 48,
+                "texto": "Dos países 48",
+                "tono": "dn"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Árboles: la oferta tarda",
+      "texto": "El cafeto y el cacao tardan años en dar su primera cosecha. Si el precio sube hoy y se planta mañana, la oferta nueva llega años después: el precio puede seguir alto mucho tiempo.",
+      "ejemplo": "Se plantan 30 hectáreas con 4 años de espera y 2 t por hectárea al año: 60 t al año de oferta nueva, 4 años después."
+    },
+    {
+      "id": "g3",
+      "titulo": "Demanda que casi no cede",
+      "texto": "El café y el azúcar son hábitos: el consumo apenas baja aunque suba el precio. Sensibilidad = % de cambio del consumo ÷ % de cambio del precio. Con poca sensibilidad, el precio debe moverse mucho.",
+      "ejemplo": "Precio +50 % y consumo −3 %: sensibilidad 0,06. Si la oferta cae un 6 %, el precio sube unos 6 ÷ 0,06 ≈ 100 %: solo un orden de magnitud."
+    },
+    {
+      "id": "g4",
+      "titulo": "Existencias, volatilidad y peso",
+      "texto": "Existencias sobre consumo = existencias ÷ consumo anual: es el colchón; con poco, el precio salta. Estas materias suelen oscilar más que los cereales. En un fondo diversificado pesan poco: contribución = peso × movimiento.",
+      "ejemplo": "Existencias de 6 con consumo de 50: 12 %. Peso del 4 % y subida del 30 %: aporta 4 % × 30 % = 1,2 puntos."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "dm1",
+      "title": "Una oferta frágil",
+      "ex": [
+        {
+          "id": "dm1-1",
+          "t": "num",
+          "q": "Dos países producen el 60 % del cacao del mundo (cifras ficticias) y una plaga recorta un 15 % la cosecha de ambos. El resto de países no cambia. ¿Cuánto cae la oferta mundial, en %?",
+          "unit": "%",
+          "a": 9,
+          "why": "60 % × 15 % = 9 %: la oferta mundial cae un 9 % porque los dos países pesan mucho en el total.",
+          "guia": "g1"
+        },
+        {
+          "id": "dm1-2",
+          "t": "choice",
+          "q": "Dos países producen buena parte del café del mundo. ¿Por qué una mala cosecha en ellos mueve el precio mundial?",
+          "opts": [
+            "Porque el resto no puede cubrir enseguida lo que falta",
+            "Porque el café solo se vende en los países que lo producen",
+            "Porque cada país productor fija el precio del café para el resto",
+            "Porque una mala cosecha hace que la gente beba más café"
+          ],
+          "a": 0,
+          "why": "Con la oferta concentrada, un fallo en pocos países recorta una parte grande del total y el resto de productores no puede reponerla rápido.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "El café se comercia en todo el mundo y el precio es mundial. Si solo se vendiera donde se produce, la cosecha de otros países no importaría.",
+            "El precio mundial sale de la oferta y la demanda globales, no de la decisión de un país. Su cosecha pesa mucho en la oferta total.",
+            "La demanda no sube por una mala cosecha: lo que baja es la oferta. Con menos café disponible y el mismo consumo, el precio sube."
+          ]
+        },
+        {
+          "id": "dm1-3",
+          "t": "num",
+          "q": "Una plantación de 50 hectáreas de cacao tarda 4 años en producir y luego da 1,8 toneladas por hectárea al año. ¿Cuántas toneladas al año producirá cuando llegue su primera cosecha?",
+          "unit": "t",
+          "a": 90,
+          "why": "50 ha × 1,8 t = 90 t al año, pero solo a partir del año 4: la oferta nueva no llega cuando sube el precio, sino años después.",
+          "guia": "g2"
+        },
+        {
+          "id": "dm1-4",
+          "t": "choice",
+          "q": "El precio del cacao se triplica por una plaga y los agricultores plantan más árboles de inmediato. ¿Qué es más probable en los dos años siguientes?",
+          "opts": [
+            "Que el precio baje enseguida: los árboles nuevos dan cacao al año siguiente",
+            "Que el precio siga alto: los árboles nuevos tardan años en producir",
+            "Que el precio baje enseguida porque el cacao se siembra cada año",
+            "Que el precio no cambie: la plaga solo afecta a los árboles viejos"
+          ],
+          "a": 1,
+          "why": "Los cultivos de árbol responden despacio: aunque se plante hoy, la oferta nueva tarda años, y el precio alto puede durar.",
+          "guia": "g2",
+          "porque": [
+            "Un árbol de cacao tarda varios años en dar su primera cosecha. La plantación de hoy no cubre la falta de los dos años siguientes.",
+            null,
+            "El cacao es un cultivo de árbol, no anual: no se resiembra cada año. Un árbol plantado tarda años en producir.",
+            "Una plaga que reduce la cosecha baja la oferta y sube el precio. Sin otros cambios, el precio no se queda quieto."
+          ]
+        },
+        {
+          "id": "dm1-5",
+          "t": "order",
+          "q": "Ordena la cadena de una subida de precio en un cultivo de árbol.",
+          "items": [
+            "Una plaga recorta la cosecha y el precio sube",
+            "Los agricultores plantan más árboles",
+            "Los árboles tardan años en dar su primera cosecha",
+            "Llega la nueva oferta y el precio tiende a bajar"
+          ],
+          "why": "El precio sube primero, la plantación responde después y la oferta nueva llega años más tarde: ese retraso explica por qué el precio puede seguir alto mucho tiempo.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "dm2",
+      "title": "Demanda, existencias y peso",
+      "ex": [
+        {
+          "id": "dm2-1",
+          "t": "num",
+          "q": "En un mercado, el consumo baja un 0,06 % por cada 1 % que sube el precio. Tras una mala cosecha, la oferta cae un 9 %. ¿Cuánto debe subir el precio, en %, para que el consumo baje un 9 % y se equilibre?",
+          "unit": "%",
+          "a": 150,
+          "why": "9 ÷ 0,06 ≈ 150 %: con una demanda tan poco sensible, el precio tiene que subir muchísimo para que el consumo ceda.",
+          "guia": "g3"
+        },
+        {
+          "id": "dm2-2",
+          "t": "choice",
+          "q": "El consumo de café apenas cambia cuando sube su precio. ¿Qué consecuencia tiene eso ante una cosecha corta?",
+          "opts": [
+            "El precio apenas se mueve, porque el consumo no cambia",
+            "El consumo sube hasta igualar la oferta disponible",
+            "El precio debe subir mucho para que el consumo ceda",
+            "La oferta se ajusta enseguida y el precio no cambia"
+          ],
+          "a": 2,
+          "why": "Si el consumo casi no reacciona al precio, el equilibrio solo llega con un movimiento de precio grande.",
+          "guia": "g3",
+          "porque": [
+            "Con menos oferta y un consumo casi fijo, alguien se queda sin café: el precio sube hasta que el consumo cede. Cuanto menos cede, más sube.",
+            "Con menos oferta y un precio más alto, el consumo no crece. Lo que baja es el consumo, aunque poco por cada punto que sube el precio.",
+            null,
+            "La oferta de café no responde enseguida: depende de cosechas y de árboles que tardan años. Por eso el ajuste recae sobre el precio."
+          ]
+        },
+        {
+          "id": "dm2-3",
+          "t": "slide",
+          "q": "El consumo de azúcar baja un 0,06 % por cada 1 % que sube el precio. Tras una mala cosecha, la oferta cae un 4,5 %. ¿Cuánto debe subir el precio para que el consumo baje ese 4,5 % y haya equilibrio?",
+          "label": "Subida del precio",
+          "min": 0,
+          "max": 150,
+          "step": 5,
+          "start": 25,
+          "a": 75,
+          "unit": "%",
+          "why": "4,5 ÷ 0,06 ≈ 75 %: solo con una subida de precio del 75 % el consumo baja un 4,5 % y se iguala a la oferta.",
+          "show": [
+            {
+              "label": "Caída del consumo",
+              "k": 0.06,
+              "b": 0,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g3"
+        },
+        {
+          "id": "dm2-4",
+          "t": "num",
+          "q": "Las existencias de café son de 18 millones de sacos y el consumo anual es de 120 millones de sacos. ¿Qué porcentaje del consumo anual cubren las existencias? (cifras ficticias)",
+          "unit": "%",
+          "a": 15,
+          "why": "18 ÷ 120 = 0,15: las existencias cubren un 15 % del consumo anual, unas ocho semanas. Es un colchón pequeño.",
+          "guia": "g4"
+        },
+        {
+          "id": "dm2-5",
+          "t": "choice",
+          "q": "Dos materias primas (cifras ficticias) sufren la misma cosecha corta, un 10 % menos de oferta. El café tiene existencias del 12 % del consumo anual y el trigo, del 30 %. ¿Cuál es más probable que suba más de precio?",
+          "opts": [
+            "El café: con menos colchón de existencias, el precio salta más",
+            "El trigo: con más existencias, cualquier falta se nota más",
+            "Las dos igual: solo cuenta cuánto baja la oferta",
+            "Ninguna: las existencias no afectan al precio de una materia prima"
+          ],
+          "a": 0,
+          "why": "Con el 12 % del consumo en existencias, el café tiene poco margen; el trigo, con el 30 %, amortigua mejor la falta. El café reacciona más.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "Es al revés: unas existencias grandes amortiguan la falta, y el trigo tiene más del doble que el café. Se nota menos.",
+            "También cuenta cuánto colchón hay. Con la misma caída de oferta, quien tiene menos existencias tiene menos con qué cubrir el hueco.",
+            "Las existencias son el colchón que amortigua una falta de oferta: menos colchón, más movimiento del precio. Sí afectan."
+          ]
+        },
+        {
+          "id": "dm2-6",
+          "t": "num",
+          "q": "Un fondo diversificado tiene un 5 % de su valor en café, cacao y azúcar. Esas tres suben un 30 % de media y el resto del fondo no cambia. ¿Cuántos puntos porcentuales aporta esa subida a la rentabilidad del fondo?",
+          "unit": "puntos",
+          "a": 1.5,
+          "why": "Contribución = peso × movimiento = 5 % × 30 % = 1,5 puntos. Pesan poco: aunque suban mucho, mueven poco al fondo.",
+          "tol": 0.06,
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}
