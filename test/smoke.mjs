@@ -2563,6 +2563,16 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
         T.setTrack('personal'); if (!T.homeHTML().includes('data-id="finanzas-hipoteca-01"')) errs.push('ramas: «Hoy» de Finanzas debe ofrecer su caso aunque las rutas avanzadas estén cerradas');
         T.setTrack('derivados'); if (T.homeHTML().includes('data-act="rama"')) errs.push('ramas: con las rutas avanzadas cerradas, Opciones no debe ofrecer su caso');
       } finally { st.done = dn; st.skipBasics = true; } }
+    // Herramientas: con las rutas avanzadas cerradas, solo los casos de Básico y Finanzas (y la línea de que los demás se abren con ellas).
+    { const dn = st.done, all0 = st.all; st.done = {}; st.skipBasics = false; st.all = false; T.abiertoParaTest(false);
+      try {
+        T.openHerramientas(); const hh = app.innerHTML, libres = casosR.filter(x => x.track === 'basico' || x.track === 'personal');
+        if (!libres.length || libres.some(x => !hh.includes(`data-act="rama" data-id="${x.id}"`))) errs.push('ramas: Herramientas debe mostrar los casos de Básico y Finanzas con las rutas avanzadas cerradas');
+        if (casosR.filter(x => !libres.includes(x)).some(x => hh.includes(`data-id="${x.id}"`))) errs.push('ramas: Herramientas muestra casos de rutas avanzadas cerradas');
+        if (!hh.includes('Los casos de las demás rutas se abren con las rutas avanzadas')) errs.push('ramas: Herramientas no avisa de los casos de las rutas avanzadas');
+        st.skipBasics = true; T.openHerramientas();
+        if (!casosR.every(x => app.innerHTML.includes(`data-act="rama" data-id="${x.id}"`)) || app.innerHTML.includes('Los casos de las demás rutas')) errs.push('ramas: con las rutas avanzadas abiertas, Herramientas debe mostrar todos los casos sin aviso');
+      } finally { st.done = dn; st.all = all0; st.skipBasics = true; } }
     T.setTrack('materias'); if (T.homeHTML().includes('data-act="rama"')) errs.push('ramas: una ruta sin caso no debe mostrar la fila'); T.setTrack('tecnico');
     T.openHerramientas(); if (!casosR.every(x => app.innerHTML.includes(`data-act="rama" data-id="${x.id}"`))) errs.push('ramas: Herramientas debe listar todos los casos'); T.goHome();
     const jugar = (ops) => {

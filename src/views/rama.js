@@ -23,7 +23,7 @@ function analisis(c){
   return memo.get(c);
 }
 export const ramasDisponibles=()=>RAMAS;
-// Casos de una ruta: «Hoy» ofrece el de la ruta actual; Herramientas lista todos.
+// Casos de una ruta: «Hoy» ofrece el de la ruta actual; Herramientas lista los de las rutas abiertas (ramasVisiblesHerr).
 export const ramasDeRuta=ruta=>RAMAS.filter(c=>c.track===ruta);
 const total=c=>{const m=analisis(c).metodo;return m?m.decisiones.length:Object.values(c.nodos).filter(n=>n.tipo==='decision').length};
 const ndec=total;   // decisiones del camino del método (el grafo puede tener nodos distintos según lo elegido antes)
@@ -31,13 +31,17 @@ const MK=c=>t.ramaModo[modo(c)]||null;   // textos propios de los modos con opci
 
 // Fila de «Hoy» (secundaria) y de Herramientas.
 export function ramaFilaHoy(){
-  if(!libre(S.track)&&!advancedOpen())return '';   // Finanzas está siempre abierta, como Básico
+  if(!rutaAbierta(S.track))return '';   // Básico y Finanzas están siempre abiertas
   const L=ramasDeRuta(S.track);if(!L.length)return '';
   const c=L.find(x=>!S.ramas[x.id])||L[0],r=S.ramas[c.id];
   const sub=r?t.ramaHecho(r.intentos,r.mejorProceso,total(c)):`${t.ramaExplica(esc(c.empresa),ndec(c))} ${t.ramaPrimera(RAMA_XP)}.`;
   return `<div class="hoy-row rama-fila"><div><b>${t.ramaTitulo}</b><span>${sub}</span></div><button class="btn line" data-act="rama" data-id="${esc(c.id)}" aria-label="${t.ramaTitulo}: ${esc(c.empresa)}">${r?t.ramaRepetir:t.ramaJugar}</button></div>`;
 }
-export const ramaFilaHerr=()=>ramasDisponibles().map(c=>{
+// Una ruta está abierta si es libre (Básico, Finanzas) o hay rutas avanzadas abiertas: lo usan «Hoy» y Herramientas.
+export const rutaAbierta=ruta=>libre(ruta)||advancedOpen();
+export const ramasVisiblesHerr=()=>ramasDisponibles().filter(c=>rutaAbierta(c.track));
+export const ramasOcultasHerr=()=>ramasDisponibles().length-ramasVisiblesHerr().length;
+export const ramaFilaHerr=()=>ramasVisiblesHerr().map(c=>{
   const r=S.ramas[c.id];
   return `<div class="hoy-row"><div><b class="ft">${icoHerr.rama}${esc(c.titulo)}</b><span>${r?t.ramaHecho(r.intentos,r.mejorProceso,total(c)):t.ramaExplicaHerr(ndec(c))}</span></div><button class="btn line" data-act="rama" data-id="${esc(c.id)}" aria-label="${t.abrir}: ${t.ramaTitulo}, ${esc(c.titulo)}">${t.abrir}</button></div>`;
 }).join('');

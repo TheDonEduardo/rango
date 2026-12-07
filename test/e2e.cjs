@@ -457,12 +457,17 @@ async function guiaNavegacion(b, url) {
 // estadísticas), la fila de «Hoy» desaparece al leerla y «Ver teoría» abre la tarjeta desde un ejercicio sin perder lo elegido.
 async function teoria(b, url, dir) {
   const errs = [], U = units.find(u => u.track === 'basico' && u.guia), L1 = U.lessons[0].id, n = U.guia.length;
-  const estado = {legal: 99, track: 'basico', xp: 50, done: {}, srs: {}, objetivo: 'basico', placement: {skipped: true}, guias: Object.fromEntries(units.filter(u => u.guia && u !== U).map(u => [u.id, 1]))};
+  // Fecha fija y misiones fijadas (lec1, xp30, perfecta: ninguna se cumple al leer una guía): así la misión «guia», que según el día
+  // se elige y cobra +10 XP extra, no altera el recuento de XP de esta prueba.
+  const HOY = '2026-03-10';
+  const estado = {legal: 99, track: 'basico', xp: 50, done: {}, srs: {}, objetivo: 'basico', placement: {skipped: true},
+    misiones: {fecha: HOY, ids: ['lec1', 'xp30', 'perfecta'], prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0}, cobradas: []}, guias: Object.fromEntries(units.filter(u => u.guia && u !== U).map(u => [u.id, 1]))};
   const sd = dir ? path.join(dir, 'teoria') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
   const xp = p => p.locator('.chip.xp b').innerText();
   for (const scheme of ['light', 'dark']) {
     const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: scheme, reducedMotion: 'reduce'});
     p.on('pageerror', e => errs.push(scheme + ': ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(scheme + ': ' + m.text()));
+    await p.clock.setFixedTime(new Date(HOY + 'T12:00:00'));
     await p.goto(url); await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), estado); await p.reload(); await p.waitForSelector('.hoy'); await p.waitForSelector('html[data-extras]', {state: 'attached'});  // lo diferido (Mercado, ramas) redibuja «Hoy» al llegar
     if (!(await p.locator('.hoy-row.teo').count())) errs.push(scheme + ': «Hoy» no recuerda la teoría de la unidad');
     else if (sd) await p.locator('.hoy').screenshot({path: `${sd}/hoy-${scheme}.png`});
