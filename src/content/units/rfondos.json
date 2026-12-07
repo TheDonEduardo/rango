@@ -21,6 +21,23 @@
       "id": "g3",
       "titulo": "Impagos y costes",
       "texto": "Un fondo reparte el riesgo de impago entre muchos emisores, pero cobra una comisión anual. Un bono suelto no cobra gestión, pero concentra el riesgo en un emisor.",
+      "figura": {
+        "type": "barras",
+        "alt": "Pérdida por un impago con recuperación del 40 % sobre 10.000 €: 120 € si es uno de 50 bonos de 200 € y 6.000 € si todo está en un solo bono.",
+        "barras": [
+          {
+            "texto": "1 de 50 bonos",
+            "valor": 120,
+            "tono": "sel"
+          },
+          {
+            "texto": "1 solo bono",
+            "valor": 6000,
+            "tono": "dn"
+          }
+        ],
+        "h": 220
+      },
       "ejemplo": "10.000 € en 50 bonos de 200 €: un impago con recuperación del 40 % cuesta 120 €. Con un solo bono, 6.000 €. Fondo: 3,2 % − 0,6 % = 2,6 %."
     },
     {

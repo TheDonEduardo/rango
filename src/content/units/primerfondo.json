@@ -16,6 +16,23 @@
       "id": "g2",
       "titulo": "Coste total y tamaño",
       "texto": "El TER es lo que cuesta el fondo cada año, en % de lo que tienes dentro. El coste total suma lo que cobre tu bróker al comprar y vender. El patrimonio es el dinero total que gestiona el fondo: uno muy pequeño puede cerrar y devolverte el dinero cuando no te conviene.",
+      "figura": {
+        "type": "barras",
+        "alt": "Coste anual de 20.000 € en un fondo: 40 € con un TER del 0,20 % y 24 € con un 0,12 %, 16 € menos.",
+        "barras": [
+          {
+            "texto": "TER 0,20 %",
+            "valor": 40,
+            "tono": "dn"
+          },
+          {
+            "texto": "TER 0,12 %",
+            "valor": 24,
+            "tono": "up"
+          }
+        ],
+        "h": 200
+      },
       "ejemplo": "20.000 € al 0,20 %: 40 € al año; al 0,12 %, 24 €: 16 € menos."
     },
     {

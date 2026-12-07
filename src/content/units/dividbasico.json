@@ -29,6 +29,30 @@
       "id": "g4",
       "titulo": "Retención en España",
       "texto": "Al residente en España le retienen un 19 % del dividendo y es un adelanto. El impuesto final sube por tramos (19 % hasta 6.000 € de rendimientos del ahorro, orientativo). Compruébalo con la norma vigente.",
+      "figura": {
+        "type": "barras",
+        "alt": "Dividendo de 300 € con retención del 19 %: la retención son 57 € y te llegan 243 €.",
+        "barras": [
+          {
+            "texto": "Dividendo de 300 €",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 243,
+                "texto": "te llegan 243 €",
+                "tono": "up"
+              },
+              {
+                "valor": 57,
+                "texto": "retención 57 €",
+                "tono": "dn"
+              }
+            ]
+          }
+        ],
+        "h": 220,
+        "ancho": 160
+      },
       "ejemplo": "Dividendo de 300 € con retención del 19 %: te llegan 243 €."
     }
   ],

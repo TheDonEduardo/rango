@@ -57,6 +57,23 @@
       "id": "g4",
       "titulo": "Vende solo lo que necesitas",
       "texto": "Si necesitas dinero, vende solo esa cantidad: la ganancia tributa en proporción a lo vendido y el resto sigue invertido. Aquí todo se compró a un mismo precio; si no, Hacienda vende primero lo más antiguo (FIFO).",
+      "figura": {
+        "type": "barras",
+        "alt": "Impuesto al 19 % sobre la ganancia: vender 1.600 € tributa 400 € de ganancia, 76 €; vender los 6.000 €, 1.500 € de ganancia, 285 €.",
+        "barras": [
+          {
+            "texto": "Vender 1.600 €",
+            "valor": 76,
+            "tono": "sel"
+          },
+          {
+            "texto": "Vender 6.000 €",
+            "valor": 285,
+            "tono": "dn"
+          }
+        ],
+        "h": 200
+      },
       "ejemplo": "Fondo de 6.000 € con 4.500 € aportados: el 25 % es ganancia. Vender 1.600 € tributa 400 € (76 € al 19 %); vender los 6.000 €, 1.500 € (285 €)."
     }
   ],

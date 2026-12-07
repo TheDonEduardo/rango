@@ -9,6 +9,45 @@
       "id": "g1",
       "titulo": "Cuando el gasto sube con el sueldo",
       "texto": "La inflación del estilo de vida es subir el gasto cada vez que sube el sueldo, hasta ahorrar lo mismo que antes. Suele entrar como gasto fijo: más alquiler, cuotas, suscripciones. La tasa de ahorro es el ahorro ÷ los ingresos netos.",
+      "figura": {
+        "type": "barras",
+        "alt": "Con 1.800 € de ingresos se gastan 1.440 € y se ahorran 360 € (20 %); con 2.100 € se gastan 1.740 € y se sigue ahorrando 360 € (17,1 %).",
+        "barras": [
+          {
+            "texto": "Antes: ahorro 20 %",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 1440,
+                "texto": "gasto 1.440 €",
+                "tono": "sel"
+              },
+              {
+                "valor": 360,
+                "texto": "ahorro 360 €",
+                "tono": "up"
+              }
+            ]
+          },
+          {
+            "texto": "Después: 17,1 %",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 1740,
+                "texto": "gasto 1.740 €",
+                "tono": "sel"
+              },
+              {
+                "valor": 360,
+                "texto": "ahorro 360 €",
+                "tono": "up"
+              }
+            ]
+          }
+        ],
+        "h": 240
+      },
       "ejemplo": "Ingresos 1.800 €, gasto 1.440 €: ahorro 360 €, 20 %. Con 2.100 € de ingresos y 1.740 € de gasto sigues ahorrando 360 €: 17,1 %."
     },
     {

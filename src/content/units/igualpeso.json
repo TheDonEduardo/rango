@@ -21,6 +21,41 @@
       "id": "g3",
       "titulo": "A partes iguales",
       "texto": "Un índice de igual ponderación da el mismo peso a cada empresa (con cuatro, un 25 %). Pesa más a las pequeñas y rebalancea: vende lo que subió y compra lo que bajó.",
+      "figura": {
+        "type": "barras",
+        "alt": "Cuatro empresas con 500 € cada una; A sube un 20 % y vale 600 €, el total es 2.100 € y cada una debería tener 525 €.",
+        "barras": [
+          {
+            "texto": "A",
+            "valor": 600,
+            "tono": "up"
+          },
+          {
+            "texto": "B",
+            "valor": 500,
+            "tono": "sel"
+          },
+          {
+            "texto": "C",
+            "valor": 500,
+            "tono": "sel"
+          },
+          {
+            "texto": "D",
+            "valor": 500,
+            "tono": "sel"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 525,
+            "texto": "525 € cada una",
+            "tono": "dn"
+          }
+        ],
+        "margen": 105,
+        "h": 220
+      },
       "ejemplo": "2.000 €: 500 € en cada una. Si A sube un 20 %, vale 600 € y el total, 2.100 €. Cada una debe tener 525 €: vende 75 € de A. Sube un 5 %."
     },
     {

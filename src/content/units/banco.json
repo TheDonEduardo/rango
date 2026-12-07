@@ -45,7 +45,42 @@
       "id": "g3",
       "titulo": "Remunerada: mira la TAE",
       "texto": "La TAE incluye comisiones y la frecuencia de pago; el TIN no. Con ella compara cuentas y calcula lo que ganas de verdad.",
-      "ejemplo": "TIN 2,4 % pagado cada mes = TAE 2,43 %: sobre 5.000 €, 121,5 €. Con TIN 2,5 % y 30 € de comisión sobre 3.000 €, quedan 45 €."
+      "figura": {
+        "type": "barras",
+        "alt": "Intereses de un año: 5.000 € a TAE 2,43 % dan 121,50 €; 3.000 € a TIN 2,5 % dan 75 € brutos, de los que 30 € son comisión y quedan 45 €.",
+        "barras": [
+          {
+            "texto": "5.000 € a TAE 2,43 %",
+            "valor": false,
+            "tono": "up",
+            "segmentos": [
+              {
+                "valor": 121.5,
+                "texto": "121,50 €",
+                "tono": "up"
+              }
+            ]
+          },
+          {
+            "texto": "3.000 € a TIN 2,5 %",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 45,
+                "texto": "ganas 45 €",
+                "tono": "up"
+              },
+              {
+                "valor": 30,
+                "texto": "comisión 30 €",
+                "tono": "dn"
+              }
+            ]
+          }
+        ],
+        "h": 220
+      },
+      "ejemplo": "TIN 2,4 % pagado cada mes = TAE 2,43 %: sobre 5.000 €, 121,50 €. Con TIN 2,5 % y 30 € de comisión sobre 3.000 €, quedan 45 €."
     },
     {
       "id": "g4",
@@ -175,7 +210,7 @@
           "q": "Una cuenta remunerada paga un 2,4 % de TIN con intereses abonados cada mes, lo que da una TAE del 2,43 %. Si mantienes 5.000 € durante un año, ¿cuántos euros de intereses cobras con esa TAE, antes de impuestos?",
           "unit": "€",
           "a": 121.5,
-          "why": "5.000 € × 2,43 % = 121,5 €. Con el TIN a secas habrías contado 120 €: la TAE añade el efecto de cobrar los intereses cada mes y reinvertirlos.",
+          "why": "5.000 € × 2,43 % = 121,50 €. Con el TIN a secas habrías contado 120 €: la TAE añade el efecto de cobrar los intereses cada mes y reinvertirlos.",
           "tol": 0.06,
           "guia": "g3"
         },

@@ -15,6 +15,23 @@
       "id": "g2",
       "titulo": "Tu gasto fija la meta",
       "texto": "La regla del 4 % supone retirar cada año el 4 % de la cartera: tu meta de independencia es unas 25 veces el gasto anual (1 ÷ 0,04). Cada euro que recortas lo ahorras y rebaja la meta 25 euros.",
+      "figura": {
+        "type": "barras",
+        "alt": "Con un gasto de 18.000 € al año la meta es de 450.000 €; recortar 1.200 € al año la baja 30.000 €, a 420.000 €.",
+        "barras": [
+          {
+            "texto": "Meta actual",
+            "valor": 450000,
+            "tono": "sel"
+          },
+          {
+            "texto": "Recortando 100 €/mes",
+            "valor": 420000,
+            "tono": "up"
+          }
+        ],
+        "h": 200
+      },
       "ejemplo": "Gastas 1.500 € al mes (18.000 € al año): meta de 450.000 €. Si recortas 100 € al mes, 1.200 € al año, la meta baja 30.000 €."
     },
     {

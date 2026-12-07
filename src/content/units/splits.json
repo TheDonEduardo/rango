@@ -10,6 +10,23 @@
       "id": "g1",
       "titulo": "Qué es un split",
       "texto": "La empresa multiplica sus acciones y divide el precio, sin cambiar su valor. En un split 4 por 1, cada acción pasa a ser cuatro.",
+      "figura": {
+        "type": "barras",
+        "alt": "Antes del split 4 por 1, 100 acciones a 80 € valen 8.000 €; después, 400 acciones a 20 € valen también 8.000 €.",
+        "barras": [
+          {
+            "texto": "100 acc. a 80 €",
+            "valor": 8000,
+            "tono": "sel"
+          },
+          {
+            "texto": "400 acc. a 20 €",
+            "valor": 8000,
+            "tono": "sel"
+          }
+        ],
+        "h": 200
+      },
       "ejemplo": "Tienes 100 acciones a 80 € (8.000 €). Tras un split 4 por 1: 400 acciones a 20 €, otra vez 8.000 €."
     },
     {

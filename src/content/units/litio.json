@@ -237,7 +237,7 @@
             "Que las minas no puedan vender el litio sin refinar a ningún comprador",
             "Que el litio refinado deje de poder usarse en baterías de coche",
             "Que el precio de la mina lo fijen los países que refinan, no el mercado",
-            "Que un problema o una restricción allí afecte al suministro aunque haya minas"
+            "Que un problema allí afecte al suministro aunque haya minas"
           ],
           "a": 3,
           "why": "Sin refino, el litio extraído no llega a las baterías: la concentración añade un punto único de fallo.",

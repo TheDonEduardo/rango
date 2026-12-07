@@ -61,6 +61,24 @@
       "id": "g4",
       "titulo": "Qué se paga sola",
       "texto": "Una reforma de ahorro energético se recupera: años = coste ÷ ahorro anual; compáralo con su vida útil. Las reformas de gusto (cocina, acabados) no devuelven un ahorro anual y se pagan con lo que decidas gastar.",
+      "figura": {
+        "type": "barras",
+        "alt": "Años para recuperar la reforma: ventanas de 4.800 € con 320 € de ahorro al año, 15 años; aislamiento de 8.000 € con 500 € al año, 16 años.",
+        "barras": [
+          {
+            "texto": "Ventanas",
+            "valor": 15,
+            "tono": "sel"
+          },
+          {
+            "texto": "Aislamiento",
+            "valor": 16,
+            "tono": "sel"
+          }
+        ],
+        "unidad": "años",
+        "h": 200
+      },
       "ejemplo": "Ventanas de 4.800 € que ahorran 320 € al año: 4.800 ÷ 320 = 15 años. Un aislamiento de 8.000 € que ahorra 500 €: 16 años."
     }
   ],

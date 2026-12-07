@@ -58,6 +58,23 @@
       "id": "g4",
       "titulo": "Si cae un 10 %",
       "texto": "Una caída del 10 % en el primer mes es habitual. Pregúntate si ha cambiado tu plan (objetivo, plazo, dinero que necesitarás), no qué hace el precio. Si no ha cambiado, no hagas nada.",
+      "figura": {
+        "type": "barras",
+        "alt": "Tras pagar 503 € por 25 acciones, una caída del 10 % del precio las deja en 450 €: 53 € menos sin haber vendido.",
+        "barras": [
+          {
+            "texto": "Pagado",
+            "valor": 503,
+            "tono": "sel"
+          },
+          {
+            "texto": "Vale tras caer",
+            "valor": 450,
+            "tono": "dn"
+          }
+        ],
+        "h": 200
+      },
       "ejemplo": "De 20,00 € a 18,00 €: 25 × 18 € = 450 €, frente a 503 € pagados: −53 € sin haber vendido (−10,5 %)."
     }
   ],

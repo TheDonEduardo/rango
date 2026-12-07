@@ -44,6 +44,24 @@
       "id": "g3",
       "titulo": "Tendencia y lateral",
       "texto": "En una tendencia sostenida el compuesto juega a favor y el 2x gana algo más del doble. Sin tendencia, pierde aunque el índice acabe casi igual.",
+      "figura": {
+        "type": "curvas",
+        "h": 200,
+        "alt": "500 € durante dos días de +5 %: el índice llega a 551,25 € y el fondo 2x, que sube un 10 % cada día, a 605 €.",
+        "series": [
+          {
+            "data": [500,550,605],
+            "texto": "2x: 605 €",
+            "tono": "up"
+          },
+          {
+            "data": [500,525,551.25],
+            "texto": "Índice: 551,25 €",
+            "tono": "sel",
+            "dy": 8
+          }
+        ]
+      },
       "ejemplo": "Índice +5 % dos días: +10,25 %; el 2x sube un 10 % dos veces: 500 € → 605 €. Con −5 % y +5 %, el índice pierde un 0,25 % y el 2x un 1 %."
     },
     {

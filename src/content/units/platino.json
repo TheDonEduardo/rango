@@ -139,7 +139,7 @@
           "q": "El precio del platino sube con fuerza. ¿Por qué la oferta responde poco y despacio?",
           "opts": [
             "Porque las minas de platino deciden no producir cuando el precio sube",
-            "Porque parte sale como subproducto de otras minas y abrir minas nuevas tarda años",
+            "Porque parte sale como subproducto y abrir minas tarda años",
             "Porque casi todo el platino sale de reciclaje y no de las minas",
             "Porque la oferta crece al mismo ritmo que la demanda de los coches"
           ],
@@ -186,7 +186,7 @@
             "Que el ratio vuelva a 1,25 solo porque el platino pase a ser más raro",
             "Que todos los fabricantes dejen de usar ambos metales de inmediato",
             "Que el platino pase a ser un subproducto del paladio en las minas",
-            "Que algunos fabricantes cambien paladio por platino donde sea posible"
+            "Que algunos fabricantes cambien paladio por platino si pueden"
           ],
           "a": 3,
           "why": "Si un metal es mucho más caro, los fabricantes tienden a cambiarlo por el otro cuando se puede. Es una tendencia, no una certeza.",
