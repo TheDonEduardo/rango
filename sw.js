@@ -81,6 +81,7 @@ const PRECACHE = [
   'src/content/ramas/opciones-collar-01.json',
   'src/content/ramas/finanzas-hipoteca-01.json',
   'src/content/ramas/basico-primera-01.json',
+  'src/content/ramas/materias-roll-01.json',
   'fonts/fuentes.css',
   'fonts/bricolage-grotesque-latin.woff2',
   'fonts/ibm-plex-sans-latin.woff2',

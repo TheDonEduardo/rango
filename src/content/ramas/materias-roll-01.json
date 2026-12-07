@@ -1,0 +1,801 @@
+{
+ "id": "materias-roll-01",
+ "track": "materias",
+ "titulo": "El fondo que sube menos que el petróleo",
+ "empresa": "Fondo Materias Primas",
+ "medida": "pct",
+ "aviso": "Fondo, precios y cifras ficticios. Ejercicio de formación: no valora ninguna inversión real ni recomienda comprar o vender.",
+ "reglas": "Tu cartera vale 20.000 €. Decidiste que el 10 % esté en materias primas, a través del Fondo Materias Primas, y el 90 % en el resto de tu cartera (bolsa y bonos); aquí el resto no cambia de valor, para ver solo lo que hace el fondo. El fondo compra futuros de petróleo y los renueva cada mes: con la curva en contango durante todo el caso, cada renovación le cuesta un 1 % frente al precio de contado (el rendimiento del roll). Para simplificar, el euro frente al dólar no cambia, el fondo solo sigue al petróleo y no cobra intereses por su garantía. Cada mes aportas 300 €: 30 € al fondo y 270 € al resto. Tu plan, escrito antes de empezar: peso del 10 % con una banda de 4 puntos a cada lado (del 6 % al 14 %) y rebalancear al 10 % solo cuando el peso salga de la banda. Aparte tienes un colchón de 6.000 € que no entra en el caso y no se toca. Sin comisiones. Cada vela es un mes y cada precio del fondo, el cierre del mes; el petróleo de contado se da en dólares por barril. En el mes 1 compraste el fondo a 100,00 € con el petróleo a 70 $.",
+ "capital": 20000,
+ "liquidez": 18000,
+ "comision": 0,
+ "pesoObjetivo": 0.1,
+ "banda": 0.04,
+ "aporteMensual": 300,
+ "entrada": 100,
+ "vocab": {
+  "del": "de fondo de materias primas",
+  "pesoDe": "el peso de las materias primas",
+  "al": "al fondo de materias primas",
+  "aLiq": "al resto de tu cartera",
+  "deLiq": "del resto de tu cartera",
+  "en": "en el fondo de materias primas",
+  "estado": {
+   "liq": "Resto de la cartera",
+   "part": "Participaciones",
+   "fondo": "Valor en materias primas",
+   "peso": "Peso de materias primas"
+  }
+ },
+ "contado": [
+  70,
+  71,
+  72,
+  71,
+  73,
+  74,
+  80,
+  86,
+  92,
+  96,
+  102,
+  105,
+  110,
+  120,
+  128,
+  134,
+  134,
+  140,
+  146,
+  150,
+  142,
+  130,
+  118,
+  108,
+  100,
+  95,
+  92,
+  88,
+  84,
+  82,
+  86,
+  91,
+  95,
+  100,
+  105,
+  110,
+  115,
+  120,
+  124,
+  128,
+  131,
+  134,
+  137,
+  139,
+  138,
+  140,
+  140,
+  141,
+  140,
+  141,
+  141,
+  140
+ ],
+ "preludio": [
+  {
+   "op": "aporte",
+   "importe": 300,
+   "aFondo": 0.1
+  },
+  {
+   "op": "avanzar",
+   "desde": 1,
+   "hasta": 11
+  }
+ ],
+ "inicio": "contado",
+ "velas": [
+  [
+   99,
+   100.6,
+   98.41,
+   100.0
+  ],
+  [
+   100.0,
+   101.07,
+   99.59,
+   100.41
+  ],
+  [
+   100.41,
+   101.93,
+   100.11,
+   100.81
+  ],
+  [
+   100.81,
+   101.77,
+   97.72,
+   98.42
+  ],
+  [
+   98.42,
+   100.46,
+   97.52,
+   100.18
+  ],
+  [
+   100.18,
+   100.79,
+   99.37,
+   100.54
+  ],
+  [
+   100.54,
+   107.92,
+   100.21,
+   107.6
+  ],
+  [
+   107.6,
+   115.42,
+   106.14,
+   114.51
+  ],
+  [
+   114.51,
+   121.72,
+   113.92,
+   121.27
+  ],
+  [
+   121.27,
+   126.63,
+   119.42,
+   125.28
+  ],
+  [
+   125.28,
+   133.11,
+   124.33,
+   131.78
+  ],
+  [
+   131.78,
+   136.4,
+   131.43,
+   134.3
+  ],
+  [
+   134.3,
+   141.24,
+   133.49,
+   139.29
+  ],
+  [
+   139.29,
+   151.03,
+   138.78,
+   150.43
+  ],
+  [
+   150.43,
+   159.85,
+   148.41,
+   158.85
+  ],
+  [
+   158.85,
+   165.38,
+   157.24,
+   164.63
+  ],
+  [
+   164.63,
+   166.43,
+   161.8,
+   162.98
+  ],
+  [
+   162.98,
+   170.2,
+   162.51,
+   168.57
+  ],
+  [
+   168.57,
+   174.53,
+   167.75,
+   174.04
+  ],
+  [
+   174.04,
+   179.06,
+   172.65,
+   177.02
+  ],
+  [
+   177.02,
+   178.15,
+   164.21,
+   165.9
+  ],
+  [
+   165.9,
+   167.28,
+   149.43,
+   150.36
+  ],
+  [
+   150.36,
+   152.33,
+   133.53,
+   135.12
+  ],
+  [
+   135.12,
+   135.85,
+   121.2,
+   122.43
+  ],
+  [
+   122.43,
+   123.58,
+   110.63,
+   112.23
+  ],
+  [
+   112.23,
+   113.6,
+   104.91,
+   105.55
+  ],
+  [
+   105.55,
+   107.21,
+   100.82,
+   101.19
+  ],
+  [
+   101.19,
+   101.98,
+   94.61,
+   95.82
+  ],
+  [
+   95.82,
+   96.22,
+   89.75,
+   90.55
+  ],
+  [
+   90.55,
+   90.78,
+   86.52,
+   87.51
+  ],
+  [
+   87.51,
+   92.01,
+   86.63,
+   90.86
+  ],
+  [
+   90.86,
+   96.54,
+   90.28,
+   95.18
+  ],
+  [
+   95.18,
+   99.52,
+   94.2,
+   98.37
+  ],
+  [
+   98.37,
+   103.55,
+   97.54,
+   102.51
+  ],
+  [
+   102.51,
+   108.03,
+   100.95,
+   106.56
+  ],
+  [
+   106.56,
+   111.47,
+   105.36,
+   110.52
+  ],
+  [
+   110.52,
+   114.72,
+   109.21,
+   114.39
+  ],
+  [
+   114.39,
+   119.48,
+   112.57,
+   118.17
+  ],
+  [
+   118.17,
+   122.52,
+   117.46,
+   120.89
+  ],
+  [
+   120.89,
+   124.45,
+   119.52,
+   123.54
+  ],
+  [
+   123.54,
+   125.46,
+   122.49,
+   125.17
+  ],
+  [
+   125.17,
+   127.31,
+   124.71,
+   126.76
+  ],
+  [
+   126.76,
+   128.66,
+   125.14,
+   128.3
+  ],
+  [
+   128.3,
+   129.36,
+   127.6,
+   128.87
+  ],
+  [
+   128.87,
+   129.83,
+   124.86,
+   126.66
+  ],
+  [
+   126.66,
+   127.61,
+   125.61,
+   127.21
+  ],
+  [
+   127.21,
+   128.44,
+   124.13,
+   125.94
+  ],
+  [
+   125.94,
+   127.64,
+   123.8,
+   125.57
+  ],
+  [
+   125.57,
+   126.31,
+   122.47,
+   123.43
+  ],
+  [
+   123.43,
+   124.3,
+   121.3,
+   123.07
+  ],
+  [
+   123.07,
+   124.97,
+   121.34,
+   121.84
+  ],
+  [
+   121.84,
+   122.38,
+   119.14,
+   119.77
+  ]
+ ],
+ "nodos": {
+  "contado": {
+   "tipo": "decision",
+   "paso": 1,
+   "titulo": "El contado se dispara",
+   "hasta": 11,
+   "lineas": [
+    {
+     "y": 100,
+     "label": "Tu compra"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Materias Primas: subida desde 100,00 euros hasta 134,30 en doce meses.",
+   "situacion": "Llevas 12 meses con el plan. Desde que compraste, el petróleo de contado ha subido de 70 $ a 105 $, un 50 %, y tu fondo, de 100,00 € a 134,30 €, un 34 %. Los titulares dicen que «el petróleo se dispara» y alguien te felicita por haber ganado «un 50 %». El peso de las materias primas en tu cartera es del 12,8 %, dentro de la banda del 6 % al 14 %.",
+   "pregunta": "¿Qué haces con tu peso en materias primas?",
+   "opciones": [
+    {
+     "id": "subir",
+     "label": "Subir el peso al 20 % para aprovechar que el petróleo se dispara",
+     "calidad": "mala",
+     "motivo": "Subir al 20 % es perseguir una subida ya pasada, y tu fondo no la recoge entera: un 34 % frente al 50 % del contado. Además dobla el peso que fijaste antes de empezar.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.2,
+       "vela": 11
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.2
+      },
+      {
+       "op": "avanzar",
+       "desde": 12,
+       "hasta": 19
+      }
+     ],
+     "revela": 19,
+     "next": "inflacion",
+     "suceso": "En los ocho meses siguientes el petróleo llega a 150 $ y tu fondo cierra el mes 20 en 177,02 €."
+    },
+    {
+     "id": "mantener",
+     "label": "Mantener el 10 % y seguir aportando sin tocar el peso",
+     "calidad": "buena",
+     "motivo": "El peso (12,8 %) está dentro de la banda: tu regla no pide nada. Y el fondo no es el contado: sube un 34 % frente al 50 % porque renovar los futuros le cuesta.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.1
+      },
+      {
+       "op": "avanzar",
+       "desde": 12,
+       "hasta": 19
+      }
+     ],
+     "revela": 19,
+     "next": "inflacion",
+     "suceso": "En los ocho meses siguientes el petróleo llega a 150 $ y tu fondo cierra el mes 20 en 177,02 €."
+    },
+    {
+     "id": "recoger",
+     "label": "Vender fondo hasta volver al 10 % y asegurar la subida",
+     "calidad": "aceptable",
+     "motivo": "Vender hasta el 10 % no es absurdo, pero tu regla solo rebalancea fuera de la banda y el 12,8 % está dentro. Rebalancear tras cada subida añade ventas que el plan no pide.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.1,
+       "vela": 11
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.1
+      },
+      {
+       "op": "avanzar",
+       "desde": 12,
+       "hasta": 19
+      }
+     ],
+     "revela": 19,
+     "next": "inflacion",
+     "suceso": "En los ocho meses siguientes el petróleo llega a 150 $ y tu fondo cierra el mes 20 en 177,02 €."
+    }
+   ]
+  },
+  "inflacion": {
+   "tipo": "decision",
+   "paso": 2,
+   "titulo": "Titular de inflación",
+   "hasta": 19,
+   "lineas": [
+    {
+     "y": 100,
+     "label": "Tu compra"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Materias Primas: subida continuada desde 100,00 euros hasta 177,02 en veinte meses.",
+   "situacion": "Es el mes 20. El petróleo de contado está en 150 $, un 114 % más que cuando compraste; tu fondo cierra en 177,02 €, un 77 % más. Los precios de consumo suben más de lo previsto y los titulares hablan de inflación y de «refugiarse en materias primas». Tu plan sigue escrito igual: 10 % con una banda del 6 % al 14 %.",
+   "pregunta": "¿Cómo reaccionas al titular?",
+   "opciones": [
+    {
+     "id": "frenar",
+     "label": "Dejar de aportar al fondo, sin vender nada, hasta que pase el titular",
+     "calidad": "aceptable",
+     "motivo": "Frenar las aportaciones evita sumar peso, pero no corrige uno que ya esté fuera de la banda y te obliga a decidir cuándo reanudar. Mejor que subir el peso, peor que aplicar la regla.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 20,
+       "hasta": 29
+      }
+     ],
+     "revela": 29,
+     "next": "caida",
+     "suceso": "Pasan diez meses: el petróleo cae de 150 $ a 82 $ y tu fondo cierra el mes 30 en 87,51 €."
+    },
+    {
+     "id": "subir",
+     "label": "Fijar el peso en el 20 % para protegerte de la inflación",
+     "calidad": "mala",
+     "motivo": "Cambiar el peso por un titular apuesta a que la inflación seguirá sorprendiendo, tras una subida del 77 %, y con un fondo que cede un 1 % al mes al renovar.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.2,
+       "vela": 19
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.2
+      },
+      {
+       "op": "avanzar",
+       "desde": 20,
+       "hasta": 29
+      }
+     ],
+     "revela": 29,
+     "next": "caida",
+     "suceso": "Pasan diez meses: el petróleo cae de 150 $ a 82 $ y tu fondo cierra el mes 30 en 87,51 €."
+    },
+    {
+     "id": "reb",
+     "label": "Rebalancear al 10 % solo si el peso está fuera de la banda",
+     "calidad": "buena",
+     "motivo": "El titular no cambia el plan. Si la subida sacó el peso de la banda, vendes lo que sobra sin adivinar el techo; si sigue dentro, no tocas nada. Decide la regla, no la noticia.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.1,
+       "vela": 19,
+       "banda": 0.04
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.1
+      },
+      {
+       "op": "avanzar",
+       "desde": 20,
+       "hasta": 29
+      }
+     ],
+     "revela": 29,
+     "next": "caida",
+     "suceso": "Pasan diez meses: el petróleo cae de 150 $ a 82 $ y tu fondo cierra el mes 30 en 87,51 €."
+    }
+   ]
+  },
+  "caida": {
+   "tipo": "decision",
+   "paso": 3,
+   "titulo": "La caída del petróleo",
+   "hasta": 29,
+   "lineas": [
+    {
+     "y": 177.02,
+     "label": "Máximo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Materias Primas: subida hasta 177,02 euros y caída hasta 87,51 en diez meses.",
+   "situacion": "El petróleo de contado cierra el mes 30 en 82 $, un 45 % menos que su máximo de 150 $; tu fondo, en 87,51 €, un 51 % por debajo de su máximo de 177,02 € y por debajo de tus 100,00 € de compra. Los medios hablan del «fin del ciclo de las materias primas». Tu colchón de 6.000 € sigue aparte y tu plan, sin cambios.",
+   "pregunta": "¿Qué haces tras la caída?",
+   "opciones": [
+    {
+     "id": "reb",
+     "label": "Comprar hasta el 10 % solo si el peso salió de la banda",
+     "calidad": "buena",
+     "motivo": "Compra tras la caída sin adivinar el suelo: el fondo está a 87,51 €, un 51 % bajo 177,02 €. Solo si el peso salió de la banda; si no, sigues aportando según el plan.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.1,
+       "vela": 29,
+       "banda": 0.04
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.1
+      },
+      {
+       "op": "avanzar",
+       "desde": 30,
+       "hasta": 45
+      }
+     ],
+     "revela": 45,
+     "next": "recupera",
+     "suceso": "El petróleo rebota hasta 140 $ en el mes 46 y tu fondo cierra en 127,21 €."
+    },
+    {
+     "id": "nada",
+     "label": "No aportar al fondo hasta que el petróleo se calme",
+     "calidad": "aceptable",
+     "motivo": "No aportar no vende ni persigue el rebote, pero deja de comprar justo cuando el fondo está más barato y te obliga a adivinar cuándo reanudar, algo que nadie avisa.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 30,
+       "hasta": 45
+      }
+     ],
+     "revela": 45,
+     "next": "recupera",
+     "suceso": "El petróleo rebota hasta 140 $ en el mes 46 y tu fondo cierra en 127,21 €."
+    },
+    {
+     "id": "doblar",
+     "label": "Doblar la apuesta: subir el peso al 20 % para recuperar lo perdido",
+     "calidad": "mala",
+     "motivo": "Comprar más para recuperar lo perdido es apostar al rebote, que nadie conoce, y deja el fondo con el doble del peso que fijaste. Si el rebote tarda, la pérdida también se dobla.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.2,
+       "vela": 29
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.2
+      },
+      {
+       "op": "avanzar",
+       "desde": 30,
+       "hasta": 45
+      }
+     ],
+     "revela": 45,
+     "next": "recupera",
+     "suceso": "El petróleo rebota hasta 140 $ en el mes 46 y tu fondo cierra en 127,21 €."
+    }
+   ]
+  },
+  "recupera": {
+   "tipo": "decision",
+   "paso": 4,
+   "titulo": "El contado casi lo recupera",
+   "hasta": 45,
+   "lineas": [
+    {
+     "y": 177.02,
+     "label": "Máximo de cierre"
+    },
+    {
+     "y": 87.51,
+     "label": "Mínimo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio del Fondo Materias Primas: subida hasta 177,02 euros, caída hasta 87,51 y recuperación parcial hasta 127,21.",
+   "situacion": "El petróleo de contado cierra el mes 46 en 140 $: casi ha recuperado su máximo de 150 $, a un 7 % de él. Tu fondo cierra en 127,21 €, todavía un 28 % por debajo de su máximo de 177,02 €. En las redes dicen que «las materias primas ya lo han recuperado todo».",
+   "pregunta": "¿Qué haces con el fondo?",
+   "opciones": [
+    {
+     "id": "vender",
+     "label": "Vender todo el fondo: el petróleo ya ha recuperado casi todo lo perdido",
+     "calidad": "mala",
+     "motivo": "El contado casi lo ha recuperado todo, pero tu fondo sigue un 28 % bajo su máximo: no es lo mismo. Vender confunde ambos y te deja sin la diversificación que buscabas.",
+     "efectos": [
+      {
+       "op": "desinvertir",
+       "todo": true,
+       "vela": 45
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0
+      },
+      {
+       "op": "avanzar",
+       "desde": 46,
+       "hasta": 51
+      }
+     ],
+     "revela": 51,
+     "next": "fin",
+     "suceso": "El petróleo apenas se mueve en seis meses y acaba en 140 $; tu fondo baja hasta 119,77 € en el mes 52."
+    },
+    {
+     "id": "plan",
+     "label": "Mantener el 10 % y la banda, haga lo que haga el contado",
+     "calidad": "buena",
+     "motivo": "Tu fondo y el contado son distintos: el fondo cede un 1 % al mes al renovar, y tu plan lo contaba. Sigues en el 10 % y rebalanceas solo fuera de la banda.",
+     "efectos": [
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.1
+      },
+      {
+       "op": "rebalancear",
+       "peso": 0.1,
+       "vela": 45,
+       "banda": 0.04
+      },
+      {
+       "op": "avanzar",
+       "desde": 46,
+       "hasta": 51
+      }
+     ],
+     "revela": 51,
+     "next": "fin",
+     "suceso": "El petróleo apenas se mueve en seis meses y acaba en 140 $; tu fondo baja hasta 119,77 € en el mes 52."
+    },
+    {
+     "id": "bajar",
+     "label": "Bajar el peso objetivo al 5 % por lo que te ha costado renovar los futuros",
+     "calidad": "aceptable",
+     "motivo": "Cambiar el peso es legítimo si cambia tu objetivo o plazo, no por mirar atrás: el coste de renovar ya lo conocías. Mejor que vender, pero reescribe el plan por una racha.",
+     "efectos": [
+      {
+       "op": "rebalancear",
+       "peso": 0.05,
+       "vela": 45
+      },
+      {
+       "op": "aporte",
+       "importe": 300,
+       "aFondo": 0.05
+      },
+      {
+       "op": "avanzar",
+       "desde": 46,
+       "hasta": 51
+      }
+     ],
+     "revela": 51,
+     "next": "fin",
+     "suceso": "El petróleo apenas se mueve en seis meses y acaba en 140 $; tu fondo baja hasta 119,77 € en el mes 52."
+    }
+   ]
+  },
+  "fin": {
+   "tipo": "fin",
+   "hasta": 51,
+   "lineas": [
+    {
+     "y": 177.02,
+     "label": "Máximo de cierre"
+    },
+    {
+     "y": 87.51,
+     "label": "Mínimo de cierre"
+    }
+   ],
+   "alt": "Gráfico de velas mensuales ficticio completo del Fondo Materias Primas: subida hasta 177,02 euros, caída hasta 87,51 y recuperación parcial hasta 119,77 tras cincuenta y dos meses.",
+   "cierre": "Cada decisión se tomó sin conocer los meses siguientes, que aquí se ven completos solo para comparar. En 52 meses el petróleo de contado pasó de 70 $ a 140 $, un 100 % más, y el fondo, de 100,00 € a 119,77 €, un 19,8 % más: la diferencia es el coste de renovar los futuros cada mes. En el último medio año, con el contado quieto en 140 $, el fondo cedió un 5,8 %."
+  }
+ }
+}

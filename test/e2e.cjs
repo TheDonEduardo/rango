@@ -948,6 +948,7 @@ async function diario(b, url, dir) {
     console.log('Caso ramificado con opciones (Opciones, camino del método):'); fallos += await casoRamificado(b, url, dir, 'opciones-collar-01', {pref: 'rama-opciones', textos: ['4 de 4', '−344,00 $', '−3,4 %']});
     console.log('Caso ramificado de hipoteca (Finanzas, camino del método):'); fallos += await casoRamificado(b, url, dir, 'finanzas-hipoteca-01', {pref: 'rama-hipoteca', textos: ['3 de 3', '60.615,17 €', 'Intereses y comisiones']});
     console.log('Caso ramificado sin stop de Básico (camino del método):'); fallos += await casoRamificado(b, url, dir, 'basico-primera-01', {pref: 'rama-basico', textos: ['4 de 4', '+3.277,34 €', '+16,9 %', 'total aportado']});
+    console.log('Caso ramificado sin stop de Materias primas (camino del método):'); fallos += await casoRamificado(b, url, dir, 'materias-roll-01', {pref: 'rama-materias', textos: ['4 de 4', '+1.396,98 €', '+4,0 %', 'total aportado']});
   }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
