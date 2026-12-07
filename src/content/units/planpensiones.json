@@ -1,0 +1,299 @@
+{
+  "n": 26,
+  "id": "planpensiones",
+  "track": "personal",
+  "title": "Planes de pensiones privados y de empleo",
+  "blurb": "Cuánto ahorras en impuestos al aportar, cómo tributa el rescate y cuándo compensa frente a un fondo.",
+  "revisar": "2027-12",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué reduce y qué no",
+      "texto": "Aportar a un plan de pensiones reduce la base imponible del IRPF, hasta un límite anual (orientativo: 1.500 € en individuales; los de empleo, que promueve la empresa, permiten más). No resta de la cuota. Tu saldo, los derechos consolidados, es tuyo aunque cambies de empresa.",
+      "ejemplo": "Aportas 1.200 € con un tipo marginal del 30 %: ahorras 1.200 × 0,30 = 360 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Lo que te cuesta de verdad",
+      "texto": "El ahorro fiscal te devuelve parte de lo aportado: el coste real es la aportación menos ese ahorro. Cuanto mayor es tu tipo marginal hoy frente al que pagarás al rescatar, más compensa.",
+      "ejemplo": "Aportas 1.200 € y ahorras 360 €: te cuesta 840 €. Desgravas al 37 % y rescatas pagando el 24 %: ganas 130 € por cada 1.000 €.",
+      "figura": {
+        "type": "barras",
+        "h": 240,
+        "ancho": 170,
+        "alt": "Aportación de 1.200 euros dividida en un coste real de 840 euros y un ahorro de IRPF de 360 euros.",
+        "barras": [
+          {
+            "texto": "Aportación de 1.200 €",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 840,
+                "texto": "Coste real 840 €",
+                "tono": "sel"
+              },
+              {
+                "valor": 360,
+                "texto": "Ahorro IRPF 360 €",
+                "tono": "up"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Rescate y liquidez",
+      "texto": "El rescate tributa como rendimiento del trabajo, a tu tipo marginal. De golpe puedes subir tramo; en cuotas, sueles pagar menos. Sale solo en supuestos fijados por la ley, como la jubilación, o las aportaciones con 10 años o más. Compruébalo con la norma.",
+      "ejemplo": "Rescatar 2.500 € de golpe a un tipo marginal del 30 %: 750 €. En dos pagos de 1.250 € al 24 %: 600 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Comisiones y comparación",
+      "texto": "Rentabilidad neta ≈ bruta − comisión anual. Un plan con comisión alta puede superar su ventaja fiscal. Compara su coste con el de un fondo indexado antes de aportar.",
+      "ejemplo": "100 € a 20 años con un 5 % bruto, antes de impuestos: plan con 1,4 % de comisión, 202,9 €; fondo con 0,2 %, 255,4 €.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "x": [
+          0,
+          5,
+          10,
+          15,
+          20
+        ],
+        "alt": "Evolución de 100 euros durante 20 años con un 5 por ciento bruto: con comisión del 1,4 por ciento llegan a 202,9 euros y con comisión del 0,2 por ciento, a 255,4 euros.",
+        "series": [
+          {
+            "data": [100,126.4,159.8,202.0,255.4],
+            "texto": "Fondo 0,2 %: 255,4 €",
+            "tono": "up"
+          },
+          {
+            "data": [100,119.3,142.4,170.0,202.9],
+            "texto": "Plan 1,4 %: 202,9 €",
+            "tono": "dn"
+          }
+        ]
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "pw1",
+      "title": "Aportar y ahorrar impuestos",
+      "ex": [
+        {
+          "id": "pw1-1",
+          "t": "choice",
+          "q": "¿Qué efecto fiscal tiene aportar a un plan de pensiones en el año de la aportación?",
+          "opts": [
+            "Reduce la base imponible del IRPF, hasta un límite anual",
+            "Resta la aportación directamente de la cuota que pagas",
+            "Convierte la aportación en un gasto deducible de tu nómina",
+            "Exime de impuestos las ganancias del plan para siempre"
+          ],
+          "a": 0,
+          "why": "Aportar reduce la base imponible del año hasta un límite, y el ahorro depende de tu tipo marginal. No se resta de la cuota y las ganancias tributan al rescatar.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "Reduce la base, no la cuota: el ahorro depende de tu tipo marginal.",
+            "La nómina no cambia; el efecto aparece en la declaración de la renta.",
+            "Las ganancias no tributan dentro del plan, pero sí al rescatar."
+          ]
+        },
+        {
+          "id": "pw1-2",
+          "t": "num",
+          "q": "Aportas 1.200 € a un plan de pensiones individual y tu tipo marginal es del 30 %. ¿Cuántos euros de IRPF te ahorras con esa aportación?",
+          "unit": "€",
+          "a": 360,
+          "why": "1.200 × 0,30 = 360 €. El ahorro es la aportación multiplicada por tu tipo marginal.",
+          "guia": "g1"
+        },
+        {
+          "id": "pw1-3",
+          "t": "num",
+          "q": "Aportas 1.200 € a un plan de pensiones y ahorras 360 € de IRPF. ¿Cuánto te cuesta realmente esa aportación, en euros?",
+          "unit": "€",
+          "a": 840,
+          "why": "1.200 − 360 = 840 €. El ahorro fiscal te devuelve parte de lo aportado, pero el dinero queda en el plan.",
+          "guia": "g2"
+        },
+        {
+          "id": "pw1-4",
+          "t": "slide",
+          "q": "Tu tipo marginal es del 30 % y quieres ahorrar 300 € de IRPF aportando a un plan individual (límite orientativo de 1.500 € al año). ¿Cuánto aportas?",
+          "label": "Aportación",
+          "min": 200,
+          "max": 1500,
+          "step": 100,
+          "start": 1500,
+          "a": 1000,
+          "unit": "€",
+          "why": "1.000 × 0,30 = 300 €. Cada euro aportado ahorra 0,30 €, así que su coste real es de 0,70 €.",
+          "show": [
+            {
+              "label": "Ahorro de IRPF",
+              "k": 0.3,
+              "unit": "€",
+              "dec": 0
+            },
+            {
+              "label": "Coste real de la aportación",
+              "k": 0.7,
+              "unit": "€",
+              "dec": 0
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "pw1-5",
+          "t": "match",
+          "q": "Une cada término de los planes de pensiones con su descripción.",
+          "pairs": [
+            [
+              "Plan individual",
+              "Lo contratas tú con una gestora"
+            ],
+            [
+              "Plan de empleo",
+              "Lo promueve tu empresa para sus empleados"
+            ],
+            [
+              "Derechos consolidados",
+              "Tu saldo acumulado en el plan"
+            ],
+            [
+              "Tipo marginal",
+              "El tipo que paga tu último euro de renta"
+            ]
+          ],
+          "why": "El plan individual lo eliges tú y el de empleo lo ofrece la empresa. Los derechos consolidados son tu saldo y el tipo marginal fija cuánto ahorras al aportar.",
+          "guia": "g1"
+        },
+        {
+          "id": "pw1-6",
+          "t": "order",
+          "q": "Ordena el recorrido del dinero en un plan de pensiones, desde que aportas hasta que cobras.",
+          "items": [
+            "Aportas al plan durante tu vida laboral",
+            "El saldo crece dentro del plan sin tributar cada año",
+            "Rescatas el dinero en un supuesto permitido, como la jubilación",
+            "El rescate se suma a tus rentas del trabajo y tributa"
+          ],
+          "why": "El saldo crece sin tributar mientras está dentro y el impuesto llega al rescatar: el plan aplaza la factura, no la elimina.",
+          "guia": "g1"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "pw2",
+      "title": "Rescate, liquidez y comisiones",
+      "ex": [
+        {
+          "id": "pw2-1",
+          "t": "choice",
+          "q": "¿Cómo tributa el dinero que rescatas de un plan de pensiones?",
+          "opts": [
+            "Como ganancia patrimonial, con el tipo del ahorro",
+            "No tributa, porque ya desgravaste al aportar",
+            "Como rendimiento del trabajo, sumado al resto de tus rentas",
+            "Solo tributa la parte que sea ganancia del plan"
+          ],
+          "a": 2,
+          "why": "El rescate tributa como rendimiento del trabajo, sumado a tus demás rentas del año. Por eso importa en qué año y de qué forma rescatas.",
+          "guia": "g3",
+          "porque": [
+            "El rescate no es una ganancia patrimonial: se suma a las rentas del trabajo.",
+            "Desgravar al aportar aplaza el impuesto, no lo elimina: se paga al rescatar.",
+            null,
+            "Tributa todo lo rescatado, aportaciones y ganancias, no solo las ganancias."
+          ]
+        },
+        {
+          "id": "pw2-2",
+          "t": "num",
+          "q": "Rescatas 2.500 € de un plan de pensiones de golpe y, sumados a tus rentas, tributan a un tipo marginal del 30 %. ¿Cuánto IRPF pagas por ese rescate?",
+          "unit": "€",
+          "a": 750,
+          "why": "2.500 × 0,30 = 750 €. El rescate se suma a tus rentas del año y tributa a tu tipo marginal.",
+          "guia": "g3"
+        },
+        {
+          "id": "pw2-3",
+          "t": "num",
+          "q": "Podrías rescatar esos 2.500 € en dos años, 1.250 € cada año, tributando a un tipo marginal del 24 % en cada uno. ¿Cuánto IRPF ahorras frente a rescatarlos de golpe a un tipo marginal del 30 %?",
+          "unit": "€",
+          "a": 150,
+          "why": "De golpe: 2.500 × 0,30 = 750 €. En dos años: 2 × 1.250 × 0,24 = 600 €. Ahorras 750 − 600 = 150 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "pw2-4",
+          "t": "choice",
+          "q": "¿En qué situaciones puedes rescatar, en general, el dinero de un plan de pensiones?",
+          "opts": [
+            "Cuando quieras, pagando solo el impuesto del rescate",
+            "Jubilación, incapacidad, dependencia o aportaciones de 10 años",
+            "Cuando tu empresa lo autorice por escrito al partícipe",
+            "Al cumplir tres años de antigüedad desde la primera aportación"
+          ],
+          "a": 1,
+          "why": "El dinero queda bloqueado salvo supuestos fijados por la ley, como la jubilación, la incapacidad, la dependencia o, desde 2025, las aportaciones con 10 años o más de antigüedad. Compruébalos con la norma vigente.",
+          "guia": "g3",
+          "porque": [
+            "El dinero queda bloqueado: no es tan líquido como un fondo de inversión.",
+            null,
+            "La empresa no decide tu rescate: lo fija la ley según el supuesto.",
+            "Tres años no bastan: la antigüedad que permite rescatar es de 10 años por aportación."
+          ]
+        },
+        {
+          "id": "pw2-5",
+          "t": "num",
+          "q": "Dos carteras de 100 € rinden un 5 % bruto al año durante 20 años, antes de impuestos. Una paga una comisión anual del 1,4 % (plan de pensiones, que ahorra 30 € de IRPF al aportar con un tipo marginal del 30 %) y la otra del 0,2 % (fondo indexado). ¿Cuántos euros más vale la del fondo al final?",
+          "unit": "€",
+          "a": 52.5,
+          "why": "Plan: 100 × 1,036²⁰ = 202,9 €. Fondo: 100 × 1,048²⁰ = 255,4 €. Diferencia: 52,5 €, más que los 30 € que ahorras al aportar.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "pw2-6",
+          "t": "choice",
+          "q": "Cambias de empresa y dejas atrás un plan de empleo con saldo. ¿Qué pasa con tus derechos consolidados?",
+          "opts": [
+            "Los pierdes y vuelven a la empresa que los aportó",
+            "Se reparten entre los demás partícipes del plan",
+            "Quedan congelados hasta que vuelvas a trabajar allí",
+            "Siguen siendo tuyos y puedes movilizarlos a otro plan"
+          ],
+          "a": 3,
+          "why": "Los derechos consolidados son tu saldo: te pertenecen aunque dejes la empresa y puedes movilizarlos a otro plan.",
+          "guia": "g1",
+          "porque": [
+            "Tu saldo es tuyo: la empresa no puede recuperar lo ya consolidado.",
+            "Los saldos son individuales: nadie reparte tu dinero con otros partícipes.",
+            "No hay bloqueo ligado a la empresa: puedes movilizarlo a otro plan.",
+            null
+          ]
+        },
+        {
+          "id": "pw2-7",
+          "t": "num",
+          "q": "Aportas 1.000 € que desgravan al 37 % y, sin contar rentabilidad, los rescatas pagando un 24 % de IRPF. ¿Cuántos euros ganas solo por la diferencia de tipos?",
+          "unit": "€",
+          "a": 130,
+          "why": "Ahorras 1.000 × 0,37 = 370 € y pagas 1.000 × 0,24 = 240 €: ganas 130 €. Si el tipo al rescatar fuera mayor que el de hoy, ganarías menos.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 7
+    }
+  ]
+}

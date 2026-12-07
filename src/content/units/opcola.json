@@ -1,0 +1,361 @@
+{
+  "n": 26,
+  "id": "opcola",
+  "track": "derivados",
+  "title": "El riesgo de cola de vender primas",
+  "blurb": "Por qué acertar el 90 % de las veces no basta si el resto pierde mucho, y cómo dimensionar por la pérdida extrema.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Ganancias pequeñas, pérdida grande",
+      "texto": "Vender primas cobra una cantidad pequeña casi siempre y pierde mucho de vez en cuando, a menudo de golpe, con un hueco a la baja. Es el riesgo de cola: un fallo borra muchas ganancias.",
+      "ejemplo": "Prima de 150 $ durante 11 meses: 1.650 $. Un mes malo de 1.850 $ deja el año en −200 $.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "x": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "alt": "Resultado acumulado de vender una put cada mes: sube 150 dólares por mes hasta 1.650 dólares en el mes 11 y cae a menos 200 dólares en el mes 12.",
+        "series": [
+          {
+            "data": [0,150,300,450,600,750,900,1050,1200,1350,1500,1650,-200],
+            "texto": "Acumulado",
+            "tono": "sel"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 0,
+            "texto": "Cero",
+            "tono": "ink",
+            "lado": "d"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 11,
+            "y": 1650,
+            "texto": "1.650 $",
+            "lado": "i"
+          },
+          {
+            "i": 12,
+            "y": -200,
+            "texto": "−200 $",
+            "lado": "i"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Esperanza y acierto mínimo",
+      "texto": "Esperanza mensual = acierto × prima − fallo × pérdida. Acierto mínimo para no perder = pérdida ÷ (prima + pérdida): cuanto mayor la cola, más cerca del 100 %.",
+      "ejemplo": "Prima 150 $, pérdida 1.850 $: mínimo 1.850 ÷ 2.000 = 92,5 %. Con un 92 %: 0,92 × 150 − 0,08 × 1.850 = −10 $. Con prima 100 $ y pérdida 1.900 $: 95 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Dimensionar por la cola",
+      "texto": "Dimensiona por la pérdida del peor mes razonable, no por la prima. Contratos = pérdida que aceptas ÷ pérdida extrema por contrato. El margen del bróker no es tu límite de riesgo.",
+      "ejemplo": "Cuenta de 60.000 $ y un 3 % aceptado: 1.800 $. Spread con pérdida máxima de 600 $: 3 contratos. Cuatro contratos de 1.850 $ en 50.000 $ pierden el 14,8 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Limitar la cola",
+      "texto": "Un spread vertical de crédito compra una put más baja y fija la pérdida máxima. Repartir entre valores ayuda poco: en una crisis casi todo cae a la vez.",
+      "ejemplo": "Put 95 vendida a 2,20 $ y put 90 comprada a 1,20 $: crédito de 1,00 $ y pérdida máxima de 4,00 $. Con la acción a 80 $, la put sola pierde 12,80 $.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "x": [
+          80,
+          85,
+          90,
+          95,
+          100
+        ],
+        "alt": "Resultado por acción al vencimiento: la put vendida sin cubrir pierde 12,80 dólares con la acción a 80, mientras que el spread vertical de crédito no pierde más de 4 dólares.",
+        "series": [
+          {
+            "data": [-12.8,-7.8,-2.8,2.2,2.2],
+            "texto": "Put sola",
+            "tono": "dn"
+          },
+          {
+            "data": [-4.0,-4.0,-4.0,1.0,1.0],
+            "texto": "Spread",
+            "tono": "sel"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 0,
+            "texto": "Cero",
+            "tono": "ink",
+            "lado": "i"
+          }
+        ]
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "op61",
+      "title": "Muchas ganancias pequeñas, una pérdida grande",
+      "ex": [
+        {
+          "id": "op61-1",
+          "t": "num",
+          "q": "Vendes cada mes una put sobre un índice y cobras 150 $ de prima por contrato. En 11 meses la put vence sin valor; en el mes 12 pierdes 1.850 $ netos, con la prima ya contada. ¿Cuántos dólares pierdes en el año?",
+          "unit": "$",
+          "a": 200,
+          "why": "11 × 150 = 1.650 $ ganados; 1.650 − 1.850 = −200 $. Un solo mes malo borra todo el año.",
+          "guia": "g1"
+        },
+        {
+          "id": "op61-2",
+          "t": "num",
+          "q": "Una estrategia de vender primas gana 150 $ el 92 % de los meses y pierde 1.850 $ el 8 % restante. ¿Cuántos dólares pierde de media al mes?",
+          "unit": "$",
+          "a": 10,
+          "why": "0,92 × 150 − 0,08 × 1.850 = 138 − 148 = −10 $ al mes: acierta casi siempre y aun así pierde.",
+          "guia": "g2"
+        },
+        {
+          "id": "op61-3",
+          "t": "choice",
+          "q": "¿Qué reparto de resultados tiene vender primas de forma sistemática?",
+          "opts": [
+            "Pocas ganancias grandes y muchas pérdidas pequeñas",
+            "Ganancias y pérdidas parecidas en tamaño y frecuencia",
+            "Muchas ganancias pequeñas y pocas pérdidas grandes",
+            "Ganancias que crecen cuanto más sube el mercado"
+          ],
+          "a": 2,
+          "why": "Vender primas cobra poco casi siempre y pierde mucho de vez en cuando: ese reparto asimétrico es el riesgo de cola.",
+          "guia": "g1",
+          "porque": [
+            "Es lo contrario: la prima es pequeña y la pérdida, grande.",
+            "El reparto es asimétrico: las pérdidas son raras pero mucho mayores.",
+            null,
+            "Las ganancias están limitadas a la prima, suba lo que suba el mercado."
+          ]
+        },
+        {
+          "id": "op61-4",
+          "t": "num",
+          "q": "Vendes puts por 150 $ de prima y, en un mes malo, pierdes 1.850 $ netos. ¿Qué porcentaje de meses ganadores necesitas, como mínimo, para no perder dinero?",
+          "unit": "%",
+          "a": 92.5,
+          "why": "1.850 ÷ (150 + 1.850) = 0,925 = 92,5 %. Cuanto mayor es la pérdida, más cerca del 100 % debes estar.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "op61-5",
+          "t": "slide",
+          "q": "Vendes una opción por 100 $ de prima y, en un mes malo, pierdes 1.900 $ netos. Elige el porcentaje mínimo de meses buenos para que la esperanza mensual no sea negativa.",
+          "label": "Meses buenos",
+          "min": 85,
+          "max": 100,
+          "step": 1,
+          "start": 88,
+          "a": 95,
+          "unit": "%",
+          "why": "0,95 × 100 − 0,05 × 1.900 = 95 − 95 = 0. Por debajo del 95 % de meses buenos, la esperanza es negativa.",
+          "show": [
+            {
+              "label": "Esperanza mensual",
+              "k": 20,
+              "b": -1900,
+              "unit": "$",
+              "dec": 0
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "op61-6",
+          "t": "choice",
+          "q": "Un gestor dice que acierta el 95 % de los meses vendiendo primas. ¿Qué dato necesitas para saber si su método gana dinero?",
+          "opts": [
+            "El número de contratos que vende cada mes",
+            "Cuánto pierde en los meses malos frente a la prima",
+            "El precio actual del índice sobre el que vende",
+            "La fecha de vencimiento de las opciones vendidas"
+          ],
+          "a": 1,
+          "why": "Con un 95 % de aciertos, solo gana si la pérdida de un mes malo es menor que 19 veces la prima. Sin ese dato, el porcentaje no dice nada.",
+          "guia": "g2",
+          "porque": [
+            "El número de contratos escala ganancias y pérdidas por igual: no dice si el método gana.",
+            null,
+            "El precio del índice no dice cuánto pierde en un mes malo.",
+            "El vencimiento no indica la proporción entre prima y pérdida."
+          ]
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "op62",
+      "title": "Dimensionar por la pérdida extrema",
+      "ex": [
+        {
+          "id": "op62-1",
+          "t": "choice",
+          "q": "¿Con qué criterio dimensionas la venta de primas para sobrevivir a un mes malo?",
+          "opts": [
+            "Con la pérdida que aceptas en el peor escenario razonable",
+            "Con la prima que quieres cobrar cada mes",
+            "Con el porcentaje de meses ganadores que llevas",
+            "Con el margen que te exige el bróker por contrato"
+          ],
+          "a": 0,
+          "why": "La prima mide lo que ganas casi siempre; el tamaño debe fijarlo lo que pierdes en el peor mes razonable, no el margen del bróker.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "La prima no limita la pérdida de un mes malo.",
+            "El porcentaje de meses ganadores no dice cuánto pierdes en los malos.",
+            "El margen es un requisito del bróker, no tu límite de riesgo."
+          ]
+        },
+        {
+          "id": "op62-2",
+          "t": "num",
+          "q": "Tu cuenta es de 60.000 $ y aceptas perder como máximo un 3 % en un mes malo. Cada spread vertical de crédito puede perder 600 $ como máximo. ¿Cuántos contratos puedes vender?",
+          "unit": "",
+          "a": 3,
+          "why": "3 % de 60.000 = 1.800 $ aceptados; 1.800 ÷ 600 = 3 contratos.",
+          "guia": "g3"
+        },
+        {
+          "id": "op62-3",
+          "t": "slide",
+          "q": "Tu cuenta es de 40.000 $ y aceptas perder como máximo un 5 % en un mes malo. Cada contrato puede perder 1.000 $ en ese mes. ¿Cuántos contratos vendes como máximo?",
+          "label": "Contratos",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "start": 6,
+          "a": 2,
+          "unit": "",
+          "why": "5 % de 40.000 = 2.000 $ aceptados; 2.000 ÷ 1.000 = 2 contratos. Con 6, un mes malo costaría el 15 % de la cuenta.",
+          "show": [
+            {
+              "label": "Pérdida en el mes malo",
+              "k": 1000,
+              "unit": "$",
+              "dec": 0
+            },
+            {
+              "label": "Porcentaje de la cuenta",
+              "k": 2.5,
+              "unit": "%",
+              "dec": 1
+            }
+          ],
+          "guia": "g3"
+        },
+        {
+          "id": "op62-4",
+          "t": "num",
+          "q": "Tu cuenta es de 50.000 $. Vendes 4 contratos y cada uno pierde 1.850 $ en un mes malo. ¿Qué porcentaje de la cuenta pierdes en ese mes?",
+          "unit": "%",
+          "a": 14.8,
+          "why": "4 × 1.850 = 7.400 $; 7.400 ÷ 50.000 = 14,8 %. Una cola así exige recuperar más del 17 %.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "op62-5",
+          "t": "choice",
+          "q": "¿Cómo limita la pérdida de cola un spread vertical de crédito con puts frente a vender una put sin cubrir?",
+          "opts": [
+            "Cobra una prima mayor que compensa cualquier caída",
+            "Vence antes y evita así los huecos a la baja",
+            "Reduce la probabilidad de que el índice caiga",
+            "Compra una put más baja que fija la pérdida máxima"
+          ],
+          "a": 3,
+          "why": "La put comprada, de ejercicio más bajo, cubre la pérdida por debajo de ese nivel: la pérdida máxima queda definida de antemano.",
+          "guia": "g4",
+          "porque": [
+            "La prima del spread de crédito es menor, no mayor, y no cubre una caída fuerte.",
+            "El plazo no evita los huecos: pueden llegar antes del vencimiento.",
+            "Las opciones no cambian la probabilidad de caída del índice.",
+            null
+          ]
+        },
+        {
+          "id": "op62-6",
+          "t": "tap",
+          "q": "Vendiste una put con ejercicio de 96 $ sobre este índice. ¿En qué vela baja por primera vez el precio por debajo de ese ejercicio?",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [100.0,101.2,99.4,100.8],
+              [100.8,102.0,100.2,101.6],
+              [101.6,102.4,100.8,101.2],
+              [101.2,102.6,100.9,102.3],
+              [102.3,103.4,101.8,103.0],
+              [103.0,103.8,102.2,102.6],
+              [102.6,103.9,102.0,103.5],
+              [103.5,104.4,102.9,103.2],
+              [103.2,104.0,102.4,103.8],
+              [98.9,99.5,94.8,95.4],
+              [95.4,97.8,94.2,97.1],
+              [97.1,99.0,96.5,98.4]
+            ],
+            "h": 250,
+            "lines": [
+              {
+                "y": 96,
+                "label": "Ejercicio 96 $"
+              }
+            ],
+            "alt": "Doce velas diarias de un índice ficticio con una línea horizontal en 96 dólares"
+          },
+          "a": 9,
+          "why": "La décima vela abre con un hueco del 4,7 % (de 103,80 a 98,90) y marca un mínimo de 94,80. Las nueve anteriores no bajaron de 99,40: la cola llegó de golpe.",
+          "guia": "g1"
+        },
+        {
+          "id": "op62-7",
+          "t": "choice",
+          "q": "Vendes primas en diez valores distintos para repartir el riesgo. ¿Qué ocurre con la cola en una crisis?",
+          "opts": [
+            "Cada valor cae por su cuenta y las pérdidas se compensan",
+            "La cola desaparece porque tienes más contratos vendidos",
+            "Casi todos caen a la vez y las pérdidas se suman",
+            "Solo pierdes en los valores con más volatilidad implícita"
+          ],
+          "a": 2,
+          "why": "En una crisis los valores se mueven juntos: la diversificación protege menos justo cuando más se necesita.",
+          "guia": "g4",
+          "porque": [
+            "En una crisis los valores se mueven juntos: las pérdidas no se compensan.",
+            "Más contratos vendidos significan más pérdida en el mes malo, no menos.",
+            null,
+            "En una crisis pierdes en casi todos, no solo en los más volátiles."
+          ]
+        }
+      ],
+      "ultimo": 7
+    }
+  ]
+}

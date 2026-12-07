@@ -1,0 +1,306 @@
+{
+  "n": 18,
+  "id": "traspasos",
+  "track": "pasiva",
+  "title": "Traspasos entre fondos sin pagar impuestos",
+  "blurb": "Qué es un traspaso, cuánto impuesto aplaza y cuándo compensa cambiar de fondo.",
+  "revisar": "2027-12",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Traspasar o reembolsar",
+      "texto": "Un traspaso mueve tu dinero de un fondo de inversión a otro sin pasar por tu cuenta y sin tributar. Reembolsar y suscribir otro fondo sí tributa la ganancia ese día.",
+      "ejemplo": "Fondo de 10.000 € comprado por 7.000 €: ganancia de 3.000 €. Reembolsarlo cuesta 570 € (19 % simplificado); traspasarlo, 0 €.",
+      "figura": {
+        "type": "barras",
+        "h": 250,
+        "ancho": 150,
+        "alt": "Dos barras: al reembolsar y reinvertir quedan 9.430 euros invertidos y 570 van a impuestos; con un traspaso quedan los 10.000 euros invertidos.",
+        "barras": [
+          {
+            "texto": "Reembolsar (−570 €)",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 9430,
+                "texto": "Invertido 9.430",
+                "tono": "sel"
+              },
+              {
+                "valor": 570,
+                "texto": "Impuesto 570",
+                "tono": "dn"
+              }
+            ]
+          },
+          {
+            "texto": "Traspasar",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 10000,
+                "texto": "Invertido 10.000",
+                "tono": "up"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g2",
+      "titulo": "Aplaza, no perdona",
+      "texto": "El impuesto se paga al reembolsar de verdad. El fondo nuevo hereda tu coste de compra y tu antigüedad. Ganas tiempo: ese dinero sigue rindiendo durante años.",
+      "ejemplo": "Los 570 € diferidos, al 5 % durante 10 años, valen 570 × 1,05¹⁰ = 928 €.",
+      "figura": {
+        "type": "curvas",
+        "h": 200,
+        "x": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ],
+        "alt": "Los 570 euros de impuesto que siguen invertidos crecen al 5 por ciento anual: 628 euros a los 2 años, 763 a los 6 y 928 a los 10.",
+        "series": [
+          {
+            "data": [570.0,628.4,692.8,763.9,842.1,928.5],
+            "texto": "928 € a los 10 años",
+            "tono": "up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Qué se reembolsa primero",
+      "texto": "Al reembolsar parte, se consideran vendidas primero las participaciones más antiguas (FIFO). Si todas costaron lo mismo, la ganancia es proporcional a lo que reembolsas.",
+      "ejemplo": "50 a 20 € y 50 a 30 €, valor de 36 €: reembolsas 60 y declaras 50 × 16 + 10 × 6 = 860 €. Fondo de 10.000 € comprado por 6.000 €: reembolsar 2.500 € declara 1.000 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "ETF y cuándo compensa",
+      "texto": "Los ETF no se traspasan: venderlos tributa la ganancia. Aplazar vale más con una ganancia latente grande y mucho plazo. Con un fondo nuevo más caro, o si necesitas el dinero pronto, pierde sentido.",
+      "ejemplo": "Un fondo 0,5 puntos más caro cuesta 50 € al año sobre 10.000 €: compáralo con lo que te da aplazar."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "tz1",
+      "title": "Traspasar o reembolsar",
+      "ex": [
+        {
+          "id": "tz1-1",
+          "t": "choice",
+          "q": "¿Cuál de estas operaciones aplaza el impuesto sobre la ganancia de un fondo de inversión?",
+          "opts": [
+            "Reembolsar el fondo y suscribir otro al día siguiente",
+            "Traspasar el dinero directamente a otro fondo de inversión",
+            "Vender el fondo para ingresar el dinero en tu cuenta",
+            "Cambiar de gestora cobrando antes el dinero en efectivo"
+          ],
+          "a": 1,
+          "why": "Solo el traspaso entre fondos aplaza el impuesto: el dinero no pasa por tu cuenta. Reembolsar y suscribir son dos operaciones y la primera tributa. Compruébalo con la norma vigente.",
+          "guia": "g1",
+          "porque": [
+            "Reembolsar y suscribir son dos operaciones: el reembolso tributa la ganancia.",
+            null,
+            "Si el dinero pasa por tu cuenta, es un reembolso y tributa.",
+            "Cobrar el dinero antes es reembolsar: tributa la ganancia."
+          ]
+        },
+        {
+          "id": "tz1-2",
+          "t": "num",
+          "q": "Tu fondo de inversión vale 10.000 € y lo compraste por 7.000 €. Si lo reembolsas, ¿cuántos euros pagas de impuestos con un tipo simplificado del 19 % sobre la ganancia?",
+          "unit": "€",
+          "a": 570,
+          "why": "Ganancia: 10.000 − 7.000 = 3.000 €. Impuesto: 3.000 × 0,19 = 570 €. Con un traspaso, esos 570 € siguen invertidos.",
+          "guia": "g1"
+        },
+        {
+          "id": "tz1-3",
+          "t": "num",
+          "q": "Reembolsas un fondo de 10.000 € con 3.000 € de ganancia y pagas el 19 % de impuestos sobre esa ganancia. ¿Qué porcentaje del fondo se va en impuestos?",
+          "unit": "%",
+          "a": 5.7,
+          "why": "570 ÷ 10.000 = 5,7 %. Ese porcentaje del fondo deja de estar invertido si reembolsas en vez de traspasar.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "tz1-4",
+          "t": "choice",
+          "q": "Traspasas un fondo con ganancia a otro fondo de inversión. ¿Qué ocurre con el impuesto de esa ganancia?",
+          "opts": [
+            "Se perdona definitivamente, por lo que no tributarás nunca esa ganancia",
+            "Se paga la mitad ahora y la otra mitad al reembolsar el fondo nuevo",
+            "Se aplaza: el fondo nuevo hereda tu coste de compra y tributas al reembolsar",
+            "Se paga al acreditarse el traspaso, retenido por la gestora de destino"
+          ],
+          "a": 2,
+          "why": "El impuesto se aplaza, no desaparece: el fondo nuevo conserva tu valor de compra y la ganancia tributará cuando reembolses de verdad.",
+          "guia": "g2",
+          "porque": [
+            "No se perdona: la ganancia tributará al reembolsar el fondo nuevo.",
+            "No hay reparto en dos pagos: todo el impuesto se paga al reembolsar.",
+            null,
+            "Traspasar no genera retención: el impuesto llega al reembolso final."
+          ]
+        },
+        {
+          "id": "tz1-5",
+          "t": "match",
+          "q": "Une cada operación o concepto con lo que ocurre con el impuesto.",
+          "pairs": [
+            [
+              "Traspaso entre fondos",
+              "Aplaza el impuesto hasta el reembolso final"
+            ],
+            [
+              "Reembolso y nueva suscripción",
+              "Tributa la ganancia en ese momento"
+            ],
+            [
+              "Venta de un ETF",
+              "Tributa la ganancia: los ETF no se traspasan"
+            ],
+            [
+              "Valor de adquisición",
+              "Lo que pagaste: pasa al fondo nuevo"
+            ]
+          ],
+          "why": "El traspaso aplaza el impuesto porque el nuevo fondo hereda tu valor de adquisición; reembolsar o vender un ETF tributa la ganancia en el acto.",
+          "guia": "g1"
+        },
+        {
+          "id": "tz1-6",
+          "t": "num",
+          "q": "Tu fondo vale 10.000 € y lo compraste por 7.000 €. Reembolsas 4.000 € y la ganancia es proporcional. Con un tipo simplificado del 19 %, ¿cuántos euros de impuestos pagas?",
+          "unit": "€",
+          "a": 228,
+          "why": "La ganancia es el 30 % del fondo: 4.000 × 0,30 = 1.200 €. Impuesto: 1.200 × 0,19 = 228 €.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "tz2",
+      "title": "Qué se reembolsa primero, ETF y cuándo compensa",
+      "ex": [
+        {
+          "id": "tz2-1",
+          "t": "num",
+          "q": "Tienes 50 participaciones compradas a 20 € y otras 50 compradas después a 30 €. Hoy valen 36 € cada una y reembolsas 60 por FIFO. ¿Qué ganancia declaras, en euros?",
+          "unit": "€",
+          "a": 860,
+          "why": "Por FIFO se venden primero las 50 antiguas: 50 × (36 − 20) = 800 €. Después, 10 de las nuevas: 10 × (36 − 30) = 60 €. Total: 860 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "tz2-2",
+          "t": "slide",
+          "q": "Tu fondo vale 10.000 € y lo compraste por 6.000 €. Quieres reembolsar lo máximo posible sin pagar más de 190 € de impuestos (tipo simplificado del 19 %, ganancia proporcional). ¿Cuánto reembolsas?",
+          "label": "Reembolso",
+          "min": 500,
+          "max": 10000,
+          "step": 500,
+          "start": 6000,
+          "a": 2500,
+          "unit": "€",
+          "why": "190 ÷ 0,19 = 1.000 € de ganancia, que es el 40 % de lo reembolsado: 1.000 ÷ 0,40 = 2.500 €. Quedan 7.500 € invertidos; más de 2.500 € pagaría más de 190 €.",
+          "show": [
+            {
+              "label": "Impuesto",
+              "k": 0.076,
+              "unit": "€",
+              "dec": 0
+            },
+            {
+              "label": "Sigue invertido",
+              "k": -1,
+              "b": 10000,
+              "unit": "€",
+              "dec": 0
+            }
+          ],
+          "guia": "g3"
+        },
+        {
+          "id": "tz2-3",
+          "t": "choice",
+          "q": "Tienes un ETF con ganancia y quieres cambiarlo por otro ETF de otro índice. ¿Qué ocurre con el impuesto?",
+          "opts": [
+            "Puedes traspasarlo y aplazar el impuesto, igual que un fondo",
+            "Vender el ETF tributa la ganancia, porque los ETF no se traspasan",
+            "Solo tributa si el nuevo ETF es de otra gestora distinta",
+            "Tributa únicamente cuando el ETF nuevo pase a tener ganancia"
+          ],
+          "a": 1,
+          "why": "Los ETF cotizan en bolsa y no se traspasan: para cambiar de ETF hay que venderlo, y la venta tributa la ganancia.",
+          "guia": "g4",
+          "porque": [
+            "Los ETF no admiten traspaso: la venta es obligatoria y tributa.",
+            null,
+            "La gestora no importa: vender un ETF tributa siempre su ganancia.",
+            "La venta tributa en el momento, con independencia del ETF nuevo."
+          ]
+        },
+        {
+          "id": "tz2-4",
+          "t": "choice",
+          "q": "Un fondo nuevo cobra algo más de comisión y el traspaso te evita pagar impuestos hoy. ¿Qué criterio aplicas?",
+          "opts": [
+            "Cambias de fondo si el nuevo tuvo mejor rentabilidad el año pasado",
+            "Traspasas igualmente, porque aplazar impuestos compensa cualquier comisión",
+            "Descartas el traspaso porque aplazar el impuesto no tiene ningún valor",
+            "Compruebas si la comisión extra supera lo que aplazar te aporta"
+          ],
+          "a": 3,
+          "why": "Aplazar el impuesto tiene valor, pero una comisión mayor lo resta cada año. Compara ambos antes de traspasar.",
+          "guia": "g4",
+          "porque": [
+            "La rentabilidad pasada no justifica pagar más comisión.",
+            "Una comisión alta se paga cada año y puede superar lo aplazado.",
+            "Aplazar sí aporta: el dinero sigue invertido y rindiendo.",
+            null
+          ]
+        },
+        {
+          "id": "tz2-5",
+          "t": "num",
+          "q": "Con un traspaso, 570 € de impuesto siguen invertidos en tu fondo durante 10 años a un 5 % anual constante. ¿Cuántos euros valen entonces, antes de pagar el impuesto final? Redondea al euro.",
+          "unit": "€",
+          "a": 928,
+          "why": "570 × 1,05¹⁰ = 570 × 1,6289 = 928,5 €. El diferimiento aporta ese dinero extra mientras el fondo siga rindiendo.",
+          "tol": 0.6,
+          "guia": "g2"
+        },
+        {
+          "id": "tz2-6",
+          "t": "choice",
+          "q": "¿En cuál de estos casos vale más aplazar el impuesto con un traspaso?",
+          "opts": [
+            "Con una pérdida latente y un horizonte de pocos meses",
+            "Con una ganancia pequeña y el dinero para gastarlo ya",
+            "Con una ganancia latente grande y varios años por delante",
+            "Con un fondo nuevo mucho más caro que el actual"
+          ],
+          "a": 2,
+          "why": "Aplazar rinde más cuanto mayor es la ganancia latente y cuanto más tiempo sigue invertido ese dinero.",
+          "guia": "g4",
+          "porque": [
+            "Con una pérdida latente no hay impuesto que aplazar, y con pocos meses aplazar rinde poco.",
+            "Con poca ganancia y dinero para gastar, aplazar casi no aporta.",
+            null,
+            "Un fondo más caro resta lo que ganas con el aplazamiento."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "n": 10,
+  "id": "informeanual",
+  "track": "fundamental",
+  "title": "Leer el informe anual por secciones",
+  "blurb": "Dónde está cada dato y qué buscar en los comentarios de la dirección, los riesgos y las notas.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "El mapa del informe",
+      "texto": "En EE. UU. (10-K) tiene cinco partes: negocio, factores de riesgo, comentarios de la dirección (MD&A), estados financieros y notas. En España, los comentarios están en el informe de gestión y las notas en la memoria.",
+      "ejemplo": "Por qué subió el margen: comentarios de la dirección. Deuda, litigios y criterios contables: notas."
+    },
+    {
+      "id": "g2",
+      "titulo": "Comentarios de la dirección",
+      "texto": "La dirección explica los cambios con una descomposición: precio, volumen, divisa y compras. Dice cuánto del crecimiento podría repetirse y cuánto no.",
+      "ejemplo": "Ingresos de 400 a 460 M€: precio 24, volumen 28 y divisa 8. El precio aporta 24 ÷ 400 = 6 puntos.",
+      "figura": {
+        "type": "barras",
+        "h": 240,
+        "ancho": 150,
+        "unidad": " M€",
+        "alt": "Aumento de ingresos de 60 millones de euros: 24 por precio, 28 por volumen y 8 por divisa.",
+        "barras": [
+          {
+            "texto": "Aumento de 60 M€",
+            "valor": false,
+            "segmentos": [
+              {
+                "valor": 28,
+                "texto": "Volumen 28",
+                "tono": "up"
+              },
+              {
+                "valor": 24,
+                "texto": "Precio 24",
+                "tono": "sel"
+              },
+              {
+                "valor": 8,
+                "texto": "Divisa 8",
+                "tono": "acc"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "g3",
+      "titulo": "Riesgos y concentración",
+      "texto": "Casi todos los factores de riesgo se repiten cada año. Busca lo que cambió frente al informe anterior y las cifras concretas, como el peso de un cliente o de un proveedor.",
+      "ejemplo": "Ingresos de 460 M€: el cliente A pesa el 38 % y el B el 12 %. Juntos, el 50 %: 230 M€."
+    },
+    {
+      "id": "g4",
+      "titulo": "Litigios y hechos posteriores",
+      "texto": "Una pérdida solo posible se describe en las notas; una probable y calculable se provisiona. Los hechos posteriores al cierre cuentan lo ocurrido tras la fecha del balance y pueden cambiar la tesis.",
+      "ejemplo": "Litigio posible de 18 M€ con un patrimonio de 300 M€: 6 %. Un cliente clave que se va tras el cierre se mide en ingresos."
+    },
+    {
+      "id": "g5",
+      "titulo": "Cambios de estimación",
+      "texto": "Un cambio de estimación, como alargar la vida útil, puede subir el beneficio sin vender más. Compara las notas con las del año anterior y calcula el efecto antes de fiarte del crecimiento.",
+      "ejemplo": "Valor pendiente de 400 M€: vida restante de 5 años, 80 M€ al año; de 8, 50. Antes de impuestos sube 30 M€; el neto, 22,5 M€: el 25 % de los 90 M€ publicados.",
+      "figura": {
+        "type": "barras",
+        "h": 230,
+        "ancho": 130,
+        "unidad": " M€",
+        "alt": "Amortización anual de 400 millones de euros pendientes de amortizar: 80 con vida restante de 5 años y 50 con 8 años.",
+        "barras": [
+          {
+            "texto": "Vida restante 5 años",
+            "valor": 80,
+            "tono": "dn"
+          },
+          {
+            "texto": "Vida restante 8 años",
+            "valor": 50,
+            "tono": "up"
+          }
+        ]
+      }
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ro1",
+      "title": "El mapa del informe",
+      "ex": [
+        {
+          "id": "ro1-1",
+          "t": "match",
+          "q": "Une cada sección del informe anual con lo que encuentras en ella.",
+          "pairs": [
+            [
+              "Negocio",
+              "Cómo gana dinero la empresa: productos, clientes y mercados"
+            ],
+            [
+              "Factores de riesgo",
+              "Lo que la propia empresa admite que puede salir mal"
+            ],
+            [
+              "Comentarios de la dirección",
+              "Por qué cambiaron los ingresos y los márgenes"
+            ],
+            [
+              "Notas a las cuentas",
+              "El detalle de la deuda, los litigios y los criterios contables"
+            ]
+          ],
+          "why": "El negocio dice cómo gana dinero, los riesgos qué puede fallar, los comentarios de la dirección por qué cambian las cifras y las notas detallan lo que el balance resume.",
+          "guia": "g1"
+        },
+        {
+          "id": "ro1-2",
+          "t": "choice",
+          "q": "Quieres saber cuánto del aumento de ingresos se debe al precio y cuánto al volumen. ¿Dónde lo buscas primero en el informe anual?",
+          "opts": [
+            "En la sección de factores de riesgo",
+            "En el apartado que describe el negocio",
+            "En los comentarios de la dirección",
+            "En las notas sobre partes vinculadas"
+          ],
+          "a": 2,
+          "why": "Los comentarios de la dirección explican el cambio de ingresos y márgenes y suelen separar precio, volumen, divisa y compras.",
+          "guia": "g2",
+          "porque": [
+            "Los riesgos describen lo que puede fallar, no el origen del crecimiento.",
+            "El negocio dice cómo gana dinero, no por qué cambiaron los ingresos.",
+            null,
+            "Las partes vinculadas no desglosan el crecimiento en precio y volumen."
+          ]
+        },
+        {
+          "id": "ro1-3",
+          "t": "num",
+          "q": "Los ingresos suben de 400 M€ a 460 M€. Los comentarios de la dirección reparten ese aumento así: 24 M€ por precio, 28 M€ por volumen y 8 M€ por divisa. ¿Cuántos puntos de crecimiento aporta el precio?",
+          "unit": "%",
+          "a": 6,
+          "why": "24 ÷ 400 = 0,06 = 6 puntos. El volumen aporta 7 y la divisa 2: 6 + 7 + 2 = 15 %.",
+          "guia": "g2"
+        },
+        {
+          "id": "ro1-4",
+          "t": "choice",
+          "q": "Los factores de riesgo de una empresa casi no cambian de un año a otro. ¿Qué haces con ellos?",
+          "opts": [
+            "Los lees enteros como si todos fueran nuevos",
+            "Buscas lo que cambió y las cifras concretas que añaden",
+            "Los ignoras porque son frases genéricas de abogados",
+            "Solo miras el primero, que es el más importante"
+          ],
+          "a": 1,
+          "why": "Lo útil es la diferencia con el año anterior y los datos concretos, como el peso de un cliente. El texto repetido aporta poco.",
+          "guia": "g3",
+          "porque": [
+            "Leer todo como nuevo es lento: casi todo el texto se repite.",
+            null,
+            "Los generales se repiten, pero los cambios y las cifras sí aportan.",
+            "El orden no indica importancia: lo relevante es lo que cambia."
+          ]
+        },
+        {
+          "id": "ro1-5",
+          "t": "num",
+          "q": "Una empresa tiene ingresos de 460 M€. El informe indica que el cliente A supone el 38 % y el cliente B el 12 %. ¿Cuántos M€ de ingresos suman los dos?",
+          "unit": "M€",
+          "a": 230,
+          "why": "(38 % + 12 %) × 460 = 0,50 × 460 = 230 M€: la mitad de los ingresos depende de dos clientes.",
+          "table": {
+            "cols": [
+              "Cliente",
+              "Peso en ingresos"
+            ],
+            "rows": [
+              [
+                "Cliente A",
+                "38 %"
+              ],
+              [
+                "Cliente B",
+                "12 %"
+              ]
+            ],
+            "note": "Empresa ficticia con ingresos de 460 M€."
+          },
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "ro2",
+      "title": "Las notas: lo que el balance no cuenta",
+      "ex": [
+        {
+          "id": "ro2-1",
+          "t": "choice",
+          "q": "Una nota del informe describe un litigio cuya pérdida es posible, pero no probable. ¿Cómo se trata, en general?",
+          "opts": [
+            "Se resta íntegra del beneficio del año",
+            "Se omite hasta que el juez dicte sentencia",
+            "Se describe en las notas sin provisionarlo",
+            "Se registra como un ingreso futuro"
+          ],
+          "a": 2,
+          "why": "Una pérdida solo posible se describe en las notas; si es probable y calculable, se provisiona. Mide su peso frente al patrimonio.",
+          "guia": "g4",
+          "porque": [
+            "Una pérdida solo posible no se resta del beneficio: se describe.",
+            "Hay que informar aunque no haya sentencia, si la pérdida es posible.",
+            null,
+            "Un litigio es una posible pérdida, nunca un ingreso futuro."
+          ]
+        },
+        {
+          "id": "ro2-2",
+          "t": "num",
+          "q": "Las notas describen un litigio con una pérdida posible de 18 M€. El patrimonio de la empresa es de 300 M€. ¿Qué porcentaje del patrimonio supone?",
+          "unit": "%",
+          "a": 6,
+          "why": "18 ÷ 300 = 0,06 = 6 %. Suele ser asumible, pero compáralo también con la caja.",
+          "guia": "g4"
+        },
+        {
+          "id": "ro2-3",
+          "t": "num",
+          "q": "Las notas explican un cambio de estimación: los equipos, con 400 M€ pendientes de amortizar, pasan de una vida restante de 5 a 8 años (amortización lineal). ¿Cuántos M€ sube el beneficio antes de impuestos solo por ese cambio?",
+          "unit": "M€",
+          "a": 30,
+          "why": "400 ÷ 5 = 80 M€ al año; 400 ÷ 8 = 50 M€. La amortización baja 30 M€ y el beneficio sube 30 M€ sin vender más.",
+          "guia": "g5"
+        },
+        {
+          "id": "ro2-4",
+          "t": "num",
+          "q": "Un cambio de estimación contable sube el beneficio antes de impuestos en 30 M€. Con un tipo de impuestos del 25 % y un beneficio neto publicado de 90 M€, ¿qué porcentaje de ese beneficio neto viene solo del cambio?",
+          "unit": "%",
+          "a": 25,
+          "why": "30 × (1 − 0,25) = 22,5 M€; 22,5 ÷ 90 = 0,25 = 25 %. Un cuarto del beneficio neto publicado viene del cambio, no del negocio.",
+          "guia": "g5"
+        },
+        {
+          "id": "ro2-5",
+          "t": "choice",
+          "q": "Entre los hechos posteriores al cierre, el informe anual dice que el mayor cliente ha anunciado que se va. ¿Qué haces?",
+          "opts": [
+            "Lo ignoras porque ocurrió después del cierre de las cuentas",
+            "Revisas tu tesis y el efecto en los ingresos futuros",
+            "Ajustas el balance del año pasado con esa pérdida",
+            "Esperas al siguiente informe anual para valorarlo"
+          ],
+          "a": 1,
+          "why": "Un hecho posterior como este, que no existía al cierre, no cambia las cuentas del año, pero sí el futuro del negocio: hay que medir su efecto en la tesis ya.",
+          "guia": "g4",
+          "porque": [
+            "Ocurrió tras el cierre, pero afecta a los ingresos futuros de la tesis.",
+            null,
+            "Un hecho que no existía al cierre no reabre las cuentas del año pasado: se evalúa hacia delante.",
+            "Esperar un año es demasiado: la tesis debe revisarse cuando llega el dato."
+          ]
+        },
+        {
+          "id": "ro2-6",
+          "t": "choice",
+          "q": "Para detectar cambios de criterio o de estimación contable, ¿qué comparas?",
+          "opts": [
+            "Las notas de este año con las del año anterior",
+            "La cifra del beneficio con la de otra empresa del sector",
+            "El precio de la acción antes y después del informe",
+            "El consenso de analistas con el beneficio del trimestre"
+          ],
+          "a": 0,
+          "why": "Un cambio de criterio o de estimación solo se ve al poner las notas de dos años una al lado de otra. Calcula luego su efecto en el beneficio.",
+          "guia": "g5",
+          "porque": [
+            null,
+            "Otra empresa puede usar criterios distintos: no revela el cambio propio.",
+            "El precio reacciona a muchas cosas y no muestra el criterio contable.",
+            "El consenso no dice si cambió la forma de contar el beneficio."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

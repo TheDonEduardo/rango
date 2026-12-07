@@ -2360,5 +2360,44 @@
  {
   "termino": "cobertura de divisa",
   "d": "Fijar con derivados el tipo de cambio de una inversión en otra moneda para eliminar el efecto de la divisa, bueno o malo. Tiene coste."
+ },
+ {
+  "termino": "plan de pensiones",
+  "alias": [
+   "planes de pensiones",
+   "plan de empleo",
+   "planes de empleo"
+  ],
+  "d": "Producto de ahorro para la jubilación: lo aportado reduce la base imponible y el dinero queda bloqueado salvo supuestos fijados por la ley. Los de empleo los promueve la empresa."
+ },
+ {
+  "termino": "derechos consolidados",
+  "d": "El saldo acumulado de un plan de pensiones: es tuyo aunque cambies de empresa y puedes movilizarlo a otro plan."
+ },
+ {
+  "termino": "ganancia latente",
+  "alias": [
+   "plusvalía latente",
+   "ganancias latentes"
+  ],
+  "d": "Ganancia que ya tiene una inversión pero que aún no has cobrado ni tributado: se materializa al vender o reembolsar."
+ },
+ {
+  "termino": "riesgo de cola",
+  "d": "La posibilidad de una pérdida muy grande y poco frecuente. Vender primas lo tiene: gana poco casi siempre y pierde mucho de vez en cuando."
+ },
+ {
+  "termino": "comentarios de la dirección",
+  "alias": [
+   "MD&A"
+  ],
+  "d": "Parte del informe anual donde la dirección explica por qué cambiaron los ingresos, los márgenes y la caja respecto al año anterior."
+ },
+ {
+  "termino": "hechos posteriores al cierre",
+  "alias": [
+   "hechos posteriores"
+  ],
+  "d": "Sucesos ocurridos entre la fecha del balance y la publicación de las cuentas: no cambian las cifras del año, pero pueden cambiar la tesis."
  }
 ]
