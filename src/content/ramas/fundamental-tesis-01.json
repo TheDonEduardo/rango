@@ -346,20 +346,34 @@
    "pregunta": "¿Qué haces ahora?",
    "opciones": [
     {
-     "id": "descartar",
-     "label": "Quitarla de tu lista y olvidarte de ella para no sufrir viéndola subir",
-     "calidad": "aceptable",
-     "motivo": "No pierdes dinero, pero descartas sin criterio: si el margen se recupera, la tesis podría cumplirse otra vez. El método pide seguirla de lejos con un dato que la reabra.",
+     "id": "pocas",
+     "label": "Recomprar 20 acciones a 57,40 €, con un stop en 53,00 € para limitar el riesgo",
+     "calidad": "mala",
+     "motivo": "Que el riesgo sea pequeño (20 × 4,40 € = 88 €, 0,35 % de la cuenta) no cambia el motivo: recompras con la tesis rota y sin dato nuevo, solo porque subió el precio.",
      "efectos": [
       {
        "op": "run",
        "desde": 47,
+       "hasta": 52
+      },
+      {
+       "op": "buy",
+       "shares": 20,
+       "price": 57.4
+      },
+      {
+       "op": "setStop",
+       "price": 53
+      },
+      {
+       "op": "run",
+       "desde": 53,
        "hasta": 62
       }
      ],
      "revela": 62,
      "next": "fin",
-     "suceso": "Siete semanas después, Corvalis publica el trimestre siguiente: el margen vuelve a bajar y la acción abre la semana 60 en 45,40 €, un 10,3 % menos que el cierre anterior de 50,60 €."
+     "suceso": "La compra se ejecuta a 57,40 € y en la semana 56 el precio toca 53,00 €: te saca el stop. Después, el margen vuelve a bajar y la acción abre la semana 60 en 45,40 €, sin ti dentro."
     },
     {
      "id": "esperar",

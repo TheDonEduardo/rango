@@ -2108,8 +2108,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
         rs.forEach(x => rec(x.o.next, x.r.estado, camino.concat(x.o.id)));
       };
       rec(c.inicio, R.estadoInicial(c), []);
-      // Excepción conocida y pendiente de corregir: «descartar» y «esperar» de Corvalis (recompra) tras salir por tesis.
-      for (const d of dup) if (d.a.calidad !== d.b.calidad && !(id === 'fundamental-tesis-01' && d.nid === 'recompra')) errs.push(`${w}/${d.nid}: «${d.a.id}» y «${d.b.id}» tienen el mismo efecto con calidad distinta (${d.a.calidad}/${d.b.calidad}) tras ${d.camino.join(' > ') || 'el inicio'}`);
+      for (const d of dup) if (d.a.calidad !== d.b.calidad) errs.push(`${w}/${d.nid}: «${d.a.id}» y «${d.b.id}» tienen el mismo efecto con calidad distinta (${d.a.calidad}/${d.b.calidad}) tras ${d.camino.join(' > ') || 'el inicio'}`);
       if (id === 'materias-roll-01' && dup.length) errs.push(`${w}: opciones con efecto idéntico en ${[...new Set(dup.map(d => d.nid + ':' + d.a.id + '=' + d.b.id))].join(', ')}`); }
     const met = P.filter(p => p.buenas === p.decisiones.length);
     if (met.length !== 1) errs.push(`${w}: hay ${met.length} caminos con todas las decisiones «buenas» (debe haber 1)`);
@@ -2220,6 +2219,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
           if (d.recompra) {
             recorrer(47, 52);
             if (ult === 'recomprar') { efectivo -= 40 * 57.4 + 1; acc += 40; }
+            if (ult === 'pocas') { efectivo -= 20 * 57.4 + 1; acc += 20; stop = 53; }
             recorrer(53, 62);
           } else if (ult === 'esperar') recorrer(53, 62);
           else if (ult === 'trail') seguir(52, 62, 3);
@@ -2242,6 +2242,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       if (Math.round((1 - cl[33] / cl[32]) * 1000) / 10 !== 6.4 || cl[32] !== 52.8 || cl[33] !== 49.4 || c2((cl[33] - 46) / cl[33] * 100) !== 6.88 || c2((cl[33] / 46 - 1) * 100) !== 7.39) errs.push('ramas: la caída de la semana 34 (−6,4 %, a 49,40 €) y su distancia al stop no coinciden con las velas');
       if (c2((cl[46] / cl[45] - 1) * 100) !== 0.74 || cl[46] !== 54.2 || (54.2 - 46) / 54.2 < 0.15) errs.push('ramas: la semana de resultados debe cerrar en 54,20 € (+0,7 %) con el stop a más del 15 %');
       if (c2((cl[52] / 54.2 - 1) * 100) !== 5.9 || cl[52] !== 57.4 || Math.round((V[59][0] / cl[58] - 1) * 1000) / 10 !== -10.3 || V[59][0] !== 45.4 || cl[58] !== 50.6) errs.push('ramas: las cifras de la subida posterior (+5,9 %) o del hueco de la semana 60 (−10,3 %) no coinciden');
+      if (Math.round(20 * (57.4 - 53) * 100) !== 8800 || V.slice(53, 55).some(v => v[2] <= 53) || V[55][2] > 53 || Math.round(88 / c.capital * 1e5) !== 352) errs.push('ramas: recomprar 20 acciones con stop en 53,00 € arriesga 88 € (0,35 %) y el stop salta en la semana 56');
       if (Math.round(40 * (57.4 - 46)) !== 456 || 456 / c.capital * 100 > 1.83 || 456 / c.capital * 100 < 1.82) errs.push('ramas: el riesgo de recomprar 40 acciones debe ser 456 € (1,8 %)');
       const mT = R.caminoMetodo(c), rT = R.resultado(c, mT.estado);
       if (mT.decisiones.map(x => x.opcion).join() !== 'a62,mantener,salir,esperar' || rT.neto !== 258.4 || Math.abs(rT.r - 258.4 / 248) > 1e-9) errs.push('ramas: el camino del método de Corvalis debe dar +258,40 € y +1,0 R: ' + JSON.stringify(rT));
@@ -2762,7 +2763,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       if (!/stop salta en la semana 60/.test(r.pasos[3].replace(/<[^>]*>/g, '')) || /sesión/.test(r.pasos[3].replace(/<[^>]*>/g, '')) || !r.fin.includes('0 de 4') && !r.fin.includes('2 de 4')) errs.push('ramas: Corvalis: el stop debe saltar «en la semana 60» (velas semanales) y el resumen debe contar decisiones');
       T.act('ramarepetir');
       r = jugarCaso(cf, ['a75', 'mantener', 'mantener', 'vender'], 'fundamental');
-      if (!r.fin.includes(TX.ramaMasQue.slice(0, 30))) errs.push('ramas: Corvalis: falta el aviso cuando un mal proceso supera al método');
+      if (!r.fin.includes(TX.ramaMasQue.slice(0, 50)) || r.fin.includes(TX.ramaMasQuePct.slice(0, 50))) errs.push('ramas: Corvalis: falta el aviso en R cuando un mal proceso supera al método (o sale el de %)');
       T.act('ramasalir');
     }
     if (cc2) {
@@ -2777,7 +2778,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       if (!r.fin.includes('3 de 4') || !r.fin.includes('Método:')) errs.push('ramas: Moneda Norte: prestar todo debe contar 3 de 4 y mostrar el método');
       T.act('ramarepetir');
       r = jugarCaso(cc2, ['nada', 'todo', 'colchon', 'cien'], 'cripto');
-      if (!r.fin.includes(TX.ramaMasQue.slice(0, 30)) && !r.fin.includes(TX.ramaMasQuePct.slice(0, 30))) errs.push('ramas: Moneda Norte: falta el aviso cuando un mal proceso supera al método');
+      if (!r.fin.includes(TX.ramaMasQuePct.slice(0, 50)) || r.fin.includes(TX.ramaMasQue.slice(0, 50))) errs.push('ramas: Moneda Norte: falta el aviso en % cuando un mal proceso supera al método (o sale el de R)');
       T.act('ramasalir');
     }
     const cb = casosR.find(x => x.id === 'basico-primera-01');
@@ -2791,7 +2792,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       T.act('ramarepetir');
       r = jugarCaso(cb, ['vender', 'volver', 'plan', 'subir'], 'basico');
       if (!r.fin.includes('3 de 4') || !r.fin.includes('Método:')) errs.push('ramas: primera inversión: vender y volver debe contar 3 de 4 y mostrar el método');
-      if (!r.fin.includes(TX.ramaMasQue.slice(0, 30)) && !r.fin.includes(TX.ramaMasQuePct.slice(0, 30))) errs.push('ramas: primera inversión: falta el aviso cuando un camino de peor proceso supera al método');
+      if (!r.fin.includes(TX.ramaMasQuePct.slice(0, 50)) || r.fin.includes(TX.ramaMasQue.slice(0, 50))) errs.push('ramas: primera inversión: falta el aviso en % cuando un camino de peor proceso supera al método (o sale el de R)');
       T.act('ramarepetir');
       r = jugarCaso(cb, ['vender', 'fuera', 'esperar', 'vender'], 'basico');
       if (!r.fin.includes('0 de 4') || !/−\d/.test(r.fin.replace(/<[^>]*>/g, ''))) errs.push('ramas: primera inversión: el peor camino debe mostrar 0 de 4 y pérdida');
