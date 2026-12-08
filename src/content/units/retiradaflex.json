@@ -1,0 +1,172 @@
+{
+  "n": 17,
+  "id": "retiradaflex",
+  "track": "pasiva",
+  "title": "Retirar con guardarraíles",
+  "blurb": "Una regla simplificada de retirada: sacar un porcentaje, ajustarlo por inflación y recortar o subir si la tasa sale de unos límites.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Retirada fija con inflación",
+      "texto": "Se retira un porcentaje de la cartera el primer año y después la misma cantidad ajustada por la inflación. La tasa de retirada actual = retirada ÷ cartera.",
+      "ejemplo": "Cartera de 500.000 € al 4 %: 20.000 €. Con inflación del 3 %, el segundo año se retiran 20.600 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Los guardarraíles",
+      "texto": "Son límites de ±20 % sobre la tasa inicial. Regla simplificada y umbrales orientativos.",
+      "ejemplo": "4 % × 1,2 = 4,8 % (superior) y 4 % × 0,8 = 3,2 % (inferior). Con la cartera en 400.000 € y 20.600 € de retirada: 5,15 %, por encima."
+    },
+    {
+      "id": "g3",
+      "titulo": "Recortar o subir un 10 %",
+      "texto": "Cada año: ajusta la retirada por la inflación, calcula la tasa actual, compárala con los límites y, solo si sale de ellos, recorta o sube un 10 %. Por encima del superior, ×0,9; por debajo del inferior, ×1,1.",
+      "ejemplo": "20.600 × 0,9 = 18.540 €. Con la cartera en 700.000 €: 20.600 ÷ 700.000 = 2,94 %, bajo 3,2 %, y la retirada pasa a 22.660 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Qué gana y qué exige",
+      "texto": "Permite empezar con una tasa algo mayor a cambio de aceptar recortes. Exige un gasto flexible. No garantiza nada: es una pauta.",
+      "ejemplo": "Gasto de 20.600 € (13.000 esenciales y 7.600 flexibles): un recorte de 2.060 € cabe en lo flexible."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "rq1",
+      "title": "La tasa y los límites",
+      "ex": [
+        {
+          "id": "rq1-1",
+          "t": "num",
+          "q": "Una cartera de 500.000 € permite retirar el 4 % el primer año (20.000 €). Con una inflación del 3 %, ¿cuánto se retira el segundo año, en miles de euros?",
+          "unit": "mil €",
+          "a": 20.6,
+          "why": "20.000 × 1,03 = 20.600 €, o 20,6 mil €: la retirada se ajusta por la inflación.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "rq1-2",
+          "t": "num",
+          "q": "La retirada es de 20.600 € y la cartera ha bajado a 400.000 €. ¿Cuál es la tasa de retirada actual, en %?",
+          "unit": "%",
+          "a": 5.15,
+          "why": "Tasa actual = 20.600 ÷ 400.000 = 5,15 %, bastante por encima del 4 % inicial.",
+          "tol": 0.01,
+          "guia": "g1"
+        },
+        {
+          "id": "rq1-3",
+          "t": "num",
+          "q": "La tasa inicial es del 4 % y el límite superior de los guardarraíles está un 20 % por encima de ella. ¿Cuál es ese límite superior, en %?",
+          "unit": "%",
+          "a": 4.8,
+          "why": "4 % × 1,2 = 4,8 %. Es un umbral orientativo de una regla simplificada.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "rq1-4",
+          "t": "choice",
+          "q": "Con límites de ±20 % sobre la tasa inicial del 4 %, la tasa actual supera el límite superior. ¿Qué hace la regla?",
+          "opts": [
+            "Recorta la retirada un 10 %, porque sacas demasiado respecto a la cartera",
+            "Sube la retirada un 10 %, porque la cartera aguanta más que antes",
+            "Mantiene la retirada y espera a que la tasa vuelva sola entre los límites",
+            "Vende toda la cartera y empieza de nuevo con una tasa inicial nueva"
+          ],
+          "a": 0,
+          "why": "Una tasa por encima del límite superior indica que la retirada pesa demasiado, y se recorta un 10 %.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "Subir es lo que se hace cuando la tasa cae por debajo del límite inferior; por arriba significa que sacas demasiado.",
+            "Si no corriges, la tasa sigue por encima del límite y retiras de más; la regla pide recortar.",
+            "La regla no obliga a vender todo ni a reiniciar: solo ajusta la retirada un 10 %."
+          ]
+        },
+        {
+          "id": "rq1-5",
+          "t": "num",
+          "q": "Una retirada de 20.600 € supera el límite superior y la regla pide recortarla un 10 %. ¿Cuál es la nueva retirada, en miles de euros?",
+          "unit": "mil €",
+          "a": 18.54,
+          "why": "20.600 × 0,9 = 18.540 €, o 18,54 mil €.",
+          "tol": 0.01,
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "rq2",
+      "title": "Recortar y subir",
+      "ex": [
+        {
+          "id": "rq2-1",
+          "t": "num",
+          "q": "Con tasa inicial del 4 % y límites de ±20 %, ¿cuál es el límite inferior de los guardarraíles, en %?",
+          "unit": "%",
+          "a": 3.2,
+          "why": "4 % × 0,8 = 3,2 %. Por debajo de él, la cartera ha crecido y se puede subir la retirada.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "rq2-2",
+          "t": "num",
+          "q": "La retirada es de 20.600 € y la cartera ha subido a 700.000 €. ¿Cuál es la tasa de retirada actual, en %?",
+          "unit": "%",
+          "a": 2.94,
+          "why": "20.600 ÷ 700.000 = 2,94 %, por debajo del límite inferior del 3,2 %.",
+          "tol": 0.01,
+          "guia": "g3"
+        },
+        {
+          "id": "rq2-3",
+          "t": "num",
+          "q": "Una retirada de 20.600 € con la tasa por debajo del límite inferior se sube un 10 %. ¿Cuál es la nueva retirada, en miles de euros?",
+          "unit": "mil €",
+          "a": 22.66,
+          "why": "20.600 × 1,1 = 22.660 €, o 22,66 mil €.",
+          "tol": 0.01,
+          "guia": "g3"
+        },
+        {
+          "id": "rq2-4",
+          "t": "choice",
+          "q": "¿Qué necesita quien aplique la regla de los guardarraíles?",
+          "opts": [
+            "Una cartera que no baje de valor durante la retirada, para no recortar",
+            "Un gasto totalmente fijo, para que la retirada no cambie ningún año",
+            "Una predicción fiable de la bolsa de los próximos diez años",
+            "Un gasto con una parte flexible que pueda recortar cuando la regla lo pida"
+          ],
+          "a": 3,
+          "why": "La regla pide recortes en las caídas, así que solo funciona con un gasto que tenga una parte flexible.",
+          "guia": "g4",
+          "porque": [
+            "Ninguna cartera garantiza no bajar; la regla existe justo para cuando baja, y exige poder recortar.",
+            "Con un gasto totalmente fijo no podrías aceptar un recorte; la regla perdería su utilidad.",
+            "La regla no predice nada: reacciona a la tasa actual, no a lo que haga la bolsa.",
+            null
+          ]
+        },
+        {
+          "id": "rq2-5",
+          "t": "order",
+          "q": "Ordena la revisión anual de la regla de los guardarraíles.",
+          "items": [
+            "Ajustar la retirada del año anterior por la inflación",
+            "Calcular la tasa actual dividiendo la retirada entre la cartera",
+            "Compararla con el límite superior y el inferior",
+            "Recortar o subir un 10 % la retirada si sale de ellos"
+          ],
+          "why": "Primero se actualiza la retirada, luego se mide la tasa y se compara con los límites; solo si sale de ellos se ajusta un 10 %.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

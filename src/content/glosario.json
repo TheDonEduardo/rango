@@ -2434,5 +2434,35 @@
    "ratio existencias/consumo"
   ],
   "d": "Existencias almacenadas divididas entre el consumo anual de una materia prima. Es el colchón que amortigua una mala cosecha: con poco colchón, el precio salta más."
+ },
+ {
+  "termino": "renting",
+  "d": "Alquiler de un coche a largo plazo con cuota fija que suele incluir seguro y mantenimiento. No eres dueño y al final lo devuelves."
+ },
+ {
+  "termino": "guardarraíles",
+  "alias": [
+   "regla de guardarraíles",
+   "los guardarraíles"
+  ],
+  "d": "Regla de retirada que recorta o sube lo que sacas de la cartera cuando la tasa de retirada actual sale de unos límites fijados de antemano."
+ },
+ {
+  "termino": "tasa de retirada",
+  "alias": [
+   "tasa de retirada actual"
+  ],
+  "d": "Porcentaje de la cartera que se retira en un año: retirada ÷ valor de la cartera."
+ },
+ {
+  "termino": "precio objetivo",
+  "alias": [
+   "precios objetivo"
+  ],
+  "d": "Estimación del precio de una acción a 12 meses que hace un analista con un múltiplo y un beneficio estimado. No es una garantía."
+ },
+ {
+  "termino": "strangle vendido",
+  "d": "Venta de una put y una call fuera del dinero con el mismo vencimiento: cobras las dos primas y ganas si el precio se queda entre los ejercicios."
  }
 ]

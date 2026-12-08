@@ -1,0 +1,248 @@
+{
+  "n": 9,
+  "id": "renting",
+  "track": "personal",
+  "title": "Renting o comprar el coche",
+  "blurb": "Qué incluye la cuota, cuánto cuesta comprar en el mismo plazo y cuándo encaja cada opción.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué incluye la cuota",
+      "texto": "El renting es un alquiler a largo plazo, de 3 a 5 años, con cuota fija que suele incluir seguro, mantenimiento, impuesto de circulación y asistencia. No eres dueño: al final devuelves el coche.",
+      "ejemplo": "420 € al mes durante 48 meses = 20.160 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Comparar con comprar",
+      "texto": "Coste de comprar en el mismo plazo = precio − valor de reventa + seguro + mantenimiento + impuesto.",
+      "ejemplo": "Coche de 24.000 € que vale 12.000 € a los 4 años; seguro 600 €, mantenimiento 400 € e impuesto 100 € al año: 12.000 + 2.400 + 1.600 + 400 = 16.400 €, o 341,67 € al mes."
+    },
+    {
+      "id": "g3",
+      "titulo": "Kilómetros y permanencia",
+      "texto": "El contrato fija un límite anual de kilómetros y cobra el exceso. Cancelar antes también cuesta, por ejemplo un porcentaje de las cuotas pendientes.",
+      "ejemplo": "Límite de 15.000 km y 0,06 €/km de exceso: 18.000 km al año = 180 € al año. Cancelar con 20 cuotas de 420 € pendientes y un 50 % de penalización: 4.200 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Coste de oportunidad y encaje",
+      "texto": "Los 24.000 € de la compra podrían rendir: al 3 % anual compuesto durante 4 años, unos 3.012 €. Comprar sale por 16.400 + 3.012 ≈ 19.412 € frente a 20.160 €. Simplificado: no cuenta lo que dejarían de rendir las cuotas. Encaja con pocos km, cambio frecuente y sin ahorro para pagarlo al contado.",
+      "ejemplo": "Diferencia de unos 748 € a favor de comprar, a cambio de una cuota cerrada."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "gx1",
+      "title": "La cuota y el coste de comprar",
+      "ex": [
+        {
+          "id": "gx1-1",
+          "t": "num",
+          "q": "Un renting cuesta 420 € al mes durante 48 meses. ¿Cuánto pagas en total durante el contrato, en miles de euros?",
+          "unit": "mil €",
+          "a": 20.16,
+          "why": "420 × 48 = 20.160 €, es decir, 20,16 mil €. Es el coste cerrado, con seguro y mantenimiento incluidos.",
+          "tol": 0.01,
+          "guia": "g1"
+        },
+        {
+          "id": "gx1-2",
+          "t": "choice",
+          "q": "¿Qué suele incluir la cuota mensual de un renting de coche?",
+          "opts": [
+            "Solo el alquiler del coche, sin seguro ni mantenimiento",
+            "Seguro, mantenimiento, impuesto de circulación y asistencia",
+            "El pago de una parte del precio para quedarte el coche",
+            "El combustible y las multas que recibas durante el contrato"
+          ],
+          "a": 1,
+          "why": "La cuota agrupa los servicios del coche en un pago fijo, y por eso se compara con el coste total de comprar.",
+          "guia": "g1",
+          "porque": [
+            "El renting suele agrupar en la cuota servicios como el seguro y el mantenimiento; no es solo el alquiler del vehículo.",
+            null,
+            "En el renting no pagas por quedarte el coche: al final se devuelve, así que la cuota no va a comprarlo.",
+            "El combustible y las multas los paga el conductor aparte; la cuota cubre servicios del coche, no su uso diario."
+          ]
+        },
+        {
+          "id": "gx1-3",
+          "t": "num",
+          "q": "Comprar un coche de 24.000 € y venderlo a los 4 años por 12.000 € cuesta: precio − reventa + seguro + mantenimiento + impuesto de 4 años. Con seguro de 600 € al año, mantenimiento de 400 € al año e impuesto de 100 € al año (tabla), ¿cuánto cuesta comprar en esos 4 años, en miles de euros?",
+          "unit": "mil €",
+          "a": 16.4,
+          "why": "Pérdida de valor 24.000 − 12.000 = 12.000 €; seguro 4 × 600 = 2.400 €; mantenimiento 4 × 400 = 1.600 €; impuesto 4 × 100 = 400 €. Total 16.400 €, o 16,4 mil €.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Dato",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Precio del coche",
+                "24.000 €"
+              ],
+              [
+                "Valor de reventa a los 4 años",
+                "12.000 €"
+              ],
+              [
+                "Seguro",
+                "600 € al año"
+              ],
+              [
+                "Mantenimiento",
+                "400 € al año"
+              ],
+              [
+                "Impuesto",
+                "100 € al año"
+              ]
+            ],
+            "note": "Cifras ficticias."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "gx1-4",
+          "t": "num",
+          "q": "Un coche de 24.000 € que vale 12.000 € a los 4 años, con seguro de 600 €, mantenimiento de 400 € e impuesto de 100 € al año (tabla), cuesta 16.400 € en 4 años. ¿Cuánto es al mes (48 meses)?",
+          "unit": "€",
+          "a": 341.67,
+          "why": "16.400 ÷ 48 = 341,67 € al mes, que se puede comparar con la cuota del renting de 420 €.",
+          "tol": 0.01,
+          "table": {
+            "cols": [
+              "Dato",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Precio del coche",
+                "24.000 €"
+              ],
+              [
+                "Valor de reventa a los 4 años",
+                "12.000 €"
+              ],
+              [
+                "Seguro",
+                "600 € al año"
+              ],
+              [
+                "Mantenimiento",
+                "400 € al año"
+              ],
+              [
+                "Impuesto",
+                "100 € al año"
+              ]
+            ],
+            "note": "Cifras ficticias."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "gx1-5",
+          "t": "choice",
+          "q": "¿Qué ocurre normalmente al terminar un contrato de renting de 48 meses?",
+          "opts": [
+            "Devuelves el coche, porque nunca llegaste a ser su dueño",
+            "Pasas a ser dueño del coche sin pagar nada más",
+            "Recuperas las cuotas pagadas como entrada de otro coche",
+            "Vendes el coche y te quedas con el valor de reventa"
+          ],
+          "a": 0,
+          "why": "Las cuotas pagan el uso, no la propiedad: al final se devuelve el coche y no hay reventa que cobrar.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "Las cuotas pagan el uso del coche, no su propiedad; quedártelo exigiría una compra aparte.",
+            "Las cuotas son el precio por usar el coche; no se acumulan como ahorro ni se descuentan de otra compra.",
+            "La reventa corresponde al dueño, que es quien alquila el coche; con el renting no tienes nada que vender."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "gx2",
+      "title": "Kilómetros, permanencia y oportunidad",
+      "ex": [
+        {
+          "id": "gx2-1",
+          "t": "num",
+          "q": "Un renting permite 15.000 km al año y cobra 0,06 € por cada kilómetro de exceso. Si haces 18.000 km al año, ¿cuánto pagas de exceso al año?",
+          "unit": "€",
+          "a": 180,
+          "why": "18.000 − 15.000 = 3.000 km de exceso × 0,06 € = 180 € al año.",
+          "guia": "g3"
+        },
+        {
+          "id": "gx2-2",
+          "t": "slide",
+          "q": "Un renting permite 15.000 km al año y cobra 0,06 € por kilómetro de exceso. ¿Cuántos km al año puedes hacer como máximo para no pagar más de 300 € de exceso al año?",
+          "label": "Kilómetros al año",
+          "min": 15000,
+          "max": 25000,
+          "step": 500,
+          "start": 16500,
+          "a": 20000,
+          "unit": "km",
+          "why": "300 ÷ 0,06 = 5.000 km de exceso, así que 15.000 + 5.000 = 20.000 km al año.",
+          "show": [
+            {
+              "label": "Exceso al año",
+              "k": 0.06,
+              "b": -900,
+              "unit": "€"
+            }
+          ],
+          "guia": "g3"
+        },
+        {
+          "id": "gx2-3",
+          "t": "num",
+          "q": "Un renting de 48 meses con cuota de 420 € se cancela cuando faltan 20 cuotas, y la penalización es el 50 % de las cuotas pendientes. ¿Cuánto cuesta cancelar, en miles de euros?",
+          "unit": "mil €",
+          "a": 4.2,
+          "why": "20 × 420 = 8.400 € pendientes × 0,5 = 4.200 €, es decir, 4,2 mil €. Cancelar antes suele salir caro.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "gx2-4",
+          "t": "num",
+          "q": "Para comprar un coche gastarías 24.000 € que, invertidos al 3 % anual compuesto durante 4 años, rendirían 24.000 × (1,03⁴ − 1). ¿Cuánto es ese coste de oportunidad, en miles de euros?",
+          "unit": "mil €",
+          "a": 3.01,
+          "why": "1,03⁴ = 1,1255; 24.000 × 0,1255 = 3.012 €, o 3,01 mil €. Con él, comprar cuesta 16.400 + 3.012 ≈ 19.412 €, unos 748 € menos que los 20.160 € del renting.",
+          "tol": 0.01,
+          "guia": "g4"
+        },
+        {
+          "id": "gx2-5",
+          "t": "choice",
+          "q": "¿En qué caso encaja mejor un renting?",
+          "opts": [
+            "Haces 40.000 km al año y piensas conservar el coche durante diez años",
+            "Quieres revender el coche al final para quedarte con su valor de reventa",
+            "Haces pocos km, no tienes ahorro para pagarlo y lo cambias cada pocos años",
+            "Esperas que salga más barato en total que comprar el coche al contado"
+          ],
+          "a": 2,
+          "why": "Es una cuota cerrada, sin ahorro previo ni riesgo de reventa, que se paga con algo más de coste total.",
+          "guia": "g4",
+          "porque": [
+            "Con 40.000 km pagarías mucho exceso por kilómetro y, al conservarlo diez años, comprar suele salir mejor.",
+            "La reventa es del dueño. Con renting devuelves el coche, así que no hay valor de reventa que quedarte.",
+            null,
+            "En el ejemplo de la guía el renting salió unos 748 € más caro que comprar; se paga una cuota cerrada, no un ahorro."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

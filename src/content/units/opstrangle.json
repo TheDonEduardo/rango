@@ -1,0 +1,177 @@
+{
+  "n": 23,
+  "id": "opstrangle",
+  "track": "derivados",
+  "title": "Vender un strangle",
+  "blurb": "Cobrar dos primas fuera del dinero, dónde está el equilibrio, cuánto se pierde y cómo limitarlo con alas.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué es",
+      "texto": "Vender una put y una call fuera del dinero. Cobras las dos primas y ganas si la acción se queda entre los ejercicios.",
+      "ejemplo": "Acción a 100 $, put 90 a 1,20 $ y call 110 a 1,50 $: 2,70 $, o 270 $ por contrato de 100 acciones, la ganancia máxima."
+    },
+    {
+      "id": "g2",
+      "titulo": "Equilibrios",
+      "texto": "El equilibrio inferior es el ejercicio de la put menos la prima total; el superior, el de la call más la prima total.",
+      "ejemplo": "90 − 2,70 = 87,30 $ y 110 + 2,70 = 112,70 $."
+    },
+    {
+      "id": "g3",
+      "titulo": "La pérdida",
+      "texto": "Fuera del rango pierdes (distancia al ejercicio − prima) × 100. Por arriba no hay límite (call sin cubrir); por abajo, hasta el cero. Un hueco tras resultados puede costar varios meses de primas.",
+      "ejemplo": "A 120 $: (10 − 2,70) × 100 = 730 $. Por abajo, hasta (90 − 2,70) × 100 = 8.730 $."
+    },
+    {
+      "id": "g4",
+      "titulo": "Limitar con alas",
+      "texto": "Comprar una put y una call más alejadas lo convierte en iron condor. Tamaño con la pérdida máxima.",
+      "ejemplo": "Put 85 a 0,50 $ y call 115 a 0,60 $: prima neta 1,60 $, pérdida máxima (5 − 1,60) × 100 = 340 $. Con 1.000 $ tolerados: 1.000 ÷ 340 = 2,9, hacia abajo: 2 contratos."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "op63",
+      "title": "Qué cobras y dónde ganas",
+      "ex": [
+        {
+          "id": "op63-1",
+          "t": "choice",
+          "q": "¿Qué es un strangle vendido?",
+          "opts": [
+            "Comprar una put y una call fuera del dinero para ganar con un gran movimiento",
+            "Vender una put y una call fuera del dinero con el mismo vencimiento",
+            "Vender una put y una call con el mismo ejercicio, dentro del dinero",
+            "Comprar una call y vender otra de ejercicio más alto, con el mismo vencimiento"
+          ],
+          "a": 1,
+          "why": "Se cobran dos primas y se gana si la acción se queda entre los dos ejercicios hasta el vencimiento.",
+          "guia": "g1",
+          "porque": [
+            "Eso es un strangle comprado: se paga prima y se gana con un gran movimiento; en el vendido cobras prima.",
+            null,
+            "Con el mismo ejercicio sería un straddle vendido; el strangle usa ejercicios distintos, fuera del dinero.",
+            "Eso es un spread vertical alcista de débito: tiene un solo tipo de opción, no una put y una call."
+          ]
+        },
+        {
+          "id": "op63-2",
+          "t": "num",
+          "q": "Acción a 100 $. Vendes una put de ejercicio 90 a 1,20 $ y una call de ejercicio 110 a 1,50 $. ¿Cuánto cobras por contrato (100 acciones), en $?",
+          "unit": "$",
+          "a": 270,
+          "why": "(1,20 + 1,50) × 100 = 270 $. Es la ganancia máxima del strangle vendido.",
+          "guia": "g1"
+        },
+        {
+          "id": "op63-3",
+          "t": "num",
+          "q": "Strangle vendido con put de ejercicio 90 y call de ejercicio 110, que cobra 2,70 $ de prima total por acción. ¿Cuál es el equilibrio superior, en $?",
+          "unit": "$",
+          "a": 112.7,
+          "why": "110 + 2,70 = 112,70 $. Por encima de ese precio, el strangle vendido pierde.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "op63-4",
+          "t": "num",
+          "q": "Strangle vendido con put de ejercicio 90 y call de ejercicio 110, que cobra 2,70 $ de prima total por acción. ¿Cuál es el equilibrio inferior, en $?",
+          "unit": "$",
+          "a": 87.3,
+          "why": "90 − 2,70 = 87,30 $. Por debajo de ese precio, el strangle vendido pierde.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "op63-5",
+          "t": "num",
+          "q": "Strangle vendido con put de ejercicio 90 y call de ejercicio 110 que cobra 270 $ por contrato. Si la acción vence a 104 $, ¿cuál es el resultado por contrato, en $?",
+          "unit": "$",
+          "a": 270,
+          "why": "A 104 $ las dos opciones vencen sin valor y te quedas con las dos primas: 270 $.",
+          "guia": "g1"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "op64",
+      "title": "La pérdida y las alas",
+      "ex": [
+        {
+          "id": "op64-1",
+          "t": "num",
+          "q": "Strangle vendido con put de ejercicio 90 y call de ejercicio 110, que cobra 2,70 $ por acción. Si la acción vence a 120 $, ¿cuánto pierdes por contrato, en $?",
+          "unit": "$",
+          "a": 730,
+          "why": "(120 − 110 − 2,70) × 100 = 730 $: la call vale 10 $ y ya cobraste 2,70 $.",
+          "guia": "g3"
+        },
+        {
+          "id": "op64-2",
+          "t": "choice",
+          "q": "¿Por qué la pérdida de un strangle vendido sin alas no tiene límite por arriba?",
+          "opts": [
+            "Porque la put vendida obliga a comprar acciones a un precio que no deja de subir",
+            "Porque la prima cobrada se devuelve al comprador cuando la acción sube mucho",
+            "Porque la call vendida queda sin cubrir y la acción puede subir sin tope",
+            "Porque el bróker cobra una comisión que crece con el precio de la acción"
+          ],
+          "a": 2,
+          "why": "Cuanto más sube la acción, más vale la call vendida, y no hay un precio máximo.",
+          "guia": "g3",
+          "porque": [
+            "La put vendida pierde cuando la acción baja, no cuando sube; el riesgo por arriba viene de la call.",
+            "La prima no se devuelve: se cobra al vender y es tuya; la pérdida viene de que la call valga mucho más.",
+            null,
+            "La comisión es un coste pequeño y fijo por contrato; el riesgo ilimitado viene de la call sin cubrir."
+          ]
+        },
+        {
+          "id": "op64-3",
+          "t": "num",
+          "q": "Un strangle vendido cobra put 90 a 1,20 $ y call 110 a 1,50 $. Para limitarlo compras la put 85 a 0,50 $ y la call 115 a 0,60 $. ¿Cuál es la prima neta por acción, en $?",
+          "unit": "$",
+          "a": 1.6,
+          "why": "1,20 + 1,50 − 0,50 − 0,60 = 1,60 $. Con las alas es un iron condor.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "op64-4",
+          "t": "num",
+          "q": "Iron condor con put vendida 90, put comprada 85, call vendida 110 y call comprada 115, con prima neta de 1,60 $ por acción. ¿Cuál es la pérdida máxima por contrato, en $?",
+          "unit": "$",
+          "a": 340,
+          "why": "(5 − 1,60) × 100 = 340 $: el ancho de cada ala menos la prima neta, por 100 acciones.",
+          "guia": "g4"
+        },
+        {
+          "id": "op64-5",
+          "t": "slide",
+          "q": "Un iron condor vendido tiene una pérdida máxima de 340 $ por contrato. ¿Cuántos contratos puedes abrir como máximo para que la pérdida máxima total no pase de 1.000 $?",
+          "label": "Contratos",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "start": 6,
+          "a": 2,
+          "unit": "",
+          "why": "1.000 ÷ 340 = 2,9, que se redondea hacia abajo: 2 contratos, con 680 $ de pérdida máxima total.",
+          "show": [
+            {
+              "label": "Pérdida máxima total",
+              "k": 340,
+              "b": 0,
+              "unit": "$"
+            }
+          ],
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

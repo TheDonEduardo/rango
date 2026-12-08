@@ -1,0 +1,246 @@
+{
+  "n": 23,
+  "id": "analistas",
+  "track": "fundamental",
+  "title": "Precios objetivo y recomendaciones",
+  "blurb": "Cómo se construye un precio objetivo, cuánto varían entre analistas y qué mirar en vez del número.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Cómo se construye",
+      "texto": "Un precio objetivo es la estimación del precio de una acción a 12 meses. A menudo se calcula como múltiplo × beneficio estimado (también con un DCF). Es una estimación, no una garantía.",
+      "ejemplo": "PER 20 × BPA 3,00 € = 60 €. Con la acción a 50 €, potencial = 60 ÷ 50 − 1 = 20 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Dispersión",
+      "texto": "Los objetivos de varios analistas difieren mucho. Usa la mediana, que no se deja arrastrar por los extremos.",
+      "ejemplo": "Objetivos de 40, 55, 60 y 85 €: mediana 57,50 € (media 60 €). Rango 85 − 40 = 45 €, el 90 % del precio de 50 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Sesgo de las recomendaciones",
+      "texto": "Hay muchas más recomendaciones de comprar que de vender. «Mantener» a menudo equivale a un «vender» suave, y puede haber conflictos de interés.",
+      "ejemplo": "12 comprar, 6 mantener y 1 vender: 12 ÷ 19 = 63 % comprar."
+    },
+    {
+      "id": "g4",
+      "titulo": "Objetivos que siguen al precio",
+      "texto": "Si el precio sube, el objetivo suele subir y el potencial casi no cambia. Mira los supuestos (BPA y múltiplo) y las revisiones, y calcula el PER implícito.",
+      "ejemplo": "Precio de 50 a 65 € y objetivo de 60 a 78 €: potencial 20 % antes y después. Objetivo de 72 € con BPA 3,00 € = PER 24 frente a 16 de su historia."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "an1",
+      "title": "Cómo se calcula",
+      "ex": [
+        {
+          "id": "an1-1",
+          "t": "num",
+          "q": "Un analista estima un BPA de 3,00 € dentro de 12 meses y aplica un PER de 20. ¿Cuál es su precio objetivo, en euros?",
+          "unit": "€",
+          "a": 60,
+          "why": "Precio objetivo = múltiplo × beneficio estimado = 20 × 3,00 = 60 €.",
+          "guia": "g1"
+        },
+        {
+          "id": "an1-2",
+          "t": "num",
+          "q": "La acción cotiza a 50 € y el precio objetivo es de 60 €. ¿Cuál es el potencial, en %?",
+          "unit": "%",
+          "a": 20,
+          "why": "60 ÷ 50 − 1 = 20 %. Es una estimación, no una garantía.",
+          "guia": "g1"
+        },
+        {
+          "id": "an1-3",
+          "t": "num",
+          "q": "Un analista fija un objetivo de 72 € con un BPA estimado de 3,00 €. ¿Qué PER implícito usa?",
+          "unit": "",
+          "a": 24,
+          "why": "72 ÷ 3,00 = 24. Si el PER histórico de la empresa es 16, el objetivo exige que el mercado pague mucho más por cada euro de beneficio.",
+          "guia": "g4"
+        },
+        {
+          "id": "an1-4",
+          "t": "choice",
+          "q": "¿Qué es un precio objetivo?",
+          "opts": [
+            "El precio al que la empresa se compromete a recomprar sus acciones en el futuro",
+            "El precio que el mercado garantiza que alcanzará la acción en un año",
+            "Una estimación del precio a 12 meses con supuestos como un múltiplo y un beneficio estimado",
+            "El precio mínimo por debajo del cual el bróker no permite vender"
+          ],
+          "a": 2,
+          "why": "Es una estimación del analista, que depende de sus supuestos de beneficio y de múltiplo.",
+          "guia": "g1",
+          "porque": [
+            "Una recompra la decide la empresa y no fija un precio futuro; el objetivo lo estima un analista.",
+            "Nadie garantiza el precio futuro: el objetivo es una estimación y la acción puede quedarse lejos de ella.",
+            null,
+            "Un precio mínimo de venta sería una orden limitada que pones tú; el objetivo es una estimación ajena."
+          ]
+        },
+        {
+          "id": "an1-5",
+          "t": "num",
+          "q": "Cuatro analistas dan precios objetivo de 40, 55, 60 y 85 € para una acción (tabla). ¿Cuál es la mediana, en euros?",
+          "unit": "€",
+          "a": 57.5,
+          "why": "Ordenados, la mediana es la media de los dos centrales: (55 + 60) ÷ 2 = 57,50 €. La media sería 60 € y la arrastra el 85.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Analista",
+              "Precio objetivo"
+            ],
+            "rows": [
+              [
+                "A",
+                "40 €"
+              ],
+              [
+                "B",
+                "55 €"
+              ],
+              [
+                "C",
+                "60 €"
+              ],
+              [
+                "D",
+                "85 €"
+              ]
+            ],
+            "note": "Acción a 50 €. Cifras ficticias."
+          },
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "an2",
+      "title": "Dispersión y sesgos",
+      "ex": [
+        {
+          "id": "an2-1",
+          "t": "num",
+          "q": "Una acción tiene 12 recomendaciones de comprar, 6 de mantener y 1 de vender (tabla). ¿Qué porcentaje es «comprar»?",
+          "unit": "%",
+          "a": 63.2,
+          "why": "12 ÷ 19 = 63,2 %. Las recomendaciones suelen ser mucho más de comprar que de vender.",
+          "tol": 0.06,
+          "table": {
+            "cols": [
+              "Recomendación",
+              "Analistas"
+            ],
+            "rows": [
+              [
+                "Comprar",
+                "12"
+              ],
+              [
+                "Mantener",
+                "6"
+              ],
+              [
+                "Vender",
+                "1"
+              ]
+            ],
+            "note": "Cifras ficticias."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "an2-2",
+          "t": "choice",
+          "q": "¿Por qué hay muchas menos recomendaciones de «vender» que de «comprar»?",
+          "opts": [
+            "Porque casi todas las acciones suben cada año y no hay motivo para vender",
+            "Porque vender está prohibido a quienes elaboran recomendaciones de análisis",
+            "Porque los analistas no pueden calcular precios objetivo a la baja",
+            "Porque hay conflictos de interés y «mantener» suele usarse en lugar de «vender»"
+          ],
+          "a": 3,
+          "why": "Las empresas analizadas y los clientes prefieren el tono positivo, y «mantener» suele ocultar un «vender».",
+          "guia": "g3",
+          "porque": [
+            "Muchas acciones bajan en algún año; que haya pocos «vender» responde a incentivos, no a que casi todas suban.",
+            "Recomendar vender es posible y existe; el sesgo viene de incentivos y del lenguaje, no de que esté vedado.",
+            "Un objetivo por debajo del precio se calcula igual que uno por encima; el método no impide recomendar vender.",
+            null
+          ]
+        },
+        {
+          "id": "an2-3",
+          "t": "num",
+          "q": "Una acción sube de 50 a 65 € y el analista sube su objetivo de 60 a 78 €. ¿Cuál es el potencial con el nuevo precio, en %?",
+          "unit": "%",
+          "a": 20,
+          "why": "78 ÷ 65 − 1 = 20 %, el mismo potencial que antes: el objetivo siguió al precio y el potencial no cambia.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "an2-4",
+          "t": "choice",
+          "q": "¿Qué conviene mirar al leer un informe de analista?",
+          "opts": [
+            "Solo el precio objetivo del informe, porque resume la tesis completa",
+            "Los supuestos de BPA y de múltiplo y las revisiones de estimaciones",
+            "El número de páginas del informe y la fama de la firma que lo emite",
+            "Si la recomendación coincide con la de la mayoría de los analistas"
+          ],
+          "a": 1,
+          "why": "Los supuestos y sus revisiones permiten juzgar si el objetivo es razonable; el número solo no.",
+          "guia": "g4",
+          "porque": [
+            "El objetivo es solo el resultado de unos supuestos; sin ellos no sabes si son razonables ni cuándo dejarán de serlo.",
+            null,
+            "La extensión y la fama no dicen si los supuestos de BPA y múltiplo son razonables.",
+            "Coincidir con la mayoría no valida los supuestos; puede reflejar solo el sesgo común o el seguimiento del precio."
+          ]
+        },
+        {
+          "id": "an2-5",
+          "t": "num",
+          "q": "Los objetivos de cuatro analistas son 40, 55, 60 y 85 € con la acción a 50 € (tabla). El rango es máximo menos mínimo. ¿Qué porcentaje es del precio?",
+          "unit": "%",
+          "a": 90,
+          "why": "85 − 40 = 45 €; 45 ÷ 50 = 90 %. Una dispersión tan grande indica mucha incertidumbre.",
+          "table": {
+            "cols": [
+              "Analista",
+              "Precio objetivo"
+            ],
+            "rows": [
+              [
+                "A",
+                "40 €"
+              ],
+              [
+                "B",
+                "55 €"
+              ],
+              [
+                "C",
+                "60 €"
+              ],
+              [
+                "D",
+                "85 €"
+              ]
+            ],
+            "note": "Acción a 50 €. Cifras ficticias."
+          },
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}
