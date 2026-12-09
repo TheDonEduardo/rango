@@ -82,12 +82,18 @@ export function icsRecordatorio({hora='20:00',laborables=false,url='',hoy=new Da
   return L.map(icsPlegar).join('\r\n')+'\r\n';
 }
 const dom=r=>UNITS.filter(u=>trackOf(u)===r&&S.dominadas[u.id]).length;
-// Cuenta (solo si config.js trae el proyecto de Supabase): acceso por enlace mágico, estado y baja.
+// Cuenta (solo si config.js trae el proyecto de Supabase): acceso por código de un solo uso, estado y baja.
 function cuentaHTML(){
   if(!cuentaActiva())return '';
   const s=sesion();
+  if(!s&&ses.cuenta&&ses.cuenta.email)return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaEnviado(esc(ses.cuenta.email))}</p>
+  <div class="row cuenta"><label class="cuenta-etq" for="cuenta-codigo">${t.cuentaCodigoEtq}</label><input type="text" id="cuenta-codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="000000" value="${esc(ses.cuenta.codigo||'')}" aria-describedby="cuenta-msg"><button class="btn line" data-act="cuentacodigo">${t.cuentaEntrar}</button></div>
+  <p class="note cuenta-msg" id="cuenta-msg" role="status" aria-live="polite">${esc(ses.cuenta.error||'')}</p>
+  <div class="row cuenta"><button class="btn ghost" data-act="cuentareenviar" id="cuenta-reenviar"${Date.now()<ses.cuenta.hasta?' disabled':''}>${t.cuentaReenviar}</button><button class="btn ghost" data-act="cuentacambiar">${t.cuentaCambiarCorreo}</button></div>
+  ${Date.now()<ses.cuenta.hasta?`<p class="note" id="cuenta-espera">${t.cuentaReenvioEn(Math.ceil((ses.cuenta.hasta-Date.now())/1000))}</p>`:''}`;
   if(!s)return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaNota} <button class="link" data-act="privacidad">${t.privTitulo}</button></p>
-  <div class="row cuenta"><input type="email" id="cuenta-email" autocomplete="email" inputmode="email" aria-label="${t.cuentaEmail}" placeholder="${t.cuentaEmail}"><button class="btn line" data-act="cuentaenviar">${t.cuentaEnviar}</button></div>`;
+  <div class="row cuenta"><label class="cuenta-etq" for="cuenta-email">${t.cuentaEmail}</label><input type="email" id="cuenta-email" autocomplete="email" inputmode="email" placeholder="${t.cuentaEmail}" aria-describedby="cuenta-msg"><button class="btn line" data-act="cuentaenviar">${t.cuentaEnviar}</button></div>
+  <p class="note cuenta-msg" id="cuenta-msg" role="status" aria-live="polite">${esc(ses.cuentaErr||'')}</p>`;
   const h=estadoCuenta.ultima?estadoCuenta.ultima.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):null;
   return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaConectado(esc(s.user.email))} ${estadoCuenta.error?t.cuentaError:h?t.cuentaSincronizado(h):t.cuentaPendiente}</p>
   <div class="row cuenta"><button class="btn line" data-act="cuentacerrar">${t.cuentaCerrar}</button><button class="btn ghost" data-act="cuentaborrar">${ses.borrarArm?t.cuentaBorrarConfirma:t.cuentaBorrar}</button></div>`;
@@ -101,7 +107,7 @@ export function statsHTML(){
   }).join('');
   const todos=flojos(Infinity),fl=todos.slice(0,5).filter(e=>e.q!==undefined),total=todos.length,sr=srsResumen();
   const lecDe=ex=>FLAT.find(l=>l.id===ex.lesson);
-  const debiles=total?`<ul class="weak">${fl.map(ex=>`<li><span>${tx(ex.q.length>90?ex.q.slice(0,88)+'…':ex.q)}</span><small>${esc(lecDe(ex).title)} · ${t.fallado(S.stats.ex[ex.id].f)}</small></li>`).join('')}</ul>
+  const debiles=total?`${fl.length?'<ul class="weak">':''}${fl.map(ex=>`<li><span>${tx(ex.q.length>90?ex.q.slice(0,88)+'…':ex.q)}</span><small>${esc(lecDe(ex).title)} · ${t.fallado(S.stats.ex[ex.id].f)}</small></li>`).join('')}${fl.length?'</ul>':`<p class="note">${t.cargandoContenido}</p>`}
     <button class="btn ${ses.copia?'line':'primary'}" data-act="weak">${t.practicar(Math.min(total,SRS_MAX))}</button>`
     :`<p class="note">${t.sinDebiles}</p>`;
   const dz=destrezasStats(S.stats.ex,EXBYID);

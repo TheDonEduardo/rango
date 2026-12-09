@@ -81,7 +81,7 @@
         {
           "id": "zf1-3",
           "t": "num",
-          "q": "Crece un 25 % y su flujo de caja libre es de 180 M€ sobre 1.000 M€ de ventas. ¿Cuánto suma en la regla del 40?",
+          "q": "Nébula crece un 25 % y su flujo de caja libre es de 180 M€ sobre 1.000 M€ de ventas. ¿Cuánto suma en la regla del 40?",
           "unit": "puntos",
           "a": 43,
           "why": "Margen de flujo de caja libre: 180 ÷ 1.000 = 18 %. Regla del 40: 25 + 18 = 43. Supera 40: combina bien crecimiento y rentabilidad.",
@@ -90,7 +90,7 @@
         {
           "id": "zf1-4",
           "t": "choice",
-          "q": "El 95 % de sus ingresos son suscripciones y la retención neta es del 118 %. ¿Qué te dice?",
+          "q": "El 95 % de los ingresos de Nébula son suscripciones y su retención neta es del 118 %. ¿Qué te dice?",
           "opts": [
             "Pierde un 18 % de sus clientes cada año",
             "Los clientes se quedan y gastan un 18 % más",

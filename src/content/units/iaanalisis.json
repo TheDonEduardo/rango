@@ -152,18 +152,18 @@
           "q": "La IA recomienda un fondo «por su rentabilidad del 30 % el año pasado». ¿Qué falla?",
           "opts": [
             "La rentabilidad pasada no se repite siempre",
-            "Nada: un 30 % es una gran rentabilidad",
-            "Que debería haber dicho un 40 %",
-            "Que no ha mencionado el logotipo"
+            "Nada: un 30 % en un año demuestra que el gestor es bueno",
+            "Que habría que fijarse solo en lo ganado en los últimos tres meses",
+            "Que la rentabilidad no importa y lo único relevante es la comisión"
           ],
           "a": 0,
           "why": "Elegir por el último año es perseguir lo que ya subió. Importan los costes, lo que contiene el fondo y cómo encaja en tu plan.",
           "guia": "g4",
           "porque": [
             null,
-            "Un año bueno no dice nada del siguiente.",
-            "Cambiar la cifra no arregla el razonamiento.",
-            "El logotipo no tiene nada que ver con la decisión."
+            "Un año bueno no dice nada del siguiente: puede ser suerte o riesgo alto.",
+            "Un plazo aún más corto es más ruido, no más información.",
+            "La rentabilidad importa, pero junto a los costes, el contenido y el riesgo; no basta mirar uno solo."
           ]
         },
         {

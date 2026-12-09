@@ -76,10 +76,10 @@
           "why": "La cuota completa sale de tu cuenta cada mes. El capital no se pierde porque reduce tu deuda, pero para el flujo de caja es dinero que paga tu renta o tu sueldo.",
           "guia": "g2",
           "porque": [
-            "Falso: si la cuota sale de tu cuenta cada mes, el capital cuenta en el flujo aunque recuperes el patrimonio al vender.",
-            "Falso: pagar capital es una salida de dinero, no un ingreso.",
+            "Si la cuota sale de tu cuenta cada mes, el capital cuenta en el flujo aunque recuperes el patrimonio al vender.",
+            "Pagar capital es una salida de dinero, no un ingreso.",
             null,
-            "Falso: no depende del contrato; la cuota entera es dinero que sale de tu cuenta."
+            "No depende del contrato; la cuota entera es dinero que sale de tu cuenta."
           ]
         },
         {
@@ -178,10 +178,10 @@
           "why": "La cuota sube y la renta sigue igual, así que el flujo baja o se vuelve negativo. Por eso hay que probar la cuenta con tipos más altos antes de comprar.",
           "guia": "g4",
           "porque": [
-            "Falso: el valor del piso no sube porque suban los tipos y no afecta a la cuota.",
-            "Falso: la renta de un contrato no se actualiza con el tipo de la hipoteca.",
+            "El valor del piso no sube porque suban los tipos y no afecta a la cuota.",
+            "La renta de un contrato no se actualiza con el tipo de la hipoteca.",
             null,
-            "Falso: el flujo baja aunque el piso esté siempre alquilado, porque sube la cuota."
+            "El flujo baja aunque el piso esté siempre alquilado, porque sube la cuota."
           ]
         }
       ],

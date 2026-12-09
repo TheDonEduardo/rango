@@ -12,7 +12,7 @@ export const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d
 export const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
 export const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 export function parseNum(s){
-  const t=String(s).trim().replace(/[€$%R\s]/gi,'').replace(',','.');
+  const t=String(s).trim().replace(/[€$%R\s]/gi,'').replace(',','.').replace(/^\u2212/,'-');  // acepta también el signo menos tipográfico (U+2212)
   return /^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):null;
 }
 // Ejercicio «plan»: tolerancia de cada línea y paso al arrastrar (por defecto 0,10).

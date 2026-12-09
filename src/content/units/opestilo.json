@@ -21,7 +21,7 @@
       "id": "g3",
       "titulo": "La excepción del dividendo",
       "texto": "Quien tiene la acción cobra el dividendo; quien tiene la call, no. Ejercer justo antes de la fecha ex-dividendo puede compensar si el dividendo supera el valor temporal que pierdes, frente a mantener la call pasada esa fecha.",
-      "ejemplo": "Dividendo de 1,20 $ y valor temporal de 0,40 $: ejercer gana (1,20 − 0,40) × 100 = 80 $ por contrato frente a conservar la call, sin contar intereses ni comisiones."
+      "ejemplo": "Dividendo de 1,20 $ y, tras la fecha ex-dividendo, la call tendría 0,40 $ de valor temporal: ejercer gana (1,20 − 0,40) × 100 = 80 $ por contrato, sin contar intereses."
     },
     {
       "id": "g4",
@@ -128,10 +128,10 @@
         {
           "id": "op36-1",
           "t": "num",
-          "q": "Una call americana con ejercicio de 50 $ sobre una acción a 58 $ tiene 0,40 $ de valor temporal. Mañana es la fecha ex-dividendo y el dividendo es de 1,20 $ por acción. Si la ejerces hoy para cobrarlo, ¿cuántos dólares ganas por contrato frente a conservar la call después de la fecha ex-dividendo? Sin contar intereses ni comisiones (regla aproximada).",
+          "q": "Una call americana con ejercicio de 50 $ sobre una acción a 58 $: tras la fecha ex-dividendo, la call tendría 0,40 $ de valor temporal. Mañana es la fecha ex-dividendo y el dividendo es de 1,20 $ por acción. Si la ejerces hoy para cobrarlo, ¿cuántos dólares ganas por contrato frente a conservar la call después de la fecha ex-dividendo? Sin contar intereses ni comisiones (regla aproximada).",
           "unit": "$",
           "a": 80,
-          "why": "Ejercer deja 800 $ (acciones 5.680 + 120 de dividendo − 5.000 pagados). La call, que pierde unos 1,20 $ cuando la acción baja por el dividendo, quedaría en 720 $: 80 $ menos, o (1,20 − 0,40) × 100. Venderla hoy (840 $) sería aún mejor, porque conserva el valor temporal.",
+          "why": "Ejercer deja 800 $ (acciones 5.680 + 120 de dividendo − 5.000 pagados). La call, que pierde unos 1,20 $ cuando la acción baja por el dividendo, quedaría en 720 $: 80 $ menos, o (1,20 − 0,40) × 100. Venderla hoy, con su valor temporal, sería aún mejor.",
           "guia": "g3"
         },
         {

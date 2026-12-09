@@ -148,7 +148,7 @@
         {
           "id": "of2-1",
           "t": "num",
-          "q": "Con una rentabilidad del 3 % anual, apartar 192 € al mes durante 36 meses reúne unos 7.223 €. ¿Cuántos euros de ese total salen de la rentabilidad y no de tus aportaciones?",
+          "q": "Con una rentabilidad del 3 % nominal anual, es decir, 3 ÷ 12 % al mes, apartar 192 € al mes durante 36 meses reúne unos 7.223 €. ¿Cuántos euros de ese total salen de la rentabilidad y no de tus aportaciones?",
           "unit": "€",
           "a": 311,
           "why": "Tus aportaciones suman 192 × 36 = 6.912 €. Los otros 7.223 − 6.912 = 311 € son rentabilidad.",

@@ -79,6 +79,14 @@
               [
                 "De 50.000 a 200.000 €",
                 "23 %"
+              ],
+              [
+                "De 200.000 a 300.000 €",
+                "27 %"
+              ],
+              [
+                "Más de 300.000 €",
+                "30 %"
               ]
             ],
             "note": "Tramos del IRPF (base del ahorro). Compruébalos cada año."

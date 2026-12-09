@@ -1,10 +1,10 @@
 // Progreso guardado en el dispositivo (localStorage): formato, migraciones, racha, rutas y repaso espaciado.
 import {KEY,today,yest,addDays,dkey,shuffle} from './util.js';
 import {FLAT,EXBYID,TRACKS,trackOf,libre} from './content.js';
-import {plusLimpio} from './plus.js';
+import {plusLimpio,puede} from './plus.js';
 import {ABIERTO} from './config.js';
 import {diarioLimpio} from './diario.js';
-import {tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.js';
+import {calcLimpio,tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.js';
 import {logrosLimpios} from './logros.js';
 import {misionesVacias,misionesLimpias} from './misiones.js';
 
@@ -97,7 +97,7 @@ function limpiarColecciones(s){
   for(const k in s.stats.ex){const v=s.stats.ex[k];s.stats.ex[k]={n:v.n,f:v.f,u:v.u}}
 }
 // Los escalares de una copia o de un estado remoto acaban en el HTML: solo se aceptan valores de su tipo y rango;
-// lo demás vuelve al valor por defecto (como calcLimpio en views/calc.js).
+// lo demás vuelve al valor por defecto (como calcLimpio en herramientas.js).
 const FECHA=/^(\d{4})-(\d{2})-(\d{2})$/;
 export const fechaValida=v=>{
   const m=typeof v==='string'&&FECHA.exec(v);if(!m)return false;
@@ -121,6 +121,7 @@ export function limpiarEscalares(s){
   s.diario=diarioLimpio(s.diario);  // diario de operaciones: solo operaciones válidas (cifras finitas, stop del lado correcto), como mucho 500
   s.plus=plusLimpio(s.plus);  // suscripción: nunca se acepta lo guardado por el usuario (el acceso llega del servidor: plus.js)
   if(s.objetivo!==null&&s.objetivo!=='ninguno'&&!TRACKS.some(r=>r.id===s.objetivo))s.objetivo=d.objetivo;  // lista cerrada
+  s.calc=obj(s.calc)?calcLimpio(s.calc):null;  // simulador de aportaciones: solo números acotados y casillas
   s.tamano=tamanoLimpio(s.tamano);s.pago=pagoLimpio(s.pago);s.dcf=dcfLimpio(s.dcf);s.rapidas=rapidasLimpias(s.rapidas);  // herramientas: solo números dentro de sus límites
   const rp=obj(s.respaldo)?s.respaldo:{};
   s.respaldo={fecha:fechaValida(rp.fecha)?rp.fecha:null,n:ent(rp.n)?rp.n:0,oculto:fechaValida(rp.oculto)?rp.oculto:null};
@@ -273,7 +274,8 @@ export function statuses(){
   FLAT.forEach(l=>{
     const t=trackOf(l.unit);
     if(S.done[l.id])st[l.id]='done';
-    else if(!cur[t]){cur[t]=1;st[l.id]=(libre(t)||adv)?'current':'locked'}
+    // La lección actual es la primera no hecha que se puede abrir: con Plus activo y sin acceso, las de pago se saltan (siguen con candado).
+    else if(!cur[t]&&puede(l,S)){cur[t]=1;st[l.id]=(libre(t)||adv)?'current':'locked'}
     else st[l.id]=todoAbierto()?'open':'locked';
   });
   return st;

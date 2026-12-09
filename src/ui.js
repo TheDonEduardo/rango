@@ -14,7 +14,7 @@ export function toast(msg){
 }
 // view: pantalla actual · run: lección en curso · lastRes: resultado que se muestra · homeY: scroll del inicio
 // goCur: al volver, centrar la lección actual · abiertas: unidades completadas desplegadas · simDraft: plan en edición · rama: caso ramificado en curso (nodo, camino, estado)
-export const ses={view:'home',run:null,lastRes:null,homeY:0,goCur:false,resetArm:false,installEvt:null,abiertas:new Set(),simDraft:null,guia:null,copia:null,glosDesde:null,herrDesde:false,rapida:null,rama:null,diario:null,
+export const ses={view:'home',cuenta:null,run:null,lastRes:null,homeY:0,goCur:false,resetArm:false,installEvt:null,abiertas:new Set(),simDraft:null,guia:null,copia:null,glosDesde:null,herrDesde:false,rapida:null,rama:null,diario:null,
   // Movimiento: vista ya dibujada (para animar solo los cambios de pantalla), ya pintado el inicio en esta sesión, lo que el inicio
   // debe animar al volver de una lección ({xpDe, hecho}) y la unidad que se acaba de desplegar.
   hoyMas:false,objMas:false,reqId:0,pintada:null,inicioVisto:false,anim:null,rachaPulso:false,unidadNueva:null,guiaDir:null};

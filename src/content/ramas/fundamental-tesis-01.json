@@ -5,12 +5,12 @@
  "empresa": "Corvalis Sistemas",
  "unidad": "semana",
  "aviso": "Empresa, precios y resultados ficticios. Ejercicio de formación: no valora ninguna operación real ni recomienda comprar o vender.",
- "reglas": "Cuenta de 25.000 €. Riesgo máximo por operación: el 1 % de la cuenta (250 €). Corvalis es una empresa de calidad en crecimiento: su posición pesa como mucho el 15 % de la cuenta (3.750 €), según el perfil. Comisión: 1 € por orden. Las órdenes se ejecutan al precio indicado, sin deslizamiento. Cada vela es una semana.",
+ "reglas": "Cuenta de 25.000 €. Riesgo máximo por operación: el 1 % de la cuenta (250 €). Corvalis es una empresa de calidad en crecimiento: su posición pesa como mucho el 8 % de la cuenta (2.000 €), el tope de un perfil de crecimiento. Comisión: 1 € por orden. Las órdenes se ejecutan al precio indicado, sin deslizamiento. Cada vela es una semana.",
  "capital": 25000,
  "comision": 1,
  "riesgoPct": 1,
  "perfil": "crecimiento",
- "topePeso": 0.15,
+ "topePeso": 0.08,
  "atr": 1.471,
  "entrada": 50,
  "stopPlan": 46,
@@ -97,18 +97,18 @@
     }
    ],
    "alt": "Gráfico de velas semanales ficticio de Corvalis Sistemas: veintinueve semanas laterales entre 46,60 y 50,00 euros y una última semana que cierra por encima de 50,00.",
-   "situacion": "Corvalis Sistemas desarrolla software de gestión para clínicas, con ingresos recurrentes. Tu tesis, escrita antes de comprar: sus ventas crecen más de un 15 % al año con un margen bruto por encima del 70 %; el catalizador es el lanzamiento de un módulo de facturación; la tesis se invalida si el margen bruto baja del 68 %. La acción lleva 29 semanas en una base entre 46,60 € y 50,00 € y la semana 30 cierra en 50,50 €. Plan: compra a 50,00 € en la apertura de la semana 31, con el stop en 46,00 €, bajo el mínimo de la base (ATR de 14 semanas: 1,47 €). Cuenta de 25.000 € y riesgo del 1 % (250 €). Es una empresa de crecimiento: la posición pesa como mucho el 15 % de la cuenta (3.750 €). Corvalis publica resultados dentro de cuatro semanas, fuera de las dos semanas en que el plan pide esperar o reducir.",
+   "situacion": "Corvalis Sistemas desarrolla software de gestión para clínicas, con ingresos recurrentes. Tu tesis, escrita antes de comprar: sus ventas crecen más de un 15 % al año con un margen bruto por encima del 70 %; el catalizador es el lanzamiento de un módulo de facturación; la tesis se invalida si el margen bruto baja del 68 %. La acción lleva 29 semanas en una base entre 46,60 € y 50,00 € y la semana 30 cierra en 50,50 €. Plan: compra a 50,00 € en la apertura de la semana 31, con el stop en 46,00 €, bajo el mínimo de la base (ATR de 14 semanas: 1,47 €). Cuenta de 25.000 € y riesgo del 1 % (250 €). Es una empresa de crecimiento: la posición pesa como mucho el 8 % de la cuenta (2.000 €). Corvalis publica resultados dentro de cuatro semanas, fuera de las dos semanas en que el plan pide esperar o reducir.",
    "pregunta": "¿Cuántas acciones compras?",
    "opciones": [
     {
-     "id": "a75",
-     "label": "75 acciones: 3.750 € en la posición",
-     "calidad": "mala",
-     "motivo": "75 acciones cumplen el peso (3.750 € = 15 %), pero arriesgan 300 € hasta el stop (4,00 € × 75): el 1,2 % de la cuenta, por encima del 1 % que fijaste.",
+     "id": "a30",
+     "label": "30 acciones: 1.500 € en la posición",
+     "calidad": "aceptable",
+     "motivo": "30 acciones arriesgan 120 € (0,48 %) y pesan el 6 %: respetan los dos límites, pero dejan sin usar parte del peso permitido para una tesis que te convence.",
      "efectos": [
       {
        "op": "buy",
-       "shares": 75,
+       "shares": 30,
        "price": 50
       },
       {
@@ -128,8 +128,8 @@
     {
      "id": "a62",
      "label": "62 acciones: 3.100 € en la posición",
-     "calidad": "buena",
-     "motivo": "Riesgo: 250 € ÷ 4,00 € = 62,5 → 62; peso: 3.750 € ÷ 50,00 € = 75. Manda el riesgo, el menor: 62 acciones pesan el 12,4 % y arriesgan 248 € (0,99 %).",
+     "calidad": "mala",
+     "motivo": "62 acciones cumplen el riesgo (248 €, 0,99 %), pero pesan 3.100 € = 12,4 % de la cuenta, por encima del 8 % que fijaste para este perfil.",
      "efectos": [
       {
        "op": "buy",
@@ -153,8 +153,8 @@
     {
      "id": "a40",
      "label": "40 acciones: 2.000 € en la posición",
-     "calidad": "aceptable",
-     "motivo": "40 acciones arriesgan 160 € (0,64 %) y pesan el 8 %: respetan los dos límites, pero dejan sin usar parte del riesgo permitido para una tesis que te convence.",
+     "calidad": "buena",
+     "motivo": "Riesgo: 250 € ÷ 4,00 € = 62,5 → 62; peso: 2.000 € ÷ 50,00 € = 40. Manda el peso, el menor: 40 acciones pesan el 8 % y arriesgan 160 € (0,64 %).",
      "efectos": [
       {
        "op": "buy",
@@ -189,7 +189,7 @@
     }
    ],
    "alt": "Gráfico de velas semanales ficticio de Corvalis Sistemas: tres semanas de subida desde 50,00 euros y una vela larga a la baja que cierra por debajo de 50,00 sin llegar al stop.",
-   "situacion": "Corvalis publica sus primeros resultados desde tu compra: ventas +21 % sobre el año anterior (tu umbral: +15 %) y margen bruto del 71,4 % (tu umbral: 70 %); la dirección mantiene sus previsiones. Esa misma semana, la 34, el mercado cae con fuerza y la acción pierde un 6,4 % hasta cerrar en 49,40 €, un 7,4 % por encima de tu stop de 46,00 €. Tu tesis sigue cumpliéndose.",
+   "situacion": "Corvalis publica sus primeros resultados desde tu compra: ventas +21 % sobre el año anterior (tu umbral: +15 %) y margen bruto del 71,4 % (tu umbral: 70 %); la dirección mantiene sus previsiones. Esa misma semana, la 34, el mercado cae con fuerza y la acción pierde un 6,4 % hasta cerrar en 49,40 €, con tu stop de 46,00 € un 6,9 % por debajo. Tu tesis sigue cumpliéndose.",
    "pregunta": "¿Qué haces con la posición?",
    "opciones": [
     {
@@ -393,9 +393,9 @@
     },
     {
      "id": "recomprar",
-     "label": "Recomprar 40 acciones a 57,40 € para no perderte la subida",
+     "label": "Recomprar 40 acciones a 57,40 €, con el stop en 46,00 €, para no perderte la subida",
      "calidad": "mala",
-     "motivo": "Comprar sin tesis ni dato nuevo es perseguir el precio. Con el stop en 46,00 €, 40 acciones arriesgan 456 € (1,8 % de la cuenta), casi el doble de tu límite del 1 %.",
+     "motivo": "Es perseguir el precio sin dato nuevo. Arriesga 456 € (1,8 %, casi el doble del 1 %) y 40 × 57,40 = 2.296 € pesan el 9,2 %, sobre el tope del 8 %.",
      "efectos": [
       {
        "op": "run",
@@ -406,6 +406,10 @@
        "op": "buy",
        "shares": 40,
        "price": 57.4
+      },
+      {
+       "op": "setStop",
+       "price": 46
       },
       {
        "op": "run",
@@ -448,7 +452,7 @@
      ],
      "revela": 62,
      "next": "fin",
-     "suceso": "La acción pierde terreno semana tras semana y la semana 60 abre en 45,40 € tras el nuevo informe."
+     "suceso": "La acción pierde terreno semana tras semana y la semana 60 abre en 45,40 € tras el nuevo informe; si tu stop estaba en 53,00 €, salta en la semana 56."
     },
     {
      "id": "trail",

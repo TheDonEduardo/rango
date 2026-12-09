@@ -159,10 +159,10 @@
         {
           "id": "f9b-1",
           "t": "num",
-          "q": "Una empresa gana 1.000 M$ y tiene 500 M de acciones. Recompra 25 M de acciones y el beneficio no cambia. ¿Cuánto sube el BPA? Redondea a 2 decimales.",
+          "q": "Una empresa gana 1.000 M$ y tiene 500 M de acciones. Recompra 25 M de acciones y el beneficio no cambia. ¿Cuánto sube el BPA? Usa el BPA sin redondear y da el resultado con 2 decimales.",
           "unit": "%",
           "a": 5.26,
-          "why": "BPA antes: 1.000 ÷ 500 = 2,00 $; después: 1.000 ÷ 475 = 2,11 $, un 5,26 % más sin ganar un dólar más. Por eso conviene separar el crecimiento del negocio del de la recompra.",
+          "why": "BPA antes: 1.000 ÷ 500 = 2,00 $; después: 1.000 ÷ 475 = 2,1053 $, un 5,26 % más sin ganar un dólar más. Por eso conviene separar el crecimiento del negocio del de la recompra.",
           "tol": 0.02,
           "guia": "g4"
         },

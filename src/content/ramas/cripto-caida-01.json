@@ -5,7 +5,7 @@
  "empresa": "Moneda Norte",
  "medida": "pct",
  "aviso": "Moneda, plataforma, precios y cifras ficticios. Ejercicio de formación: no valora ninguna inversión real ni recomienda comprar o vender.",
- "reglas": "Ahorros de 20.000 € al empezar: 1.000 € en Moneda Norte (5 %) y 19.000 € en fondos y cuenta de ahorro, con un colchón de emergencia de 6.000 € dentro; en el ejemplo, esa parte no sube ni baja. Aportación del plan: 400 € al mes, 20 € a Moneda Norte y 380 € al resto. Rebalanceaste al 5 % en el mes 9. El plan fija las revisiones del peso en los meses 15, 23 y 35: solo rebalanceas si en esa revisión el peso de Moneda Norte está fuera de la banda del 3 % al 7 %. Sin comisiones. Cada vela es un mes y cada precio, el cierre del mes.",
+ "reglas": "Ahorros de 20.000 € al empezar: 1.000 € en Moneda Norte (5 %) y 19.000 € en fondos y cuenta de ahorro, con un colchón de emergencia de 6.000 € dentro; en el ejemplo, esa parte no sube ni baja. El colchón forma parte del resto de tus ahorros y no está pensado para invertirlo. Aportación del plan: 400 € al mes, 20 € a Moneda Norte y 380 € al resto. Rebalanceaste al 5 % en el mes 9. El plan fija las revisiones del peso en los meses 15, 23 y 35: solo rebalanceas si en esa revisión el peso de Moneda Norte está fuera de la banda del 3 % al 7 %. Sin comisiones. Cada vela es un mes y cada precio, el cierre del mes.",
  "capital": 20000,
  "liquidez": 19000,
  "comision": 0,
@@ -150,7 +150,7 @@
      "id": "reb",
      "label": "Rebalancear: comprar Moneda Norte con el resto hasta volver al 5 %",
      "calidad": "buena",
-     "motivo": "El peso salió de la banda (2,2 %) y la regla manda volver al 5 %, con liquidez reservada. Es poca exposición: otra caída del 60 % costaría un 3 % de tus ahorros.",
+     "motivo": "Peso fuera de banda (2,2 %): la regla manda volver al 5 % con el resto de tus ahorros, sin tocar el colchón. Otra caída del 60 % costaría el 3 % de tus ahorros.",
      "efectos": [
       {
        "op": "rebalancear",

@@ -198,11 +198,11 @@
           "opts": [
             "Al ser gratis, nunca tributa ni al recibirlo ni al vender lo recibido después",
             "Tributa un 50 % del valor al recibirlo, sea cual sea tu renta anual",
-            "Puede tributar: guarda fecha y valor al recibirlo y revisa la norma",
+            "Suele tributar al recibirlo en la base general y al venderlo en la del ahorro",
             "Solo tributa si su valor supera un millón de euros en un año"
           ],
           "a": 2,
-          "why": "Que sea gratis no lo libra de impuestos. Guarda la fecha y el valor. Compruébalo con la norma vigente.",
+          "why": "Que sea gratis no lo libra de impuestos: al recibirlo suele tributar en la base general, por su valor ese día, y al venderlo la ganancia va a la base del ahorro. Guarda fecha y valor; compruébalo con la norma vigente.",
           "guia": "g4",
           "porque": [
             "Gratis no es sinónimo de exento; puede tributar.",

@@ -6,8 +6,10 @@ import {t} from '../textos.js';
 // Las tolerancias se escalan con el factor: al multiplicar por 100 o 1000 el margen crece igual.
 export function pista(ex,val){
   const v=parseNum(val),a=ex.a,tol=ex.tol==null?0.005:ex.tol;
-  if(v===null||!(v>0)||!(a>0))return '';
   const cerca=(x,y,m)=>Math.abs(x-y)<=m+1e-12;
+  // Signo menos con el valor absoluto correcto: la pregunta pide la cantidad sin signo.
+  if(v!==null&&v<0&&a>0&&cerca(-v,a,tol))return t.pistaSigno;
+  if(v===null||!(v>0)||!(a>0))return '';
   // Porcentaje frente a decimal: solo tiene sentido en preguntas de % o sin unidad (no en euros ni dólares).
   if((!ex.unit||ex.unit==='%')&&(cerca(v,a/100,tol/100)||cerca(v,a*100,tol*100)))return t.pistaDecimal;
   const d=Math.abs(v-a);

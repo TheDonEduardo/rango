@@ -169,17 +169,17 @@
           "t": "choice",
           "q": "Una empresa paga más dividendo que la caja libre que genera y cubre la diferencia pidiendo deuda cada año. ¿Qué significa?",
           "opts": [
-            "Que el dividendo no es sostenible así",
             "Que es una señal de fortaleza financiera",
+            "Que el dividendo no es sostenible así",
             "Que el dividendo le sale gratis",
             "Que no afecta para nada al balance"
           ],
-          "a": 0,
+          "a": 1,
           "why": "Pagar dividendos con deuda adelanta dinero a costa del futuro. Si no mejora la caja, tarde o temprano tendrá que recortarlo.",
           "guia": "g4",
           "porque": [
-            null,
             "Endeudarse para pagar dividendos debilita el balance.",
+            null,
             "Nada es gratis: se paga con intereses y menos margen.",
             "Afecta, y mucho: la deuda crece cada año."
           ]

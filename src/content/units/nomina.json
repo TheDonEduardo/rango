@@ -49,7 +49,7 @@
     {
       "id": "g3",
       "titulo": "Tramos, marginal y medio",
-      "texto": "El IRPF se paga por tramos: cada tipo se aplica solo a la parte de renta de su tramo. El marginal es el tipo del último euro; el medio, el impuesto total entre la renta.",
+      "texto": "El IRPF se paga por tramos: cada tipo se aplica solo a la parte de renta de su tramo. El marginal es el tipo del último euro; el medio, el impuesto total entre la renta. Aquí, sin mínimo personal ni reducciones.",
       "figura": {
         "type": "curvas",
         "h": 210,
@@ -205,7 +205,7 @@
         {
           "id": "fp10-2",
           "t": "num",
-          "q": "Con esta escala y sin reducciones, para simplificar, ¿qué tipo medio paga una base de 20.200 €? Redondea a 1 decimal.",
+          "q": "Con esta escala, sin mínimo personal ni reducciones (simplificación), ¿qué tipo medio paga una base de 20.200 €? Redondea a 1 decimal.",
           "table": {
             "cols": [
               "Base",

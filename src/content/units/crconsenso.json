@@ -169,9 +169,9 @@
           "why": "Es el debate: para unos, la energía es el coste que protege la red; para otros, un desperdicio que la participación evita.",
           "guia": "g3",
           "porque": [
-            "Falso: la prueba de participación no depende de gastar electricidad en cálculos y consume mucho menos.",
-            "Falso: la prueba de trabajo consume mucha electricidad; ahí está su coste de seguridad.",
-            "Falso: el consumo se estima con la potencia de las máquinas y su electricidad, aunque con márgenes de error.",
+            "La prueba de participación no depende de gastar electricidad en cálculos y consume mucho menos.",
+            "La prueba de trabajo consume mucha electricidad; ahí está su coste de seguridad.",
+            "El consumo se estima con la potencia de las máquinas y su electricidad, aunque con márgenes de error.",
             null
           ]
         },

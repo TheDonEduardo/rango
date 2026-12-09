@@ -102,7 +102,7 @@
         {
           "id": "fh2-1",
           "t": "num",
-          "q": "Con esas 400 acciones, ¿cuántos euros pagas por suscribir las 100 acciones nuevas a 6 €?",
+          "q": "Tienes 400 acciones que cotizan a 10 € y la ampliación da 1 acción nueva por cada 4 antiguas, a 6 €. ¿Cuántos euros pagas por suscribir todas las acciones nuevas a las que tienes derecho?",
           "unit": "€",
           "a": 600,
           "why": "100 × 6 = 600 €. Tendrás 500 acciones a 9,20 €: 4.600 €, lo mismo que tenías (4.000 €) más lo que has pagado.",

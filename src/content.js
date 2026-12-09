@@ -5,7 +5,9 @@ import {t} from './textos.js';
 //  - cuerpos-<ruta>.json, los ejercicios y las guías completos de cada ruta: se descargan en segundo plano (primero la
 //    ruta guardada) y se funden EN SU SITIO en los mismos objetos (así FLAT, EXBYID y UNITS no cambian de identidad).
 // Quien necesite el texto de un ejercicio o de una guía (jugar, abrir una guía) pide antes `cuerpos(rutas)`.
-const get=async f=>{const r=await fetch(new URL('./content/'+f,import.meta.url));if(!r.ok)throw new Error(f+': '+r.status);return r.json()};
+const get=async f=>{const r=await fetch(new URL('./content/'+f,import.meta.url));if(!r.ok)throw Object.assign(new Error(f+': '+r.status),{http:r.status});return r.json()};
+// Archivo opcional: si no existe (404) se usa `def` y la app sigue; un fallo de red o de servidor se propaga para poder reintentar.
+const opc=(f,def)=>get(f).catch(e=>{if(e&&e.http===404)return def;throw e});
 // Lo único que espera el primer pintado es units.json. El resto llega después, en segundo plano (`cargarEnSegundoPlano`), y todo es opcional:
 //  - casos.json (tools/casos.py): casos reales; se funden en `FLAT[i].casos`. Quien juega una lección lo espera antes (`esencial()`),
 //    así una lección nunca empieza sin su caso por llegar tarde.
@@ -49,22 +51,27 @@ export const exCount=l=>l.kind==='review'?Math.min(EXAMEN_N,l.unit.lessons.reduc
 
 // Carga diferida del resto del contenido (cada pieza una sola vez; nunca rechaza: sin el archivo, la app sigue igual que sin él).
 const extras=new Map(),listos=new Set();
-const lanza=(k,f)=>{if(!extras.has(k))extras.set(k,f().then(()=>{listos.add(k)}));return extras.get(k)};
-const cargarCasos=()=>lanza('casos',()=>get('casos.json').catch(()=>null).then(c=>{
+// Si la descarga falla, la entrada se borra (no queda como lista) y se puede reintentar.
+const lanza=(k,f)=>{if(!extras.has(k))extras.set(k,f().then(()=>{listos.add(k)},e=>{extras.delete(k);throw e}));return extras.get(k)};
+const cargarCasos=()=>lanza('casos',()=>opc('casos.json',null).then(c=>{
   CASOS=c;FLAT.forEach(l=>{if(l.kind==='lesson')l.casos=(c&&c.ex&&c.ex[l.id])||[]});
 }));
-const cargarGlosario=()=>lanza('glosario',()=>get('glosario.json').catch(()=>[]).then(g=>{GLOSARIO.splice(0,GLOSARIO.length,...g);avisos.forEach(f=>f('glosario'))}));
-const cargarHistorico=()=>lanza('historico',()=>get('historico.json').catch(()=>null).then(h=>{HISTORICO=h;if(h)avisos.forEach(f=>f('historico'))}));
-const cargarHoy=()=>lanza('hoy',()=>Promise.all([
+const cargarGlosario=()=>lanza('glosario',()=>opc('glosario.json',[]).then(g=>{GLOSARIO.splice(0,GLOSARIO.length,...g);avisos.forEach(f=>f('glosario'))}));
+const cargarHistorico=()=>lanza('historico',()=>opc('historico.json',null).then(h=>{HISTORICO=h;if(h)avisos.forEach(f=>f('historico'))}));
+// Avisa siempre (con lo que haya llegado) y, si algo falló, rechaza para que 'hoy' no quede como listo y se reintente.
+const cargarHoy=()=>lanza('hoy',()=>Promise.allSettled([
   cargarCasos(),
-  get('semana.json').then(w=>w&&Array.isArray(w.despues)&&w.despues.length?w:null).catch(()=>null).then(w=>{SEMANA=w}),
-  get('mercado.json').catch(()=>null).then(m=>{MERCADO=m}),
-  get('ramas/index.json').then(ids=>Promise.all(ids.map(i=>get('ramas/'+i+'.json').catch(()=>null)))).then(l=>l.filter(Boolean)).catch(()=>[]).then(l=>{RAMAS.splice(0,RAMAS.length,...l)})
-]).then(()=>avisos.forEach(f=>f('hoy'))));
+  opc('semana.json',null).then(w=>w&&Array.isArray(w.despues)&&w.despues.length?w:null).then(w=>{SEMANA=w}),
+  opc('mercado.json',null).then(m=>{MERCADO=m}),
+  opc('ramas/index.json',[]).then(ids=>Promise.all(ids.map(i=>opc('ramas/'+i+'.json',null)))).then(l=>l.filter(Boolean)).then(l=>{RAMAS.splice(0,RAMAS.length,...l)})
+]).then(r=>{avisos.forEach(f=>f('hoy'));const m=r.find(x=>x.status==='rejected');if(m)throw m.reason}));
 // Lo que hace falta para jugar una lección o abrir una guía además de los cuerpos: casos reales y glosario. null si ya están.
-export const esencial=()=>{const p=[cargarGlosario(),cargarCasos()].filter((_,i)=>!listos.has(['glosario','casos'][i]));return p.length?Promise.all(p):null};
+// Opcionales ante CUALQUIER fallo: resuelve igualmente (se juega sin términos marcados ni caso), pero lo que falló no queda como listo y la
+// siguiente llamada lo reintenta.
+export const esencial=()=>{const p=[cargarGlosario(),cargarCasos()].filter((_,i)=>!listos.has(['glosario','casos'][i]));return p.length?Promise.allSettled(p).then(()=>{}):null};
 // Todo lo diferido (para tests y para el arranque en segundo plano).
-export const cargarExtras=()=>Promise.all([cargarGlosario(),cargarHoy(),cargarHistorico()]);
+// Nunca rechaza; lo que falla se reintenta en la siguiente llamada (al volver al inicio o a la app).
+export const cargarExtras=()=>Promise.allSettled([cargarGlosario(),cargarHoy(),cargarHistorico()]).then(r=>r.every(x=>x.status==='fulfilled'));
 
 // Cuerpos por ruta. `cargarRuta` descarga y funde una ruta (una sola vez; si falla, se puede reintentar).
 // `cuerpos(rutas)` devuelve una promesa con esas rutas (sin argumento, todas) o null si ya están, para no esperar en el camino normal.

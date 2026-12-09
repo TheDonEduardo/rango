@@ -14,7 +14,7 @@ export function fineHTML(place){
 function planSet(g,v){
   const ctx=getCtx();if(!ctx)return;
   const svg=g.ownerSVGElement,d=svg.dataset,lo=+d.lo,hi=+d.hi;
-  const st=ctx.step;v=Math.round(Math.min(hi,Math.max(lo,v))/st)*st;v=Math.round(v*100)/100;
+  const st=ctx.step;v=Math.round(Math.min(hi,Math.max(lo,v))/st)*st;const dec=((String(st).split('.')[1]||'').length),f=Math.pow(10,dec);v=Math.round(v*f)/f;  // redondeo según los decimales del paso
   const id=g.dataset.id,p=ctx.place.find(q=>q.id===id);
   ctx.vals[id]=v;
   g.setAttribute('transform',`translate(0 ${(+d.top+(hi-v)/(hi-lo)*+d.ph).toFixed(1)})`);

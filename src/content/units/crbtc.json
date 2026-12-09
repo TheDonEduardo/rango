@@ -22,15 +22,7 @@
         "alt": "Bitcoin en circulación tras cada halving: 10,5 millones en 2012 y 19,69 millones en 2024, acercándose al tope de 21 millones.",
         "series": [
           {
-            "data": [
-              0,
-              10.5,
-              15.75,
-              18.38,
-              19.69,
-              20.34,
-              20.67
-            ],
+            "data": [0,10.5,15.75,18.38,19.69,20.34,20.67],
             "tono": "acc"
           }
         ],

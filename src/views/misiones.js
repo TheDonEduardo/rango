@@ -36,8 +36,11 @@ export const textoMisiones=r=>t.misionAviso(r.nuevas.length,r.xp,r.todas);
 
 // Bloque de «Hoy»: tres líneas con su barra mini y «2/3». Sin botones: es solo información.
 export function misionesHTML(){
-  const hoy=today();asegurarMisiones(hoy);
-  const L=estado(S,hoy);if(!L.length)return '';
+  // Pintar no muta S: las misiones de hoy se aseguran al arrancar, al volver al inicio y al terminar una lección; si aun así faltan,
+  // se calculan sobre una copia que no se guarda.
+  const hoy=today(),M=S.misiones,E=M&&M.fecha===hoy&&M.ids&&M.ids.length?S:Object.assign({},S);
+  if(E!==S)asegurar(E,hoy,misionesCtx(hoy));
+  const L=estado(E,hoy);if(!L.length)return '';
   const hechas=L.filter(m=>m.hecha).length;
   const filas=L.map(m=>{
     const x=t.misionTxt[m.id],p=Math.round(m.v/m.n*100);

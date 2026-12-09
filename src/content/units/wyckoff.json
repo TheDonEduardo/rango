@@ -423,7 +423,7 @@
           "id": "w2-4",
           "t": "num",
           "q": "Volumen medio de 50 sesiones: 800.000 acciones. Hoy rompe la resistencia con 2.000.000. ¿Cuántas veces la media es el volumen de hoy?",
-          "unit": "",
+          "unit": "veces",
           "a": 2.5,
           "why": "2.000.000 ÷ 800.000 = 2,5 veces la media. Weinstein pide al menos el doble en la ruptura; con menos, la ruptura es sospechosa.",
           "guia": "g4"
@@ -431,12 +431,12 @@
         {
           "id": "w2-5",
           "t": "num",
-          "q": "Volumen medio de 1.200.000 acciones. Hoy se negocian 3.000.000. ¿Cuántas veces la media?",
+          "q": "Volumen medio de 1.200.000 acciones. Hoy se negocian 1.920.000. ¿Cuántas veces la media es el volumen de hoy?",
           "unit": "veces",
-          "a": 2.5,
-          "why": "3.000.000 ÷ 1.200.000 = 2,5 veces. Un volumen así indica un esfuerzo importante: hay que ver si el precio acompaña con su resultado.",
+          "a": 1.6,
+          "why": "1.920.000 ÷ 1.200.000 = 1,6 veces. Un volumen así indica algo más de esfuerzo que lo normal, sin llegar al doble: hay que ver si el precio acompaña.",
           "tol": 0.006,
-          "guia": "g3"
+          "guia": "g4"
         }
       ]
     }

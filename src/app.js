@@ -8,7 +8,7 @@ import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
 import {ordenFijo} from './exercises/choice.js';
 import {CONTACTO,OPINION} from './config.js';
-import {cuentaActiva,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir} from './sync.js';
+import {cuentaActiva,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir} from './sync.js';
 import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
@@ -104,6 +104,25 @@ function renderAqui(act){
   const y=window.scrollY;render();window.scrollTo(0,y);
   const b=$app.querySelector(`[data-act=${act}]${act==='meta'?`[data-m="${S.meta}"]`:''}`);if(b&&b.focus)b.focus({preventScroll:true});
 }
+// Cuenta con código: mensaje de error en su región aria-live (sin redibujar, para no perder lo escrito) y envío del código.
+// El error se guarda (en ses.cuenta o, antes de enviar el código, en ses.cuentaErr) para que sobreviva a un redibujo.
+const msgCuenta=txt=>{if(ses.cuenta)ses.cuenta.error=txt;else ses.cuentaErr=txt;const m=$app.querySelector('#cuenta-msg');if(m)m.textContent=txt};
+let relojCodigo=null;
+function enviarCodigo(email){
+  if(ses.cuentaEnviando)return;  // un envío en curso: ni Enter ni un segundo clic piden otro código
+  ses.cuentaEnviando=true;
+  const b=$app.querySelector('[data-act=cuentaenviar],[data-act=cuentareenviar]');if(b)b.disabled=true;
+  pedirCodigo(email).then(()=>{
+    ses.cuentaEnviando=false;ses.cuentaErr='';
+    ses.cuenta={email,hasta:Date.now()+60000,error:'',codigo:''};
+    if(ses.view==='stats'){render();const i=$app.querySelector('#cuenta-codigo');if(i)i.focus({preventScroll:true})}
+    clearTimeout(relojCodigo);
+    relojCodigo=setTimeout(()=>{const b=$app.querySelector('#cuenta-reenviar');if(b)b.disabled=false;const n=$app.querySelector('#cuenta-espera');if(n)n.remove()},60000);
+  },e=>{
+    ses.cuentaEnviando=false;if(b&&b.isConnected)b.disabled=false;
+    msgCuenta(e&&e.status===429?t.cuentaMuchos:t.cuentaEnviarError);
+  });
+}
 // Resultado: los XP ganados suben de 0 a su valor en medio segundo (no con «reducir movimiento»).
 function contar(el){
   if(!el||typeof requestAnimationFrame!=='function'||typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -198,12 +217,11 @@ function check(){
       if(conf){confRecord(conf,ok);run.confNota=!ok&&conf==='s'?t.confSeguroFallo:nuevo?t.confDudaOk:null}
     }
     if(!ok&&ex.id)medir('fallo',{id:ex.id});
-    save();
   }
   if(!ok&&!esPrueba(run.L))run.lives--;
   // Refuerzo: sonido y mensaje de ánimo (en una racha de 3 o más aciertos a la primera, la cuenta).
   const unaVez=run.primero;
-  if(unaVez){run.racha=ok?(run.racha||0)+1:0;if(!esPrueba(run.L)){anotarMision('racha',run.racha,'max');save()}}
+  if(unaVez){run.racha=ok?(run.racha||0)+1:0;if(!esPrueba(run.L))anotarMision('racha',run.racha,'max');save()}  // un solo save() por primer intento
   const al=l=>l[Math.floor(Math.random()*l.length)];
   run.msg=ok?(unaVez&&run.racha>=3?t.animoRacha(run.racha):al(t.animoOk)):al(t.animoFallo);
   (ok?sonAcierto:sonFallo)();
@@ -213,7 +231,13 @@ function check(){
 }
 function next(){
   const run=ses.run,ex=run.queue.shift();
-  if(run.ok||esPrueba(run.L))run.done++;else run.queue.push(ex);
+  if(run.ok||esPrueba(run.L))run.done++;
+  else{
+    // En examen, repaso, práctica y puntos débiles el ejercicio fallado puede volver con otra variante numérica (sigue contando como ya visto).
+    const v=['review','srs','weak','rapida'].includes(run.L.kind)?conVariante(ex):ex;
+    if(v!==ex&&run.seen.has(ex))run.seen.add(v);
+    run.queue.push(v);
+  }
   if(run.L.kind==='nivel'&&!run.ok){finishNivel();return}
   if(!run.ok&&run.lives<=0){ses.view='fail';render();return}
   if(run.queue.length===0){finish();return}
@@ -291,7 +315,8 @@ function finish(){
 
 let termOrigen=null;
 function cerrarTermino(volver){
-  const d=$app.querySelector('.glos');if(d)d.remove();
+  const d=$app.querySelector('.glos'),f=$app.querySelector('.glos-fondo');if(d)d.remove();if(f)f.remove();
+  $app.querySelectorAll('[data-glos-inert]').forEach(x=>{x.inert=false;x.removeAttribute('inert');x.removeAttribute('data-glos-inert')});
   if(volver&&termOrigen&&termOrigen.isConnected)termOrigen.focus({preventScroll:true});
   termOrigen=null;
 }
@@ -346,7 +371,7 @@ const ACCIONES={
     startRun(L)
   },
   quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
-  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.simLogros=null;ses.herrDesde=false;ses.view='home';ses.goCur=!deSim;render()},
+  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.simLogros=null;ses.herrDesde=false;asegurarMisiones();ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;irHerr('sim')},
   calc(){irHerr('calc')},
   tamano(){irHerr('tamano')},
@@ -355,7 +380,7 @@ const ACCIONES={
   plusvolver(){ses.view=ses.plusDesde||'home';ses.plusDesde=null;render()},
   herramientas(){ir('herramientas')},
   // Casos ramificados: jugar, elegir, confirmar, seguir, repetir y salir (vuelve a Herramientas si se abrió desde allí).
-  rama(b){if(ramaIniciar(b.dataset.id))ir('rama')},
+  rama(b){if(plusActivo()&&!puede('rama:'+b.dataset.id,S)){abrirPlus();return}if(ramaIniciar(b.dataset.id))ir('rama')},
   ramapick(b){
     const R=ses.rama;if(!R||R.fase!=='decidir')return;
     ramaElegir(+b.dataset.i);
@@ -398,9 +423,12 @@ const ACCIONES={
   term(b){
     const g=termino(b.dataset.k);if(!g)return;
     cerrarTermino();
-    const d=document.createElement('div');d.className='glos';d.setAttribute('role','dialog');d.setAttribute('aria-labelledby','glos-t');
+    const d=document.createElement('div');d.className='glos';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','glos-t');
     d.innerHTML=`<b id="glos-t">${esc(g.termino)}</b><p>${esc(g.d)}</p><div class="row"><button class="btn line" data-act="glosario">${t.verGlosario}</button><button class="btn primary" data-act="termcerrar">${t.cerrar}</button></div>`;
-    $app.appendChild(d);termOrigen=b;d.querySelector('[data-act=termcerrar]').focus({preventScroll:true});
+    // Modal: el resto de la pantalla queda inerte (sin foco ni lectores) y un fondo semitransparente cierra al tocar.
+    Array.from($app.children).forEach(x=>{x.setAttribute('inert','');x.setAttribute('data-glos-inert','')});
+    const fondo=document.createElement('div');fondo.className='glos-fondo';fondo.setAttribute('data-act','termcerrar');fondo.setAttribute('aria-hidden','true');
+    $app.appendChild(fondo);$app.appendChild(d);termOrigen=b;d.querySelector('[data-act=termcerrar]').focus({preventScroll:true});
   },
   termcerrar(){cerrarTermino(true)},
   // Menú de la cabecera: se abre y cierra sin redibujar; al abrir, el foco va a la primera opción.
@@ -471,8 +499,26 @@ const ACCIONES={
   medir(b){S.medir=b.dataset.v==='1';save();render()},
   cuentaenviar(){
     const i=$app.querySelector('#cuenta-email'),email=i?i.value.trim():'';
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast(t.cuentaMalCorreo);if(i)i.focus();return}
-    enviarEnlace(email,location.origin+location.pathname).then(()=>toast(t.cuentaEnviado),()=>toast(t.cuentaError));
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msgCuenta(t.cuentaMalCorreo);if(i)i.focus();return}
+    enviarCodigo(email);
+  },
+  cuentareenviar(){const c=ses.cuenta;if(c&&c.email&&Date.now()>=c.hasta)enviarCodigo(c.email)},
+  cuentacambiar(){ses.cuenta=null;render();const i=$app.querySelector('#cuenta-email');if(i)i.focus({preventScroll:true})},
+  cuentacodigo(){
+    const c=ses.cuenta,i=$app.querySelector('#cuenta-codigo'),cod=i?i.value.replace(/\s/g,''):'';
+    if(!c||!c.email||c.verificando)return;
+    if(!/^\d{6,8}$/.test(cod)){msgCuenta(t.cuentaCodigoFormato);if(i)i.focus();return}
+    c.verificando=true;
+    verificarCodigo(c.email,cod,m=>confirm(m)).then(r=>{
+      ses.cuenta=null;
+      if(r==='rechazado'){toast(t.cuentaAjena);render();return}
+      toast(t.cuentaHecha);
+      return (sesion()?sincronizar():Promise.resolve(false)).then(ch=>redibujar(ch||ses.view==='stats'),()=>{if(ses.view==='stats')render()});
+    },e=>{
+      c.verificando=false;
+      msgCuenta(e&&e.status===429?t.cuentaMuchos:e&&[400,401,403,422].includes(e.status)?t.cuentaCodigoMal:t.cuentaError);
+      const j=$app.querySelector('#cuenta-codigo');if(j){j.focus();j.select&&j.select()}
+    });
   },
   cuentacerrar(){cerrarSesion().then(()=>{toast(t.cuentaCerrada);render()})},
   cuentaborrar(){
@@ -487,7 +533,13 @@ const ACCIONES={
   confianza(){S.confianza=S.confianza===false;save();renderAqui('confianza')},
   meta(b){S.meta=+b.dataset.m;save();renderAqui('meta')},
   sonido(){S.sonido=S.sonido===false;save();renderAqui('sonido');if(S.sonido===false)suspenderSonido();else sonAcierto()},
-  objetivo(b){S.objetivo=b.dataset.track;S.track=b.dataset.track;save();ses.homeY=0;render()},
+  // «Empezar desde cero» abre ya la primera lección de Básico (sin pasar por la tarjeta del test de nivel, que sigue ofreciéndose a quien elige «Ya sé algo»).
+  objetivo(b){
+    S.objetivo=b.dataset.track;S.track=b.dataset.track;save();ses.homeY=0;
+    const L=S.objetivo==='basico'&&FLAT.find(l=>l.kind==='lesson'&&trackOf(l.unit)==='basico');
+    if(L){render();ACCIONES.open({dataset:{id:L.id}});return}
+    render();
+  },
   objmas(b){const m=$app.querySelector('#obj-mas');if(!m)return;ses.objMas=m.hidden;m.hidden=!ses.objMas;b.setAttribute('aria-expanded',String(ses.objMas));if(ses.objMas){const p=m.querySelector('button');if(p)p.focus()}},
   noobjetivo(){S.objetivo='ninguno';save();render()},
   nonivel(b){S.pruebas[b.dataset.track]={saltada:true};save();render()},
@@ -538,6 +590,7 @@ $app.addEventListener('change',e=>{
   r.readAsText(e.target.files[0]);
 });
 $app.addEventListener('input',e=>{
+  if(e.target.id==='cuenta-codigo'&&ses.cuenta){ses.cuenta.codigo=e.target.value;return}
   if(e.target.id==='glos-q'){$app.querySelector('#glosLista').innerHTML=listaGlosario(e.target.value);return}
   // Deslizadores del simulador de aportaciones: actualizan solo el resultado, sin redibujar (no se pierde el foco).
   const k=e.target.dataset&&e.target.dataset.calc;
@@ -559,8 +612,15 @@ $app.addEventListener('input',e=>{
 });
 document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#menu-p,#menu-b'))cerrarMenu(false)});
 document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target&&e.target.id==='cuenta-codigo'){e.preventDefault();ACCIONES.cuentacodigo();return}
+  if(e.key==='Enter'&&e.target&&e.target.id==='cuenta-email'){e.preventDefault();ACCIONES.cuentaenviar();return}
   if(e.key==='Escape'&&cerrarMenu(true)){e.preventDefault();return}
   if(e.key==='Escape'&&$app.querySelector('.glos')){e.preventDefault();cerrarTermino(true);return}
+  // Foco atrapado en la hoja del glosario: Tab da la vuelta entre sus botones.
+  if(e.key==='Tab'){const g=$app.querySelector('.glos');if(g){const bs=g.querySelectorAll('button'),a=bs[0],z=bs[bs.length-1];
+    if(!g.contains(document.activeElement)){e.preventDefault();z.focus()}
+    else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
   // Guía: flechas izquierda y derecha para pasar tarjetas.
   if(ses.view==='guia'&&ses.guia&&!$app.querySelector('.glos')){
     const g=ses.guia,n=g.unit.guia.length;
@@ -598,7 +658,7 @@ $app.addEventListener('pointerup',e=>{
 });
 
 // Enlace directo a la política de privacidad (desde bienvenida.html): «./?privacidad» la abre sin pedir antes el aviso legal.
-// «Volver» lleva al inicio, que sí pide aceptar el aviso. Va en la query, no en el fragmento, que usa el retorno de la cuenta.
+// «Volver» lleva al inicio, que sí pide aceptar el aviso. Va en la query (la cuenta entra con un código, no con la dirección).
 if(typeof location!=='undefined'&&/[?&]privacidad\b/.test(location.search||'')){
   ses.view='privacidad';ses.privDesde='home';
   const q=new URLSearchParams(location.search);q.delete('privacidad');const r=q.toString();
@@ -630,14 +690,19 @@ alCargar(k=>{
   if(ses.view==='stats'&&(!document.activeElement||document.activeElement===document.body||!$app.contains(document.activeElement)||!document.activeElement.matches('input,select,textarea,[role=switch],[data-act=meta]')))render();
 });
 // <html data-extras> avisa de que ya llegó todo lo diferido (los tests de navegador esperan a esa marca antes de mirar el inicio).
-setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(()=>{try{document.documentElement.dataset.extras='1'}catch(e){}})},0);
+asegurarMisiones();  // las misiones de hoy se fijan al arrancar (pintar no toca S)
+const marcaExtras=()=>{try{document.documentElement.dataset.extras='1'}catch(e){}};
+setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(marcaExtras)},0);
+// Lo diferido que falló (sin red) se reintenta al volver a la app; lo ya cargado no se vuelve a pedir.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargarExtras().then(ok=>{if(ok)marcaExtras()})});
 
-// Cuenta: al volver del enlace del correo se guarda la sesión; con sesión, se fusiona con lo guardado en el servidor.
+// Cuenta: el acceso es con un código de un solo uso (ver «Tu cuenta»); con sesión, se fusiona con lo guardado en el servidor.
 // Solo se vuelve a dibujar si cambió algo y no hay una lección en curso.
 const redibujar=c=>{if(c&&['home','stats'].includes(ses.view)){if(ses.view==='home')ses.homeY=window.scrollY;render()}};
 if(cuentaActiva()&&typeof location!=='undefined'){
-  leerRetorno(location.hash,()=>{const q=new URLSearchParams(location.search);q.delete('n');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:''))},m=>confirm(m),location.search)
-    .then(nueva=>{if(nueva==='rechazado')toast(t.cuentaAjena);else if(nueva)toast(t.cuentaHecha);return sesion()?sincronizar():false})
+  // Restos del enlace mágico anterior: si la dirección trae una sesión, se quita sin usarla (no se aceptan tokens por la URL).
+  if(/access_token|refresh_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  (sesion()?sincronizar():Promise.resolve(false))
     .then(c=>redibujar(c||ses.view==='stats'),()=>{if(ses.view==='stats')render()});
   // Al volver a la app se baja, fusiona y sube (otro dispositivo pudo cambiar el progreso); al ocultarla o cerrarla, se intenta subir lo pendiente.
   document.addEventListener('visibilitychange',()=>{
@@ -667,5 +732,5 @@ export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
   openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
-  acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,enviarEnlace,leerRetorno,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
+  acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
   diarioCampo,homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};

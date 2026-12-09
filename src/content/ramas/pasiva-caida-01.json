@@ -423,7 +423,7 @@
     }
    ],
    "alt": "Gráfico de velas mensuales ficticio del Fondo Mundo Índice: caída continuada desde 120,00 euros hasta 84,00 en veintiún meses de historia.",
-   "situacion": "El fondo cierra el mes 21 en 84,00 €: un 30 % bajo el máximo de 120,00 €. Tu plan marca una banda del 75 % al 85 % para el peso del fondo y, tras la caída, tu fondo pesa menos del 75 %. Tienes liquidez para volver al 80 %. Los medios hablan de la peor caída en años.",
+   "situacion": "El fondo cierra el mes 21 en 84,00 €: un 30 % bajo el máximo de 120,00 €. Tu plan marca una banda del 75 % al 85 % para el peso del fondo y, tras la caída, tu fondo pesa menos del 75 %. Tienes liquidez para volver al 80 %. Los medios hablan de la peor caída en años. Si pausaste las aportaciones, siguen pausadas.",
    "pregunta": "¿Qué haces con la cartera?",
    "opciones": [
     {

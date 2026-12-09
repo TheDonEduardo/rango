@@ -33,15 +33,7 @@
         "alt": "Valor temporal relativo de una opción en el dinero según los días que faltan: cae despacio al principio y cada vez más deprisa al acercarse el vencimiento.",
         "series": [
           {
-            "data": [
-              100.0,
-              91.0,
-              82.0,
-              71.0,
-              58.0,
-              41.0,
-              0.0
-            ],
+            "data": [100.0,91.0,82.0,71.0,58.0,41.0,0.0],
             "tono": "dn"
           }
         ],

@@ -40,7 +40,7 @@
           "id": "fa1-1",
           "t": "num",
           "q": "Ventas anuales: 730 M$. Cuentas por cobrar: 120 M$. ¿Cuántos días tarda de media en cobrar (cobros ÷ ventas × 365)?",
-          "unit": "",
+          "unit": "días",
           "a": 60,
           "why": "120 ÷ 730 × 365 = 60 días. El dato importa por su evolución: compáralo con años anteriores y con la competencia.",
           "guia": "g1",
@@ -60,8 +60,8 @@
         {
           "id": "fa1-2",
           "t": "num",
-          "q": "Un año después, las ventas son 803 M$ (+10 %) y las cuentas por cobrar, 176 M$. ¿Cuántos días tarda ahora en cobrar?",
-          "unit": "",
+          "q": "Una empresa tenía ventas de 730 M$ y cuentas por cobrar de 120 M$ (60 días de cobro). Un año después, las ventas son 803 M$ (+10 %) y las cuentas por cobrar, 176 M$. ¿Cuántos días tarda ahora en cobrar (cobros ÷ ventas × 365)?",
+          "unit": "días",
           "a": 80,
           "why": "176 ÷ 803 × 365 = 80 días, frente a 60. Si los cobros crecen mucho más que las ventas, puede estar vendiendo con plazos más largos para inflar ingresos.",
           "guia": "g1"

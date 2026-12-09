@@ -6,7 +6,7 @@
  "medida": "hipoteca",
  "unidad": "año",
  "aviso": "Hipoteca, Euríbor y cifras ficticios. Ejercicio de formación: no valora ningún producto real ni recomienda contratar una hipoteca concreta.",
- "reglas": "Pides 150.000 € a 25 años, con unos ingresos netos de 2.400 € al mes y gastos de 1.800 € al mes. Tu regla: al firmar, que la cuota no pase del 35 % de tus ingresos (840 €) ni con el Euríbor dos puntos más alto; después, que la cuota de cada año quepa en el 35 %; y mantener un colchón de seis meses de gastos (10.800 €). Empiezas con 12.000 € de ahorros y ahorras 6.000 € al año. Amortizar en tipo fijo cuesta un 0,25 % del importe; en tipo variable, nada, y cambiar a fijo tampoco. Las comisiones del caso son orientativas: compruébalo con la norma vigente. Cada vela es un año y su cierre es el Euríbor a 12 meses con el que se fija el tipo del año siguiente. La cuota sigue el sistema francés y se revisa cada año.",
+ "reglas": "Pides 150.000 € a 25 años, con unos ingresos netos de 2.400 € al mes y gastos de 1.800 € al mes, cuota incluida. Tu regla: al firmar, que la cuota no pase del 35 % de tus ingresos (840 €) ni con el Euríbor dos puntos más alto; después, que la cuota de cada año quepa en el 35 %; y mantener un colchón de seis meses de gastos (10.800 €). Empiezas con 12.000 € de ahorros y ahorras 6.000 € al año (500 € al mes de los 600 € que te quedan tras los gastos; se supone igual aunque cambie la cuota). Los ahorros no rinden nada: así se ve solo el efecto de la hipoteca. Amortizar en tipo fijo cuesta un 0,25 % del importe; en tipo variable, nada, y cambiar a fijo tampoco. Las comisiones del caso son orientativas: compruébalo con la norma vigente. Cada vela es un año y su cierre es el Euríbor a 12 meses con el que se fija el tipo del año siguiente. La cuota sigue el sistema francés y se revisa cada año.",
  "capital": 150000,
  "anios": 25,
  "ingresos": 2400,
@@ -288,7 +288,7 @@
      "id": "a20",
      "label": "Amortizar 20.000 € de tus ahorros reduciendo el plazo",
      "calidad": "aceptable",
-     "motivo": "Con el Euríbor al 4,30 % tus ahorros pueden rendir más que el 3,30 % que ahorras al amortizar, y con tipo fijo no hay prisa. Razonable, pero no lo que pedía el método.",
+     "motivo": "Mantienes el colchón y ahorras intereses, pero con tipo fijo la cuota ya cabe en el 35 % y amortizar cuesta un 0,25 %: no hay urgencia. Razonable, pero no lo que pedía el método.",
      "efectos": [
       {
        "op": "amortizar",
@@ -508,7 +508,7 @@
      "id": "nada",
      "label": "No amortizar y dejar los ahorros en la cuenta",
      "calidad": "aceptable",
-     "motivo": "Conservas liquidez, pero con el colchón ya cubierto el excedente ahorra más intereses amortizando que parado. Es una opción prudente, no la que más reduce el coste.",
+     "motivo": "Conservas liquidez, pero con el colchón ya cubierto el excedente parado no reduce la deuda ni sus intereses. Es una opción prudente, no la que más reduce el coste.",
      "efectos": [
       {
        "op": "avanzarAnios",
@@ -565,7 +565,7 @@
    "tipo": "fin",
    "hasta": 28,
    "alt": "Velas anuales ficticias del Euríbor a 12 meses, en %, durante los veinticinco años del préstamo.",
-   "cierre": "El Euríbor cerró el último año en el 1,40 %, tras un máximo del 4,60 % en el año 4 del préstamo. Nadie sabía al firmar qué haría: por eso el método se fijó en que la cuota quepa en el 35 % y en mantener el colchón, no en acertar el tipo."
+   "cierre": "El Euríbor cerró el último año en el 1,40 %, tras un máximo del 4,60 % en el año 4 del préstamo. Nadie sabía al firmar qué haría: por eso el método se fijó en que la cuota quepa en el 35 % y en mantener el colchón, no en acertar el tipo. En este caso el dinero que no amortizas no rinde nada, así que amortizar sale siempre más barato en euros; en la vida real habría que comparar con lo que rendirían esos ahorros."
   }
  }
 }

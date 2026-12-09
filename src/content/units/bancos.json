@@ -124,8 +124,8 @@
           "t": "num",
           "q": "Con estos datos, ¿qué rentabilidad sobre fondos propios (ROE) tiene el banco?",
           "unit": "%",
-          "a": 12,
-          "why": "1.200 ÷ 10.000 = 12 %. Un banco crea valor cuando su ROE supera su coste del capital, que suele rondar el 10 %.",
+          "a": 10.5,
+          "why": "840 ÷ 8.000 = 10,5 %. Un banco crea valor cuando su ROE supera su coste del capital, que suele rondar el 10 %: aquí lo supera por poco.",
           "table": {
             "cols": [
               "Banco",
@@ -134,11 +134,11 @@
             "rows": [
               [
                 "Beneficio neto",
-                "1.200 M€"
+                "840 M€"
               ],
               [
                 "Fondos propios",
-                "10.000 M€"
+                "8.000 M€"
               ]
             ]
           },

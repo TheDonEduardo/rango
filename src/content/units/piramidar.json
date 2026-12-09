@@ -68,10 +68,10 @@
         {
           "id": "tp1-3",
           "t": "num",
-          "q": "Tras añadir, subes el stop de toda la posición a 50 €. Con 300 acciones a un precio medio de 51,33 €, ¿cuántos euros arriesgas en total? Redondea a euros.",
+          "q": "Tras añadir, subes el stop de toda la posición a 50 €. Con 300 acciones a un precio medio de 51,333 €, ¿cuántos euros arriesgas en total? Redondea a euros.",
           "unit": "€",
           "a": 400,
-          "why": "(51,33 − 50) × 300 = 400 €. Subir el stop al añadir mantiene el riesgo bajo control aunque la posición crezca.",
+          "why": "(51,333 − 50) × 300 = 400 €. Subir el stop al añadir mantiene el riesgo bajo control aunque la posición crezca.",
           "tol": 0.6,
           "guia": "g2"
         },

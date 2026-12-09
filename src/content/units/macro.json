@@ -143,7 +143,7 @@
             "Nada: la inflación no le afecta"
           ],
           "a": 0,
-          "why": "Si los costes suben y el precio no, cada venta deja menos. Poder subir precios sin perder clientes es una de las huellas de una ventaja competitiva (F7).",
+          "why": "Si los costes suben y el precio no, cada venta deja menos. Poder subir precios sin perder clientes es una de las huellas de una ventaja competitiva (Calidad del negocio).",
           "guia": "g3",
           "porque": [
             null,
@@ -159,7 +159,7 @@
           "unit": "%",
           "a": 1.5,
           "why": "4 % − 2,5 % = 1,5 %. Los tipos reales son los que más pesan en la valoración de los beneficios futuros.",
-          "tol": 0.006,
+          "tol": 0.05,
           "guia": "g1"
         }
       ]

@@ -78,9 +78,9 @@
           "guia": "g2",
           "porque": [
             null,
-            "Falso: una NRR del 95 % significa que conserva el 95 % de lo que cobraba, no que pierda el 95 % de sus clientes.",
-            "Falso: una NRR del 118 % significa que los clientes actuales pagan un 18 % más, no que cobre un 18 % menos.",
-            "Falso: una NRR menor es peor señal, no mejor, y nada dice de la rentabilidad."
+            "Una NRR del 95 % significa que conserva el 95 % de lo que cobraba, no que pierda el 95 % de sus clientes.",
+            "Una NRR del 118 % significa que los clientes actuales pagan un 18 % más, no que cobre un 18 % menos.",
+            "Una NRR menor es peor señal, no mejor, y nada dice de la rentabilidad."
           ]
         },
         {
@@ -156,9 +156,9 @@
           "why": "15 % − 18 % = −3 %. Si la empresa pagara ese sueldo en efectivo, tendría caja negativa.",
           "guia": "g4",
           "porque": [
-            "Falso: aunque no salga caja, las acciones nuevas diluyen a los accionistas y se pagan con su valor.",
-            "Falso: el enunciado dice que el 15 % es antes de contar el pago en acciones, que no está incluido.",
-            "Falso: es un coste igual de real con beneficios o con pérdidas.",
+            "Aunque no salga caja, las acciones nuevas diluyen a los accionistas y se pagan con su valor.",
+            "El enunciado dice que el 15 % es antes de contar el pago en acciones, que no está incluido.",
+            "Es un coste igual de real con beneficios o con pérdidas.",
             null
           ]
         },

@@ -1,17 +1,15 @@
 # Persistencia real: opciones y recomendación
 
-**Estado: hecho en código, a falta del proyecto de Supabase.** `src/sync.js` (cuentas con enlace mágico, fusión y sincronización) y `docs/supabase.sql` (tabla `progreso`, seguridad por fila y `borrar_cuenta()`). Para activarlo:
+**Estado: hecho en código, a falta del proyecto de Supabase.** `src/sync.js` (cuentas con código de un solo uso, fusión y sincronización) y `docs/supabase.sql` (tabla `progreso`, seguridad por fila y `borrar_cuenta()`). Para activarlo:
 
 1. Crea un proyecto en supabase.com, en la región de Frankfurt.
 2. En el editor SQL, ejecuta `docs/supabase.sql`.
-3. En Authentication → URL Configuration, pon la dirección donde publiques Rango como «Site URL» y añádela a «Redirect URLs».
+3. En Authentication → URL Configuration, pon la dirección donde publiques Rango como «Site URL». Ya no hace falta añadirla a «Redirect URLs» para el acceso: la app no usa redirección (solo hace falta si otra función de Supabase la pide).
 4. Copia la URL del proyecto y la clave «anon» (Project Settings → API) en `SUPABASE_URL` y `SUPABASE_ANON` de `src/config.js`. La clave «service_role» no va nunca en la app ni en el repositorio.
-5. Personaliza el correo del enlace en Authentication → Email Templates (en español) y, antes de abrirlo al público, configura un SMTP propio: el de Supabase solo envía unos pocos correos por hora.
+5. Personaliza el correo en Authentication → Email Templates: las plantillas **Magic Link** (acceso de quien ya tiene cuenta) y **Confirm signup** (la que Supabase usa la primera vez, con `create_user:true`) DEBEN incluir el código con `{{ .Token }}` (p. ej. «Tu código de Rango: {{ .Token }}») y NO deben llevar `{{ .ConfirmationURL }}` (un enlace abriría otro navegador y no entraría en la app), en español; si «Confirm signup» no lleva `{{ .Token }}`, quien se registra por primera vez no recibe código; en Authentication → Sign In / Providers → Email pon la longitud del OTP en 6 (o hasta 8: el campo de la app acepta de 6 a 8 dígitos) y, antes de abrirlo al público, configura un SMTP propio: el de Supabase solo envía unos pocos correos por hora.
 6. Revisa con un profesional la política de privacidad de la app (Privacidad, en el pie del inicio): ya explica qué guarda la cuenta y dónde.
 
-Seguridad del acceso: al pedir el enlace, la app genera un valor aleatorio (nonce, `crypto.getRandomValues`), lo guarda en `localStorage` junto a la hora (`rango.pendiente`) y lo envía en el `redirect_to` como `?n=…`. Al volver, solo acepta la sesión del fragmento si la marca tiene menos de una hora **y** el `n` de la dirección coincide con el guardado; la marca se borra siempre y se quita `n` de la dirección. Así un enlace con los tokens de otra cuenta (fijación de sesión) no sirve, aunque quien lo envíe abra la página en este navegador. Por eso hay que abrir el enlace en el mismo navegador donde se pidió, y la «Redirect URL» de Supabase tiene que admitir la query (p. ej. `https://tu-dominio/?n=*`; comprueba el patrón exacto en el panel). Si hay una sesión de otro usuario, pide confirmación antes de cambiar. Las copias y los estados remotos se sanean antes de aplicarlos (`limpiarEscalares` en `src/state.js`).
-
-La opción más fuerte es **PKCE** (flujo con código en vez de tokens en el fragmento): la app genera un `code_verifier` aleatorio, guarda su hash como `code_challenge` en la petición del enlace (`/auth/v1/otp` con `code_challenge` y `code_challenge_method=s256`), Supabase vuelve con `?code=…` (en la query, no en el fragmento) y la app lo canjea en `POST /auth/v1/token?grant_type=pkce` con el `code_verifier` guardado. Quien no tiene el verificador no puede canjear el código, así que no hace falta confiar en el origen del enlace. Para pasar a ella: cambiar `enviarEnlace` y `leerRetorno` en `src/sync.js` (guardar el verificador en lugar del nonce, leer `code` de `location.search`, canjearlo y guardar la sesión que devuelve) y ajustar sus tests. Mientras tanto, el nonce cubre el ataque más sencillo con poco código.
+Seguridad del acceso: la app pide a Supabase un código de 6 dígitos (`POST /auth/v1/otp`, `create_user:true`, sin `redirect_to`) y lo canjea en `POST /auth/v1/verify` (`type:'email'`, correo y código); la respuesta trae la sesión. No hay enlace, redirección ni tokens en la dirección, así que funciona en la PWA instalada de iOS (un enlace abriría Safari, con otro almacenamiento) y no existe la fijación de sesión por enlace que cubría el antiguo nonce. Supabase limita los intentos de verificación (error 429, que la app muestra como «demasiados intentos»); ese límite es por IP, así que revisa «token verifications» en Authentication → Rate Limits (varias personas tras la misma IP, p. ej. un aula, comparten cupo). Un código de 6 dígitos tiene un millón de combinaciones: valora subir el OTP a 8 dígitos en Providers → Email (la app acepta de 6 a 8 dígitos). Si hay una sesión de otro usuario, pide confirmación antes de cambiar. Al arrancar, la app borra la marca `rango.pendiente` del sistema anterior y limpia de la dirección cualquier `#access_token` heredado sin usarlo. Las copias y los estados remotos se sanean antes de aplicarlos (`limpiarEscalares` en `src/state.js`).
 
 Progreso de varias cuentas en el mismo navegador: el progreso local lleva un dueño (`rango.dueno`, el id de la última cuenta con la que se sincronizó o cerró sesión). Al entrar con otra cuenta no se fusiona: se aparca en `rango.v1.aparcado.<id>` (en este navegador, no se sube) y la cuenta nueva parte de su fila del servidor (o de cero); al volver la primera, se recupera lo aparcado y se fusiona con su fila. Si el progreso no tiene dueño (se usó sin cuenta), se fusiona con la primera cuenta que entre, que es el caso «empecé sin cuenta y creo una». Cerrar sesión no borra el progreso, solo lo deja marcado con su dueño. Borrar la cuenta quita el dueño: el progreso local pasa a ser de quien use el dispositivo. Rango Plus no usa nada de esto: el acceso nunca sale del estado guardado (ver «Antes de cobrar»).
 
@@ -19,13 +17,13 @@ Progreso de varias cuentas en el mismo navegador: el progreso local lleva un due
 
 Configuración del panel de Supabase que no está en el código (hazla antes de poner `SUPABASE_URL` y `SUPABASE_ANON`):
 
-- **CAPTCHA** (Authentication → Attack Protection): activa Cloudflare Turnstile o hCaptcha. Sin él, cualquiera puede pedir miles de correos a nombre de otros. Hay que añadir el widget a la pantalla de la cuenta y enviar su `captcha_token` en la petición del enlace (`gotrue_meta_security`); está sin hacer en el código.
-- **SMTP propio con límite**: el servicio de correo de Supabase es solo para pruebas. Configura un SMTP propio (Authentication → Emails) y pon el límite de correos por hora (Rate Limits) y por dirección bajos (p. ej. un enlace por usuario cada 60 s).
-- **Caducidad corta del enlace**: Authentication → Sign In / Providers → Email → «OTP expiry» en 900 s (15 minutos) o menos. La app acepta la marca hasta una hora; con 15 minutos manda el servidor.
-- **Redirect URLs exactas**: solo la dirección de producción (y, si hace falta, `http://localhost:5173` mientras pruebas), sin comodines salvo el `?n=*` de la query. El «Site URL» es la misma dirección. Quita cualquier `*` o dominio de prueba antes de abrir.
+- **CAPTCHA** (Authentication → Attack Protection): activa Cloudflare Turnstile o hCaptcha. Sin él, cualquiera puede pedir miles de correos a nombre de otros. Hay que añadir el widget a la pantalla de la cuenta y enviar su `captcha_token` en la petición del código (`gotrue_meta_security`); está sin hacer en el código.
+- **SMTP propio con límite**: el servicio de correo de Supabase es solo para pruebas. Configura un SMTP propio (Authentication → Emails) y pon el límite de correos por hora (Rate Limits) y por dirección bajos (p. ej. un código por usuario cada 60 s; la app ya espera 60 s para reenviar).
+- **Caducidad corta del código**: Authentication → Sign In / Providers → Email → «OTP expiry» en 900 s (15 minutos) o menos; con el código caducado la app dice que no es correcto o ha caducado y se pide otro. Longitud del OTP: 6.
+- **Redirect URLs exactas**: el acceso por código no las usa; deja solo la dirección de producción (y, si hace falta, `http://localhost:5173` mientras pruebas), sin comodines. El «Site URL» es la misma dirección. Quita cualquier `*` o dominio de prueba antes de abrir.
 - **Permisos de la tabla**: tras ejecutar `docs/supabase.sql`, comprueba en el editor SQL con `\dp public.progreso` que `authenticated` solo tiene `arwd` (select, insert, update, delete) y no `D` (truncate) ni `x`/`t`, y que `anon` no aparece. La seguridad por filas (RLS) no protege contra `TRUNCATE`.
 - **Reutilización del refresh token**: deja activada la detección de reutilización (Authentication → Sessions, «Detect and revoke potentially compromised refresh tokens») y fija un tiempo máximo de sesión y de inactividad (esas opciones son del plan Pro).
-- **`create_user`**: la app pide el enlace con `create_user: true` (crea la cuenta si no existe). Valora ponerlo a `false` y separar «Crear cuenta» de «Entrar», o desactivar los registros nuevos si lo abres solo a un grupo.
+- **`create_user`**: la app pide el código con `create_user: true` (crea la cuenta si no existe). Valora ponerlo a `false` y separar «Crear cuenta» de «Entrar», o desactivar los registros nuevos si lo abres solo a un grupo.
 - **Dominio propio antes de las cuentas**: en `*.github.io` todas las páginas del mismo usuario comparten el origen del `localStorage`, y otra página publicada ahí podría leer `rango.sesion`. Las cuentas y la sesión en `localStorage` solo son aceptables en un dominio propio (Cloudflare Pages).
 - **Cloudflare Pages y `frame-ancestors`**: la cabecera `Content-Security-Policy` de `_headers` lleva `frame-ancestors 'none'`; solo funciona como cabecera, no como meta, y GitHub Pages no la sirve. Publica en Cloudflare Pages para que nadie pueda meter Rango en un iframe ajeno.
 - **`connect-src` exacto**: en `_headers` y en la meta de `index.html` y `bienvenida.html`, cambia `https://*.supabase.co` por la URL exacta del proyecto (`https://<ref>.supabase.co`), para que un script inyectado no pueda enviar datos a otro proyecto de Supabase.
@@ -47,7 +45,7 @@ Estado actual: todo el progreso (XP, racha, lecciones hechas, repaso espaciado) 
 
 ## Qué necesita Rango
 
-- **Cuentas** sencillas: enlace mágico por correo y, opcionalmente, Google o Apple.
+- **Cuentas** sencillas: código por correo y, opcionalmente, Google o Apple.
 - **Guardar un objeto pequeño por usuario** (el estado `S`, unos pocos KB) y sincronizarlo entre dispositivos.
 - **Seguir funcionando sin conexión** (es una PWA): localStorage como caché y sincronización cuando haya red.
 - **Avisos de racha** (web push): requieren un servidor que envíe la notificación a la hora adecuada.
@@ -75,7 +73,7 @@ Precios de 2026 según fuentes de terceros (ver al final). **Confírmalos en la 
 ## Recomendación: Supabase
 
 1. **Encaja con la app tal como es**: front estático sin servidor propio; las políticas de seguridad por fila permiten que cada usuario lea y escriba solo su fila directamente desde el navegador.
-2. **Cuentas resueltas** con enlace mágico, sin contraseñas que gestionar.
+2. **Cuentas resueltas** con código por correo, sin contraseñas que gestionar.
 3. **Datos en la UE** (Frankfurt) para el RGPD.
 4. **Sin atarse**: es PostgreSQL; si algún día conviene, se exporta y se lleva a cualquier sitio.
 5. **Coste**: gratis para probar con un grupo cerrado; 25 $/mes en cuanto haya usuarios reales. El plan Pro hace falta antes del lanzamiento porque el gratuito **pausa el proyecto tras una semana sin actividad**.

@@ -116,7 +116,7 @@
         {
           "id": "rr1-5",
           "t": "num",
-          "q": "Un sistema acierta el 55 % de las operaciones. ¿Qué probabilidad hay de perder las próximas 4 operaciones seguidas, en %?",
+          "q": "Un sistema acierta el 55 % de las operaciones. ¿Qué probabilidad hay de perder las próximas 4 operaciones seguidas, en %? Redondea a 1 decimal.",
           "unit": "%",
           "a": 4.1,
           "why": "0,45⁴ = 0,041 = 4,1 %. Es poco probable en un tramo concreto, pero a lo largo de muchas operaciones ocurrirá más de una vez.",
@@ -153,7 +153,7 @@
         {
           "id": "rr2-1",
           "t": "num",
-          "q": "Pierdes un 3 % de la cuenta en cada una de 6 operaciones seguidas, calculado cada vez sobre lo que queda. ¿Qué porcentaje de la cuenta has perdido en total?",
+          "q": "Pierdes un 3 % de la cuenta en cada una de 6 operaciones seguidas, calculado cada vez sobre lo que queda. ¿Qué porcentaje de la cuenta has perdido en total? Redondea a 1 decimal.",
           "unit": "%",
           "a": 16.7,
           "why": "0,97⁶ = 0,833 y 1 − 0,833 = 16,7 %: algo menos que 6 × 3 = 18 %, porque cada pérdida se calcula sobre lo que queda.",
@@ -183,7 +183,7 @@
           "why": "Con 40 % de aciertos, 5 pérdidas seguidas en 5 operaciones concretas tienen un 7,8 %, pero en 100 operaciones una racha así aparece casi seguro (≈ 98 %): arriesgando el 10 %, la cuenta cae un 41 % y pide un +69,4 %.",
           "guia": "g4",
           "porque": [
-            "Falso: con ratio alto, un 35 % de aciertos puede dar esperanza positiva. El problema no es el acierto, sino cuánto se arriesga en cada operación.",
+            "Con ratio alto, un 35 % de aciertos puede dar esperanza positiva. El problema no es el acierto, sino cuánto se arriesga en cada operación.",
             "Las rachas existen siempre: con 40 % de aciertos, en 100 operaciones una racha de 5 pérdidas aparece casi seguro, también con esperanza positiva.",
             "La esperanza se calcula por operación y eso es correcto. El riesgo de ruina viene del tamaño de lo arriesgado, no de cómo se calcula.",
             null

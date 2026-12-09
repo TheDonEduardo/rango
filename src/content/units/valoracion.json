@@ -14,7 +14,7 @@
     {
       "id": "g2",
       "titulo": "PEG",
-      "texto": "El PEG divide el PER entre el crecimiento esperado del BPA. Cerca de 1, el precio va en línea con el crecimiento; muy por encima, pagas mucho por él.",
+      "texto": "El PEG divide el PER entre el crecimiento esperado del BPA. Cerca de 1, el precio va en línea con el crecimiento; muy por encima, pagas mucho por él. Con crecimiento nulo o negativo, el PEG no tiene lectura.",
       "ejemplo": "PER 40 con un crecimiento del 50 %: PEG 0,8. PER 15 con un 5 %: PEG 3. La primera es más barata para lo que crece."
     },
     {
@@ -34,7 +34,7 @@
     {
       "id": "f2a",
       "title": "PER y PEG",
-      "ultimo": 5,
+      "ultimo": 6,
       "ex": [
         {
           "id": "f2a-1",
@@ -120,47 +120,23 @@
           ]
         },
         {
-          "id": "f2a-5",
+          "id": "f2a-6",
           "t": "choice",
-          "q": "Tres empresas. ¿Cuál tiene el PEG más bajo?",
+          "q": "Una empresa cotiza a PER 20 y se espera que su BPA caiga un 5 % el próximo año. ¿Qué dice su PEG?",
           "opts": [
-            "Empresa A",
-            "Empresa B",
-            "Empresa C",
-            "Igual"
+            "Que es muy barata, porque el PEG sale negativo (−4,0), por debajo de 1",
+            "Que es cara, porque el PEG sale 4,0, el doble de lo razonable",
+            "Nada útil: con crecimiento negativo el PEG no se puede interpretar",
+            "Que vale 1,0, porque la caída del BPA compensa el PER de 20"
           ],
-          "a": 0,
-          "why": "PEG = PER ÷ crecimiento. A: 30 ÷ 30 = 1,0. B: 15 ÷ 5 = 3,0. C: 40 ÷ 20 = 2,0. La B parece barata por PER, pero pagas mucho por cada punto de crecimiento.",
-          "table": {
-            "cols": [
-              "Empresa",
-              "PER",
-              "Crecimiento del BPA"
-            ],
-            "rows": [
-              [
-                "A",
-                "30",
-                "30 %"
-              ],
-              [
-                "B",
-                "15",
-                "5 %"
-              ],
-              [
-                "C",
-                "40",
-                "20 %"
-              ]
-            ]
-          },
+          "a": 2,
+          "why": "PEG = PER ÷ crecimiento, y el crecimiento esperado es negativo: 20 ÷ (−5) = −4 no mide cuánto pagas por crecer, porque no hay crecimiento. El PEG solo sirve con crecimiento positivo.",
           "guia": "g2",
           "porque": [
+            "Un PEG negativo no es «más barato que 1»: es un resultado sin sentido, porque no hay crecimiento que pagar.",
+            "Con crecimiento negativo no se usa el valor absoluto: dividir 20 entre 5 da 4, pero el PEG no está definido.",
             null,
-            "Su PEG es 15 ÷ 5 = 3,0: el más alto de los tres.",
-            "Su PEG es 40 ÷ 20 = 2,0, el doble que el de A.",
-            "Sus PEG son 1,0, 3,0 y 2,0: muy distintos."
+            "No hay ninguna compensación: 20 ÷ (−5) no da 1 ni tiene lectura."
           ]
         }
       ]

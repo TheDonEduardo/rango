@@ -12,6 +12,8 @@ import {today} from './util.js';
 export const FINANZAS_GRATIS=['nomina','banco','facturas','irregulares','pagardeudas','objetivofecha','sueldoreal','iabase'];
 // Siempre gratis: reto, repaso espaciado, mercado, glosario, calculadoras rápidas y el test de nivel. La prueba por unidades NO está aquí: es gratis solo sobre unidades gratuitas (`pruebaGratis`).
 const SIEMPRE=new Set(['reto','srs','mercado','glosario','rapida','test','weak']);
+// Casos ramificados gratis: el de Básico y el de Finanzas (clave `rama:<id>`); el resto es de pago.
+export const RAMAS_GRATIS=['basico-primera-01','finanzas-hipoteca-01'];
 // De pago: casos reales, Operación de la semana y herramientas de ruta.
 const DE_PAGO=new Set(['casos','sim','tamano','dcf','pago','calc']);
 
@@ -32,6 +34,7 @@ export function esGratis(cosa){
   if(cosa==null)return false;
   let x=cosa;
   if(typeof x==='string'){
+    if(x.startsWith('rama:'))return RAMAS_GRATIS.includes(x.slice(5));
     if(SIEMPRE.has(x))return true;
     if(DE_PAGO.has(x))return false;
     x=FLAT.find(l=>l.id===x);if(!x)return false;

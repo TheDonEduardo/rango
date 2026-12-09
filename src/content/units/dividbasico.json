@@ -137,7 +137,7 @@
           "why": "El dividendo sale del valor de la empresa: el precio baja más o menos lo que se paga. Pierdes 1,00 € de cotización y cobras 1,00 €.",
           "guia": "g2",
           "porque": [
-            "El precio no se mueve: baja más o menos lo que se paga.",
+            "El precio sí se mueve: baja más o menos lo que se paga.",
             null,
             "No pierdes valor por cobrar: la caída del precio se compensa con el cobro.",
             "El dividendo se cobra una vez, no dos."

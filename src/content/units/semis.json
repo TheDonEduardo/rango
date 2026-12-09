@@ -93,7 +93,7 @@
         {
           "id": "fsa-3",
           "t": "choice",
-          "q": "Recibe pedidos por 1.100 M$ y factura 1.000 M$ en el trimestre (book-to-bill de 1,1). ¿Qué indica?",
+          "q": "Recibe pedidos por 1.380 M$ y factura 1.200 M$ en el trimestre. ¿Qué indica?",
           "opts": [
             "Que la empresa pierde clientes",
             "Los pedidos superan lo que factura",
@@ -101,7 +101,7 @@
             "Nada sobre su demanda"
           ],
           "a": 1,
-          "why": "Por encima de 1, la cartera de pedidos crece y las ventas futuras tienen respaldo. Por debajo de 1 durante varios trimestres suele marcar el inicio de la fase baja.",
+          "why": "1.380 ÷ 1.200 = 1,15: por encima de 1, la cartera de pedidos crece y las ventas futuras tienen respaldo. Por debajo de 1 durante varios trimestres suele marcar el inicio de la fase baja.",
           "guia": "g2",
           "porque": [
             "Un book-to-bill mayor que 1 indica lo contrario: entran más pedidos.",

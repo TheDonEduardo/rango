@@ -69,18 +69,18 @@
           "t": "choice",
           "q": "¿Qué es el crecimiento «a tipo de cambio constante»?",
           "opts": [
-            "El crecimiento sin efecto de la divisa",
             "El crecimiento solo en el país de origen",
             "El crecimiento de la propia moneda",
+            "El crecimiento sin efecto de la divisa",
             "El crecimiento previsto por la empresa"
           ],
-          "a": 0,
+          "a": 2,
           "why": "Recalcula el periodo actual con los tipos de cambio del anterior. Así se ve cuánto ha crecido el negocio de verdad.",
           "guia": "g2",
           "porque": [
-            null,
             "No se limita al país de origen: incluye todas las ventas.",
             "No mide la moneda: mide el negocio sin la moneda.",
+            null,
             "Es un dato del periodo pasado, no una previsión."
           ]
         },

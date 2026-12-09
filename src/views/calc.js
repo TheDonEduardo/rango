@@ -5,6 +5,7 @@ import {S} from '../state.js';
 import {t} from '../textos.js';
 import {HISTORICO} from '../content.js';
 import {volverAct} from './ctrl.js';
+import {calcLimpio,CALC_LIM} from '../herramientas.js';
 
 // Cálculo mensual: rentabilidad neta = rentabilidad − comisión; la aportación se hace a final de cada mes.
 // caida (opcional): la cartera cae un caida % al final del año anoCaida (si cae dentro del plazo).
@@ -18,30 +19,17 @@ export function aportaciones({inicial,mensual,anos,rent,ter,caida=0,anoCaida=0})
   }
   return {aportado:inicial+mensual*anos*12,final:v,sinComision:vb,serie};
 }
-const CALC_DEF={inicial:0,mensual:200,anos:20,rent:6,ter:0.2,cmp:false,ter2:1.8,crash:false,caida:30,anoCaida:10,hist:false,peso:60,eur:false};
-// Los valores del simulador se pintan en atributos del HTML: solo se aceptan números y casillas verdadero/falso.
-// Una copia de seguridad o un estado sincronizado manipulado no puede así colar marcado en la página.
-const CALC_ENTEROS=['anos','anoCaida'];
-export const calcLimpio=c=>Object.fromEntries(Object.entries(CALC_DEF).map(([k,d])=>{
-  const v=(c||{})[k];
-  if(typeof d==='boolean')return [k,v===true];
-  if(typeof v!=='number'||!Number.isFinite(v))return [k,d];
-  const ctrl=CALC_CTRL.find(x=>x[0]===k);
-  if(!ctrl)return [k,v];
-  const x=Math.min(ctrl[3],Math.max(ctrl[2],v));
-  // Años y año de la caída son enteros (se redondea); el resto, el valor acotado a su control.
-  return [k,CALC_ENTEROS.includes(k)?Math.round(x):x];
-}));
+export {calcLimpio};
 export const CALC_CTRL=[
-  ['inicial',t.calcCtrl.inicial,0,50000,1000,v=>fmt(v,0)+' €'],
-  ['mensual',t.calcCtrl.mensual,0,2000,25,v=>fmt(v,0)+' €'],
-  ['anos',t.calcCtrl.anos,1,40,1,t.anos],
-  ['rent',t.calcCtrl.rent,0,10,0.5,v=>fmt(v,1)+' %'],
-  ['ter',t.calcCtrl.ter,0,2,0.05,v=>fmt(v,2)+' %'],
-  ['ter2',t.calcCtrl.ter2,0,2.5,0.05,v=>fmt(v,2)+' %'],
-  ['caida',t.calcCtrl.caida,10,60,5,v=>fmt(v,0)+' %'],
-  ['anoCaida',t.calcCtrl.anoCaida,1,40,1,v=>t.anoN(v)],
-  ['peso',t.calcCtrl.peso,0,100,10,v=>fmt(v,0)+' %'],
+  ['inicial',t.calcCtrl.inicial,...CALC_LIM.inicial,1000,v=>fmt(v,0)+' €'],
+  ['mensual',t.calcCtrl.mensual,...CALC_LIM.mensual,25,v=>fmt(v,0)+' €'],
+  ['anos',t.calcCtrl.anos,...CALC_LIM.anos,1,t.anos],
+  ['rent',t.calcCtrl.rent,...CALC_LIM.rent,0.5,v=>fmt(v,1)+' %'],
+  ['ter',t.calcCtrl.ter,...CALC_LIM.ter,0.05,v=>fmt(v,2)+' %'],
+  ['ter2',t.calcCtrl.ter2,...CALC_LIM.ter2,0.05,v=>fmt(v,2)+' %'],
+  ['caida',t.calcCtrl.caida,...CALC_LIM.caida,5,v=>fmt(v,0)+' %'],
+  ['anoCaida',t.calcCtrl.anoCaida,...CALC_LIM.anoCaida,1,v=>t.anoN(v)],
+  ['peso',t.calcCtrl.peso,...CALC_LIM.peso,10,v=>fmt(v,0)+' %'],
 ];
 // Parámetros efectivos: la caída solo cuenta con la casilla marcada y dentro del plazo elegido.
 const efectivos=p=>Object.assign({},p,p.crash?{anoCaida:Math.min(p.anoCaida,p.anos)}:{caida:0});

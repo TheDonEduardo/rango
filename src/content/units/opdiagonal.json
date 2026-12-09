@@ -76,7 +76,7 @@
         {
           "id": "op39-4",
           "t": "num",
-          "q": "Ese spread diagonal te costó 700 $ por contrato y ingresas 35 $ netos al mes. ¿Qué porcentaje de lo pagado ganas al mes? Responde en %.",
+          "q": "Un spread diagonal que te costó 700 $ por contrato te deja 35 $ netos al mes. ¿Qué porcentaje de lo pagado ganas al mes? Responde en %.",
           "unit": "%",
           "a": 5,
           "why": "35 ÷ 700 = 0,05: un 5 % al mes. Solo si la prima vendida sigue superando la theta de la larga.",
@@ -141,10 +141,10 @@
           "why": "Lo que gana la larga al subir, lo pierde la corta: el techo ronda 9 $ de diferencia entre ejercicios más 1 $ de valor temporal.",
           "guia": "g3",
           "porque": [
-            "Falso: la larga pasa de 16 a 22 $ al subir la acción; es la corta la que compensa esa subida.",
+            "La larga pasa de 16 a 22 $ al subir la acción; es la corta la que compensa esa subida.",
             null,
-            "Falso: la call vendida puede ejercerse sobre ti; por eso la ganancia tiene techo y conviene rolar.",
-            "Falso: con la acción en 45 $ el valor sigue en 10 $; ya no gana nada más por subir."
+            "La call vendida puede ejercerse sobre ti; por eso la ganancia tiene techo y conviene rolar.",
+            "Con la acción en 45 $ el valor sigue en 10 $; ya no gana nada más por subir."
           ]
         },
         {
@@ -161,10 +161,10 @@
           "why": "700 ÷ 3.000 = 23,3 % del capital. A cambio, no cobras el dividendo (60 $ al año) y la larga caduca; las acciones no.",
           "guia": "g4",
           "porque": [
-            "Falso: la call larga no cobra dividendos, caduca y, con la acción en caída, se acerca a cero.",
+            "La call larga no cobra dividendos, caduca y, con la acción en caída, se acerca a cero.",
             null,
-            "Falso: el spread diagonal tiene pérdida máxima, lo pagado neto (700 $ por contrato).",
-            "Falso: la call vendida de ambas estrategias puede ejercerse, y la larga también."
+            "El spread diagonal tiene pérdida máxima, lo pagado neto (700 $ por contrato).",
+            "La call vendida de ambas estrategias puede ejercerse, y la larga también."
           ]
         },
         {

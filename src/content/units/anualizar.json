@@ -162,10 +162,10 @@
         {
           "id": "by2-2",
           "t": "num",
-          "q": "Una inversión pierde un 50 %. ¿Cuánto tiene que subir después para volver a su valor inicial?",
+          "q": "Una cartera de 10.000 € pierde un 20 %. ¿Cuánto tiene que subir después para volver a su valor inicial?",
           "unit": "%",
-          "a": 100,
-          "why": "De 500 € hay que volver a 1.000 €: 1.000 ÷ 500 − 1 = 100 %. Las caídas grandes cuestan mucho de recuperar.",
+          "a": 25,
+          "why": "Queda en 8.000 €; para volver a 10.000 € hay que ganar 2.000 sobre 8.000: 10.000 ÷ 8.000 − 1 = 25 %. Un −20 % no se compensa con un +20 %.",
           "guia": "g3"
         },
         {

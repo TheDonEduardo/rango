@@ -114,40 +114,20 @@
         {
           "id": "bw2-1",
           "t": "num",
-          "q": "Una acción cotiza a 20 € y paga 1 € de dividendo al año. ¿Qué rentabilidad por dividendo ofrece?",
+          "q": "Una acción cotiza a 16 € y paga 1,20 € de dividendo al año. ¿Qué rentabilidad por dividendo ofrece?",
           "unit": "%",
-          "a": 5,
-          "why": "1 ÷ 20 = 5 %. Es lo que cobras cada año por cada euro invertido, si el dividendo se mantiene.",
+          "a": 7.5,
+          "why": "1,20 ÷ 16 = 7,5 %. Es lo que cobras cada año por cada euro invertido, si el dividendo se mantiene.",
           "guia": "g3"
         },
         {
           "id": "bw2-2",
           "t": "num",
-          "q": "Cobras 200 € brutos de dividendos con una retención del 19 %. ¿Cuántos euros te llegan?",
+          "q": "Cobras 400 € brutos de dividendos con una retención del 19 %. ¿Cuántos euros te llegan?",
           "unit": "€",
-          "a": 162,
-          "why": "200 × (1 − 0,19) = 162 €. La retención es un adelanto del impuesto que se ajusta en la declaración. Compruébalo con la norma vigente.",
+          "a": 324,
+          "why": "400 × (1 − 0,19) = 324 €; los 76 € retenidos son un adelanto del impuesto que se ajusta en la declaración. Compruébalo con la norma vigente.",
           "guia": "g3"
-        },
-        {
-          "id": "bw2-3",
-          "t": "choice",
-          "q": "¿Qué suele pasar con la acción el día en que deja de dar derecho al dividendo?",
-          "opts": [
-            "Baja más o menos lo que paga el dividendo",
-            "Sube lo mismo que paga el dividendo",
-            "No pasa nada con el precio de la acción",
-            "La acción deja de cotizar ese día"
-          ],
-          "a": 0,
-          "why": "El dinero del dividendo sale de la empresa, así que su valor baja en esa cantidad. Por eso el dividendo no es dinero gratis.",
-          "guia": "g3",
-          "porque": [
-            null,
-            "El precio baja, no sube: el dinero sale de la empresa.",
-            "El precio cambia: la empresa vale menos tras pagar.",
-            "La acción sigue cotizando con normalidad."
-          ]
         },
         {
           "id": "bw2-4",
@@ -177,9 +157,19 @@
           "a": 80,
           "why": "1 ÷ 1,25 = 80 %. Con un payout tan alto, queda poco para crecer y para aguantar un mal año.",
           "guia": "g4"
+        },
+        {
+          "id": "bw2-6",
+          "t": "num",
+          "q": "Una acción española cotiza a 12,00 € el último día con derecho al dividendo y paga 0,60 € por acción. Si nada más cambia, ¿a qué precio aproximado cotiza el primer día sin derecho, en €? Redondea a 2 decimales.",
+          "unit": "€",
+          "a": 11.4,
+          "why": "12,00 − 0,60 = 11,40 €: el dinero del dividendo sale de la empresa, así que su valor baja más o menos esa cantidad. Por eso el dividendo no es dinero gratis.",
+          "guia": "g3",
+          "tol": 0.02
         }
       ],
-      "ultimo": 5
+      "ultimo": 6
     }
   ]
 }

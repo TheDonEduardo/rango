@@ -140,7 +140,13 @@
               [45.2,45.5,43.7,44.0]
             ],
             "h": 250,
-            "alt": "Veinticinco velas diarias: una subida, tres máximos con el central más alto y una caída posterior"
+            "alt": "Veinticinco velas diarias: una subida, tres máximos con el central más alto y una caída posterior",
+            "lines": [
+              {
+                "y": 46,
+                "label": "Cuello"
+              }
+            ]
           },
           "a": 23,
           "why": "La vela 24 cierra en 45,20 €, la primera por debajo de 46,00 €. Antes, los mínimos de 46,00 € solo tocaron el cuello y los cierres se quedaron por encima.",
@@ -338,7 +344,7 @@
         {
           "id": "fg2-3",
           "t": "num",
-          "q": "Venta en corto con entrada en 45,90 €, stop en 52,10 € y objetivo medido en 36,00 €. ¿Cuántos R ofrece el objetivo?",
+          "q": "Venta en corto con entrada en 45,90 €, stop en 52,10 € y objetivo medido en 36,00 €. ¿Cuántos R ofrece el objetivo? Redondea a 1 decimal.",
           "unit": "R",
           "a": 1.6,
           "why": "Beneficio: 45,90 − 36,00 = 9,90 €. Riesgo: 52,10 − 45,90 = 6,20 €. 9,90 ÷ 6,20 ≈ 1,6R.",

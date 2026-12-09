@@ -49,10 +49,10 @@
           "why": "Sale de los precios de las opciones sobre el índice: es volatilidad implícita. Suele subir cuando cae el mercado, por eso se llama el termómetro del miedo.",
           "guia": "g1",
           "porque": [
-            "Falso: el índice de volatilidad no mide volumen, sino lo que descuentan las opciones sobre el índice.",
-            "Falso: no cuenta acciones que cierran en rojo, sino la volatilidad que descuentan las opciones.",
+            "El índice de volatilidad no mide volumen, sino lo que descuentan las opciones sobre el índice.",
+            "No cuenta acciones que cierran en rojo, sino la volatilidad que descuentan las opciones.",
             null,
-            "Falso: no mira el pasado, sino lo que espera el mercado hacia delante, a partir de las opciones."
+            "No mira el pasado, sino lo que espera el mercado hacia delante, a partir de las opciones."
           ]
         },
         {
@@ -133,10 +133,10 @@
           "why": "Con oscilaciones diarias mayores, el precio puede volver dentro de la base o tocar un stop corto aunque la idea siga siendo válida.",
           "guia": "g3",
           "porque": [
-            "Falso: las bases se forman también en mercados nerviosos; el problema es que ruptura y stop se ven más sacudidos.",
+            "Las bases se forman también en mercados nerviosos; el problema es que ruptura y stop se ven más sacudidos.",
             null,
-            "Falso: el volumen no impide las rupturas; ocurren, pero con más sacudidas que las devuelven a la base.",
-            "Falso: las resistencias siguen existiendo; lo que cambia es que el precio oscila más alrededor de ellas."
+            "El volumen no impide las rupturas; ocurren, pero con más sacudidas que las devuelven a la base.",
+            "Las resistencias siguen existiendo; lo que cambia es que el precio oscila más alrededor de ellas."
           ]
         },
         {
@@ -164,9 +164,9 @@
           "guia": "g4",
           "porque": [
             null,
-            "Falso: la calma no reduce el riesgo de un hueco; subir el riesgo por operación lo multiplicaría.",
-            "Falso: la volatilidad baja no impide una caída fuerte en una sola sesión; los huecos ocurren.",
-            "Falso: el índice no anuncia subidas; solo refleja lo que descuentan las opciones."
+            "La calma no reduce el riesgo de un hueco; subir el riesgo por operación lo multiplicaría.",
+            "La volatilidad baja no impide una caída fuerte en una sola sesión; los huecos ocurren.",
+            "El índice no anuncia subidas; solo refleja lo que descuentan las opciones."
           ]
         },
         {

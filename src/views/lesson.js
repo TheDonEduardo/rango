@@ -26,7 +26,7 @@ function chartHTML(ex,run){
 // Tabla de datos (resultados trimestrales, márgenes…): {cols:[...], rows:[[...]], note?}
 function tableHTML(ex){
   const tb=ex.table;if(!tb)return'';
-  let h='<figure class="chart tbl"><table><thead><tr>'+tb.cols.map(c=>`<th scope="col">${esc(c)}</th>`).join('')+'</tr></thead><tbody>';
+  let h=`<figure class="chart tbl" role="region" tabindex="0" aria-label="${esc(t.tablaAria)}"><table><thead><tr>${tb.cols.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>`;
   tb.rows.forEach(r=>{h+='<tr>'+r.map((c,i)=>i===0?`<th scope="row">${tx(c)}</th>`:`<td>${tx(c)}</td>`).join('')+'</tr>'});
   h+='</tbody></table>';
   if(tb.note)h+=`<figcaption>${esc(tb.note)}</figcaption>`;

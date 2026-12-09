@@ -114,7 +114,7 @@
         {
           "id": "wc1-3",
           "t": "num",
-          "q": "Una empresa vale 700 M€ en bolsa y debe 300 M€. Sus accionistas exigen un 10 % y su deuda cuesta un 5 % antes de impuestos, con un tipo impositivo del 25 %. Usa valores de mercado. ¿Cuál es su WACC, en %?",
+          "q": "Una empresa vale 700 M€ en bolsa y debe 300 M€. Sus accionistas exigen un 10 % y su deuda cuesta un 5 % antes de impuestos, con un tipo impositivo del 25 %. Usa valores de mercado. ¿Cuál es su WACC, en %? Redondea a 1 decimal.",
           "unit": "%",
           "a": 8.1,
           "why": "Deuda tras impuestos: 5 % × 0,75 = 3,75 %. WACC = 0,7 × 10 % + 0,3 × 3,75 % = 7 % + 1,125 % = 8,125 %, unos 8,1 %.",
@@ -219,7 +219,7 @@
         {
           "id": "wc2-4",
           "t": "num",
-          "q": "Una empresa generará un flujo libre de 30 M€ el próximo año y crecerá un 3 % anual para siempre. Su valor es flujo ÷ (WACC − g). Si el WACC sube del 9 % al 10 %, ¿cuánto cae su valor, en %?",
+          "q": "Una empresa generará un flujo libre de 30 M€ el próximo año y crecerá un 3 % anual para siempre. Su valor es flujo ÷ (WACC − g). Si el WACC sube del 9 % al 10 %, ¿cuánto cae su valor, en %? Redondea a 1 decimal.",
           "unit": "%",
           "a": 14.3,
           "why": "Con el 9 %: 30 ÷ 0,06 = 500 M€. Con el 10 %: 30 ÷ 0,07 = 428,6 M€. Cae (500 − 428,6) ÷ 500 = 14,3 %. Un punto de WACC pesa mucho.",

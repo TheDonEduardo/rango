@@ -51,7 +51,7 @@ function simStart(){
 }
 export function simValid(p){return p.stop<p.entry&&p.entry<p.target&&p.entry>simLast()}
 function simInfoHTML(){
-  const p=ses.simDraft,m=SEMANA.moneda;
+  const p=ses.simDraft,m=esc(SEMANA.moneda);
   if(!(p.stop<p.entry&&p.entry<p.target))return `<p class="warn">${t.simOrden}</p>`;
   if(p.entry<=simLast())return `<p class="warn">${t.simRuptura(fmt(simLast())+' '+m)}</p>`;
   const risk=p.entry-p.stop;
@@ -87,11 +87,11 @@ export function simHTML(){
   <p class="intro">${t.simIntro(esc(W.nombre),esc(W.ticker),fechaES(W.hasta),W.despues.length)}</p>
   <figure class="chart">${candlesSVG(sp,{mode:'plan',vals:ses.simDraft,checked:false,place:SIM_PLACE})}</figure>${fineHTML(SIM_PLACE)}
   <div id="simInfo" class="siminfo" aria-live="polite">${simInfoHTML()}</div>
-  <p class="src">${t.simFuente(esc(W.fuente),fechaES(W.hasta),fmt(simLast())+' '+W.moneda)}</p></div>
+  <p class="src">${t.simFuente(esc(W.fuente),fechaES(W.hasta),fmt(simLast())+' '+esc(W.moneda))}</p></div>
   <div><button class="btn primary" data-act="simsave"${simValid(ses.simDraft)?'':' disabled'}>${t.comprobar}</button></div></div>`;
 }
 export function simResHTML(){
-  const P=SEMANA,plan=S.sim[P.semana].plan,r=simulate(plan,P.despues),m=P.moneda;
+  const P=SEMANA,plan=S.sim[P.semana].plan,r=simulate(plan,P.despues),m=esc(P.moneda);
   const dia=i=>t.sesionN(i+1),pr=v=>fmt(v)+' '+m;
   const txt=r.estado==='sin entrada'?t.resSinEntrada(pr(plan.entry))
     :r.estado==='stop'?t.resStop(pr(r.fill),dia(r.dEnt),dia(r.dSal),pr(r.exit))

@@ -1,6 +1,6 @@
 // Cuentas y sincronización del progreso con Supabase (API REST, sin dependencias). Solo actúa si config.js
 // trae SUPABASE_URL y SUPABASE_ANON; sin ellas, la app funciona como siempre, solo en este dispositivo.
-// Acceso con enlace mágico por correo. El estado se guarda en la tabla «progreso» (docs/supabase.sql), una fila
+// Acceso con código de un solo uso por correo. El estado se guarda en la tabla «progreso» (docs/supabase.sql), una fila
 // por usuario, protegida para que cada uno lea y escriba solo la suya. Sin conexión primero: localStorage manda
 // y se sube unos segundos después de cada cambio; al entrar desde otro dispositivo, los dos estados se fusionan.
 import {SUPABASE_URL,SUPABASE_ANON} from './config.js';
@@ -11,7 +11,9 @@ import {fusionarDiario} from './diario.js';
 import {fusionarLogros} from './logros.js';
 import {fusionarMisiones} from './misiones.js';
 
-const CLAVE='rango.sesion', PENDIENTE='rango.pendiente', SUBIR='rango.subirPendiente', VALIDEZ=3600000;
+const CLAVE='rango.sesion', SUBIR='rango.subirPendiente';
+// Marca del enlace mágico anterior (ya no se usa): se borra para no dejar restos.
+try{localStorage.removeItem('rango.pendiente')}catch(e){}
 // De quién es el progreso de este dispositivo: id del usuario con el que se sincronizó (o cerró sesión) por última vez.
 // Sin dueño = nunca se sincronizó (se fusiona con la primera cuenta, como siempre). Con otro dueño NO se fusiona:
 // se aparca (`rango.v1.aparcado.<uid>`) y la cuenta nueva empieza con lo suyo; al volver el dueño, se recupera.
@@ -31,45 +33,31 @@ async function pedir(ruta,{method='GET',body,token,headers={}}={}){
   const txt=await r.text();return txt?JSON.parse(txt):null;
 }
 
-// Envía el enlace de acceso; al pulsarlo, Supabase vuelve a esta página con la sesión en el fragmento (#access_token=…).
-// Deja una marca de petición pendiente (en localStorage, porque el enlace se abre en otra pestaña) con un valor
-// aleatorio (nonce) que también viaja en el `redirect_to` (?n=…): al volver solo se acepta la sesión si la marca es
-// reciente y el nonce de la dirección coincide, así un enlace con los tokens de otra cuenta (fijación de sesión) no sirve.
-const nuevoNonce=()=>{
-  const c=globalThis.crypto;if(!c||typeof c.getRandomValues!=='function')throw new Error('sin generador aleatorio seguro');
-  return Array.from(c.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-};
-export async function enviarEnlace(email,volver){
-  const nonce=nuevoNonce(),destino=volver+(volver.includes('?')?'&':'?')+'n='+nonce;
-  await pedir('/auth/v1/otp?redirect_to='+encodeURIComponent(destino),{method:'POST',body:{email,create_user:true}});
-  try{localStorage.setItem(PENDIENTE,Date.now()+':'+nonce)}catch(e){}
+// Acceso con código de un solo uso: pedirCodigo() hace que Supabase envíe por correo un código de 6 dígitos y
+// verificarCodigo() lo canjea por la sesión. No hay redirección ni tokens en la dirección (funciona en la PWA
+// instalada de iOS, donde un enlace abriría Safari con otro almacenamiento) y el código solo vale para ese correo.
+export async function pedirCodigo(email){
+  await pedir('/auth/v1/otp',{method:'POST',body:{email,create_user:true}});
 }
-// Lee la sesión que trae la dirección al volver del correo y limpia el fragmento. Solo la acepta si este
-// navegador pidió el enlace hace menos de una hora (lo que dura el enlace de Supabase) y el nonce de `busqueda`
-// (location.search) es el de la petición; la marca se gasta siempre.
-// Devuelve true (sesión guardada), false (nada que leer) o 'rechazado' (enlace ajeno, caducado o sin confirmar).
+// Canjea el código por la sesión. Devuelve true (sesión guardada) o 'rechazado' (el usuario no confirmó el cambio de
+// cuenta). Si el código es incorrecto o caducó, o no hay red, lanza un error con `status` y no guarda nada.
 // confirmar(mensaje) decide si se cambia de cuenta (sesión de otro usuario o progreso de otro dueño); sin ella, no se cambia.
-export async function leerRetorno(hash,limpiar,confirmar,busqueda){
-  const p=new URLSearchParams((hash||'').replace(/^#/,''));
-  if(!p.get('access_token')||!p.get('refresh_token'))return false;
-  let marca=0,nonce='';
-  try{const [m,n]=(localStorage.getItem(PENDIENTE)||'').split(':');marca=+m||0;nonce=n||'';localStorage.removeItem(PENDIENTE)}catch(e){}
-  const recibido=new URLSearchParams((busqueda||'').replace(/^\?/,'')).get('n')||'';
-  if(limpiar)limpiar();
-  const ahora=Date.now();
-  if(!marca||marca>ahora+60000||ahora-marca>VALIDEZ||!nonce||recibido!==nonce)return 'rechazado';
-  const token=p.get('access_token'),u=await pedir('/auth/v1/user',{token});
-  if(!u||typeof u.id!=='string'||!UID.test(u.id))throw new Error('usuario no válido');
+export async function verificarCodigo(email,codigo,confirmar){
+  const r=await pedir('/auth/v1/verify',{method:'POST',body:{type:'email',email,token:String(codigo).trim()}});
+  const u=r&&r.user;
+  if(!r||typeof r.access_token!=='string'||typeof r.refresh_token!=='string'||!u||typeof u.id!=='string'||!UID.test(u.id))throw new Error('respuesta no válida');
   const previa=leerSesion(),dueno=leerDueno();
+  // Si no se confirma el cambio, el servidor ya abrió una sesión para este código: se cierra (sin guardar nada y sin importar el resultado).
+  const rechazar=async()=>{try{await pedir('/auth/v1/logout',{method:'POST',token:r.access_token})}catch(e){}return 'rechazado'};
   if(previa&&previa.user&&previa.user.id!==u.id){
-    if(!(confirmar&&confirmar(t.cuentaCambiar(previa.user.email,u.email))))return 'rechazado';
+    if(!(confirmar&&confirmar(t.cuentaCambiar(previa.user.email,u.email))))return rechazar();
     if(!dueno&&UID.test(previa.user.id))fijarDueno(previa.user.id);  // lo de este dispositivo era de la cuenta anterior
     limpiarSync();  // otra cuenta: nada de lo pendiente ni de lo fusionado de la anterior vale para esta
   }else if(!previa&&dueno&&dueno!==u.id&&hayProgreso()){
     // Sin sesión, pero el progreso de este dispositivo es de otra cuenta: se aparcará, no se mezclará.
-    if(!(confirmar&&confirmar(t.cuentaOtroDueno(u.email))))return 'rechazado';
+    if(!(confirmar&&confirmar(t.cuentaOtroDueno(u.email))))return rechazar();
   }
-  guardarSesion({access_token:token,refresh_token:p.get('refresh_token'),expires_at:ahora+(+p.get('expires_in')||3600)*1000,user:{id:u.id,email:u.email}});
+  guardarSesion({access_token:r.access_token,refresh_token:r.refresh_token,expires_at:Date.now()+(+r.expires_in||3600)*1000,user:{id:u.id,email:u.email||email}});
   return true;
 }
 // Dueño del progreso local y progreso aparcado de otras cuentas (ver DUENO).
@@ -105,6 +93,7 @@ async function renovar(s){
 const masNuevo=(a,b)=>(b.mod||0)>(a.mod||0)?b:a;
 export function fusionar(a,b){
   const nuevo=masNuevo(a,b),otro=nuevo===a?b:a,r=JSON.parse(JSON.stringify(nuevo));
+  // Limitación conocida: el XP total es el mayor de los dos. No se puede sumar sin duplicar lo que ambos ya compartían (no hay registro de lo ganado por dispositivo), así que el XP ganado en paralelo en dos dispositivos sin sincronizar se pierde en parte.
   r.xp=Math.max(a.xp||0,b.xp||0);
   r.done={};for(const x of [a.done,b.done])for(const k in x||{})if(!r.done[k]||(x[k].acc||0)>(r.done[k].acc||0))r.done[k]=x[k];
   r.aprendidos=Object.assign({},b.aprendidos,a.aprendidos);for(const k in b.aprendidos||{})if((b.aprendidos[k]||'')>(r.aprendidos[k]||''))r.aprendidos[k]=b.aprendidos[k];
@@ -128,6 +117,7 @@ export function fusionar(a,b){
   // Racha: la del dispositivo que practicó más recientemente.
   const ra=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.streak||0)>=(b.streak||0))?a:b;
   for(const c of ['streak','last','day','dayXp','protector'])r[c]=ra[c];
+  if((a.last||'')===(b.last||''))r.protector=Math.max(a.protector||0,b.protector||0);  // mismo último día: no se pierde el protector ganado en el otro dispositivo
   // Contadores del día: si los dos son del mismo día, no se pierde lo ganado en ninguno.
   if(a.day&&a.day===b.day)r.dayXp=Math.max(a.dayXp||0,b.dayXp||0);
   // Reto y mercado: gana la fecha (o semana) más reciente; si coinciden, hecho en cualquiera = hecho (y el mejor resultado).

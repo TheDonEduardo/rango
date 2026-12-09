@@ -189,7 +189,7 @@
           "start": 700,
           "a": 602,
           "unit": "M€",
-          "why": "14 × 43 = 602 M€, y 602 ÷ 43 = 14 veces.",
+          "why": "14 × 43 = 602 M€, y 602 ÷ 43 = 14,00 veces. Con 600 M€ serían 13,95 veces y con 604 M€, 14,05: solo 602 M€ llega exactamente al límite de 14 veces.",
           "table": {
             "cols": [
               "Dato",
@@ -209,7 +209,7 @@
               "k": 0.023255813953488372,
               "b": 0,
               "unit": "veces",
-              "dec": 1
+              "dec": 2
             }
           ],
           "guia": "g2"
@@ -321,7 +321,7 @@
         {
           "id": "sr2-5",
           "t": "num",
-          "q": "Una inmobiliaria cotizada tiene inmuebles por 800 M€ y deuda de 336 M€. Si el valor de los inmuebles baja un 10 %, ¿qué porcentaje cae su NAV?",
+          "q": "Una inmobiliaria cotizada tiene inmuebles por 800 M€ y deuda de 336 M€. Si el valor de los inmuebles baja un 10 %, ¿qué porcentaje cae su NAV? Redondea a 1 decimal.",
           "unit": "%",
           "a": 17.2,
           "why": "Inmuebles: 720 M€; NAV: 720 − 336 = 384 M€ frente a 464 M€, un −17,2 %. La deuda amplifica una caída del 10 %.",
@@ -356,7 +356,7 @@
         {
           "id": "sr2-6",
           "t": "num",
-          "q": "Una inmobiliaria cotizada paga 30 M€ de dividendos y tiene un AFFO de 26 M€. ¿Qué porcentaje del AFFO supone el dividendo?",
+          "q": "Una inmobiliaria cotizada paga 30 M€ de dividendos y tiene un AFFO de 26 M€. ¿Qué porcentaje del AFFO supone el dividendo? Redondea a 1 decimal.",
           "unit": "%",
           "a": 115.4,
           "why": "30 ÷ 26 = 1,154: el dividendo es el 115,4 % del AFFO.",

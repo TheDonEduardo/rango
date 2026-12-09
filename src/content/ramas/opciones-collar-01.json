@@ -756,7 +756,7 @@
     },
     {
      "id": "rolar",
-     "label": "Rolar: cerrar el collar y abrir otro más bajo con vencimiento 20 sesiones después",
+     "label": "Rolar a 20 sesiones: put 88 $ a 1,90 $, call 94 $ a 0,90 $ (coste neto 100 $)",
      "calidad": "mala",
      "motivo": "Es pagar protección nueva sin un evento que la justifique, por la esperanza de que la caída continúe. Suma comisiones y deja un techo en 94 $: no se rola por esperanza.",
      "efectos": [
@@ -811,7 +811,7 @@
    "opciones": [
     {
      "id": "rolar",
-     "label": "Rolar: vender la put y comprar otra más baja con vencimiento 20 sesiones después",
+     "label": "Rolar: comprar otra put de 88 $ a 1,90 $ con vencimiento a 20 sesiones",
      "calidad": "mala",
      "motivo": "Es pagar protección nueva sin un evento que la justifique, por la esperanza de que la caída continúe. Suma prima y comisiones: no se rola por esperanza.",
      "efectos": [
@@ -893,7 +893,7 @@
      "id": "vender",
      "label": "Vender las 100 acciones ahora a 89,60 $ para no perder más",
      "calidad": "mala",
-     "motivo": "Vender tras el hueco fija la pérdida y adelanta impuestos cuando el evento que temías ya pasó. Si la tesis no ha cambiado, el hueco no es motivo para vender.",
+     "motivo": "Vendes con plusvalía (compraste a 70,00 $), adelantas impuestos y realizas la caída desde 100,00 $ cuando el evento que temías ya pasó. Si la tesis sigue, el hueco no es motivo.",
      "efectos": [
       {
        "op": "sell",
@@ -952,9 +952,9 @@
    "opciones": [
     {
      "id": "vender",
-     "label": "Vender las acciones ahora a 88,40 $ para cortar la pérdida",
+     "label": "Vender las acciones ahora a 88,40 $ para no perder más",
      "calidad": "mala",
-     "motivo": "Sin un evento pendiente, vender tras la caída convierte una pérdida latente en real y adelanta impuestos. El riesgo que querías cubrir era el de los resultados, y ya pasó.",
+     "motivo": "Sin un evento pendiente, vender tras la caída realiza el descenso desde 100,00 $, aunque sigas ganando frente a tu compra a 70,00 $, y adelanta impuestos. El riesgo cubierto era el de los resultados.",
      "efectos": [
       {
        "op": "sell",
@@ -1020,9 +1020,9 @@
    "opciones": [
     {
      "id": "vender",
-     "label": "Vender las acciones ahora a 88,40 $ para cortar la pérdida",
+     "label": "Vender las acciones ahora a 88,40 $ para no perder más",
      "calidad": "mala",
-     "motivo": "Sin un evento pendiente, vender tras la caída convierte una pérdida latente en real y adelanta impuestos. El riesgo que querías cubrir era el de los resultados, y ya pasó.",
+     "motivo": "Sin un evento pendiente, vender tras la caída realiza el descenso desde 100,00 $, aunque sigas ganando frente a tu compra a 70,00 $, y adelanta impuestos. El riesgo cubierto era el de los resultados.",
      "efectos": [
       {
        "op": "sell",

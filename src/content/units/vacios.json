@@ -68,10 +68,10 @@
           "why": "Entre inquilino e inquilino pasa tiempo para reformar, anunciar y firmar. Estimar con algún mes vacío evita una rentabilidad inflada.",
           "guia": "g2",
           "porque": [
-            "Falso: que el dueño anterior no tuviera vacíos no garantiza que no los haya.",
+            "Que el dueño anterior no tuviera vacíos no garantiza que no los haya.",
             null,
-            "Falso: en el centro también hay meses entre inquilinos.",
-            "Falso: los vacíos ocurren cada vez que cambia el inquilino, también después del primer año."
+            "En el centro también hay meses entre inquilinos.",
+            "Los vacíos ocurren cada vez que cambia el inquilino, también después del primer año."
           ]
         },
         {
@@ -146,10 +146,10 @@
           "why": "Cubre rentas impagadas durante un plazo máximo y, a menudo, los gastos legales; tiene condiciones y límites que hay que leer. No evita el impago ni cubre los meses vacíos.",
           "guia": "g3",
           "porque": [
-            "Falso: el seguro no acorta los meses vacíos entre inquilinos.",
+            "El seguro no acorta los meses vacíos entre inquilinos.",
             null,
-            "Falso: el seguro no impide que el inquilino deje de pagar, solo compensa parte de la pérdida.",
-            "Falso: los meses sin inquilino no suelen estar cubiertos por el seguro de impago."
+            "El seguro no impide que el inquilino deje de pagar, solo compensa parte de la pérdida.",
+            "Los meses sin inquilino no suelen estar cubiertos por el seguro de impago."
           ]
         },
         {

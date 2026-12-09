@@ -9,7 +9,7 @@
       "id": "g1",
       "titulo": "Tus acciones no son del bróker",
       "texto": "El bróker guarda tus acciones separadas de su patrimonio: si quiebra, siguen siendo tuyas. Comprueba que está autorizado por la CNMV o por el supervisor de su país.",
-      "ejemplo": "Si aun así faltaran valores, el fondo de garantía cubre hasta 100.000 € por inversor en España."
+      "ejemplo": "Si aun así faltaran valores, el fondo de garantía cubre hasta 100.000 € por inversor en España; en otro país de la UE, el de ese país (mínimo europeo: 20.000 €)."
     },
     {
       "id": "g2",
@@ -47,7 +47,7 @@
             "Están a tu nombre, separadas de las del bróker"
           ],
           "a": 3,
-          "why": "Las acciones de los clientes no son del bróker y deben estar separadas de su patrimonio. Si aun así no te las devuelven, en España un fondo de garantía cubre hasta 100.000 € por cliente.",
+          "why": "Las acciones de los clientes no son del bróker y deben estar separadas de su patrimonio. Si aun así no te las devuelven, en España un fondo de garantía cubre hasta 100.000 € por cliente; un bróker de otro país de la UE está cubierto por el fondo de su país, con un mínimo europeo de 20.000 €. Compruébalo con la norma vigente.",
           "guia": "g1",
           "porque": [
             "Las acciones de los clientes no forman parte del patrimonio del bróker.",
@@ -197,5 +197,6 @@
         }
       ]
     }
-  ]
+  ],
+  "revisar": "2027-11"
 }

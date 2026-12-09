@@ -70,8 +70,8 @@
           "porque": [
             "Al revés: es la participación de A, que reparte, la que baja tras cada reparto.",
             null,
-            "Falso: el precio de A baja lo que reparte; ese dinero lo cobras, pero ya no está dentro del fondo.",
-            "Falso: sin contar el reparto, el precio de A queda por debajo del de B, aunque el índice sea el mismo."
+            "El precio de A baja lo que reparte; ese dinero lo cobras, pero ya no está dentro del fondo.",
+            "Sin contar el reparto, el precio de A queda por debajo del de B, aunque el índice sea el mismo."
           ]
         },
         {
@@ -107,8 +107,8 @@
           "why": "Los repartos de un ETF de distribución tributan en el año en que los cobras; en uno de acumulación, la ganancia no tributa hasta que vendes. Compruébalo con la norma vigente.",
           "guia": "g2",
           "porque": [
-            "Falso: los repartos de distribución tributan en el año en que los cobras, sin esperar a la venta.",
-            "Falso: el de acumulación no reparte nada, así que no hay nada que tributar cada año.",
+            "Los repartos de distribución tributan en el año en que los cobras, sin esperar a la venta.",
+            "El de acumulación no reparte nada, así que no hay nada que tributar cada año.",
             "Al revés: es el fondo de distribución el que tributa cada año, y el de acumulación al vender.",
             null
           ]
@@ -180,9 +180,9 @@
           "guia": "g3",
           "porque": [
             null,
-            "Falso: al vender se paga sobre la ganancia, pero el diferimiento ya rindió durante todos esos años.",
-            "Falso: depende del plazo: cuantos más años, más rinde el impuesto no pagado.",
-            "Falso: con más años, la ventaja de la acumulación crece, no se invierte."
+            "Al vender se paga sobre la ganancia, pero el diferimiento ya rindió durante todos esos años.",
+            "Depende del plazo: cuantos más años, más rinde el impuesto no pagado.",
+            "Con más años, la ventaja de la acumulación crece, no se invierte."
           ]
         },
         {
@@ -199,10 +199,10 @@
           "why": "Sirve para vivir de las rentas con comodidad, aceptando que los repartos tributan al cobrarse. No son dinero extra: bajan el valor del fondo.",
           "guia": "g4",
           "porque": [
-            "Falso: los repartos de un fondo de distribución tributan al cobrarse para un residente en España.",
-            "Falso: un reparto baja el precio de la participación lo que se paga, así que no es dinero extra.",
+            "Los repartos de un fondo de distribución tributan al cobrarse para un residente en España.",
+            "Un reparto baja el precio de la participación lo que se paga, así que no es dinero extra.",
             null,
-            "Falso: ningún fondo asegura un reparto fijo; lo reparten las empresas y puede cambiar."
+            "Ningún fondo asegura un reparto fijo; lo reparten las empresas y puede cambiar."
           ]
         },
         {

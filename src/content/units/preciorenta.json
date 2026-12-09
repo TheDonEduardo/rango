@@ -76,10 +76,10 @@
           "why": "Menos años para «pagar» el piso con sus rentas es lo mismo que una rentabilidad bruta más alta. No dice nada de gastos, vacíos ni del precio absoluto.",
           "guia": "g2",
           "porque": [
-            "Falso: los años de renta comparan precio y renta; un piso con pocos años puede ser caro en euros.",
+            "Los años de renta comparan precio y renta; un piso con pocos años puede ser caro en euros.",
             null,
-            "Falso: menos años de renta equivale a más rentabilidad, no menos.",
-            "Falso: no mide el riesgo de impago del inquilino."
+            "Menos años de renta equivale a más rentabilidad, no menos.",
+            "No mide el riesgo de impago del inquilino."
           ]
         },
         {
@@ -281,9 +281,9 @@
           "why": "Los años de renta no cuentan la demanda, el estado ni los vacíos. Una zona barata con poca demanda o más reformas puede rendir peor al final.",
           "guia": "g4",
           "porque": [
-            "Falso: la demanda, el estado y los vacíos no están en los años de renta.",
-            "Falso: un piso barato por m² puede venir de poca demanda o mal estado.",
-            "Falso: el tamaño no decide la rentabilidad; la deciden renta y precio.",
+            "La demanda, el estado y los vacíos no están en los años de renta.",
+            "Un piso barato por m² puede venir de poca demanda o mal estado.",
+            "El tamaño no decide la rentabilidad; la deciden renta y precio.",
             null
           ]
         }

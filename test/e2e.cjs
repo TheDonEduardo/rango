@@ -943,7 +943,7 @@ async function diario(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) {
     console.log('Caso ramificado (camino del método):'); fallos += await casoRamificado(b, url, dir, 'tecnico-brisal-01', {pref: 'rama', textos: ['4 de 4', '+318,60 €', '+2,2 R']});
     console.log('Caso ramificado sin stop (Pasiva, camino del método):'); fallos += await casoRamificado(b, url, dir, 'pasiva-caida-01', {pref: 'rama-pasiva', textos: ['4 de 4', '+5.032,65 €', '+18,8 %', 'total aportado']});
-    console.log('Caso ramificado de Fundamental (velas semanales, camino del método):'); fallos += await casoRamificado(b, url, dir, 'fundamental-tesis-01', {pref: 'rama-fundamental', textos: ['4 de 4', '+258,40 €', '+1,0 R']});
+    console.log('Caso ramificado de Fundamental (velas semanales, camino del método):'); fallos += await casoRamificado(b, url, dir, 'fundamental-tesis-01', {pref: 'rama-fundamental', textos: ['4 de 4', '+166,00 €', '+1,0 R']});
     console.log('Caso ramificado sin stop de Cripto (camino del método):'); fallos += await casoRamificado(b, url, dir, 'cripto-caida-01', {pref: 'rama-cripto', textos: ['4 de 4', '+2.380,55 €', '+6,6 %', 'total aportado']});
     console.log('Caso ramificado con opciones (Opciones, camino del método):'); fallos += await casoRamificado(b, url, dir, 'opciones-collar-01', {pref: 'rama-opciones', textos: ['4 de 4', '−344,00 $', '−3,4 %']});
     console.log('Caso ramificado de hipoteca (Finanzas, camino del método):'); fallos += await casoRamificado(b, url, dir, 'finanzas-hipoteca-01', {pref: 'rama-hipoteca', textos: ['3 de 3', '60.615,17 €', 'Intereses y comisiones']});

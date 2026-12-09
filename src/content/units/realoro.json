@@ -15,7 +15,7 @@
       "id": "g2",
       "titulo": "Rentabilidad de un piso",
       "texto": "Para comparar, calcula la rentabilidad neta: alquiler anual menos gastos, entre el precio. Y recuerda que un índice mundial ya incluye inmobiliario cotizado.",
-      "ejemplo": "Piso de 200.000 € alquilado a 900 € al mes con 2.400 € de gastos al año: un 4,2 % neto."
+      "ejemplo": "Piso de 200.000 € alquilado a 900 € al mes con 2.400 € de gastos al año: un 4,2 % neto sobre el precio, sin gastos de compra."
     },
     {
       "id": "g3",
@@ -82,10 +82,10 @@
         {
           "id": "io1-3",
           "t": "num",
-          "q": "Un piso de 200.000 € se alquila por 900 € al mes y tiene 2.400 € de gastos anuales. ¿Cuál es su rentabilidad neta anual?",
+          "q": "Un piso de 200.000 € se alquila por 900 € al mes y tiene 2.400 € de gastos anuales. ¿Cuál es su rentabilidad neta anual, calculada sobre el precio y sin gastos de compra?",
           "unit": "%",
           "a": 4.2,
-          "why": "900 × 12 = 10.800 €; 10.800 − 2.400 = 8.400 €; 8.400 / 200.000 = 4,2 %.",
+          "why": "900 × 12 = 10.800 €; 10.800 − 2.400 = 8.400 €; 8.400 / 200.000 = 4,2 %. Es sobre el precio, sin gastos de compra: en Finanzas, al sumarlos al precio, la rentabilidad neta baja.",
           "guia": "g2"
         },
         {

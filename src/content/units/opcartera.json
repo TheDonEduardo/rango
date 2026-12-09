@@ -61,7 +61,7 @@
             "Vender una put no da delta negativa: el signo de la delta de la posición se invierte al vender.",
             null,
             "La delta de cada put es −0,30 y hay 2 contratos de 100: son 60 acciones, no 30.",
-            "La put vendida sí se mueve con la acción: pierde valor si sube y lo gana si baja."
+            "La put vendida sí se mueve con la acción: la put pierde valor si la acción sube, y tú, que la vendiste, ganas."
           ]
         },
         {

@@ -122,7 +122,13 @@
               [53.9,55.0,53.5,54.6]
             ],
             "h": 270,
-            "alt": "Veinticinco velas diarias: un rango durante casi todo el gráfico y una subida al final"
+            "alt": "Veinticinco velas diarias: un rango durante casi todo el gráfico y una subida al final",
+            "lines": [
+              {
+                "y": 52.4,
+                "label": "Máx. 20"
+              }
+            ]
           },
           "a": 22,
           "why": "La vela 23 llega a 53,40 €, por encima de 52,40 €, el máximo de las 20 sesiones anteriores (vela 13). Las velas 21 y 22 se quedaron en 52,30 y 52,10 €.",

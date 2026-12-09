@@ -51,14 +51,14 @@
     {
       "id": "g2",
       "titulo": "Rentabilidad por beneficios",
-      "texto": "Dividir 1 entre el PER da la rentabilidad por beneficios: el beneficio anual que genera cada euro pagado. A más PER, menos. Si le restas la rentabilidad del bono, obtienes una prima aproximada.",
-      "ejemplo": "PER 20: 1 ÷ 20 = 5 %. PER 25: 4 %. Con el bono al 3 %, la prima aproximada baja de 2 puntos a 1.",
+      "texto": "Dividir 1 entre el PER aproxima una rentabilidad real, porque los beneficios suelen crecer con los precios. Compárala con el bono real (bono nominal − inflación): la diferencia es una prima aproximada.",
+      "ejemplo": "PER 20: 1 ÷ 20 = 5 %. Bono al 3 % con inflación del 2 %: 1 % real. Prima: 4 puntos; con PER 25 (4 %), 3.",
       "figura": {
         "type": "barras",
         "unidad": "%",
         "margen": 90,
         "ancho": 70,
-        "alt": "Dos barras: rentabilidad por beneficios del 5 % con PER 20 y del 4 % con PER 25, con una línea de referencia en el 3 % del bono",
+        "alt": "Dos barras: rentabilidad por beneficios del 5 % con PER 20 y del 4 % con PER 25, con una línea de referencia en el 1 % del bono real",
         "barras": [
           {
             "texto": "PER 20",
@@ -71,8 +71,8 @@
         ],
         "lineas": [
           {
-            "y": 3,
-            "texto": "Bono 3 %",
+            "y": 1,
+            "texto": "Bono real 1 %",
             "tono": "dn"
           }
         ]
@@ -240,10 +240,10 @@
         {
           "id": "ex2-5",
           "t": "num",
-          "q": "Un índice cotiza a PER 20 y el bono a 10 años rinde un 3,5 %. Con la rentabilidad por beneficios, ¿qué prima aproximada ofrecen las acciones, en puntos?",
+          "q": "Un índice cotiza a PER 20, el bono a 10 años rinde un 3,5 % y la inflación es del 2 %. Compara la rentabilidad por beneficios con la del bono real: ¿qué prima aproximada ofrecen las acciones, en puntos?",
           "unit": "puntos",
-          "a": 1.5,
-          "why": "1 ÷ 20 = 5 %; 5 − 3,5 = 1,5 puntos de prima aproximada.",
+          "a": 3.5,
+          "why": "1 ÷ 20 = 5 % (aproximación real). Bono real: 3,5 − 2 = 1,5 %. Prima aproximada: 5 − 1,5 = 3,5 puntos.",
           "tol": 0.05,
           "guia": "g2"
         }

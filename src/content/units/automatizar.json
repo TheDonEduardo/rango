@@ -170,7 +170,7 @@
         {
           "id": "am2-1",
           "t": "num",
-          "q": "Aportas 100 € al mes durante 10 años: 12.000 € en total. Con una rentabilidad constante (5 % anual, con interés mensual; simplificación: en la realidad cambia cada año) acabas con unos 15.500 €. ¿Cuántos miles de euros de ganancia son? Un decimal.",
+          "q": "Aportas 100 € al mes durante 10 años: 12.000 € en total. Con una rentabilidad constante (5 % nominal anual, es decir, 5 ÷ 12 % al mes; simplificación: en la realidad cambia cada año) acabas con unos 15.500 €. ¿Cuántos miles de euros de ganancia son? Un decimal.",
           "unit": "mil €",
           "a": 3.5,
           "why": "15.500 − 12.000 = 3.500 €, es decir, 3,5 mil €. Cifras redondeadas y rentabilidad no garantizada.",
@@ -180,7 +180,7 @@
         {
           "id": "am2-2",
           "t": "num",
-          "q": "Aportas 100 € al mes durante 20 años: 24.000 € en total. Con la misma rentabilidad constante (5 % anual, con interés mensual) acabas con unos 41.100 €. ¿Cuántos miles de euros de ganancia son? Un decimal.",
+          "q": "Aportas 100 € al mes durante 20 años: 24.000 € en total. Con la misma rentabilidad constante (5 % nominal anual, es decir, 5 ÷ 12 % al mes) acabas con unos 41.100 €. ¿Cuántos miles de euros de ganancia son? Un decimal.",
           "unit": "mil €",
           "a": 17.1,
           "why": "41.100 − 24.000 = 17.100 €. Doblar el plazo multiplica la ganancia casi por 5 (de 3,5 a 17,1 mil €), porque lo ganado también rinde. Cifras redondeadas.",

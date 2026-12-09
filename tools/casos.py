@@ -67,6 +67,8 @@ def tickers():
 def es(v, d=1):
     """Formato es-ES: 1234.5 -> '1.234,5'; signo menos tipográfico."""
     s = f"{v:,.{d}f}"
+    if s.startswith("-") and not any(ch in "123456789" for ch in s):  # −0,0 se escribe 0,0
+        s = s[1:]
     return s.replace(",", "X").replace(".", ",").replace("X", ".").replace("-", "−")
 
 
@@ -461,7 +463,9 @@ def casos_roic_estimaciones(tk):
         b = b[sorted(b.columns, reverse=True)]
         c = b.columns[0]
         val = lambda fila: float(b.loc[fila][c]) if fila in b.index and ok(b.loc[fila][c]) else None
-        deuda, caja, patr = val("Total Debt"), val("Cash Cash Equivalents And Short Term Investments"), val("Stockholders Equity")
+        # Misma deuda que f2b y f3a (la de `info`: deuda financiera con arrendamientos), para que las tres lecciones sean coherentes.
+        deuda = float(info["totalDebt"]) if ok(info.get("totalDebt")) else None
+        caja, patr = val("Cash Cash Equivalents And Short Term Investments"), val("Stockholders Equity")
         if all(ok(x) for x in (op4, tax4, pre4, deuda, caja, patr)) and op4 > 0 and pre4 > 0 and tax4 >= 0:
             tasa = round(tax4 / pre4 * 100)
             (o, do), (d, dd), (k, dk), (e, de) = mill(op4), mill(deuda), mill(caja), mill(patr)
@@ -471,11 +475,11 @@ def casos_roic_estimaciones(tk):
                 roic = round(nopat / ic * 100, 1)
                 nd = 0 if abs(ic) >= 1000 else 1
                 if 0 < roic < 100:
-                    lect = ("muy por encima de un coste del capital típico del 8-10 %: crecer reinvirtiendo crea valor."
+                    lect = ("muy por encima de un coste del capital típico del 8-10 %."
                             if roic >= 15 else
                             "por encima de un coste del capital típico del 8-10 %, aunque sin mucho margen."
                             if roic > 10 else
-                            "en la zona de un coste del capital típico del 8-10 % o por debajo: crecer apenas crea valor.")
+                            "en la zona de un coste del capital típico del 8-10 % o por debajo.")
                     out["f7a"].append({
                         "t": "num", "caso": caso,
                         "q": f"{nombre}, 4 trimestres hasta el {fecha(hasta)}: beneficio operativo de {es(o, do)} M{sym} y tipo impositivo "
@@ -560,16 +564,16 @@ def casos_tecnicos(tk, indice=None):
         encima = c > m
         sube = m > m20
         if encima and sube:
-            lectura = "Precio por encima de una media que sube: las dos condiciones de la Fase 2 de Weinstein."
+            lectura = "Weinstein describe la Fase 2 con el precio por encima de una media de 30 semanas que sube: aquí el precio queda por encima y la media sube."
         elif encima:
-            lectura = "Precio por encima, pero la media aún baja: no cumple las dos condiciones de la Fase 2."
+            lectura = "Weinstein describe la Fase 2 con el precio por encima de una media de 30 semanas que sube: aquí el precio queda por encima, pero la media baja."
         else:
-            lectura = "Precio por debajo de la media: no cumple la primera condición de la Fase 2 de Weinstein, que pide el precio por encima."
+            lectura = "Weinstein describe la Fase 2 con el precio por encima de una media de 30 semanas que sube: aquí el precio queda por debajo de la media."
         out["t1"].append({**base,
             "q": f"Al cierre del {fecha(f)}, {nombre} cotizaba a {u(c)} y su media de 150 sesiones (unas 30 semanas) estaba en {u(m)}. "
-                 f"¿A qué distancia porcentual está el precio de la media? Redondea a 1 decimal.",
+                 f"¿Cuánto por {'encima' if encima else 'debajo'} de la media está el precio, en %? Redondea a 1 decimal.",
             "unit": "%", "a": d, "tol": 0.06,
-            "why": f"{es(c, 2)} ÷ {es(m, 2)} − 1 = {'+' if encima else '−'}{es(d)} %. Hace 20 sesiones la media estaba en {es(m20, 2)}: "
+            "why": (f"({es(c, 2)} ÷ {es(m, 2)} − 1) × 100" if encima else f"(1 − {es(c, 2)} ÷ {es(m, 2)}) × 100") + f" = {es(d)} %. Hace 20 sesiones la media estaba en {es(m20, 2)}: "
                    f"{'sube' if sube else 'baja'}. {lectura}",
         })
 
@@ -582,8 +586,8 @@ def casos_tecnicos(tk, indice=None):
             "q": f"{nombre} cerró a {u(c)} el {fecha(f)}. Su cierre más alto de las últimas 52 semanas fue {u(mx)}. "
                  f"¿A qué distancia porcentual está de ese máximo? Redondea a 1 decimal.",
             "unit": "%", "a": dmx, "tol": 0.06,
-            "why": f"1 − {es(c, 2)} ÷ {es(mx, 2)} = {es(dmx)} %. Minervini pide menos de un 25 % de distancia al máximo: "
-                   + ("lo cumple." if dmx < 25 else "no lo cumple."),
+            "why": f"(1 − {es(c, 2)} ÷ {es(mx, 2)}) × 100 = {es(dmx)} %. El criterio de Minervini usa un umbral del 25 % de distancia al máximo: "
+                   + ("la distancia queda por debajo de ese umbral." if dmx < 25 else "la distancia queda por encima de ese umbral."),
         })
     smn = round((c / mn - 1) * 100, 1)
     if 0.1 <= smn < 1000:
@@ -591,8 +595,8 @@ def casos_tecnicos(tk, indice=None):
             "q": f"{nombre} cerró a {u(c)} el {fecha(f)}. Su cierre más bajo de las últimas 52 semanas fue {u(mn)}. "
                  f"¿Cuánto está por encima de ese mínimo? Redondea a 1 decimal.",
             "unit": "%", "a": smn, "tol": 0.06,
-            "why": f"{es(c, 2)} ÷ {es(mn, 2)} − 1 = {es(smn)} %. Minervini pide al menos un 30 % sobre el mínimo de 52 semanas: "
-                   + ("lo cumple." if smn >= 30 else "no lo cumple."),
+            "why": f"({es(c, 2)} ÷ {es(mn, 2)} − 1) × 100 = {es(smn)} %. El criterio de Minervini usa un umbral del 30 % sobre el mínimo de 52 semanas: "
+                   + ("el precio queda por encima de ese umbral." if smn >= 30 else "el precio queda por debajo de ese umbral."),
         })
 
     # r1 · stop a 2 ATR bajo el cierre; r2 · acciones con un riesgo fijo y ese stop

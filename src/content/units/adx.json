@@ -126,31 +126,6 @@
           ]
         },
         {
-          "id": "dx1-3",
-          "t": "tap",
-          "q": "El ADX de las 10 sesiones del gráfico vale: 14, 16, 19, 23, 27, 31, 33, 30, 26 y 22. Toca la vela en la que supera por primera vez el umbral de 25.",
-          "chart": {
-            "type": "candles",
-            "data": [
-              [50.0,50.8,49.4,50.2],
-              [50.2,50.9,49.5,49.8],
-              [49.8,50.7,49.3,50.4],
-              [50.4,51.2,49.9,50.9],
-              [50.9,52.4,50.8,52.2],
-              [52.2,53.8,52.0,53.6],
-              [53.6,55.0,53.4,54.8],
-              [54.8,55.4,54.0,54.3],
-              [54.3,54.9,53.5,54.0],
-              [54.0,54.6,53.2,53.9]
-            ],
-            "h": 250,
-            "alt": "Diez velas diarias de una acción"
-          },
-          "a": 4,
-          "why": "El ADX pasa de 23 (vela 4) a 27 (vela 5): es la primera vez que supera 25. Es la primera sesión en zona de tendencia con fuerza.",
-          "guia": "g1"
-        },
-        {
           "id": "dx1-4",
           "t": "choice",
           "q": "Un valor lleva tres semanas con un ADX de 17 y su precio oscila entre 48 y 52 €. ¿Qué lectura sigue la convención del indicador?",
@@ -189,9 +164,83 @@
             "Con ADX de 30, sobre 25, todavía hay tendencia; lateral sería bajo 20.",
             null
           ]
+        },
+        {
+          "id": "dx1-6",
+          "t": "num",
+          "q": "Con los valores del ADX de 14 sesiones de la tabla, ¿en qué sesión supera por primera vez el umbral de 25?",
+          "unit": "",
+          "a": 5,
+          "why": "El ADX pasa de 23 (sesión 4) a 27 (sesión 5): es la primera vez que supera 25, la primera sesión en zona de tendencia con fuerza.",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [50.0,50.8,49.4,50.2],
+              [50.2,50.9,49.5,49.8],
+              [49.8,50.7,49.3,50.4],
+              [50.4,51.2,49.9,50.9],
+              [50.9,52.4,50.8,52.2],
+              [52.2,53.8,52.0,53.6],
+              [53.6,55.0,53.4,54.8],
+              [54.8,55.4,54.0,54.3],
+              [54.3,54.9,53.5,54.0],
+              [54.0,54.6,53.2,53.9]
+            ],
+            "h": 250,
+            "alt": "Diez velas diarias de una acción"
+          },
+          "table": {
+            "cols": [
+              "Sesión",
+              "ADX"
+            ],
+            "rows": [
+              [
+                "1",
+                "14"
+              ],
+              [
+                "2",
+                "16"
+              ],
+              [
+                "3",
+                "19"
+              ],
+              [
+                "4",
+                "23"
+              ],
+              [
+                "5",
+                "27"
+              ],
+              [
+                "6",
+                "31"
+              ],
+              [
+                "7",
+                "33"
+              ],
+              [
+                "8",
+                "30"
+              ],
+              [
+                "9",
+                "26"
+              ],
+              [
+                "10",
+                "22"
+              ]
+            ]
+          },
+          "guia": "g1"
         }
       ],
-      "ultimo": 5
+      "ultimo": 6
     },
     {
       "id": "dx2",

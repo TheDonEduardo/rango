@@ -77,7 +77,7 @@ bs = pd.DataFrame([[400e6], [100e6], [700e6]], index=["Total Debt", "Cash Cash E
                   columns=pd.to_datetime(["2026-09-30"]))
 trend = pd.DataFrame({"current": [5.5], "90daysAgo": [5.0]}, index=["0y"])
 revs = pd.DataFrame({"upLast30days": [1], "downLast30days": [3]}, index=["0y"])
-rt = types.SimpleNamespace(info={"shortName": "Prueba Inc.", "financialCurrency": "USD", "sector": "Technology"},
+rt = types.SimpleNamespace(info={"shortName": "Prueba Inc.", "financialCurrency": "USD", "sector": "Technology", "totalDebt": 400e6},
                            quarterly_income_stmt=qi, quarterly_balance_sheet=bs, eps_trend=trend, eps_revisions=revs)
 mod = cargar(types.SimpleNamespace(Ticker=lambda tk: rt))
 out = mod.casos_roic_estimaciones("TEST")
@@ -113,8 +113,16 @@ if out["r2"]:
         fallos.append(f"casos técnicos: tamaño mal redondeado ({out['r2'][0]['a']} con ATR {atr})")
 if out["g2"] and ("8,0 %" not in out["g2"][0]["why"] or "11/08/2025 el precio volvió" not in out["g2"][0]["why"]):
     fallos.append(f"casos técnicos: hueco mal medido: {out['g2'][0]['why']}")
-if out["t2"] and "lo cumple" not in out["t2"][-1]["why"]:
-    fallos.append("casos técnicos: +60 % sobre el mínimo debería cumplir el criterio de Minervini")
+if out["t2"] and "por encima de ese umbral" not in out["t2"][-1]["why"]:
+    fallos.append("casos técnicos: +60 % sobre el mínimo debería quedar por encima del umbral de Minervini")
+for k in ("t1", "t2"):
+    for e in out[k]:
+        if re.search(r"cumple|crea valor", e["why"]) or "−" in e["why"].split("=")[1][:6]:
+            fallos.append(f"casos técnicos: {k} juzga el valor o lleva un signo negativo: {e['why']}")
+if out["t1"] and "por encima de la media" not in out["t1"][0]["q"]:
+    fallos.append(f"casos técnicos: t1 debe preguntar por encima/debajo: {out['t1'][0]['q']}")
+if mod.es(-0.04, 1) != "0,0" or mod.es(-1.5, 1) != "−1,5":
+    fallos.append("es(): −0,0 debe escribirse 0,0")
 
 # Básico: resultado de un año (subida y caída) y recuperación tras la mayor caída.
 dias = pd.date_range("2024-01-01", "2026-11-06", freq="B")

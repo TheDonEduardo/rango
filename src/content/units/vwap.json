@@ -199,7 +199,7 @@
         {
           "id": "vw2-1",
           "t": "num",
-          "q": "El VWAP anclado a un hueco de resultados está en 41,20 € y la acción cierra a 43,30 €. Tomando el VWAP como el precio medio de los compradores, ¿qué porcentaje gana el comprador medio?",
+          "q": "El VWAP anclado a un hueco de resultados está en 41,20 € y la acción cierra a 43,30 €. Tomando el VWAP como el precio medio de los compradores, ¿qué porcentaje gana el comprador medio? Redondea a 1 decimal.",
           "unit": "%",
           "a": 5.1,
           "why": "43,30 − 41,20 = 2,10 €, y 2,10 ÷ 41,20 = 5,1 %: el comprador medio desde el hueco está en ganancias.",

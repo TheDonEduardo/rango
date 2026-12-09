@@ -31,22 +31,12 @@
       "figura": {
         "type": "curvas",
         "h": 210,
-        "x": [
-          40,
-          47.9,
-          52,
-          60
-        ],
+        "x": [40,47.9,52,60],
         "margen": 80,
         "alt": "Resultado por acción de la posición con la call vendida, según el precio al vencimiento: pérdida de 7,90 $ con la acción a 40 $, equilibrio en 47,90 $ y una ganancia máxima de 4,10 $ desde 52 $.",
         "series": [
           {
-            "data": [
-              -7.9,
-              0,
-              4.1,
-              4.1
-            ],
+            "data": [-7.9,0,4.1,4.1],
             "texto": "Resultado",
             "tono": "sel"
           }

@@ -209,6 +209,7 @@ for (const m of fs.readFileSync(path.join(root, 'fonts/fuentes.css'), 'utf8').ma
 
 // 2) Recorrido completo de cada lección
 const {api: T} = await import(pathToFileURL(path.join(root, 'src/app.js')));
+const {ses: UIses} = await import(pathToFileURL(path.join(root, 'src/ui.js')));
 // Los ejercicios y las guías completos llegan aparte del esqueleto (content.js): los tests juegan con todo cargado.
 const CT = await import(pathToFileURL(path.join(root, 'src/content.js')));
 await CT.cuerpos();
@@ -269,6 +270,11 @@ if (/animoFallo:\[[^\]]*después/i.test(fs.readFileSync(path.join(root, 'src/tex
   const hn = T.homeHTML();
   if (!/data-act="objmas" aria-expanded="false" aria-controls="obj-mas">Ya sé algo: elegir mi ruta/.test(hn) || !/id="obj-mas" hidden>/.test(hn)) errs.push('el selector de objetivo no pliega las demás rutas tras «Ya sé algo»');
   if ((hn.match(/<button[^>]*data-act="objetivo"/g) || []).length !== 8) errs.push('el selector de objetivo no ofrece las ocho rutas'); }
+{ // «Empezar desde cero» abre directamente la primera lección de Básico (sin pasar por el test de nivel).
+  const s0 = T.getState(), g0 = s0.guias; s0.guias = {...g0};
+  T.act('objetivo', {track: 'basico'});
+  if (!['lesson', 'guia'].includes(T.getView())) errs.push('«Empezar desde cero» debe abrir la primera lección de Básico (vista: ' + T.getView() + ')');
+  s0.guias = g0; s0.objetivo = null; T.goHome(); }
 T.getState().objetivo = 'basico';
 if (!T.homeHTML().includes('data-act="test"')) errs.push('no se ofrece el test de nivel a un usuario nuevo');
 { const ht = T.homeHTML();
@@ -1207,11 +1213,12 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const st = T.getState(), copia = JSON.parse(JSON.stringify(st)), llamadas = [];
   let guardado = {v: st.v, xp: 99999, done: {zz: {acc: 1}}, srs: {}, mod: 1};
   const fetchAntes = globalThis.fetch;
+  let usuarioOtp = 'u1';
   globalThis.fetch = async (url, o = {}) => {
     llamadas.push([o.method || 'GET', url.replace('https://x.supabase.co', ''), o.headers]);
     const ok = (d, s = 200) => ({ok: s < 300, status: s, text: async () => d == null ? '' : JSON.stringify(d)});
     if (url.includes('/auth/v1/otp')) return ok({});
-    if (url.includes('/auth/v1/user')) return o.headers.Authorization === 'Bearer T1' ? ok({id: 'u1', email: 'a@b.es'}) : ok(null, 401);
+    if (url.includes('/auth/v1/verify')) { const b = JSON.parse(o.body); return b.token === '123456' ? ok({access_token: 'T1', refresh_token: 'R1', expires_in: 3600, user: {id: usuarioOtp, email: b.email}}) : b.token === '999999' ? ok({}, 429) : ok({}, 403); }
     if (url.includes('/rest/v1/progreso?select')) return ok(guardado ? [{estado: guardado}] : []);
     if (url.endsWith('/rest/v1/progreso')) { guardado = JSON.parse(o.body).estado; return ok(null, 201); }
     if (url.includes('/rpc/borrar_cuenta')) { guardado = null; return ok(null, 204); }
@@ -1219,42 +1226,38 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     return ok(null, 404);
   };
   T.configurar({url: 'https://x.supabase.co/', anon: 'ANON'});
-  await T.enviarEnlace('a@b.es', 'https://rango.app/');
-  if (!llamadas[0][1].startsWith('/auth/v1/otp?redirect_to=https%3A%2F%2Frango.app%2F%3Fn%3D') || llamadas[0][2].apikey !== 'ANON') errs.push('cuenta: el enlace no se pide bien (redirect_to con nonce)');
-  if (!/^\d+:[0-9a-f]{32}$/.test(store['rango.pendiente'] || '')) errs.push('cuenta: enviar el enlace no deja la marca de petición pendiente con su nonce');
-  const nonce = (store['rango.pendiente'] || ':').split(':')[1];
-  if (!llamadas[0][1].includes('%3Fn%3D' + nonce)) errs.push('cuenta: el nonce guardado no es el del redirect_to');
-  await T.enviarEnlace('a@b.es', 'https://rango.app/?x=1');
-  if (!llamadas[1][1].includes('%3Fx%3D1%26n%3D')) errs.push('cuenta: el nonce no se añade a una dirección con query');
-  if ((store['rango.pendiente'] || ':').split(':')[1] === nonce) errs.push('cuenta: el nonce se repite entre peticiones');
-  const nonce2 = store['rango.pendiente'].split(':')[1], q = '?n=' + nonce2, pend = (ms = 0, n = nonce2) => { store['rango.pendiente'] = (Date.now() - ms) + ':' + n; };
-  let limpio = false;
-  const ret = '#access_token=T1&refresh_token=R1&expires_in=3600&token_type=bearer';
-  // Sin marca (enlace ajeno): se rechaza, se limpia la dirección y no hay sesión.
-  const marca = store['rango.pendiente']; delete store['rango.pendiente'];
-  if ((await T.leerRetorno(ret, () => { limpio = true; }, null, q)) !== 'rechazado' || !limpio || T.sesion()) errs.push('cuenta: un retorno sin marca abre sesión o no limpia la dirección');
-  // Marca de hace más de una hora: rechazada y gastada.
-  pend(3600001);
-  if ((await T.leerRetorno(ret, null, null, q)) !== 'rechazado' || T.sesion() || store['rango.pendiente']) errs.push('cuenta: se acepta una marca caducada');
-  // Nonce: sin él, con otro o con la marca antigua (solo hora) se rechaza y la marca se gasta.
-  pend(); if ((await T.leerRetorno(ret, null, null, '')) !== 'rechazado' || T.sesion() || store['rango.pendiente']) errs.push('cuenta: se acepta un retorno sin nonce (fijación de sesión)');
-  pend(); if ((await T.leerRetorno(ret, null, null, '?n=' + '0'.repeat(32))) !== 'rechazado' || T.sesion() || store['rango.pendiente']) errs.push('cuenta: se acepta un retorno con otro nonce');
-  store['rango.pendiente'] = String(Date.now()); if ((await T.leerRetorno(ret, null, null, q)) !== 'rechazado' || T.sesion()) errs.push('cuenta: se acepta una marca sin nonce');
-  pend(0, ''); if ((await T.leerRetorno(ret, null, null, '?n=')) !== 'rechazado' || T.sesion()) errs.push('cuenta: se acepta un nonce vacío');
-  // Marca reciente y nonce correcto: aceptada y borrada; un segundo uso se rechaza.
-  store['rango.pendiente'] = marca; limpio = false;
-  if ((await T.leerRetorno(ret, () => { limpio = true; }, null, q)) !== true || !limpio || T.sesion().user.id !== 'u1' || store['rango.pendiente']) errs.push('cuenta: no se lee la sesión al volver del correo');
-  if ((await T.leerRetorno(ret, null, null, q)) !== 'rechazado') errs.push('cuenta: la marca se puede usar dos veces');
-  if (await T.leerRetorno('#otra=cosa', null, null, q)) errs.push('cuenta: un fragmento cualquiera abre sesión');
+  // Código de un solo uso: se pide sin redirect_to ni nonce y no queda marca pendiente.
+  await T.pedirCodigo('a@b.es');
+  if (llamadas[0][1] !== '/auth/v1/otp' || llamadas[0][0] !== 'POST' || llamadas[0][2].apikey !== 'ANON') errs.push('cuenta: el código no se pide bien (POST /auth/v1/otp sin redirect_to)');
+  if (store['rango.pendiente']) errs.push('cuenta: pedir el código deja la marca pendiente del enlace');
+  // Código erróneo, caducado o con demasiados intentos: lanza con su estado y no guarda nada.
+  for (const [cod, est] of [['000000', 403], ['999999', 429]]) {
+    let e = null; try { await T.verificarCodigo('a@b.es', cod, null); } catch (x) { e = x; }
+    if (!e || e.status !== est || T.sesion()) errs.push('cuenta: un código ' + cod + ' debe fallar con ' + est + ' y no abrir sesión');
+  }
+  if (store['rango.sesion'] || store['rango.dueno']) errs.push('cuenta: un código erróneo guarda algo');
+  // Código correcto: sesión guardada con usuario y caducidad.
+  if ((await T.verificarCodigo('a@b.es', ' 123456 ', null)) !== true || !T.sesion() || T.sesion().user.id !== 'u1' || T.sesion().user.email !== 'a@b.es' || T.sesion().access_token !== 'T1') errs.push('cuenta: no se abre sesión con un código correcto');
+  // Respuesta sin usuario válido: no se guarda.
+  delete store['rango.sesion'];
+  usuarioOtp = '../x'; { let e = null; try { await T.verificarCodigo('a@b.es', '123456', null); } catch (x) { e = x; } if (!e || T.sesion()) errs.push('cuenta: se acepta una respuesta con un id de usuario no válido'); }
+  usuarioOtp = 'u1'; await T.verificarCodigo('a@b.es', '123456', null);
   // Sesión de otro usuario: no se sustituye sin confirmar.
   { const prev = T.sesion(); store['rango.sesion'] = JSON.stringify({...prev, user: {id: 'u0', email: 'otro@b.es'}});
     let msg = '';
-    pend();
-    if ((await T.leerRetorno(ret, null, () => false, q)) !== 'rechazado' || T.sesion().user.id !== 'u0') errs.push('cuenta: se cambia de cuenta sin confirmar');
-    pend();
-    if ((await T.leerRetorno(ret, null, m => { msg = m; return true; }, q)) !== true || T.sesion().user.id !== 'u1') errs.push('cuenta: no se cambia de cuenta al confirmar');
+    if ((await T.verificarCodigo('a@b.es', '123456', () => false)) !== 'rechazado' || T.sesion().user.id !== 'u0') errs.push('cuenta: se cambia de cuenta sin confirmar');
+    if ((await T.verificarCodigo('a@b.es', '123456', m => { msg = m; return true; })) !== true || T.sesion().user.id !== 'u1') errs.push('cuenta: no se cambia de cuenta al confirmar');
     if (!msg.includes('otro@b.es') || !msg.includes('aparte') || msg.includes('se unirá')) errs.push('cuenta: el texto de confirmación del cambio de cuenta no dice que el progreso queda aparte: ' + msg);
     delete store['rango.dueno']; }
+  // Vista: sin sesión pide el correo; con el correo pendiente muestra el campo de código accesible.
+  const sesionGuardada = store['rango.sesion']; delete store['rango.sesion'];
+  T.openStats(); if (!app.innerHTML.includes('id="cuenta-email"') || !app.innerHTML.includes('for="cuenta-email"') || !app.innerHTML.includes('aria-live="polite"')) errs.push('cuenta: la pantalla no pide el correo con etiqueta y aviso aria-live');
+  UIses.cuenta = {email: 'a@b.es', hasta: Date.now() + 60000, error: ''}; T.openStats();
+  if (!/id="cuenta-codigo"[^>]*inputmode="numeric"[^>]*autocomplete="one-time-code"/.test(app.innerHTML) || !app.innerHTML.includes('data-act="cuentacodigo"') || !/id="cuenta-reenviar" disabled/.test(app.innerHTML) || !app.innerHTML.includes('data-act="cuentacambiar"')) errs.push('cuenta: la pantalla del código no tiene campo numérico, Entrar, Reenviar con espera y Cambiar correo');
+  UIses.cuenta = null; T.goHome(); store['rango.sesion'] = sesionGuardada;
+  // Los textos del nuevo flujo existen.
+  { const tx = (await import(pathToFileURL(path.join(root, 'src/textos.js')))).t;
+    for (const k of ['cuentaEnviar', 'cuentaEnviado', 'cuentaCodigoEtq', 'cuentaEntrar', 'cuentaReenviar', 'cuentaCambiarCorreo', 'cuentaCodigoMal', 'cuentaCodigoFormato', 'cuentaMuchos', 'cuentaEnviarError']) if (!tx[k]) errs.push('cuenta: falta el texto ' + k); }
   const xpLocal = st.xp, cambio = await T.sincronizar(), S2 = T.getState();
   if (!cambio || S2.xp !== 99999 || !S2.done.zz || Object.keys(copia.done).some(k => !S2.done[k])) errs.push('cuenta: la sincronización no fusiona lo local con lo guardado');
   if (!guardado || guardado.xp !== 99999 || !guardado.done.zz) errs.push('cuenta: no se sube el estado fusionado');
@@ -1278,7 +1281,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   { const tx = (await import(pathToFileURL(path.join(root, 'src/textos.js')))).t;
     if (!tx.cuentaBorrarError || !tx.cuentaBorrarSinSesion) errs.push('cuenta: faltan los textos de error de borrado'); }
   // Deja el estado como estaba para el resto del test.
-  delete store['rango.dueno']; delete store['rango.pendiente'];
+  delete store['rango.dueno'];
   T.importar(copia); st.xp = xpLocal; T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
 }
 
@@ -1317,6 +1320,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const cl = calcLimpio({anos: 9999, mensual: -5, rent: 50, ter: -1, anoCaida: 3.4, peso: 500, inicial: 1e12, caida: 0});
   if (cl.anos !== 40 || cl.mensual !== 0 || cl.rent !== 10 || cl.ter !== 0 || cl.anoCaida !== 3 || cl.peso !== 100 || cl.inicial !== 50000 || cl.caida !== 10) errs.push('calcLimpio no acota los valores: ' + JSON.stringify(cl));
   if (calcLimpio({anos: 7.6}).anos !== 8 || calcLimpio({anos: 'x'}).anos !== 20) errs.push('calcLimpio: años no enteros o texto');
+  { // S.calc se sanea también al cargar (limpiarEscalares), sin tener que abrir la vista.
+    const sm0 = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
+    const c0 = sm0.limpiarEscalares({...sm0.DEF(), calc: {anos: 9999, mensual: '<img>', hist: 'si', rent: 50}}).calc;
+    if (!c0 || c0.anos !== 40 || c0.mensual !== 200 || c0.hist !== false || c0.rent !== 10) errs.push('estado: S.calc no se sanea al cargar: ' + JSON.stringify(c0));
+    if (sm0.limpiarEscalares({...sm0.DEF(), calc: 'x'}).calc !== null) errs.push('estado: S.calc no objeto debe quedar en null'); }
   // Fusión: reto hecho y XP del día.
   const hoy = '2026-11-20';
   const f1 = T.fusionar({xp: 1, mod: 5, day: hoy, dayXp: 10, reto: {fecha: hoy, ok: false}, mercado: {semana: '2026-W46', ok: 1, total: 6}},
@@ -1428,10 +1436,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Cambio de cuenta confirmado: se reinicia lo fusionado y la marca pendiente.
   store['rango.sesion'] = sesionDe('u1', Date.now() + 3600000);
   await T.sincronizar(); st.xp += 1; T.importar(st);
-  store['rango.pendiente'] = Date.now() + ':abc123';
   const antesU = globalThis.fetch;
-  globalThis.fetch = async (url, o = {}) => url.includes('/auth/v1/user') ? {ok: true, status: 200, text: async () => JSON.stringify({id: 'u9', email: 'u9@b.es'})} : antesU(url, o);
-  await T.leerRetorno('#access_token=T9&refresh_token=R9&expires_in=3600', null, () => true, '?n=abc123');
+  globalThis.fetch = async (url, o = {}) => url.includes('/auth/v1/verify') ? {ok: true, status: 200, text: async () => JSON.stringify({access_token: 'T9', refresh_token: 'R9', expires_in: 3600, user: {id: 'u9', email: 'u9@b.es'}})} : antesU(url, o);
+  await T.verificarCodigo('u9@b.es', '123456', () => true);
   globalThis.fetch = antesU;
   if (T.sesion().user.id !== 'u9' || store['rango.subirPendiente']) errs.push('cuenta: cambiar de cuenta no limpia la marca de subida pendiente');
   // Refresco concurrente: una sola petición aunque varias llamadas lo pidan a la vez.
@@ -1448,7 +1455,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   store['rango.sesion'] = sesionDe('u1', Date.now() + 1000); refrescoEstado = 500;
   try { await T.sincronizar(); } catch (e) {}
   if (!T.sesion()) errs.push('cuenta: un fallo 500 del refresco cierra la sesión');
-  delete store['rango.sesion']; delete store['rango.subirPendiente']; delete store['rango.pendiente']; delete store['rango.dueno'];
+  delete store['rango.sesion']; delete store['rango.subirPendiente']; delete store['rango.dueno'];
   T.importar(copia); T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
 }
 
@@ -1494,12 +1501,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (!filas.uB.done.b1 || filas.uB.done.a1) errs.push('C1: la fila de B se mezcló al volver A');
   if (store['rango.v1.aparcado.uA']) errs.push('C1: el progreso aparcado de A no se retira al recuperarlo');
   if (!store['rango.v1.aparcado.uB'] || JSON.parse(store['rango.v1.aparcado.uB']).xp !== 77) errs.push('C1: el progreso de B no queda aparcado al volver A');
-  // Sin sesión previa y con progreso de otro dueño, entrar con enlace pide confirmación y, si se rechaza, no abre sesión.
+  // Sin sesión previa y con progreso de otro dueño, entrar con código pide confirmación y, si se rechaza, no abre sesión.
   await T.cerrarSesion();
-  store['rango.pendiente'] = Date.now() + ':zz9';
-  const f1 = globalThis.fetch; globalThis.fetch = async (u, o) => String(u).includes('/auth/v1/user') ? {ok: true, status: 200, text: async () => JSON.stringify({id: 'uC', email: 'c@b.es'})} : f1(u, o);
+  const f1 = globalThis.fetch; globalThis.fetch = async (u, o) => String(u).includes('/auth/v1/verify') ? {ok: true, status: 200, text: async () => JSON.stringify({access_token: 'TC', refresh_token: 'RC', expires_in: 3600, user: {id: 'uC', email: 'c@b.es'}})} : f1(u, o);
   let pregunta = '';
-  if ((await T.leerRetorno('#access_token=TC&refresh_token=RC&expires_in=3600', null, m => { pregunta = m; return false; }, '?n=zz9')) !== 'rechazado' || T.sesion() || !pregunta.includes('aparte')) errs.push('C1: entrar con progreso local de otra cuenta debe pedir confirmación (y avisar de que queda aparte)');
+  if ((await T.verificarCodigo('c@b.es', '123456', m => { pregunta = m; return false; })) !== 'rechazado' || T.sesion() || !pregunta.includes('aparte')) errs.push('C1: entrar con progreso local de otra cuenta debe pedir confirmación (y avisar de que queda aparte)');
   globalThis.fetch = f1;
   limpiar(); T.importar(copia); T.configurar({url: '', anon: ''}); globalThis.fetch = fetchAntes;
 }
@@ -1623,6 +1629,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   caso({a: 7.36}, '', '', 'vacío');
   caso({a: 0, tol: 0.005}, '3', '', 'respuesta 0');
   caso({a: 4, tol: 0.5}, '4,3', '', 'dentro de la tolerancia no se pide pista (la comprueba correct)');
+  caso({a: 7.36, tol: 0.005}, '-7,36', t.pistaSigno, 'valor absoluto correcto con signo menos');
+  caso({a: 7.36, tol: 0.005}, '\u22127,36', t.pistaSigno, 'signo menos tipográfico (U+2212)');
+  caso({a: 7.36, tol: 0.005}, '-3', '', 'negativo sin relación con la respuesta');
+  { const {parseNum} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
+    if (parseNum('\u22125,5') !== -5.5 || parseNum('-5,5') !== -5.5 || parseNum('5,5') !== 5.5) errs.push('parseNum: no acepta el signo menos U+2212'); }
   for (const k of ['pistaDecimal', 'pistaRedondeo', 'pistaMiles']) if (/\b7,36\b|\b4\b/.test(t[k])) errs.push('la pista revela la respuesta: ' + k);
   // En la pantalla: antes del «why».
   const ex = {id: 'x-1', t: 'num', q: 'Pregunta de prueba', unit: '%', a: 5, tol: 0.05, why: 'PORQUE-XYZ'};
@@ -2204,7 +2215,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (id === 'fundamental-tesis-01') {
       const c2 = x => Math.round(x * 100) / 100, cl = V.map(v => v[3]);
       const sim = d => {
-        let acc = {a75: 75, a62: 62, a40: 40}[d.tamano], efectivo = c.capital - acc * 50 - 1, stop = 46;
+        let acc = {a30: 30, a62: 62, a40: 40}[d.tamano], efectivo = c.capital - acc * 50 - 1, stop = 46;
         const riesgo = acc * (50 - stop), vender = (n, p) => { efectivo += n * p - 1; acc -= n; };
         const recorrer = (a, b) => { for (let i = a; i <= b && acc > 0; i++) if (V[i][2] <= stop) { vender(acc, V[i][0] < stop ? V[i][0] : stop); break; } };
         const seguir = (a, b, dist) => { let hh = V[a][1]; stop = Math.max(stop, c2(hh - dist)); for (let i = a + 1; i <= b && acc > 0; i++) { if (V[i][2] <= stop) { vender(acc, V[i][0] < stop ? V[i][0] : stop); break; } hh = Math.max(hh, V[i][1]); stop = Math.max(stop, c2(hh - dist)); } };
@@ -2218,7 +2229,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
           const ult = d.recompra || d.desenlace;
           if (d.recompra) {
             recorrer(47, 52);
-            if (ult === 'recomprar') { efectivo -= 40 * 57.4 + 1; acc += 40; }
+            if (ult === 'recomprar') { efectivo -= 40 * 57.4 + 1; acc += 40; stop = 46; }
             if (ult === 'pocas') { efectivo -= 20 * 57.4 + 1; acc += 20; stop = 53; }
             recorrer(53, 62);
           } else if (ult === 'esperar') recorrer(53, 62);
@@ -2239,13 +2250,13 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       const base = V.slice(0, 29);
       if (Math.max(...base.map(v => v[1])) !== 50 || Math.min(...base.map(v => v[2])) !== 46.6 || V[29][3] !== 50.5 || V[30][0] !== 50) errs.push('ramas: la base debe ir de 46,60 € a 50,00 €, cerrar en 50,50 € y abrir la semana 31 en 50,00 €');
       if (V.slice(30, 46).some(v => v[2] <= 46) || V.slice(46, 53).some(v => v[2] <= 53)) errs.push('ramas: el stop de 46,00 € (o el de 53,00 € desde la semana 47) no debe saltar antes de la última decisión');
-      if (Math.round((1 - cl[33] / cl[32]) * 1000) / 10 !== 6.4 || cl[32] !== 52.8 || cl[33] !== 49.4 || c2((cl[33] - 46) / cl[33] * 100) !== 6.88 || c2((cl[33] / 46 - 1) * 100) !== 7.39) errs.push('ramas: la caída de la semana 34 (−6,4 %, a 49,40 €) y su distancia al stop no coinciden con las velas');
+      if (Math.round((1 - cl[33] / cl[32]) * 1000) / 10 !== 6.4 || cl[32] !== 52.8 || cl[33] !== 49.4 || c2((cl[33] - 46) / cl[33] * 100) !== 6.88 ) errs.push('ramas: la caída de la semana 34 (−6,4 %, a 49,40 €) y su distancia al stop (6,9 %) no coinciden con las velas');
       if (c2((cl[46] / cl[45] - 1) * 100) !== 0.74 || cl[46] !== 54.2 || (54.2 - 46) / 54.2 < 0.15) errs.push('ramas: la semana de resultados debe cerrar en 54,20 € (+0,7 %) con el stop a más del 15 %');
       if (c2((cl[52] / 54.2 - 1) * 100) !== 5.9 || cl[52] !== 57.4 || Math.round((V[59][0] / cl[58] - 1) * 1000) / 10 !== -10.3 || V[59][0] !== 45.4 || cl[58] !== 50.6) errs.push('ramas: las cifras de la subida posterior (+5,9 %) o del hueco de la semana 60 (−10,3 %) no coinciden');
       if (Math.round(20 * (57.4 - 53) * 100) !== 8800 || V.slice(53, 55).some(v => v[2] <= 53) || V[55][2] > 53 || Math.round(88 / c.capital * 1e5) !== 352) errs.push('ramas: recomprar 20 acciones con stop en 53,00 € arriesga 88 € (0,35 %) y el stop salta en la semana 56');
       if (Math.round(40 * (57.4 - 46)) !== 456 || 456 / c.capital * 100 > 1.83 || 456 / c.capital * 100 < 1.82) errs.push('ramas: el riesgo de recomprar 40 acciones debe ser 456 € (1,8 %)');
       const mT = R.caminoMetodo(c), rT = R.resultado(c, mT.estado);
-      if (mT.decisiones.map(x => x.opcion).join() !== 'a62,mantener,salir,esperar' || rT.neto !== 258.4 || Math.abs(rT.r - 258.4 / 248) > 1e-9) errs.push('ramas: el camino del método de Corvalis debe dar +258,40 € y +1,0 R: ' + JSON.stringify(rT));
+      if (mT.decisiones.map(x => x.opcion).join() !== 'a40,mantener,salir,esperar' || rT.neto !== 166 || Math.abs(rT.r - 166 / 160) > 1e-9) errs.push('ramas: el camino del método de Corvalis debe dar +166,00 € y +1,0 R: ' + JSON.stringify(rT));
       const peorC = P.filter(p => p.buenas < p.decisiones.length * 0.5 && R.resultado(c, p.estado).neto > rT.neto);
       if (!peorC.length) errs.push('ramas: Corvalis necesita un camino de mal proceso que supere al método');
     }
@@ -2474,6 +2485,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       if (c2(1.95 + 5) !== 6.95 || 1.95 / 100 * 100 !== 1.95 || (195 <= 100) || (60 > 100)) errs.push('ramas: el presupuesto del 1 % (100 $) debe superar el collar equilibrado (60 $) y no la put sola (195 $)');
       // Primas coherentes con el sesgo de volatilidad: a la misma distancia (o menor) la put cuesta más que la call, y el collar de después cuesta 40 $ netos.
       if (c2(1.1 - 0.7) !== 0.4 || !(1.1 > 0.7) || !(1.9 > 0.9) || (88.4 - 85) / 88.4 > (95 - 88.4) / 88.4 || (89.6 - 88) / 89.6 > (94 - 89.6) / 89.6) errs.push('ramas: collar: la put debe ser más cara que la call a menor o igual distancia y el collar de después costar 40 $ netos');
+      { const rl = c.nodos.gestion_collar.opciones.find(o => o.id === 'rolar').label; if (!rl.includes('put 88 $ a 1,90') || !rl.includes('call 94 $ a 0,90') || !rl.includes(`coste neto ${c2((1.9 - 0.9) * 100)} $`)) errs.push('ramas: la etiqueta de rolar debe llevar ejercicios, primas y coste neto de 100 $: ' + rl); }
       for (const x of ['liquidan en efectivo por su valor intrínseco al vencer, sin entregar acciones', 'conservar la subida si los resultados son buenos', 'se ejerce: vende tus acciones y adelanta el impuesto', 'Que no cueste nada no lo hace bueno', 'superaría lo que aceptabas perder', 'coste neto: 40 $)']) if (!T.includes(x)) errs.push(`ramas: el texto del collar debe contener «${x}»`);
       if (Math.abs(R.valorOpciones({ops: [{tipo: 'put', lado: 'compra', k: 93, n: 1}], last: 89.6}) - 340) > 1e-9) errs.push('ramas: valorOpciones');
       const mO = R.caminoMetodo(c), rO = R.resultado(c, mO.estado);
@@ -2532,7 +2544,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       if (mH.decisiones.map(x => x.opcion).join() !== 'fija,seguir,plazo' || Math.abs(rH.coste - 60615.17) > 0.02) errs.push('ramas: el camino del método de la hipoteca debe costar 60.615,17 €: ' + JSON.stringify(rH));
       if (!P.some(a => a.buenas < a.decisiones.length * 0.5 && R.resultado(c, a.estado).coste < rH.coste)) errs.push('ramas: debe haber un camino de mal proceso más barato que el método');
       // Regla en dos tiempos, comisiones sin cifras legales y motivos ajustados.
-      for (const x of ['al firmar, que la cuota no pase del 35 %', 'después, que la cuota de cada año quepa en el 35 %', 'Amortizar en tipo fijo cuesta un 0,25 %', 'orientativas: compruébalo con la norma vigente', 'máximo reciente del Euríbor (4,60 %)', 'Tu cuota cabe en el 35 % de tus ingresos', 'Menos grave que la variable', 'rendir más que el 3,30 %', 'sin comisión']) if (!T.includes(x)) errs.push(`ramas: el texto de la hipoteca debe contener «${x}»`);
+      for (const x of ['al firmar, que la cuota no pase del 35 %', 'después, que la cuota de cada año quepa en el 35 %', 'Amortizar en tipo fijo cuesta un 0,25 %', 'orientativas: compruébalo con la norma vigente', 'máximo reciente del Euríbor (4,60 %)', 'Tu cuota cabe en el 35 % de tus ingresos', 'Menos grave que la variable', 'Mantienes el colchón y ahorras intereses', 'sin comisión']) if (!T.includes(x)) errs.push(`ramas: el texto de la hipoteca debe contener «${x}»`);
       if (T.includes('con holgura') || T.includes('de comisión')) errs.push('ramas: la hipoteca no debe hablar de «holgura» ni de comisión por cambiar a fijo');
       for (const k of ['fijar']) for (const nd of ['alza_variable', 'alza_mixta']) if (c.nodos[nd].opciones.find(o => o.id === k).efectos[0].comision !== 0) errs.push('ramas: cambiar a fijo no lleva comisión');
       const fA = R.aplicar(c, R.aplicar(c, R.estadoInicial(c), [{op: 'prestamo', tipo: 'fija'}, {op: 'avanzarAnios', desde: 1, hasta: 5}]).estado, [{op: 'amortizar', importe: 20000, modo: 'plazo'}]), vA = R.aplicar(c, R.aplicar(c, R.estadoInicial(c), [{op: 'prestamo', tipo: 'variable'}, {op: 'avanzarAnios', desde: 1, hasta: 5}]).estado, [{op: 'amortizar', importe: 20000, modo: 'plazo'}]);
@@ -2754,15 +2766,15 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     const cf = casosR.find(x => x.id === 'fundamental-tesis-01'), cc2 = casosR.find(x => x.id === 'cripto-caida-01');
     if (cf) {
       st.ramas = {};
-      let r = jugarCaso(cf, ['a62', 'mantener', 'salir', 'esperar'], 'fundamental');
-      for (const x of ['Caso completado', '4 de 4', '+258,40 €', '+1,0 R', '25.258,40 €', '+30 XP por completar']) if (!r.fin.includes(x)) errs.push('ramas: Corvalis: el resultado no muestra «' + x + '»');
-      if (st.ramas[cf.id].mejorProceso !== 4 || st.ramas[cf.id].mejorEur !== 258.4 || st.ramas[cf.id].mejorR !== 1.04) errs.push('ramas: Corvalis: resumen guardado ' + JSON.stringify(st.ramas[cf.id]));
+      let r = jugarCaso(cf, ['a40', 'mantener', 'salir', 'esperar'], 'fundamental');
+      for (const x of ['Caso completado', '4 de 4', '+166,00 €', '+1,0 R', '25.166,00 €', '+30 XP por completar']) if (!r.fin.includes(x)) errs.push('ramas: Corvalis: el resultado no muestra «' + x + '»');
+      if (st.ramas[cf.id].mejorProceso !== 4 || st.ramas[cf.id].mejorEur !== 166 || st.ramas[cf.id].mejorR !== 1.04) errs.push('ramas: Corvalis: resumen guardado ' + JSON.stringify(st.ramas[cf.id]));
       if (!r.pasos[2].includes('Tu stop') && /stop salta/.test(r.pasos[2])) errs.push('ramas: Corvalis: la salida por tesis no debería activar el stop');
       T.act('ramarepetir');
-      r = jugarCaso(cf, ['a62', 'mantener', 'mantener', 'esperar'], 'fundamental');
+      r = jugarCaso(cf, ['a40', 'mantener', 'mantener', 'esperar'], 'fundamental');
       if (!/stop salta en la semana 60/.test(r.pasos[3].replace(/<[^>]*>/g, '')) || /sesión/.test(r.pasos[3].replace(/<[^>]*>/g, '')) || !r.fin.includes('0 de 4') && !r.fin.includes('2 de 4')) errs.push('ramas: Corvalis: el stop debe saltar «en la semana 60» (velas semanales) y el resumen debe contar decisiones');
       T.act('ramarepetir');
-      r = jugarCaso(cf, ['a75', 'mantener', 'mantener', 'vender'], 'fundamental');
+      r = jugarCaso(cf, ['a62', 'mantener', 'mantener', 'vender'], 'fundamental');
       if (!r.fin.includes(TX.ramaMasQue.slice(0, 50)) || r.fin.includes(TX.ramaMasQuePct.slice(0, 50))) errs.push('ramas: Corvalis: falta el aviso en R cuando un mal proceso supera al método (o sale el de %)');
       T.act('ramasalir');
     }
@@ -2923,6 +2935,20 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     T.act('plusvolver'); if (T.getView() !== 'home') errs.push('plus: «Volver» debe llevar al inicio');
     for (const a of ['sim', 'tamano', 'dcf', 'pago', 'calc']) { T.goHome(); T.act(a); if (T.getView() !== 'plus') errs.push(`plus: ${a} sin acceso debe abrir plus`); }
     T.goHome(); T.act('open', {id: gratis.id}); if (T.getView() === 'plus') errs.push('plus: una lección gratis no debe abrir plus');
+    // Con Plus y sin acceso, la lección actual de cada ruta es la primera NO hecha que se puede abrir: las de pago se saltan y no bloquean las gratuitas.
+    { const sd = st.done, sk = st.skipBasics; st.done = {}; st.skipBasics = true;
+      const stt = T.statuses();
+      for (const r of ['personal', 'pasiva', 'tecnico']) {
+        const ls = T.FLAT.filter(l => l.unit && (l.unit.track || 'tecnico') === r), prim = ls.find(l => P.esGratis(l));
+        if (!prim) continue;
+        const cur = ls.filter(l => stt[l.id] === 'current');
+        if (cur.length !== 1 || cur[0] !== prim) errs.push(`plus: la lección actual de ${r} debe ser la primera abrible (${prim.id}), no ${cur.map(l => l.id)}`);
+      }
+      st.done = sd; st.skipBasics = sk; }
+    // Casos ramificados: el de Básico y el de Finanzas gratis; el resto, de pago (la acción abre plus).
+    if (!P.puede('rama:basico-primera-01', st) || !P.puede('rama:finanzas-hipoteca-01', st) || P.puede('rama:opciones-collar-01', st) || P.puede('rama:fundamental-tesis-01', st)) errs.push('plus: casos ramificados gratis solo Básico y Finanzas');
+    T.goHome(); T.act('rama', {id: 'opciones-collar-01'}); if (T.getView() !== 'plus') errs.push('plus: un caso ramificado de pago sin acceso debe abrir plus (' + T.getView() + ')');
+    T.goHome();
     T.startRun(conCaso); if (T.getRun().queue.length !== conCaso.ex.length) errs.push('plus: sin acceso no se añade el caso real');
     { const C = await import(pathToFileURL(path.join(root, 'src/content.js')).href);
       if (C.exCount(conCaso) !== conCaso.ex.length) errs.push('plus: sin acceso la cifra de ejercicios no debe contar el caso real'); }

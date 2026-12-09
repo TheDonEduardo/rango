@@ -242,7 +242,7 @@
           "q": "Estimas un 60 % de probabilidad de aprobación. Si aprueban, +40 %; si rechazan, −70 %. ¿Cuánto pierdes de media por apuesta?",
           "unit": "%",
           "a": 4,
-          "why": "Esperanza = 0,60 × 40 % − 0,40 × 70 % = 24 % − 28 % = −4 %: pierdes un 4 % de media. Acertar el 60 % de las veces no basta si la pérdida es mayor que la ganancia.",
+          "why": "Ganas de media 0,60 × 40 % = 24 % y pierdes 0,40 × 70 % = 28 %: la diferencia es que pierdes un 4 % por apuesta. Acertar el 60 % de las veces no basta si la pérdida es mayor que la ganancia.",
           "guia": "g3"
         },
         {

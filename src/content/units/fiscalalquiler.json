@@ -9,7 +9,7 @@
     {
       "id": "g1",
       "titulo": "Ingresos menos gastos deducibles",
-      "texto": "Para un residente que alquila una vivienda, el rendimiento parte de los ingresos menos los gastos deducibles: IBI, comunidad, seguro, reparaciones e intereses de la hipoteca (el capital no cuenta).",
+      "texto": "Para un residente que alquila una vivienda, el rendimiento parte de los ingresos menos los gastos deducibles: IBI, comunidad, seguro, reparaciones e intereses (el capital no cuenta). Intereses y reparaciones no pueden superar los ingresos; el exceso se aplica en los 4 años siguientes.",
       "ejemplo": "Ingresos 9.000 € (750 × 12). Gastos: 400 + 800 + 200 + 2.600 + 600 = 4.600 €. Quedan 4.400 €."
     },
     {
@@ -21,7 +21,7 @@
     {
       "id": "g3",
       "titulo": "Base general y tipo marginal",
-      "texto": "El rendimiento neto del alquiler tributa en la base general, junto al sueldo. Se paga el tipo marginal sobre ese rendimiento. Existen reducciones para el alquiler de vivienda habitual que aquí no aplicamos; compruébalo con la norma vigente.",
+      "texto": "El rendimiento neto del alquiler tributa en la base general, con el sueldo, al tipo marginal. La reducción por alquilar vivienda habitual (del 50 % al 90 % según el contrato; 60 % antes del 26/05/2023) aquí no se aplica. Compruébalo con la norma.",
       "ejemplo": "Con un tipo marginal del 30 %: 1.400 × 30 % = 420 € de impuesto. La amortización ahorra 3.000 × 30 % = 900 €."
     },
     {
@@ -61,9 +61,9 @@
           "guia": "g1",
           "porque": [
             null,
-            "Falso: el capital devuelto reduce tu deuda, no es un gasto del alquiler.",
-            "Falso: devolver capital es patrimonio, no gasto; lo deducible es el coste del préstamo, los intereses.",
-            "Falso: nada del capital devuelto es gasto deducible; lo es el coste del préstamo, los intereses."
+            "El capital devuelto reduce tu deuda, no es un gasto del alquiler.",
+            "Devolver capital es patrimonio, no gasto; lo deducible es el coste del préstamo, los intereses.",
+            "Nada del capital devuelto es gasto deducible; lo es el coste del préstamo, los intereses."
           ]
         },
         {
@@ -90,10 +90,10 @@
           "why": "El suelo no se desgasta y no se amortiza: solo la construcción, 160.000 − 60.000 = 100.000 €. El 3 % de esa base es 3.000 € al año.",
           "guia": "g2",
           "porque": [
-            "Falso: incluiría el suelo, que no se amortiza.",
+            "Incluiría el suelo, que no se amortiza.",
             null,
-            "Falso: el suelo no se desgasta, y no entra en la base.",
-            "Falso: no se promedia; la base es la construcción."
+            "El suelo no se desgasta, y no entra en la base.",
+            "No se promedia; la base es la construcción."
           ]
         },
         {
@@ -198,10 +198,10 @@
           "why": "La amortización resta de la base del impuesto pero no es un pago: el dinero sigue en tu cuenta. Por eso tributas por 1.400 € y en caja tienes mucho más.",
           "guia": "g4",
           "porque": [
-            "Falso: no hay una regla de un tercio; se tributa por el rendimiento neto.",
-            "Falso: el IBI se resta una sola vez entre los gastos.",
+            "No hay una regla de un tercio; se tributa por el rendimiento neto.",
+            "El IBI se resta una sola vez entre los gastos.",
             null,
-            "Falso: el impuesto de la compra no sustituye al del alquiler."
+            "El impuesto de la compra no sustituye al del alquiler."
           ]
         }
       ],

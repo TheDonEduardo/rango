@@ -69,9 +69,9 @@
           "guia": "g4",
           "porque": [
             null,
-            "Falso: la bruta no resta ningún gasto, ni los del año ni los de compra.",
-            "Falso: la bruta divide entre el precio de compra y cuenta la renta de todo el año.",
-            "Falso: la bruta usa el precio de compra y no incluye impuestos, así que sale más alta que la neta."
+            "La bruta no resta ningún gasto, ni los del año ni los de compra.",
+            "La bruta divide entre el precio de compra y cuenta la renta de todo el año.",
+            "La bruta usa el precio de compra y no incluye impuestos, así que sale más alta que la neta."
           ]
         },
         {
@@ -149,10 +149,10 @@
           "why": "El A deja 10.800 − 2.160 = 8.640 € y el B, 10.800 − 3.600 = 7.200 €: 1.440 € menos al año. Con 220.000 € aportados, el A da un 3,9 % y el B un 3,3 %.",
           "guia": "g2",
           "porque": [
-            "Falso: con los mismos precio y renta, los gastos distintos dan netas distintas.",
-            "Falso: un gasto mayor reduce la renta neta; que sea deducible en el impuesto no la sube.",
+            "Con los mismos precio y renta, los gastos distintos dan netas distintas.",
+            "Un gasto mayor reduce la renta neta; que sea deducible en el impuesto no la sube.",
             null,
-            "Falso: la subida del precio no entra en la rentabilidad neta por alquiler."
+            "La subida del precio no entra en la rentabilidad neta por alquiler."
           ]
         },
         {
@@ -192,10 +192,10 @@
           "why": "La bruta y la neta de un mismo piso pueden diferir en más de un punto. Hay que saber qué se ha restado antes de comparar.",
           "guia": "g4",
           "porque": [
-            "Falso: la zona influye en la renta, pero la rentabilidad sale de la cuenta, no de la moda.",
-            "Falso: una rentabilidad por alquiler no incluye revalorización del precio.",
+            "La zona influye en la renta, pero la rentabilidad sale de la cuenta, no de la moda.",
+            "Una rentabilidad por alquiler no incluye revalorización del precio.",
             null,
-            "Falso: el tiempo a la venta no mide la rentabilidad por alquiler."
+            "El tiempo a la venta no mide la rentabilidad por alquiler."
           ]
         }
       ],

@@ -138,10 +138,10 @@
           "why": "Seguro, impuestos y plaza se pagan igual, y el coche sigue perdiendo valor con los años: son costes fijos.",
           "guia": "g2",
           "porque": [
-            "Falso: sin kilómetros no hay gasto de combustible. Lo que sigues pagando es lo fijo: seguro, impuestos y plaza.",
+            "Sin kilómetros no hay gasto de combustible. Lo que sigues pagando es lo fijo: seguro, impuestos y plaza.",
             null,
-            "Falso: aunque no se use, el seguro, los impuestos y la plaza se pagan y el coche pierde valor.",
-            "Falso: los peajes dependen de circular. Al no moverte no los pagas, pero el seguro y los impuestos sí."
+            "Aunque no se use, el seguro, los impuestos y la plaza se pagan y el coche pierde valor.",
+            "Los peajes dependen de circular. Al no moverte no los pagas, pero el seguro y los impuestos sí."
           ]
         },
         {

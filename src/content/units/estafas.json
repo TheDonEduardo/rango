@@ -46,7 +46,7 @@
     {
       "id": "g4",
       "titulo": "Qué te protege",
-      "texto": "El FOGAIN cubre hasta 100.000 € por inversor si una empresa de inversión autorizada no puede devolverte tus valores o tu dinero. Nunca cubre que la inversión pierda valor.",
+      "texto": "El FOGAIN cubre hasta 100.000 € por inversor si una empresa de inversión autorizada no puede devolverte tus valores o dinero. Un bróker de otro país de la UE está cubierto por el fondo de su país (mínimo europeo: 20.000 €). Nunca cubre pérdidas de valor.",
       "ejemplo": "Con un chiringuito no autorizado, no te cubre ningún fondo de garantía."
     }
   ],
@@ -198,7 +198,7 @@
             "Todo lo que inviertas, sin ningún límite"
           ],
           "a": 0,
-          "why": "Cubre hasta 100.000 € por inversor si una empresa de inversión autorizada no puede devolverte tus valores o efectivo; nunca cubre que la inversión pierda valor.",
+          "why": "Cubre hasta 100.000 € por inversor si una empresa de inversión autorizada no puede devolverte tus valores o efectivo; nunca cubre que la inversión pierda valor. Un bróker de otro país de la UE está cubierto por el fondo de su país, con un mínimo europeo de 20.000 €.",
           "revisar": "2027-06",
           "guia": "g4",
           "porque": [
