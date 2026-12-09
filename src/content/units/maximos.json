@@ -1,0 +1,205 @@
+{
+  "n": 18,
+  "id": "maximos",
+  "track": "tecnico",
+  "title": "Comprar en máximos históricos",
+  "blurb": "Por qué no hay vendedores atrapados sobre un máximo histórico, cómo fijar el objetivo sin techo y cómo tratar los números redondos.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Sin vendedores atrapados",
+      "texto": "Bajo un máximo antiguo hay quien compró arriba y vende al recuperar su dinero. En un máximo histórico, el precio más alto que ha marcado el valor, nadie está en pérdidas: hay menos oferta encima.",
+      "ejemplo": "Marcó 50,00 € hace dos años, cayó a 30,00 € y vuelve. Entre 45 y 50 € venden los atrapados; por encima de 50 € no queda ninguno."
+    },
+    {
+      "id": "g2",
+      "titulo": "Objetivo sin techo",
+      "texto": "Sin precios anteriores encima, el objetivo se fija en múltiplos de R (entrada − stop) o de ATR, no en una resistencia. Objetivo a nR = entrada + n × R; R ganados = ganancia ÷ R.",
+      "ejemplo": "Entrada 52,00 €, stop 49,00 €: 1R = 3,00 €; objetivo a 2R = 58,00 €. Con ATR de 1,50 €, está a 4 ATR. Vender a 61,00 € son 3 R."
+    },
+    {
+      "id": "g3",
+      "titulo": "Números redondos",
+      "texto": "Un número redondo (50 € o 100 €) atrae órdenes y puede frenar el precio la primera vez. Confirma con un cierre por encima o acepta que frene ahí. No pongas el stop justo en el número, sino algo por debajo.",
+      "ejemplo": "Con soporte en 50,00 €: stop en 49,40 € mejor que en 49,95 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "El miedo a la altura",
+      "texto": "Comprar arriba parece caro, pero deciden el riesgo hasta el stop y la tendencia, no la altura. Tamaño = riesgo ÷ (entrada − stop). Si vuelve a cerrar bajo el máximo con volumen alto, es una ruptura fallida: respeta el stop.",
+      "ejemplo": "Riesgo 300 €, entrada 52,00 €, stop 49,00 €: 300 ÷ 3,00 = 100 acciones."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mh1",
+      "title": "Por qué el máximo histórico es distinto",
+      "ex": [
+        {
+          "id": "mh1-1",
+          "t": "choice",
+          "q": "¿Por qué suele haber menos resistencia por encima de un máximo histórico?",
+          "opts": [
+            "Porque los grandes fondos dejan de vender cuando el precio sube mucho",
+            "Porque no hay compradores en pérdidas esperando recuperar su dinero para vender",
+            "Porque el volumen siempre cae al romper un nivel que nunca se había superado",
+            "Porque el precio ya ha descontado todo lo que podía pasar con la empresa"
+          ],
+          "a": 1,
+          "why": "Sin precios anteriores más altos, nadie está en pérdidas esperando salir en tablas.",
+          "guia": "g1",
+          "porque": [
+            "No: los fondos venden por muchos motivos y no dejan de hacerlo por subir el precio.",
+            null,
+            "No: el volumen puede subir o bajar en una ruptura; no es una regla.",
+            "No: el precio no descuenta todo; la ausencia de oferta se debe a que nadie está en pérdidas."
+          ]
+        },
+        {
+          "id": "mh1-2",
+          "t": "choice",
+          "q": "Una acción marcó 80,00 €, cayó a 50,00 € y ahora cotiza a 76,00 €. ¿Dónde es más probable que aparezcan vendedores?",
+          "opts": [
+            "Por debajo de 60 €, donde compraron los que entraron en la caída",
+            "Justo en 50 €, porque es el mínimo de la caída y allí vende quien compró abajo",
+            "Por encima de 90 €, donde vende quien compró en el máximo anterior",
+            "Entre 76 y 80 €, por quien compró cerca del máximo anterior y quiere recuperar su dinero"
+          ],
+          "a": 3,
+          "why": "Quien compró cerca de 80 € está en pérdidas y vende al recuperar su dinero.",
+          "guia": "g1",
+          "porque": [
+            "No: quien compró cerca de 60 € gana con el precio a 76 €; no está atrapado esperando recuperar su dinero.",
+            "No: quien compró en 50 € gana con el precio a 76 €, no tiene prisa por vender.",
+            "No: el máximo anterior fue 80 €, así que nadie compró por encima de ese precio.",
+            null
+          ]
+        },
+        {
+          "id": "mh1-3",
+          "t": "num",
+          "q": "Entras a 64,00 € con el stop en 60,00 € y fijas el objetivo a 3R. ¿Qué precio objetivo es, en €?",
+          "unit": "€",
+          "a": 76,
+          "why": "1R = 64,00 − 60,00 = 4,00 €; objetivo = 64,00 + 3 × 4,00 = 76,00 €.",
+          "guia": "g2"
+        },
+        {
+          "id": "mh1-4",
+          "t": "num",
+          "q": "Entras a 64,00 € y tu objetivo es 76,00 €. El ATR es de 2,00 €. ¿A cuántos ATR de la entrada está el objetivo?",
+          "unit": "",
+          "a": 6,
+          "why": "Distancia = 76,00 − 64,00 = 12,00 €; 12,00 ÷ 2,00 = 6 ATR.",
+          "guia": "g2"
+        },
+        {
+          "id": "mh1-5",
+          "t": "choice",
+          "q": "Vas a comprar a 99,80 € y justo encima está el número redondo de 100 €. ¿Qué criterio es razonable?",
+          "opts": [
+            "Esperar un cierre por encima de 100 € o aceptar que el precio puede frenarse ahí",
+            "Ignorar el nivel, porque los números redondos no influyen en las órdenes",
+            "Vender en cuanto toque 100 €, porque allí suele darse la vuelta",
+            "Comprar el doble de acciones, porque el nivel redondo asegura la subida"
+          ],
+          "a": 0,
+          "why": "El número redondo atrae órdenes y puede frenar el precio la primera vez; un cierre por encima lo confirma.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "No: los números redondos atraen órdenes y pueden frenar el precio.",
+            "No: no se da la vuelta siempre; es un posible freno, no una certeza.",
+            "No: ningún nivel asegura la subida, y comprar más acciones aumenta el riesgo sin mejorar el plan."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mh2",
+      "title": "El plan en máximos",
+      "ex": [
+        {
+          "id": "mh2-1",
+          "t": "choice",
+          "q": "Hay un soporte en 50,00 € que es además un número redondo. ¿Dónde colocas el stop?",
+          "opts": [
+            "En 50,00 €, exactamente sobre el soporte",
+            "En 49,99 €, un céntimo por debajo del soporte",
+            "En 49,40 €, algo por debajo del número redondo",
+            "En 51,00 €, por encima del soporte"
+          ],
+          "a": 2,
+          "why": "Las órdenes se agrupan en el número redondo; el stop algo por debajo evita salir en una mecha.",
+          "guia": "g3",
+          "porque": [
+            "No: ahí se agrupan las órdenes y una mecha puede sacarte antes de tiempo.",
+            "No: es casi el mismo nivel y no evita las mechas que barren las órdenes.",
+            null,
+            "No: por encima del soporte, el stop salta casi enseguida y no protege el nivel."
+          ]
+        },
+        {
+          "id": "mh2-2",
+          "t": "num",
+          "q": "Tu riesgo máximo es de 400 €, entras a 52,00 € y el stop está en 48,00 €. ¿Cuántas acciones compras?",
+          "unit": "",
+          "a": 100,
+          "why": "Riesgo por acción = 52,00 − 48,00 = 4,00 €; 400 ÷ 4,00 = 100 acciones.",
+          "guia": "g4"
+        },
+        {
+          "id": "mh2-3",
+          "t": "choice",
+          "q": "Una acción está en máximos históricos y «parece cara». ¿Qué decide la compra?",
+          "opts": [
+            "Que su PER esté por debajo de la media de los últimos diez años",
+            "El riesgo hasta el stop y el respaldo de la tendencia",
+            "Que el precio no supere el doble de lo que valía hace un año",
+            "Que otros inversores también estén comprando a ese nivel"
+          ],
+          "a": 1,
+          "why": "El riesgo hasta el stop y la tendencia deciden; la altura del precio no dice nada por sí sola.",
+          "guia": "g4",
+          "porque": [
+            "No: el PER no dice nada del riesgo hasta el stop ni de la tendencia.",
+            null,
+            "No: no hay una regla de doble de precio que decida la compra.",
+            "No: que otros compren no define tu riesgo ni tu plan."
+          ]
+        },
+        {
+          "id": "mh2-4",
+          "t": "num",
+          "q": "Entraste a 52,00 € con el stop en 49,00 € y vendes a 61,00 €. ¿Cuántos R ganas?",
+          "unit": "R",
+          "a": 3,
+          "why": "1R = 52,00 − 49,00 = 3,00 €; ganancia = 61,00 − 52,00 = 9,00 €; 9,00 ÷ 3,00 = 3 R.",
+          "guia": "g2"
+        },
+        {
+          "id": "mh2-5",
+          "t": "choice",
+          "q": "Una acción rompe su máximo histórico y al día siguiente cierra otra vez por debajo con volumen alto. ¿Qué haces?",
+          "opts": [
+            "Promediar a la baja para mejorar el precio medio de entrada",
+            "Esperar sin stop a que vuelva a romper, porque la tendencia sigue alcista",
+            "Ampliar el stop para dar más margen a la operación",
+            "Tratarla como ruptura fallida y respetar el stop o salir"
+          ],
+          "a": 3,
+          "why": "Un cierre bajo el máximo con volumen alto es una ruptura fallida: se respeta el stop.",
+          "guia": "g4",
+          "porque": [
+            "No: promediar a la baja sube el riesgo en una operación que ha fallado.",
+            "No: operar sin stop deja la pérdida sin límite; el cierre bajo el máximo es una señal.",
+            "No: ampliar el stop aumenta la pérdida por acción y rompe el plan.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

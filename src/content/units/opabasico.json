@@ -1,0 +1,187 @@
+{
+  "n": 40,
+  "id": "opabasico",
+  "track": "basico",
+  "title": "Cuando lanzan una OPA sobre tus acciones",
+  "blurb": "Qué es una OPA, qué prima ofrece, por qué la acción cotiza algo por debajo y qué pasa si acudes, vendes o te quedas.",
+  "gate": false,
+  "revisar": "2027-12",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "La oferta y su prima",
+      "texto": "Una OPA es una oferta a todos los accionistas para comprar sus acciones a un precio fijado durante un plazo. Su prima es lo que paga de más: (precio de la oferta − cotización antes del anuncio) ÷ cotización antes del anuncio.",
+      "ejemplo": "Cotiza a 20,00 € y la oferta es de 25,00 €: prima = 5,00 ÷ 20,00 = 25 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Por qué cotiza algo por debajo",
+      "texto": "Tras el anuncio, la acción sube cerca del precio ofrecido, pero algo por debajo: la OPA puede fracasar (aceptación mínima, autorizaciones) o retrasarse, y el dinero tarda en llegar.",
+      "ejemplo": "Oferta a 25,00 €, cotiza a 24,50 €. Si sale, ganas 0,50 € (2,0 %). Si fracasa y vuelve a 20,00 €, pierdes 4,50 € (18,4 %)."
+    },
+    {
+      "id": "g3",
+      "titulo": "Acudir, vender o quedarte",
+      "texto": "Acudir: cobras el precio de la oferta al liquidarse. Vender ya en bolsa: algo menos, pero sin esperar ni riesgo de que fracase. En una OPA de exclusión, si no acudes puedes quedarte con acciones que dejan de cotizar y son difíciles de vender.",
+      "ejemplo": "Con 200 acciones: acudir a 25,00 € son 5.000 €; vender hoy a 24,50 € son 4.900 €, antes de comisiones."
+    },
+    {
+      "id": "g4",
+      "titulo": "OPA en acciones e impuestos",
+      "texto": "En una OPA de canje recibes acciones del comprador: valor por acción = relación de canje × precio del comprador, que cambia hasta que cobras. Acudir en efectivo es vender: ganancia = recibido − pagado; tipo simplificado del 19 % (revisa la norma vigente).",
+      "ejemplo": "Relación 0,5 y comprador a 48,00 €: 24,00 €. 100 acciones compradas a 18,00 € y OPA a 25,00 €: ganancia 700 €, impuesto 133 €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "oa1",
+      "title": "La oferta y su prima",
+      "ex": [
+        {
+          "id": "oa1-1",
+          "t": "choice",
+          "q": "¿Qué es una OPA sobre las acciones de una empresa?",
+          "opts": [
+            "Una ampliación de capital en la que la empresa emite acciones nuevas para sus accionistas",
+            "Un programa de recompra en el que la empresa compra acciones propias poco a poco en bolsa",
+            "Una oferta a todos los accionistas para comprar sus acciones a un precio fijado durante un plazo",
+            "Un dividendo extraordinario que la empresa reparte entre todos sus accionistas de golpe"
+          ],
+          "a": 2,
+          "why": "Una OPA es una oferta dirigida a todos los accionistas, con un precio y un plazo fijados de antemano.",
+          "guia": "g1",
+          "porque": [
+            "No: una ampliación emite acciones nuevas y no es una oferta de compra a los accionistas.",
+            "No: la recompra es la propia empresa comprando en bolsa a precio de mercado, sin oferta a todos.",
+            null,
+            "No: un dividendo es un reparto de beneficios, no una oferta para comprar acciones."
+          ]
+        },
+        {
+          "id": "oa1-2",
+          "t": "num",
+          "q": "Una acción cotiza a 15,00 € y llega una OPA a 18,00 € por acción. ¿Qué prima ofrece la oferta sobre la cotización anterior, en %?",
+          "unit": "%",
+          "a": 20,
+          "why": "Prima = (18,00 − 15,00) ÷ 15,00 = 3,00 ÷ 15,00 = 20 %.",
+          "guia": "g1"
+        },
+        {
+          "id": "oa1-3",
+          "t": "num",
+          "q": "Una OPA ofrece 12,00 € por acción y la acción cotiza a 11,70 €. Si la OPA sale adelante y cobras 12,00 €, ¿cuánto ganas respecto a la cotización actual, en %?",
+          "unit": "%",
+          "a": 2.56,
+          "why": "Ganas 12,00 − 11,70 = 0,30 € por acción; 0,30 ÷ 11,70 = 2,56 %.",
+          "tol": 0.01,
+          "guia": "g2"
+        },
+        {
+          "id": "oa1-4",
+          "t": "choice",
+          "q": "Tras anunciarse una OPA a 25,00 €, la acción cotiza a 24,50 €. ¿Por qué cotiza algo por debajo del precio ofrecido?",
+          "opts": [
+            "Porque la oferta puede fracasar o retrasarse y el dinero tarda en llegar",
+            "Porque la empresa cobra una comisión al accionista que acude a la oferta",
+            "Porque el comprador ya ha pagado una parte del precio en el momento del anuncio",
+            "Porque la bolsa no permite cotizar al mismo precio de una oferta en curso"
+          ],
+          "a": 0,
+          "why": "La diferencia refleja el riesgo de que la OPA no salga y el tiempo hasta cobrar.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "No: acudir a la oferta no lleva comisión de la empresa; la diferencia viene del riesgo y del plazo.",
+            "No: el comprador paga al liquidarse la oferta, no al anunciarla.",
+            "No: la bolsa permite cualquier precio; cotiza por debajo por el riesgo y la espera."
+          ]
+        },
+        {
+          "id": "oa1-5",
+          "t": "num",
+          "q": "Una OPA ofrece 12,00 € y la acción cotiza a 11,70 €; antes del anuncio cotizaba a 9,50 €. Si la OPA fracasa y la acción vuelve a 9,50 €, ¿cuánto cae desde 11,70 €, en %?",
+          "unit": "%",
+          "a": 18.8,
+          "why": "Cae 11,70 − 9,50 = 2,20 €; 2,20 ÷ 11,70 = 18,80 %. Es mucho más que los 0,30 € que se ganan si sale.",
+          "tol": 0.01,
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "oa2",
+      "title": "Acudir, canje e impuestos",
+      "ex": [
+        {
+          "id": "oa2-1",
+          "t": "num",
+          "q": "Tienes 300 acciones, una OPA ofrece 25,00 € por acción y hoy la acción cotiza a 24,60 €. Sin contar comisiones, ¿cuántos euros más recibes acudiendo a la OPA que vendiendo hoy en bolsa?",
+          "unit": "€",
+          "a": 120,
+          "why": "Acudiendo: 300 × 25,00 = 7.500 €. Vendiendo hoy: 300 × 24,60 = 7.380 €. Diferencia: 120 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "oa2-2",
+          "t": "choice",
+          "q": "Una OPA de exclusión busca que la empresa deje de cotizar y no acudes a ella. ¿Cuál es el riesgo principal?",
+          "opts": [
+            "Que el comprador te obligue a pagar la diferencia entre la oferta y la cotización",
+            "Quedarte con acciones que dejan de cotizar y cuesta mucho vender",
+            "Que pierdas el derecho a cobrar los dividendos ya aprobados por la empresa",
+            "Que tus acciones se conviertan en deuda de la empresa que las emitió"
+          ],
+          "a": 1,
+          "why": "Si la empresa sale de bolsa, ya no hay mercado donde vender con facilidad.",
+          "guia": "g3",
+          "porque": [
+            "No: el comprador paga por tus acciones, no te cobra nada.",
+            null,
+            "No: los dividendos ya aprobados no dependen de acudir o no a la oferta.",
+            "No: las acciones siguen siendo acciones, no se transforman en deuda."
+          ]
+        },
+        {
+          "id": "oa2-3",
+          "t": "num",
+          "q": "Una OPA se paga en acciones del comprador: recibes 0,6 acciones suyas por cada acción tuya. El comprador cotiza a 45,00 €. ¿Cuánto vale lo que recibes por cada acción tuya, en €?",
+          "unit": "€",
+          "a": 27,
+          "why": "Valor por acción = relación de canje × precio del comprador = 0,6 × 45,00 = 27,00 €.",
+          "guia": "g4"
+        },
+        {
+          "id": "oa2-4",
+          "t": "choice",
+          "q": "Una OPA de canje te da acciones del comprador y este cae un 10 % antes de liquidarse. ¿Qué pasa con lo que recibes?",
+          "opts": [
+            "Se mantiene igual, porque la relación de canje está fijada de antemano",
+            "Sube un 10 %, porque recibes más acciones por cada euro que pierde",
+            "Queda fijado en el precio que tenía el comprador el día del anuncio",
+            "Baja en la misma proporción, porque cobras en acciones del comprador"
+          ],
+          "a": 3,
+          "why": "Recibes un número fijo de acciones; su valor sigue al precio del comprador y baja un 10 %.",
+          "guia": "g4",
+          "porque": [
+            "No: la relación fija cuántas acciones recibes, pero su valor depende del precio del comprador.",
+            "No: una caída del comprador reduce el valor recibido, no lo aumenta.",
+            "No: el valor sigue al precio del comprador hasta la liquidación, no queda fijado.",
+            null
+          ]
+        },
+        {
+          "id": "oa2-5",
+          "t": "num",
+          "q": "Compraste 150 acciones a 20,00 € y acudes a una OPA en efectivo a 26,00 € por acción. Con un tipo simplificado del 19 % sobre la ganancia, ¿cuánto pagas de impuesto, en €?",
+          "unit": "€",
+          "a": 171,
+          "why": "Ganancia = (26,00 − 20,00) × 150 = 900 €; impuesto = 900 × 0,19 = 171 €.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

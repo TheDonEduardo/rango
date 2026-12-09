@@ -1,0 +1,197 @@
+{
+  "n": 17,
+  "id": "mpindices",
+  "track": "materias",
+  "title": "Índices de materias primas",
+  "blurb": "Cómo se pesa un índice de materias primas, cómo contribuye cada parte, qué hace el rebalanceo y qué mirar al elegir un fondo.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Tres formas de pesar",
+      "texto": "Un índice puede usar ponderación por producción (valor producido en el mundo, con mucha energía), partes iguales o topes (un máximo por materia o familia).",
+      "ejemplo": "Índice por producción: energía 60 %, agrícolas 20 %, metales industriales 15 % y preciosos 5 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Contribución",
+      "texto": "La contribución de cada parte es su peso × su movimiento; el índice es la suma de contribuciones.",
+      "ejemplo": "Energía al 60 % cae un 20 %: −12 puntos. El resto (40 %) sube un 5 %: +2. Índice: −10 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Rebalanceo anual",
+      "texto": "Los pesos se mueven con los precios. En índices de partes iguales o con topes, cada año vuelven a los pesos objetivo vendiendo lo que más subió; en el ponderado por producción, se recalculan con la producción. Peso nuevo = parte ÷ total.",
+      "ejemplo": "Peso objetivo del 60 % que sube un 50 % con el resto plano: 90 ÷ (90 + 40) = 69,2 % antes de rebalancear."
+    },
+    {
+      "id": "g4",
+      "titulo": "Elegir fondo",
+      "texto": "El nombre «materias primas» no dice qué hay dentro: mira el peso de la energía, el rendimiento del roll (contango) y el TER.",
+      "ejemplo": "Fondo A con energía 60 % y fondo B con 33,3 %: si la energía cae un 30 %, A pierde 18 puntos por ella y B, 10."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp33",
+      "title": "Cómo se pesa un índice",
+      "ex": [
+        {
+          "id": "mp33-1",
+          "t": "choice",
+          "q": "En un índice con ponderación por producción, ¿por qué pesa tanto la energía?",
+          "opts": [
+            "Porque la energía es la materia prima que menos oscila de precio",
+            "Porque los gestores del índice prefieren siempre la energía sobre los metales",
+            "Porque el valor de la energía producida en el mundo es muy grande",
+            "Porque la energía no necesita renovar contratos de futuros"
+          ],
+          "a": 2,
+          "why": "El peso sigue al valor producido en el mundo, y el de la energía es muy grande.",
+          "guia": "g1",
+          "porque": [
+            "No: la energía oscila mucho; su peso viene del valor producido.",
+            "No: el peso sale de una regla, no de preferencias del gestor.",
+            null,
+            "No: renovar futuros no determina el peso del índice."
+          ]
+        },
+        {
+          "id": "mp33-2",
+          "t": "num",
+          "q": "En un índice, la energía pesa un 60 % y cae un 15 %. ¿Cuántos puntos resta al índice por ella?",
+          "unit": "",
+          "a": 9,
+          "why": "Contribución = peso × movimiento = 60 % × 15 % = 9 puntos.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp33-3",
+          "t": "num",
+          "q": "Un índice tiene energía al 50 % (cae un 20 %), metales al 30 % (suben un 10 %) y agrícolas al 20 % (sin cambio). ¿Cuánto cae el índice, en %?",
+          "unit": "%",
+          "a": 7,
+          "why": "Contribuciones: −10 + 3 + 0 = −7 puntos; el índice cae un 7 %.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp33-4",
+          "t": "choice",
+          "q": "Se hunde el precio del petróleo. Entre un índice ponderado por producción y uno de partes iguales, ¿cuál sufre menos?",
+          "opts": [
+            "El de partes iguales, porque la energía pesa menos que en el ponderado por producción",
+            "El ponderado por producción, porque diversifica mejor entre todas las familias",
+            "Ninguno de los dos, porque la energía pesa igual en ambos índices",
+            "Depende solo del TER, porque el peso de cada materia no influye"
+          ],
+          "a": 0,
+          "why": "Con partes iguales la energía pesa mucho menos que en un índice por producción.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "No: el ponderado por producción tiene más energía y sufre más.",
+            "No: los pesos difieren; en el ponderado por producción la energía pesa mucho más.",
+            "No: el TER es un coste aparte; el peso de la energía decide cuánto cae el índice."
+          ]
+        },
+        {
+          "id": "mp33-5",
+          "t": "match",
+          "q": "Empareja cada forma de pesar un índice de materias primas con su descripción.",
+          "pairs": [
+            [
+              "Por producción",
+              "Pesa según el valor producido en el mundo"
+            ],
+            [
+              "Partes iguales",
+              "Cada materia pesa lo mismo"
+            ],
+            [
+              "Con topes",
+              "Ninguna materia pasa de un máximo fijado"
+            ]
+          ],
+          "why": "Cada método reparte el peso con un criterio distinto: valor producido, igualdad o un máximo por materia.",
+          "guia": "g1"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp34",
+      "title": "Rebalanceo y elegir fondo",
+      "ex": [
+        {
+          "id": "mp34-1",
+          "t": "num",
+          "q": "Un índice tiene la energía al 60 % y el resto al 40 %. La energía sube un 50 % y el resto no se mueve. ¿Qué peso tiene ahora la energía, en %?",
+          "unit": "%",
+          "a": 69.23,
+          "why": "Energía = 60 × 1,5 = 90; total = 90 + 40 = 130; 90 ÷ 130 = 69,23 %.",
+          "tol": 0.01,
+          "guia": "g3"
+        },
+        {
+          "id": "mp34-2",
+          "t": "choice",
+          "q": "¿Qué hace el rebalanceo anual de un índice de partes iguales?",
+          "opts": [
+            "Cambia las materias del índice por otras con mejor rentabilidad esperada",
+            "Devuelve los pesos objetivo vendiendo lo que más subió",
+            "Fija los pesos para siempre y evita que el índice cambie",
+            "Elimina las materias cuyos futuros están en contango"
+          ],
+          "a": 1,
+          "why": "Una vez al año vuelve a los pesos objetivo, vendiendo lo que más subió y comprando lo que menos.",
+          "guia": "g3",
+          "porque": [
+            "No: el rebalanceo mantiene las materias y solo ajusta los pesos.",
+            null,
+            "No: los pesos se mueven con los precios y se corrigen cada año.",
+            "No: el rebalanceo no elimina materias por su curva de futuros."
+          ]
+        },
+        {
+          "id": "mp34-3",
+          "t": "num",
+          "q": "El fondo A tiene un 60 % en energía y el fondo B un 25 %. La energía cae un 40 %. ¿Cuántos puntos más pierde A que B por la energía?",
+          "unit": "",
+          "a": 14,
+          "why": "A pierde 60 × 0,4 = 24 puntos; B pierde 25 × 0,4 = 10; diferencia: 14 puntos.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp34-4",
+          "t": "choice",
+          "q": "Antes de comprar un fondo «de materias primas», ¿qué conviene mirar?",
+          "opts": [
+            "Solo el nombre del fondo y su rentabilidad del último año",
+            "La cantidad de materias del índice, porque más es siempre mejor",
+            "El tamaño de la gestora y la fecha de creación del fondo",
+            "El peso de la energía, el rendimiento del roll y el TER"
+          ],
+          "a": 3,
+          "why": "El nombre no dice qué hay dentro: el peso de la energía, el roll y el TER sí lo cuentan.",
+          "guia": "g4",
+          "porque": [
+            "No: el nombre y un año de rentabilidad no dicen qué hay dentro ni cuánto cuesta.",
+            "No: más materias no implica mejor; importa el peso de cada una.",
+            "No: el tamaño de la gestora no dice qué contiene el fondo.",
+            null
+          ]
+        },
+        {
+          "id": "mp34-5",
+          "t": "num",
+          "q": "Un índice tiene la energía al 70 % y el resto al 30 %. La energía cae un 30 % y el resto no se mueve. ¿Qué peso tiene ahora la energía, en %?",
+          "unit": "%",
+          "a": 62.03,
+          "why": "Energía = 70 × 0,7 = 49; total = 49 + 30 = 79; 49 ÷ 79 = 62,03 %.",
+          "tol": 0.01,
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}

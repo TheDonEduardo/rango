@@ -2464,5 +2464,43 @@
  {
   "termino": "strangle vendido",
   "d": "Venta de una put y una call fuera del dinero con el mismo vencimiento: cobras las dos primas y ganas si el precio se queda entre los ejercicios."
+ },
+ {
+  "termino": "OPA de exclusión",
+  "d": "Oferta pública de adquisición tras la cual la empresa deja de cotizar en bolsa."
+ },
+ {
+  "termino": "relación de canje",
+  "d": "Acciones del comprador que recibes por cada acción tuya en una OPA pagada en acciones."
+ },
+ {
+  "termino": "máximo histórico",
+  "alias": [
+   "máximos históricos"
+  ],
+  "d": "Precio más alto que ha marcado un valor. Por encima no hay compradores en pérdidas esperando para vender."
+ },
+ {
+  "termino": "número redondo",
+  "alias": [
+   "números redondos"
+  ],
+  "d": "Precio como 50 € o 100 € que atrae órdenes y puede frenar el precio la primera vez que lo toca."
+ },
+ {
+  "termino": "capitalización realizada",
+  "d": "Valora cada moneda al precio de su último movimiento en la cadena. Aproxima lo que pagaron los tenedores."
+ },
+ {
+  "termino": "MVRV",
+  "d": "Capitalización de mercado dividida entre capitalización realizada. Por encima de 1, de media los tenedores ganan; por debajo, pierden."
+ },
+ {
+  "termino": "direcciones activas",
+  "d": "Direcciones que envían o reciben en un periodo. No equivalen a usuarios."
+ },
+ {
+  "termino": "ponderación por producción",
+  "d": "Peso de cada materia prima según el valor de lo que se produce en el mundo. Da mucho peso a la energía."
  }
 ]

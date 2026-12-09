@@ -1,0 +1,195 @@
+{
+  "n": 16,
+  "id": "crcadena",
+  "track": "cripto",
+  "title": "Métricas en cadena",
+  "blurb": "Qué se ve en una cadena pública, qué miden las direcciones activas, la capitalización realizada y el MVRV, y cómo no pasarse al leerlas.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "La cadena es pública",
+      "texto": "En la cadena se ven movimientos entre direcciones, no quién hay detrás ni por qué. Hay métricas como direcciones activas, transacciones y flujos hacia plataformas. Son señales, no predicciones: una persona usa muchas direcciones y una plataforma agrupa a miles de usuarios en pocas.",
+      "ejemplo": "Direcciones activas de 800.000 a 1.000.000: +25 %. No son 200.000 usuarios nuevos."
+    },
+    {
+      "id": "g2",
+      "titulo": "Capitalización realizada",
+      "texto": "La capitalización realizada valora cada moneda al precio de su último movimiento en la cadena y aproxima lo que pagaron los tenedores. MVRV = capitalización de mercado ÷ capitalización realizada.",
+      "ejemplo": "900.000 M€ ÷ 600.000 M€ = 1,5: de media, los tenedores ganan un 50 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Leer el MVRV",
+      "texto": "Un MVRV alto indica muchos tenedores en ganancias y más tentación de vender; por debajo de 1, de media están en pérdidas, algo típico de caídas profundas. Los umbrales cambian de un ciclo a otro: es contexto, no una orden. Tu peso se decide con tu plan.",
+      "ejemplo": "MVRV 0,8: de media, los tenedores pierden un 20 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Flujos hacia plataformas",
+      "texto": "Las monedas que entran en plataformas suelen ir a venderse; las que salen, a custodia propia. Pero también hay movimientos internos de la plataforma, así que no hay certeza. Flujo neto = entradas − salidas.",
+      "ejemplo": "Entran 300 monedas y salen 200: flujo neto de 100 monedas hacia plataformas."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "oc1",
+      "title": "Qué se ve en la cadena",
+      "ex": [
+        {
+          "id": "oc1-1",
+          "t": "choice",
+          "q": "¿Qué muestra la cadena pública de una criptomoneda?",
+          "opts": [
+            "La identidad de cada tenedor y el motivo de cada operación",
+            "Movimientos entre direcciones, sin identidad ni intención",
+            "El precio al que compró cada tenedor y cuánto piensa vender",
+            "Las órdenes de compra y venta pendientes en cada plataforma"
+          ],
+          "a": 1,
+          "why": "Se ven movimientos entre direcciones; no quién hay detrás ni por qué.",
+          "guia": "g1",
+          "porque": [
+            "No: la cadena es pública pero no revela la identidad ni los motivos.",
+            null,
+            "No: el precio de compra solo se aproxima con métricas; no se ve lo que piensa cada tenedor.",
+            "No: las órdenes pendientes están en cada plataforma, no en la cadena."
+          ]
+        },
+        {
+          "id": "oc1-2",
+          "t": "num",
+          "q": "Las direcciones activas de una red pasan de 1.200.000 a 900.000. ¿Cuánto caen, en %?",
+          "unit": "%",
+          "a": 25,
+          "why": "Caída = (1.200.000 − 900.000) ÷ 1.200.000 = 300.000 ÷ 1.200.000 = 25 %.",
+          "guia": "g1"
+        },
+        {
+          "id": "oc1-3",
+          "t": "choice",
+          "q": "¿Por qué las direcciones activas no equivalen a usuarios?",
+          "opts": [
+            "Porque cada dirección solo puede usarse una vez y después queda inutilizada",
+            "Porque la cadena solo cuenta a los usuarios que han acabado ganando dinero",
+            "Una persona usa varias direcciones y las plataformas agrupan a muchos usuarios",
+            "Porque las direcciones activas incluyen solo a mineros y validadores de la red"
+          ],
+          "a": 2,
+          "why": "Una persona usa varias direcciones y una plataforma concentra a miles de usuarios en pocas.",
+          "guia": "g1",
+          "porque": [
+            "No: una dirección puede usarse muchas veces y no desaparece.",
+            "No: la cadena registra movimientos, no quién gana o pierde dinero.",
+            null,
+            "No: cuentan las direcciones que envían o reciben, no solo mineros o validadores."
+          ]
+        },
+        {
+          "id": "oc1-4",
+          "t": "num",
+          "q": "En un día entran 450 monedas en plataformas y salen 600. ¿Cuál es el flujo neto de salida, en monedas?",
+          "unit": "",
+          "a": 150,
+          "why": "Flujo neto = salen 600 − entran 450 = 150 monedas que abandonan las plataformas.",
+          "guia": "g4"
+        },
+        {
+          "id": "oc1-5",
+          "t": "choice",
+          "q": "Se registran fuertes entradas de monedas en plataformas. ¿Qué indica?",
+          "opts": [
+            "Posible intención de vender, sin certeza: pueden ser movimientos internos",
+            "Venta segura en los próximos días, porque nadie envía monedas para otra cosa",
+            "Que los tenedores ya no confían en la red y la abandonan para siempre",
+            "Que el precio subirá porque las plataformas acumulan más monedas"
+          ],
+          "a": 0,
+          "why": "Es una señal posible de venta, no una certeza: las plataformas también mueven monedas por dentro.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "No: no hay certeza, porque también hay movimientos internos de la plataforma.",
+            "No: es una señal débil, no una prueba de abandono de la red.",
+            "No: las entradas no predicen una subida; suelen asociarse a posible venta."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "oc2",
+      "title": "Capitalización realizada y MVRV",
+      "ex": [
+        {
+          "id": "oc2-1",
+          "t": "num",
+          "q": "La capitalización de mercado es de 800.000 M€ y la capitalización realizada de 500.000 M€. ¿Cuánto vale el MVRV?",
+          "unit": "",
+          "a": 1.6,
+          "why": "MVRV = 800.000 ÷ 500.000 = 1,6: de media, los tenedores ganan un 60 %.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "oc2-2",
+          "t": "num",
+          "q": "El MVRV de una moneda es de 1,25. ¿Cuál es la ganancia latente media de los tenedores, en %?",
+          "unit": "%",
+          "a": 25,
+          "why": "MVRV 1,25 significa que el valor de mercado supera en un 25 % a lo que pagaron de media.",
+          "guia": "g2"
+        },
+        {
+          "id": "oc2-3",
+          "t": "choice",
+          "q": "¿Qué es la capitalización realizada?",
+          "opts": [
+            "El precio de mercado multiplicado por las monedas que se han vendido ya",
+            "La capitalización de mercado menos las monedas perdidas para siempre",
+            "Cada moneda valorada al precio de su último movimiento en la cadena",
+            "El total de euros que las plataformas han cobrado en comisiones"
+          ],
+          "a": 2,
+          "why": "Valora cada moneda al precio de su último movimiento y aproxima lo que pagaron los tenedores.",
+          "guia": "g2",
+          "porque": [
+            "No: la capitalización realizada no depende de lo vendido, sino del precio de cada último movimiento.",
+            "No: no resta monedas perdidas; valora cada moneda al precio de su último movimiento.",
+            null,
+            "No: no tiene que ver con las comisiones cobradas por las plataformas."
+          ]
+        },
+        {
+          "id": "oc2-4",
+          "t": "num",
+          "q": "El MVRV de una moneda es de 0,7. ¿Cuál es la pérdida latente media de los tenedores, en %?",
+          "unit": "%",
+          "a": 30,
+          "why": "MVRV 0,7 significa que el mercado valora un 30 % menos de lo que pagaron de media.",
+          "guia": "g3"
+        },
+        {
+          "id": "oc2-5",
+          "t": "choice",
+          "q": "El MVRV está muy alto y tu plan fija un peso concreto en cripto. ¿Qué haces?",
+          "opts": [
+            "Vender todo, porque un MVRV alto marca siempre el final del ciclo",
+            "Comprar más, porque los tenedores en ganancias empujan el precio",
+            "Mirar tu peso frente al plan: la métrica es contexto, no una orden",
+            "Cambiar el plan para que siga el MVRV cada mes"
+          ],
+          "a": 2,
+          "why": "Tu peso se decide con tu plan; el MVRV da contexto y sus umbrales cambian de un ciclo a otro.",
+          "guia": "g3",
+          "porque": [
+            "No: los umbrales cambian de un ciclo a otro y no marcan un final seguro.",
+            "No: un MVRV alto no es una señal de compra, solo de muchos en ganancias.",
+            null,
+            "No: cambiar el plan cada mes con una métrica rompe la disciplina del plan."
+          ]
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}
