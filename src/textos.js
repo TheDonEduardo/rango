@@ -71,7 +71,7 @@ export const t={
   saltar:'Saltar', guiaNota:n=>`Podrás leerla después con el botón Guía: +${n} XP.`, saltarGuia:'Saltar la guía', cerrarGuia:'Cerrar la guía', cerrar:'Cerrar', ejemplo:'Ejemplo',
   anterior:'Anterior', siguiente:'Siguiente', empezarLeccion:'Empezar la lección', volverLeccion:'Volver a la lección',
   repasarTeoria:'Repasar la guía', verTeoria:'Ver en la guía',
-  teoriaXP:n=>`+${n} XP por leer la guía`, teoriaLeida:n=>`Guía leída: +${n} XP.`, teoriaFila:(u,n)=>`Guía de ${u}: +${n} XP`, teoriaFilaNota:'Lee la guía entera, solo unos minutos.', leerTeoria:'Leer',
+  teoriaXP:n=>`+${n} XP por leer la guía`, avisoUnir:(a,b)=>`${a}. ${b}`, teoriaLeida:n=>`Guía leída: +${n} XP.`, teoriaFila:(u,n)=>`Guía de ${u}: +${n} XP`, teoriaFilaNota:'Lee la guía entera, solo unos minutos.', leerTeoria:'Leer',
   teoriaMarca:'Guía leída', guiasLeidasT:(a,b)=>`Guías leídas: ${a} de ${b}`,
   glosario:'Glosario', glosarioTitulo:'Glosario', glosarioBuscar:'Buscar un término', glosarioNada:q=>`Ningún término coincide con «${q}». Prueba otra palabra o borra la búsqueda.`, cerrarDef:'Cerrar la definición', verGlosario:'Ver todo el glosario',
   compartir:'Compartir', compartirProgreso:'Compartir mi progreso', compartirTexto:'Aprendo a invertir con Rango.',

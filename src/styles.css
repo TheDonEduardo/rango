@@ -338,6 +338,13 @@ ul.itin-l{list-style:'✓  '}
 .svg .lead{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 2}
 .svg .lab{fill:var(--ink);font-weight:600;font-size:12px}
 .svg .ref{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 3}
+.svg .trend{stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round}
+.svg .trend.ext{stroke-width:1.2;stroke-dasharray:5 4}
+.svg .reft.trl{font-weight:500;font-size:11px;fill:var(--ink-2)}
+.svg .indl{fill:none;stroke:var(--sel);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.svg .indp{fill:var(--sel)}
+.svg .indlv{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:4 3}
+.svg text.indt{font-weight:600;fill:var(--ink-2);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
 .svg .reft{fill:var(--ink);font-weight:600;text-anchor:end;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 .svg .px{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .svg .ma{fill:none;stroke:var(--ma);stroke-width:2.4;stroke-linejoin:round}

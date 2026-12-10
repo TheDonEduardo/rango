@@ -222,9 +222,51 @@
             ]
           },
           "guia": "g3"
+        },
+        {
+          "id": "lt1-7",
+          "t": "tap",
+          "q": "La línea de tendencia alcista une los mínimos de las velas 3, 7 y 11. ¿En qué vela se produce el primer cierre por debajo de la línea?",
+          "chart": {
+            "type": "candles",
+            "data": [
+              [39.8,40.6,39.4,40.4],
+              [40.4,41.0,39.9,40.8],
+              [40.8,41.2,40.0,40.2],
+              [40.8,41.8,40.7,41.6],
+              [41.6,42.4,41.3,42.2],
+              [42.2,42.6,41.9,42.0],
+              [42.2,42.8,42.0,42.7],
+              [42.9,43.6,42.8,43.4],
+              [43.4,44.2,43.3,44.0],
+              [44.0,44.5,43.8,43.9],
+              [44.2,44.8,44.0,44.6],
+              [44.6,45.6,44.6,45.4],
+              [45.4,46.6,45.3,46.4],
+              [46.4,46.8,45.5,46.2],
+              [46.2,47.0,46.1,46.8],
+              [46.8,47.3,46.6,47.0],
+              [47.0,47.2,45.9,46.4],
+              [46.4,46.6,45.6,45.9]
+            ],
+            "trend": [
+              {
+                "i1": 2,
+                "y1": 40.0,
+                "i2": 10,
+                "y2": 44.0,
+                "ext": true
+              }
+            ],
+            "h": 240,
+            "alt": "Dieciocho velas con una línea de tendencia ascendente que une tres mínimos y se prolonga hasta el final del gráfico; una vela dibuja una mecha larga hasta la línea."
+          },
+          "a": 16,
+          "guia": "g3",
+          "why": "La línea pasa por 40,00 € en la vela 3 y sube 0,50 € por vela: en la vela 17 vale 40,00 + 14 × 0,50 = 47,00 € y la vela cierra en 46,40 €, por debajo. La vela 14 toca la línea (45,50 €) con la mecha, pero cierra en 46,20 €: no es ruptura."
         }
       ],
-      "ultimo": 6
+      "ultimo": 7
     },
     {
       "id": "lt2",

@@ -97,19 +97,48 @@ const OPCIONALES = [
   'src/content/mercado.json'
 ];
 
+// Núcleo: lo mínimo para arrancar sin conexión (página, código, estilos, esqueleto de unidades y fuentes).
+// Si falta algo del núcleo, la instalación falla y se reintenta más tarde (mejor que dejar un SW roto).
+const esNucleo = u => u === './' || u === 'index.html' || u === 'src/content/units.json' || /\.(js|css)$/.test(u) || u.startsWith('fonts/');
+
+// Descarga un archivo y lo guarda; un reintento si falla. cache: 'reload' salta la caché HTTP del navegador.
+function guardar(c, u) {
+  const una = () => {
+    const ac = new AbortController();
+    const plazo = setTimeout(() => ac.abort(), 10000);
+    return fetch(new Request(u, {cache: 'reload'}), {signal: ac.signal}).then(res => {
+      if (res.status !== 200 || res.type !== 'basic' || res.redirected) throw new Error(u + ' ' + res.status);
+      return c.put(u, res);
+    }).finally(() => clearTimeout(plazo));
+  };
+  return una().catch(() => una());
+}
+
+// Completa lo que falte (copias no esenciales que no llegaron en la instalación). Sin conexión no hace nada.
+function completar() {
+  return caches.open(CACHE).then(c => c.keys().then(ks => {
+    const hay = new Set(ks.map(r => new URL(r.url).pathname));
+    const faltan = PRECACHE.concat(OPCIONALES).filter(u => !hay.has(new URL(u, self.location).pathname));
+    return Promise.allSettled(faltan.map(u => guardar(c, u)));
+  }));
+}
+
 self.addEventListener('install', e => {
-  // cache: 'reload' salta la caché HTTP del navegador: la precarga guarda siempre la versión del servidor.
   e.waitUntil(caches.open(CACHE)
-    .then(c => c.addAll(PRECACHE.map(u => new Request(u, {cache: 'reload'})))
-      .then(() => Promise.allSettled(OPCIONALES.map(u => c.add(new Request(u, {cache: 'reload'}))))))
+    .then(c => Promise.all(PRECACHE.filter(esNucleo).map(u => guardar(c, u)))
+      .then(() => Promise.allSettled(PRECACHE.filter(u => !esNucleo(u)).concat(OPCIONALES).map(u => guardar(c, u)))))
     .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim()).catch(() => {}));
 });
+
+// completar() va fuera de activate (waitUntil retiene los fetch de la página mientras el worker está «activating»):
+// se lanza una sola vez por arranque del worker, desde el primer fetch.
+let completado = false;
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -117,6 +146,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   if (url.origin !== location.origin) return;
+  if (!completado) { completado = true; e.waitUntil(completar().catch(() => {})); }
 
   // Página, código y contenido: red primero (siempre la misma versión de todo); sin conexión, la copia guardada.
   // no-cache: revalida con el servidor (ETag) en vez de usar la caché HTTP, que podría mezclar versiones.

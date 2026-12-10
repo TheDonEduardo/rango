@@ -105,6 +105,21 @@ const lint = (ex, w) => {
           errs.push(w + ': porque debe tener una explicación por opción incorrecta y null en la correcta');
         else for (const p of ex.porque) if (p && p.split(/\s+/).length > 35) errs.push(w + ': explicación de opción demasiado larga');
       }
+      if (ex.chart?.trend !== undefined || ex.chart?.ind !== undefined) {
+        const ch = ex.chart, n = ch.data?.length || 0;
+        if (ch.type !== 'candles') errs.push(w + ': trend/ind solo en gráficos de velas');
+        if (ch.trend !== undefined) {
+          if (!Array.isArray(ch.trend) || !ch.trend.length) errs.push(w + ': trend debe ser una lista no vacía');
+          else for (const l of ch.trend) if (![l.i1, l.i2].every(Number.isInteger) || !(l.i1 >= 0 && l.i1 < l.i2 && l.i2 < n) || ![l.y1, l.y2].every(Number.isFinite)) errs.push(w + ': trend con índices fuera de rango, i1 >= i2 o precios no numéricos');
+        }
+        if (ch.ind !== undefined) {
+          const ind = ch.ind;
+          if (!ind || !Array.isArray(ind.data) || ind.data.length !== n || ind.data.some(v => v !== null && !Number.isFinite(v)) || ind.data.every(v => v === null)) errs.push(w + ': ind.data debe tener el mismo largo que data (null para huecos)');
+          if (typeof ind?.label !== 'string' || !ind.label) errs.push(w + ': ind.label obligatorio');
+          for (const l of ind?.levels || []) if (!Number.isFinite(l.y)) errs.push(w + ': ind.levels con y no numérico');
+          if (ind?.min != null && ind?.max != null && !(ind.min < ind.max)) errs.push(w + ': ind.min debe ser menor que ind.max');
+        }
+      }
       if (ex.t === 'tap' && !(ex.chart && ex.a >= 0 && ex.a < ex.chart.data.length)) errs.push(w + ': vela fuera de rango');
       if (ex.t === 'level' && !(ex.chart?.levels || []).some(v => v.id === ex.a)) errs.push(w + ': nivel inexistente');
       if (ex.t === 'order' && !(Array.isArray(ex.items) && ex.items.length >= 3 && new Set(ex.items).size === ex.items.length)) errs.push(w + ': order necesita 3+ elementos distintos');
@@ -519,6 +534,10 @@ if (fs.existsSync(semPath)) {
 // «Ver teoría» durante la lección, fila en «Hoy», marca en la unidad y recuento en estadísticas.
 {
   const st = T.getState(), guias = st.guias, leidas = st.leidas, all = st.all, xp0 = st.xp, done = st.done, track = st.track, day = st.day, dayXp = st.dayXp;
+  // Independiente de la fecha: las misiones del día dependen de un hash de la fecha (si sale «guia», leer la teoría cobraría +10 y +20 de más).
+  // Se fijan tres que esta prueba no puede cumplir y se restauran al final.
+  const misiones0 = st.misiones;
+  st.misiones = {fecha: new Date().toLocaleDateString('sv'), ids: ['lec2', 'racha5', 'repaso'], prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0}, cobradas: []};
   st.guias = {}; st.leidas = {}; st.all = true; st.done = {}; st.track = 'basico'; st.skipBasics = st.skipBasics || false;
   const conGuia = units.filter(u => u.guia), U = conGuia[0], U2 = conGuia[1], n = U.guia.length, L1 = U.lessons[0];
   if (!('leidas' in T.leerCopia(JSON.stringify({app: 'rango', v: st.v, fecha: '2026-01-01', estado: (({leidas: _, ...r}) => r)(st)})).estado)) errs.push('una copia sin «leidas» no se completa con el valor por defecto');
@@ -576,7 +595,7 @@ if (fs.existsSync(semPath)) {
   st.leidas = {[U.id]: '2026-01-01'}; T.openStats();
   if (!app.innerHTML.includes(`Guías leídas: 1 de ${conGuia.length}`)) errs.push('estadísticas: falta el recuento de guías leídas');
   T.goHome();
-  st.guias = guias; st.leidas = leidas; st.all = all; st.xp = xp0; st.done = done; st.track = track; st.day = day; st.dayXp = dayXp;
+  st.guias = guias; st.leidas = leidas; st.all = all; st.xp = xp0; st.done = done; st.track = track; st.day = day; st.dayXp = dayXp; st.misiones = misiones0;
 }
 
 // Examen de la unidad: 8 ejercicios; sin fallos marca la unidad como dominada.

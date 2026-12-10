@@ -35,7 +35,7 @@ export function guiaVista(){
   sumarXp(LEER_XP,hoy);S.leidas[g.unit.id]=hoy;
   const mis=cobrarMisiones(hoy);save();  // «leer una guía» se calcula de S.leidas
   g.ganado=true;
-  const aviso=t.teoriaXP(LEER_XP)+(mis?' '+textoMisiones(mis):'');
+  const aviso=mis?t.avisoUnir(t.teoriaXP(LEER_XP),textoMisiones(mis)):t.teoriaXP(LEER_XP);
   if(!avisarLogros(aviso).length)toast(aviso);
 }
 export const guiasLeidas=()=>{const c=UNITS.filter(u=>u.guia&&u.guia.length);return {leidas:c.filter(u=>S.leidas[u.id]).length,total:c.length}};

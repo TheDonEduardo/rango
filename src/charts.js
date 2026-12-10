@@ -18,10 +18,12 @@ export function candlesSVG(sp,st){
   d.forEach(c=>vals.push(c[1],c[2]));
   (sp.levels||[]).forEach(l=>vals.push(l.y));
   (sp.lines||[]).forEach(l=>vals.push(l.y));
+  (sp.trend||[]).forEach(l=>vals.push(l.y1,l.y2));
   const planMode=st&&st.mode==='plan';
   // La escala incluye la respuesta (si la hay) y la posición actual de cada línea.
   if(planMode)st.place.forEach(p=>[p.a,p.start,st.vals&&st.vals[p.id]].forEach(v=>{if(typeof v==='number')vals.push(v)}));
-  const VH=sp.vol?48:0,pbP=pb+(VH?VH+14:0),vmax=VH?(Math.max(...sp.vol)||1):1;
+  // Paneles bajo el precio: indicador (arriba) y volumen (abajo), cada uno con su propio eje.
+  const VH=sp.vol?48:0,IH=sp.ind?52:0,pbP=pb+(VH?VH+14:0)+(IH?IH+14:0),vmax=VH?(Math.max(...sp.vol)||1):1;
   const sc=scaleOf(vals,H,pt,pbP),y=sc.y;
   const n=d.length,cw=(W-pl-pr)/n,bw=Math.min(24,cw*0.56);
   const tapMode=st&&st.mode==='tap', lvMode=st&&st.mode==='level';
@@ -33,6 +35,17 @@ export function candlesSVG(sp,st){
   let s=`<svg class="svg ${tapMode?'tap':''}${planMode?' plan':''}" viewBox="0 0 ${W} ${H}" role="${interactivo?'group':'img'}" aria-label="${esc(sp.alt||t.graficoVelas)}"${scaleAttrs}>`;
   sc.ticks.forEach(v=>{s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${W-pr+6}" y="${(y(v)+3.5).toFixed(1)}">${fmt(v,sc.dec)}</text>`});
   if(VH)s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}"/><text x="${W-pr+6}" y="${(H-pb-VH/2+3.5).toFixed(1)}">${t.vol}</text>`;
+  if(IH){
+    const ind=sp.ind,yb=H-pb-(VH?VH+14:0),yt=yb-IH;
+    const vs=ind.data.filter(v=>v!=null).concat((ind.levels||[]).map(l=>l.y));
+    let lo=ind.min!=null?ind.min:Math.min(...vs),hi=ind.max!=null?ind.max:Math.max(...vs);
+    if(ind.min==null||ind.max==null){const pd=(hi-lo)*0.1||1;if(ind.min==null)lo-=pd;if(ind.max==null)hi+=pd}
+    const yi=v=>yt+(hi-v)/(hi-lo)*IH;
+    s+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${yb}" y2="${yb}"/><line class="grid" x1="${pl}" x2="${W-pr}" y1="${yt}" y2="${yt}"/><text class="indt" x="${pl+2}" y="${yt+11}">${esc(ind.label||'')}</text>`;
+    (ind.levels||[]).forEach(l=>{s+=`<line class="indlv" x1="${pl}" x2="${W-pr}" y1="${yi(l.y).toFixed(1)}" y2="${yi(l.y).toFixed(1)}"/><text x="${W-pr+6}" y="${(yi(l.y)+3.5).toFixed(1)}">${esc(l.label!=null?l.label:fmt(l.y,0))}</text>`});
+    let seg=[];const flush=()=>{if(seg.length>1)s+=`<polyline class="indl" points="${seg.join(' ')}"/>`;else if(seg.length===1){const [px,py]=seg[0].split(',');s+=`<circle class="indp" cx="${px}" cy="${py}" r="1.8"/>`}seg=[]};
+    ind.data.forEach((v,i)=>{if(v==null)flush();else seg.push(`${(pl+cw*i+cw/2).toFixed(1)},${yi(v).toFixed(1)}`)});flush();
+  }
   (sp.lines||[]).forEach(l=>{s+=`<line class="ref" x1="${pl}" x2="${W-pr}" y1="${y(l.y).toFixed(1)}" y2="${y(l.y).toFixed(1)}"/>`});
   // split: separa las velas «de antes» de las que llegaron después (resultado del simulador).
   if(sp.split!=null){const xs=(pl+cw*sp.split).toFixed(1);s+=`<line class="split" x1="${xs}" x2="${xs}" y1="${pt}" y2="${H-pb}"/><text class="splitt" x="${(+xs+4).toFixed(1)}" y="${pt+10}">${t.despues}</text>`}
@@ -45,6 +58,22 @@ export function candlesSVG(sp,st){
     s+=`<line class="wick" x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${y(hi).toFixed(1)}" y2="${y(lo).toFixed(1)}"/><rect class="body" x="${(cx-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2"/>`;
     if(tapMode)s+=`<rect class="hit" x="${(cx-cw/2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H}"/>`;
     s+='</g>';
+  });
+  // Líneas diagonales (índices de vela y precios): segmento sólido y, con ext, prolongación discreta hasta el borde derecho.
+  (sp.trend||[]).forEach(l=>{
+    const xa=pl+cw*l.i1+cw/2,xb=pl+cw*l.i2+cw/2,ya=y(l.y1),yb2=y(l.y2),m=(yb2-ya)/(xb-xa);
+    s+=`<line class="trend" x1="${xa.toFixed(1)}" x2="${xb.toFixed(1)}" y1="${ya.toFixed(1)}" y2="${yb2.toFixed(1)}"/>`;
+    let xe=xb,ye=yb2;
+    if(l.ext){
+      xe=W-pr;ye=yb2+m*(xe-xb);const tope=m>0?(ye>H-pbP):(ye<pt);
+      if(tope&&m!==0){ye=m>0?H-pbP:pt;xe=xb+(ye-yb2)/m}
+      s+=`<line class="trend ext" x1="${xb.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${yb2.toFixed(1)}" y2="${ye.toFixed(1)}"/>`;
+    }
+    // Etiqueta al final de la línea, con halo: por debajo de una ascendente y por encima de una descendente; .reft ancla a la derecha (end) y se recorta dentro del área.
+    if(l.label){
+      const dy=m<0?14:-6,lx=Math.max(pl+l.label.length*6,Math.min(xe,W-pr-4));
+      s+=`<text class="reft trl" x="${lx.toFixed(1)}" y="${Math.min(H-pbP-2,Math.max(pt+8,ye+dy)).toFixed(1)}">${esc(l.label)}</text>`;
+    }
   });
   (sp.lines||[]).forEach(l=>{if(l.label)s+=`<text class="reft" x="${W-pr-4}" y="${(y(l.y)-5).toFixed(1)}">${esc(l.label)}</text>`});
   if(sp.annot){
