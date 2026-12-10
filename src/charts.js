@@ -48,7 +48,7 @@ export function candlesSVG(sp,st){
   }
   (sp.lines||[]).forEach(l=>{s+=`<line class="ref" x1="${pl}" x2="${W-pr}" y1="${y(l.y).toFixed(1)}" y2="${y(l.y).toFixed(1)}"/>`});
   // split: separa las velas «de antes» de las que llegaron después (resultado del simulador).
-  if(sp.split!=null){const xs=(pl+cw*sp.split).toFixed(1);s+=`<line class="split" x1="${xs}" x2="${xs}" y1="${pt}" y2="${H-pb}"/><text class="splitt" x="${(+xs+4).toFixed(1)}" y="${pt+10}">${t.despues}</text>`}
+  if(sp.split!=null){const xs=(pl+cw*sp.split).toFixed(1);s+=`<line class="split" x1="${xs}" x2="${xs}" y1="${pt}" y2="${H-pb}"/>${(()=>{const ancho=String(t.despues).length*6+4,izq=+xs+4+ancho>W-pr;return `<text class="splitt" x="${(+xs+(izq?-4:4)).toFixed(1)}" y="${pt+10}"${izq?' text-anchor="end"':''}>${t.despues}</text>`})()}`}
   d.forEach((c,i)=>{
     const [op,hi,lo,cl]=c,cx=pl+cw*i+cw/2,up=cl>=op;
     const top=y(Math.max(op,cl)),bot=y(Math.min(op,cl)),bh=Math.max(1.6,bot-top);

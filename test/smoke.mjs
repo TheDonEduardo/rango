@@ -1651,6 +1651,13 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   caso({a: 7.36, tol: 0.005}, '-7,36', t.pistaSigno, 'valor absoluto correcto con signo menos');
   caso({a: 7.36, tol: 0.005}, '\u22127,36', t.pistaSigno, 'signo menos tipográfico (U+2212)');
   caso({a: 7.36, tol: 0.005}, '-3', '', 'negativo sin relación con la respuesta');
+  { const {evaluar, formatear} = await import(pathToFileURL(path.join(root, 'src/exercises/num.js')).href);
+    const v = (x) => { const r = evaluar(x); return r.ok ? r.valor : r.error; };
+    const casos = [['2+3×4', 14], ['(2+3)×4', 20], ['10−4−3', 3], ['100÷4÷5', 5], ['2×3+4×5', 26], ['1,5+2,25', 3.75], ['1.5*2', 3], ['−3+5', 2], ['-(2+3)', -5], ['2×−3', -6], ['--4', 4], ['+7', 7], ['((1+2))×3', 9], ['.5+,5', 1], ['5÷0', 'div0'], ['1÷(2−2)', 'div0'], ['', 'vacio'], ['2+', 'sintaxis'], ['(2+3', 'sintaxis'], ['2+3)', 'sintaxis'], ['1,2,3', 'sintaxis'], ['abc', 'sintaxis'], ['2 3', 23], ['alert(1)', 'sintaxis'], ['×3', 'sintaxis'], ['()', 'sintaxis']];
+    for (const [x, esp] of casos) { const r = v(x); if (typeof esp === 'number' ? Math.abs(r - esp) > 1e-9 : r !== esp) errs.push(`calculadora: «${x}» da ${r} y debería dar ${esp}`); }
+    if (formatear(evaluar('0,1+0,2').valor) !== '0,3' || formatear(10 / 3) !== '3,3333' || formatear(-2.5) !== '-2,5' || formatear(1234) !== '1234' || formatear(-0.00001) !== '0' || formatear(2.00004) !== '2') errs.push('calculadora: formatear no redondea a 4 decimales sin ceros sobrantes');
+    const {parseNum: pn} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
+    if (pn(formatear(-12.5)) !== -12.5 || pn(formatear(7 / 8)) !== 0.875) errs.push('calculadora: el resultado formateado no se lee con parseNum'); }
   { const {parseNum} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
     if (parseNum('\u22125,5') !== -5.5 || parseNum('-5,5') !== -5.5 || parseNum('5,5') !== 5.5) errs.push('parseNum: no acepta el signo menos U+2212'); }
   for (const k of ['pistaDecimal', 'pistaRedondeo', 'pistaMiles']) if (/\b7,36\b|\b4\b/.test(t[k])) errs.push('la pista revela la respuesta: ' + k);

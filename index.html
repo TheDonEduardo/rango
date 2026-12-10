@@ -18,6 +18,27 @@
 <meta name="description" content="Aprende a invertir en bolsa con lecciones de cinco minutos: ejercicios, gráficos y casos con datos reales, del análisis técnico a la gestión del riesgo.">
 <meta name="theme-color" content="#EDF1F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1622" media="(prefers-color-scheme: dark)">
+<style>
+/* Pantalla de carga: CSS crítico en línea (style-src ya permite estilos en línea), para verse bien antes de que lleguen styles.css y las fuentes. Mismos valores que --bg/--ink/--up/--down. */
+:root{color-scheme:light dark;--c-bg:#EDF1F5;--c-ink:#12202F;--c-ink2:#4B5B6C;--c-up:#0F9D68;--c-down:#D3404B}
+@media (prefers-color-scheme:dark){:root{--c-bg:#0C1622;--c-ink:#E8EEF5;--c-ink2:#9AA9BA;--c-up:#2BC48A;--c-down:#F06A73}}
+html{background:var(--c-bg)}
+body{margin:0;background:var(--c-bg);color:var(--c-ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.arranque{box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.arranque b{font-size:26px;letter-spacing:-.01em;line-height:1}
+.arranque svg{width:140px;height:64px;margin:10px 0 2px;overflow:visible}
+.arranque .v{transform-box:fill-box;transform-origin:50% 100%;animation:arr-v 1.4s ease-in-out infinite}
+.arranque .v:nth-child(2){animation-delay:.12s}.arranque .v:nth-child(3){animation-delay:.24s}.arranque .v:nth-child(4){animation-delay:.36s}.arranque .v:nth-child(5){animation-delay:.48s}.arranque .v:nth-child(6){animation-delay:.6s}.arranque .v:nth-child(7){animation-delay:.72s}
+.arranque line{stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.arranque .u{color:var(--c-up);fill:var(--c-up)}.arranque .d{color:var(--c-down);fill:var(--c-down)}
+.arranque p{margin:0;font-size:15px;font-weight:500;color:var(--c-ink2)}
+@keyframes arr-v{0%,100%{transform:scaleY(.55) translateY(6px)}50%{transform:scaleY(1) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.arranque .v{animation:none}}
+:where(#app .arranque-fallo){box-sizing:border-box;max-width:520px;margin:0 auto;padding:48px 20px;display:grid;gap:20px}
+:where(#app .arranque-fallo h1){font-size:24px;margin:0 0 8px}
+:where(#app .arranque-fallo p){margin:0;color:var(--c-ink2)}
+:where(#app .arranque-fallo button){font:inherit;font-weight:600;min-height:48px;padding:0 24px;border:0;border-radius:14px;background:#F2A33A;color:#12202F;cursor:pointer}
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
@@ -86,7 +107,7 @@
 <link rel="modulepreload" href="src/views/stats.js">
 </head>
 <body>
-<main id="app"><div class="carga" role="status"><svg viewBox="0 0 18 26" aria-hidden="true"><line x1="9" x2="9" y1="1" y2="25"/><rect x="2" y="7" width="14" height="12" rx="3"/></svg><p>Cargando Rango…</p></div></main>
+<main id="app"><div class="arranque" role="status" aria-live="polite"><b>Rango</b><svg viewBox="0 0 140 64" aria-hidden="true" focusable="false"><g class="v u"><line x1="10" x2="10" y1="14" y2="62"/><rect x="5" y="28" width="10" height="28" rx="2.5" stroke="none"/></g><g class="v d"><line x1="30" x2="30" y1="8" y2="50"/><rect x="25" y="16" width="10" height="26" rx="2.5" stroke="none"/></g><g class="v u"><line x1="50" x2="50" y1="20" y2="60"/><rect x="45" y="28" width="10" height="24" rx="2.5" stroke="none"/></g><g class="v u"><line x1="70" x2="70" y1="4" y2="44"/><rect x="65" y="10" width="10" height="26" rx="2.5" stroke="none"/></g><g class="v d"><line x1="90" x2="90" y1="10" y2="56"/><rect x="85" y="18" width="10" height="30" rx="2.5" stroke="none"/></g><g class="v u"><line x1="110" x2="110" y1="2" y2="40"/><rect x="105" y="6" width="10" height="26" rx="2.5" stroke="none"/></g><g class="v u"><line x1="130" x2="130" y1="6" y2="36"/><rect x="125" y="12" width="10" height="16" rx="2.5" stroke="none"/></g></svg><p>Cargando…</p></div></main>
 <noscript><p class="noscript">Rango necesita JavaScript para funcionar. Actívalo en tu navegador y recarga la página.</p></noscript>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="src/main.js"></script>

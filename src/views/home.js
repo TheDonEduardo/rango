@@ -51,7 +51,7 @@ export function homeHTML(){
     h+=`<div class="path${nueva===u.id?' abre':''}" style="--n:${items.length}"><svg class="route" viewBox="0 0 100 ${items.length*RH}" preserveAspectRatio="none" aria-hidden="true">`;
     for(let k=0;k<items.length-1;k++){
       const gi=TF.indexOf(items[k]),x1=50+OFFS[gi%OFFS.length],x2=50+OFFS[(gi+1)%OFFS.length];
-      const y1=k*RH+44,y2=(k+1)*RH+44,ym=(y1+y2)/2;
+      const y1=k*RH+51,y2=(k+1)*RH+51,ym=(y1+y2)/2;
       h+=`<path class="${st[items[k].id]==='done'?'done':''}" d="M${x1} ${y1} C${x1} ${ym} ${x2} ${ym} ${x2} ${y2}"/>`;
     }
     h+='</svg>';

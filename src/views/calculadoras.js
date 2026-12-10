@@ -12,6 +12,7 @@ import {diarioFilaHerr} from './diario.js';
 
 // Con signo (el menos tipográfico, como en el resto de la app); nada de «−0,00».
 const con=d=>v=>{const x=Math.round(Math.abs(v)*10**d);return (x>0?(v>0?'+':'−'):'')+fmt(Math.abs(v),d)};
+const SIGNO=['Rs','pcts','pcts2'];   // formatos con signo: su cifra se colorea (+ verde, − rojo)
 const FORMATOS={
   eur:v=>fmt(v,0)+' €',eur2:v=>fmt(v,2)+' €',
   pct0:v=>fmt(v,0)+' %',pct1:v=>fmt(v,1)+' %',pcts:v=>con(1)(v)+' %',pcts2:v=>con(2)(v)+' %',
@@ -40,11 +41,13 @@ export function rapidaResumen(){
   const id=idActual(),r=rapidaCalc(id,S.rapidas[id]);
   return r.ok?t.rapidas[id].resumen(formateadas(id,r),r.aviso):'';
 }
+const DEC={Rs:2,pcts:1,pcts2:2};
+const signoClase=f=>{if(f.k==='error'||!SIGNO.includes(f.f))return '';const x=Math.round(f.v*10**DEC[f.f]);return x>0?' class="up"':x<0?' class="dn"':''};
 export function rapidaOutHTML(){
   const id=idActual(),T=t.rapidas[id],r=rapidaCalc(id,S.rapidas[id]);
   if(!r.ok)return '';
   const o=formateadas(id,r);
-  return `<dl class="simk calck">${r.filas.map(f=>`<div><dt>${T.filas[f.k]}</dt><dd>${esc(o[f.k])}</dd></div>`).join('')}</dl>${r.aviso&&T.avisos&&T.avisos[r.aviso]?`<p class="aviso-h">${T.avisos[r.aviso]}</p>`:''}`;
+  return `<dl class="simk calck">${r.filas.map(f=>`<div><dt>${T.filas[f.k]}</dt><dd${signoClase(f)}>${esc(o[f.k])}</dd></div>`).join('')}</dl>${r.aviso&&T.avisos&&T.avisos[r.aviso]?`<p class="aviso-h">${T.avisos[r.aviso]}</p>`:''}`;
 }
 export function rapidaHTML(){
   const id=idActual();

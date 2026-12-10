@@ -621,6 +621,8 @@ document.addEventListener('keydown',e=>{
     if(!g.contains(document.activeElement)){e.preventDefault();z.focus()}
     else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
     else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
+  // Calculadora del ejercicio «num»: teclado físico y Escape dentro del panel.
+  if(ses.view==='lesson'&&ses.run&&!ses.run.checked&&e.target.closest&&e.target.closest('.calc-p')&&TIPOS.num.calcKey(e,ses.run)){e.preventDefault();return}
   // Guía: flechas izquierda y derecha para pasar tarjetas.
   if(ses.view==='guia'&&ses.guia&&!$app.querySelector('.glos')){
     const g=ses.guia,n=g.unit.guia.length;

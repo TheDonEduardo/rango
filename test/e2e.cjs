@@ -6,6 +6,7 @@
 //   --capturas DIR                         guarda capturas de cada ejercicio (móvil)
 //   --herramientas                         solo las herramientas (tamaño de posición, curva de pago y DCF)
 //   --juego                                misiones, unidad completada, práctica rápida y cabecera estrecha
+//   --calculadora                          la calculadora de los ejercicios num
 //   --diario                               solo el diario de operaciones
 //   --sin-axe                              omite la auditoría de accesibilidad
 // Requiere playwright (y axe-core para la auditoría). En CI se instalan sin tocar package.json.
@@ -765,7 +766,7 @@ async function cargaFallida(b, url) {
   if (!errs.length) { await p.click('#reintentar'); await p.waitForSelector('.legal, .top', {timeout: 5000}).catch(() => errs.push('«Reintentar» no vuelve a cargar la app')); }
   const q = await b.newPage({viewport: {width: 390, height: 844}});
   await q.route('**/units.json', async r => { await new Promise(s => setTimeout(s, 800)); r.continue(); });
-  await q.goto(url, {waitUntil: 'commit'}); await q.waitForSelector('.carga', {timeout: 3000}).catch(() => errs.push('no se ve la pantalla de carga'));
+  await q.goto(url, {waitUntil: 'commit'}); await q.waitForSelector('.arranque', {timeout: 3000}).catch(() => errs.push('no se ve la pantalla de carga'));
   await q.waitForSelector('.legal, .top', {timeout: 5000}).catch(() => errs.push('la app no arranca tras la carga lenta'));
   // El inicio se pinta solo con el esqueleto: si los ejercicios (cuerpos) no llegan, abrir una lección avisa y, al volver la red, funciona.
   // Sin service worker: sus peticiones no pasan por p.route y, si llega a controlar la página (según cuánto tarde el primer clic,
@@ -829,6 +830,57 @@ async function casoRamificado(b, url, dir, id, esperado) {
   if (pe.length) errs.push('errores de página: ' + pe.join(' | '));
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
   await p.close(); return errs.length;
+}
+
+// Calculadora del ejercicio «num»: abrir, teclear, dividir entre 0, «Usar resultado», Escape y que no se pierda lo escrito.
+async function calculadora(b, url, dir) {
+  const errs = [], pe = [];
+  const L = lecciones.find(l => l.tipos.has('num') && l.track === 'basico') || lecciones.find(l => l.tipos.has('num'));
+  for (const [nom, esq] of [['light', 'light'], ['dark', 'dark']]) {
+    const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: esq});
+    p.on('pageerror', e => pe.push(e.message));
+    await p.goto(url);
+    await p.evaluate(x => localStorage.setItem('rango.v1', JSON.stringify(x)), {legal: 99, all: true, skipBasics: true, track: L.track, done: {}, srs: {}, placement: {skipped: true}, guias: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, 1]))});
+    await p.reload(); await p.click(`[data-act=open][data-id="${L.id}"]`); await p.waitForSelector('#app h1.q');
+    while (await p.locator('.guia [data-act=guianext]').count()) await p.click('.guia [data-act=guianext]');
+    if (await p.locator('.guia').count()) await p.click('.gnav [data-act=guiafin]');
+    let g = 0;
+    while (g++ < 14 && !(await p.locator('#numIn').count())) { await responder(p); await p.click('[data-act=next]'); }
+    if (!(await p.locator('#numIn').count())) { errs.push(nom + ': no sale ningún ejercicio num'); await p.close(); continue; }
+    const q = norm(await p.locator('.q').innerText()), ex = exs.find(e => e.q === q) || exs.flatMap(e => (e.variantes || []).map(v => ({...e, ...v}))).find(e => e.q === q);
+    const a = String(ex.a).replace('.', ',');
+    const tecla = async c => p.click(`[data-act=calctecla][data-k="${c}"]`);
+    if (!(await p.locator('.calc-b.btn.ghost').count()) || await p.locator('.calc-b').getAttribute('aria-expanded') !== 'false' || !(await p.locator('#calcPanel').isHidden())) errs.push(nom + ': el botón «Calculadora» debe ser secundario y el panel estar cerrado');
+    await p.fill('#numIn', '7');
+    await p.click('.calc-b');
+    if (await p.locator('.calc-b').getAttribute('aria-expanded') !== 'true' || !(await p.locator('#calcPanel').isVisible())) errs.push(nom + ': no se abre el panel');
+    if (await p.inputValue('#numIn') !== '7') errs.push(nom + ': abrir la calculadora pierde lo escrito');
+    // División entre 0.
+    for (const c of ['1', '÷', '0', '=']) await tecla(c);
+    if (!/dividir entre 0/.test(await p.locator('#calcRes').innerText())) errs.push(nom + ': 1÷0 no avisa de la división entre 0');
+    await tecla('C');
+    // (a × 2) ÷ 2 con los botones; Escape cierra y devuelve el foco.
+    for (const c of ['(', ...a.split(''), '×', '2', ')', '÷', '2', '=']) await tecla(c);
+    if (norm(await p.locator('#calcRes').innerText()) !== a) errs.push(`${nom}: la calculadora da «${await p.locator('#calcRes').innerText()}» y debería dar ${a}`);
+    if (dir && nom === 'light') await p.screenshot({path: `${dir}/calc-light.png`, fullPage: true}); else if (dir) await p.screenshot({path: `${dir}/calc-dark.png`, fullPage: true});
+    await p.keyboard.press('Escape');
+    if (await p.locator('.calc-b').getAttribute('aria-expanded') !== 'false' || !(await p.evaluate(() => document.activeElement.classList.contains('calc-b')))) errs.push(nom + ': Escape no cierra el panel ni devuelve el foco');
+    await p.click('.calc-b');
+    if ((await p.locator('#calcExpr').innerText()).replace(/\s/g, '') !== `(${a}×2)÷2`) errs.push(nom + ': el panel pierde la operación al cerrarse');
+    // Teclado físico dentro del panel, «Usar resultado»: copia al campo, foco en él y «Comprobar» listo.
+    await p.locator('[data-act=calctecla]').first().focus(); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); await p.keyboard.type('/2');
+    await tecla('=');   // Enter con el foco en una tecla la activa de forma nativa (no evalúa «=»)
+    await p.click('[data-act=calcusar]');
+    if (await p.inputValue('#numIn') !== a) errs.push(`${nom}: «Usar resultado» pone «${await p.inputValue('#numIn')}» en el campo y debería poner ${a}`);
+    if (!(await p.evaluate(() => document.activeElement.id === 'numIn'))) errs.push(nom + ': el foco no queda en el campo');
+    if (await p.locator('[data-act=check]').isDisabled() || !(await p.locator('#calcPanel').isHidden())) errs.push(nom + ': «Comprobar» debe quedar listo y el panel cerrado');
+    await p.click('[data-act=check]');
+    if (!(await p.locator('.fb.good').count())) errs.push(nom + ': la respuesta calculada no se da por buena');
+    await p.close();
+  }
+  if (pe.length) errs.push('errores de página: ' + pe.join(' | '));
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
 }
 
 // Diario de operaciones: anotar una operación abierta, cerrarla, ver las cifras con 3 o más, errores, desbordamiento y recarga.
@@ -930,6 +982,7 @@ async function diario(b, url, dir) {
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--plegadas')) { console.log('Unidades plegadas:'); const f = await plegadas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--calculadora')) { console.log('Calculadora:'); const f = await calculadora(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--diario')) { console.log('Diario de operaciones:'); const f = await diario(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   console.log(`Recorrido de ${ids.length} lecciones en ${modos.length} modo(s):`);
   let fallos = await recorrer(b, url, ids, modos, dir);
@@ -950,6 +1003,7 @@ async function diario(b, url, dir) {
     console.log('Caso ramificado sin stop de Básico (camino del método):'); fallos += await casoRamificado(b, url, dir, 'basico-primera-01', {pref: 'rama-basico', textos: ['4 de 4', '+3.277,34 €', '+16,9 %', 'total aportado']});
     console.log('Caso ramificado sin stop de Materias primas (camino del método):'); fallos += await casoRamificado(b, url, dir, 'materias-roll-01', {pref: 'rama-materias', textos: ['4 de 4', '+1.396,98 €', '+4,0 %', 'total aportado']});
   }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Calculadora de los ejercicios num:'); fallos += await calculadora(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Aviso legal directo:'); fallos += await legalDirecto(b, url); }

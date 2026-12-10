@@ -136,16 +136,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .unit.lejos .ban .uprog{display:none}
 .unit.lejos .ban .btn.unfold{margin:0;min-height:44px;padding:4px 0;font-size:13px;color:var(--ink-2);border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 .ban .unfold{margin-top:10px;width:auto;min-width:44px;min-height:44px;padding:6px 12px;font-size:14px;color:inherit;border-color:currentColor}
-.path{--rh:132px;position:relative;height:calc(var(--n)*var(--rh));margin-top:8px}
+.path{--rh:146px;position:relative;height:calc(var(--n)*var(--rh));margin-top:8px}
 .route{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .route path{fill:none;stroke:var(--line);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .route path.done{stroke:var(--up);stroke-dasharray:none}
-.node{position:absolute;top:calc(var(--i)*var(--rh) + 8px);left:calc(50% + var(--off)*1%);transform:translateX(-50%);width:148px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;text-align:center;border-radius:14px}
+.node{position:absolute;top:calc(var(--i)*var(--rh) + 8px);left:calc(50% + var(--off)*1%);transform:translateX(-50%);width:148px;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);padding:6px 6px 8px;text-align:center;border-radius:14px}
 .node .g{position:relative;display:block;width:56px;height:72px}
 .node .nt{font-weight:600;font-size:14px;line-height:1.25;text-wrap:balance}
 .node .ns{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-/* El fondo tapa la línea del camino para que no cruce el texto de la lección. */
-.node .nt,.node .ns{position:relative;background:var(--bg);padding:2px 6px;border-radius:6px}
+/* La tarjeta (superficie con borde fino) tapa la línea del camino y separa cada lección del fondo; la vela sigue siendo lo principal. */
+.node .nt,.node .ns{position:relative;padding:0 4px}
+.node.locked{background:var(--bg)}
 .node.locked .nt{color:var(--ink-2)}
 .node.current .g::before{content:"";position:absolute;inset:2px -6px;border:3px solid var(--accent);border-radius:16px;opacity:0;animation:ring 2.4s ease-out infinite}
 @keyframes ring{0%{transform:scale(.88);opacity:.9}100%{transform:scale(1.18);opacity:0}}
@@ -292,6 +293,17 @@ ul.itin-l{list-style:'✓  '}
 .num:focus{outline:none;border-color:var(--sel)}
 .num.good{border-color:var(--up);background:var(--up-bg);color:var(--up-ink)}
 .num.bad{border-color:var(--down);background:var(--down-bg);color:var(--down-ink)}
+.btn.ghost.calc-b{margin-top:10px;min-height:44px;width:auto;align-self:flex-start;padding:8px 16px}
+.calc-p{margin-top:10px;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:grid;gap:10px}
+.calc-p[hidden]{display:none}
+.calc-pant{display:grid;gap:2px;padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-align:right}
+.calc-l{font-size:12px;color:var(--ink-2);text-align:left}
+.calc-expr{font:600 20px/1.3 var(--font-body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-height:26px}
+.calc-res{font:700 24px/1.2 var(--font-display);font-variant-numeric:tabular-nums;min-height:29px;overflow-wrap:anywhere}
+.calc-res.err{font:600 15px/1.4 var(--font-body);color:var(--down-ink)}
+.calc-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.calc-t{min-height:44px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--bg);color:var(--ink);font:600 20px var(--font-body);touch-action:manipulation}
+.calc-t.op{background:var(--surface);border-color:var(--ink-2);font-weight:800}
 .slide{display:grid;gap:12px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface)}
 .slide.good{border-color:var(--up);background:var(--up-bg)}
 .slide.bad{border-color:var(--down);background:var(--down-bg)}
@@ -491,14 +503,8 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
 .cuenta-msg:empty{display:none}.cuenta-msg{color:var(--down-ink)}
 .row.cuenta input:focus-visible{outline:none;border-color:var(--sel)}
 
-/* Pantalla de carga (en index.html, antes de que arranque la app) y aviso sin JavaScript */
-.carga{min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--ink-2)}
-.carga svg{width:36px;height:52px;animation:latido 1.2s ease-in-out infinite}
-.carga line{stroke:var(--ink);stroke-width:2;stroke-linecap:round}.carga rect{fill:var(--up)}
-.carga p{margin:0;font-weight:500}
-@keyframes latido{0%,100%{transform:scaleY(.82)}50%{transform:scaleY(1.08)}}
+/* Aviso sin JavaScript */
 .noscript{max-width:520px;margin:40px auto;padding:16px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}
-@media (prefers-reduced-motion:reduce){.carga svg{animation:none}}
 
 /* Escritorio (960 px o más): el inicio pasa a dos columnas (panel fijo a la izquierda, camino a la derecha) y las
    lecciones dejan de ocupar toda la altura: el botón queda cerca del ejercicio. En móvil no cambia nada. */

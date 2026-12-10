@@ -15,6 +15,8 @@ let MON='€';   // moneda del caso en pantalla (ramaHTML la fija al dibujar)
 const eur=v=>fmt(v,2)+' '+MON;
 const sg=(v,d)=>Math.round(Math.abs(v)*10**d)===0?'':v>0?'+':'−';
 const eurs=v=>sg(v,2)+fmt(Math.abs(v),2)+' '+MON, rs=v=>sg(v,1)+fmt(Math.abs(v),1)+' R', pcs=v=>sg(v,1)+fmt(Math.abs(v),1)+' %';
+// Cifras de resultado con signo: verde si gana, rojo si pierde y neutra en 0 (clases compartidas .up/.dn, con --up-ink/--down-ink).
+const cv=(v,txt)=>{const c=Math.round(v*100)>0?'up':Math.round(v*100)<0?'dn':'';return c?`<span class="${c}">${txt}</span>`:txt};
 const medida=(c,res)=>c.medida?pcs(res.pct):rs(res.r);   // segunda cifra del resultado: % sobre lo aportado (sin stop) o R
 const memo=new WeakMap();
 // Camino del método y todos los caminos de un caso (se calculan una vez).
@@ -103,13 +105,13 @@ function grafico(c,hasta,lineas,alt,split){
 function estadoPctHTML(c,e,marca){
   const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,E=Object.assign({},t.ramaEstadoPct,(c.vocab||{}).estado),x=marca==null?e:Object.assign({},e,{last:marca});
   const w=pesoFondo(x)*100,fuera=Math.abs(w/100-c.pesoObjetivo)>c.banda+1e-9;
-  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.liq,eur(x.cash))}${k(E.part,fmt(x.pos,2))}${k(E.fondo,eur(valorFondo(x)))}${k(E.peso,`${fmt(w,1)} % · ${fuera?t.ramaFueraBanda:t.ramaEnBanda}`)}${k(E.total,eur(valorTotal(x)))}${k(E.aportado,eur(x.aportado))}${k(E.res,`${eurs(resultado(c,x).neto)} · ${pcs(resultado(c,x).pct)}`)}</dl>`;
+  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.liq,eur(x.cash))}${k(E.part,fmt(x.pos,2))}${k(E.fondo,eur(valorFondo(x)))}${k(E.peso,`${fmt(w,1)} % · ${fuera?t.ramaFueraBanda:t.ramaEnBanda}`)}${k(E.total,eur(valorTotal(x)))}${k(E.aportado,eur(x.aportado))}${k(E.res,cv(resultado(c,x).neto,`${eurs(resultado(c,x).neto)} · ${pcs(resultado(c,x).pct)}`))}</dl>`;
 }
 // Opciones: acciones, opciones abiertas, efectivo y resultado hasta ahora (las opciones abiertas se valoran por su valor intrínseco).
 function estadoOpcHTML(c,e,marca){
   const k=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,E=t.ramaEstadoOpc,x=marca==null?e:Object.assign({},e,{last:marca}),r=resultado(c,x);
   const ops=(e.ops||[]).length?(e.ops||[]).map(o=>t.ramaOpDesc(o.n,o.tipo,o.lado,eur(o.k))).join('; '):t.ramaSinOps;
-  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.acc,e.pos>0?`${fmt(e.pos,0)} · ${eur(e.pos*x.last)}`:t.ramaSinPos)}${k(E.ops,ops)}${k(E.cash,eur(e.cash))}${k(E.res,`${eurs(r.neto)} · ${pcs(r.pct)}`)}</dl>`;
+  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.acc,e.pos>0?`${fmt(e.pos,0)} · ${eur(e.pos*x.last)}`:t.ramaSinPos)}${k(E.ops,ops)}${k(E.cash,eur(e.cash))}${k(E.res,cv(r.neto,`${eurs(r.neto)} · ${pcs(r.pct)}`))}</dl>`;
 }
 // Hipoteca: cuota (y su peso sobre los ingresos frente al tope), capital pendiente, plazo, intereses, comisiones, ahorros frente al colchón y coste hasta ahora.
 function estadoHipHTML(c,e){
@@ -126,7 +128,7 @@ function estadoHTML(c,e,marca){
   const pos=e.pos>0;
   const riesgo=pos?(e.stop!=null?riesgoAbierto(e):Math.max(0,Math.round((e.costo-e.pos*c.stopPlan)*100)/100)):0;
   const pct=fmt(riesgo/c.capital*100,2)+' %';
-  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.cash,eur(e.cash))}${k(E.pos,pos?fmt(e.pos,0):t.ramaSinPos)}${k(E.avg,pos?eur(precioMedio(e)):'—')}${k(E.stop,e.stop!=null&&pos?eur(e.stop):t.ramaSinStop)}${k(e.stop==null&&pos?t.ramaRiesgoPlan:E.riesgo,pos?`${eur(riesgo)} · ${pct}`:eur(0))}${k(E.res,eurs(resultado(c,marca==null?e:Object.assign({},e,{last:marca})).neto))}</dl>`;
+  return `<dl class="simk rama-estado" aria-label="${t.ramaEstadoTit}">${k(E.cash,eur(e.cash))}${k(E.pos,pos?fmt(e.pos,0):t.ramaSinPos)}${k(E.avg,pos?eur(precioMedio(e)):'—')}${k(E.stop,e.stop!=null&&pos?eur(e.stop):t.ramaSinStop)}${k(e.stop==null&&pos?t.ramaRiesgoPlan:E.riesgo,pos?`${eur(riesgo)} · ${pct}`:eur(0))}${k(E.res,(n=>cv(n,eurs(n)))(resultado(c,marca==null?e:Object.assign({},e,{last:marca})).neto))}</dl>`;
 }
 const cabecera=(c,kind)=>`<div class="lbar"><button class="x" data-act="ramasalir" aria-label="${t.ramaSalir}">${icoX}</button><p class="kind">${t.ramaKind(esc(c.empresa))}</p></div>`;
 const aviso=c=>`<p class="src">${esc(c.aviso)} ${tx(c.reglas)}</p>`;
