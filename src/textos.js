@@ -190,8 +190,8 @@ export const t={
 
   // Política de privacidad en dos capas (borrador: revísala con un profesional antes de publicar).
   // Los plazos y textos de aquí son propuestas del desarrollo que debe confirmar el titular.
-  privacidad:'Privacidad', privTitulo:'Política de privacidad', privPendiente:'(pendiente de completar)', privProveedorVacio:'el proveedor del formulario',
-  titularLinea:(n,id,d,c)=>`${n}, NIF ${id}, ${d}. Correo: ${c}`,
+  privacidad:'Privacidad', privTitulo:'Política de privacidad', privPendiente:'(pendiente de completar)', privFacilita:c=>`se facilita a quien lo solicite en ${c}`, bienvenidaResp:'el titular de Rango (sus datos están en el aviso legal)', privProveedorVacio:'el proveedor del formulario',
+  titularLinea:(n,id,d,c)=>`${n}. NIF: ${id}. Domicilio: ${d}. Correo: ${c}`,
   privCapa1:'Lo esencial',
   privResumen:(titular,c,prov)=>[
     `<b>Responsable:</b> ${titular}.`,
@@ -264,7 +264,7 @@ export const t={
   ],
   // Resumen de la primera pantalla (el aviso completo, legalTexto, va debajo desplegable y es el que rige: LEGAL_V no cambia).
   legalResumen:['Rango es formación: no es asesoramiento financiero ni una recomendación de comprar o vender ningún valor.','Invertir en bolsa conlleva riesgo de perder parte o todo el capital; lo pasado no garantiza lo futuro.','Los casos con empresas reales usan datos públicos con su fecha y pueden tener errores.','La información fiscal es general y simplificada, y las decisiones son tuyas.'], legalCompleto:'Leer el aviso completo',
-  legalTitular:(n,id,d,c)=>`<b>Titular:</b> ${n}, NIF ${id}, ${d}. <b>Contacto:</b> ${c}.`,
+  legalTitular:(n,id,d,c)=>`<b>Titular:</b> ${n}. NIF: ${id}. Domicilio: ${d}. <b>Contacto:</b> ${c}.`,
 
   // Operación de la semana
   simTitulo:'Operación de la semana', simResTitulo:'Resultado de tu operación',

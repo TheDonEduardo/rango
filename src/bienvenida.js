@@ -12,8 +12,8 @@ if (LISTA_ESPERA) {
   a.href = `mailto:${CONTACTO}?subject=${encodeURIComponent('Lista de espera de Rango')}`;
   document.getElementById('espera-correo').hidden = false; sec.hidden = false;
 }
-// Información básica de privacidad bajo el formulario: quién es el responsable (TITULAR; si falta, queda pendiente) y, según el modo, el proveedor o el correo.
-const resp = TITULAR.nombre || t.privPendiente;
+// Información básica de privacidad bajo el formulario: quién es el responsable (sin nombre: remite al aviso legal) y, según el modo, el proveedor o el correo.
+const resp = t.bienvenidaResp;
 document.getElementById('espera-txt').textContent = LISTA_ESPERA
   ? t.bienvenidaPrivForm(resp, LISTA_PROVEEDOR || t.privProveedorVacio)
   : t.bienvenidaPrivCorreo(resp, TITULAR.correo || CONTACTO || t.privPendiente);

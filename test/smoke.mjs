@@ -1226,8 +1226,19 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (/casilla|proveedor externo|proveedor del formulario/.test(corr)) errs.push('privacidad (correo): habla de casilla o de proveedor de formulario');
   }
   const falta = titularFalta();
-  if (falta.length && !T.privacidadHTML().includes('(pendiente de completar)')) errs.push('la política no marca los datos del titular que faltan');
-  if (!falta.length && T.privacidadHTML().includes('(pendiente de completar)')) errs.push('la política marca como pendiente un dato del titular ya relleno');
+  {
+    const {TITULAR, CONTACTO} = await import(pathToFileURL(path.join(root, 'src/config.js')));
+    const pol = T.privacidadHTML(), av = T.legalHTML(false), correo = TITULAR.correo || CONTACTO;
+    if (!TITULAR.nombre && !pol.includes('(pendiente de completar)')) errs.push('la política no marca el nombre del titular que falta');
+    if (TITULAR.nombre && (!pol.includes(TITULAR.nombre) || !av.includes(TITULAR.nombre))) errs.push('el nombre del titular no sale en el aviso legal y la política');
+    if (correo) for (const [k, h] of [['política', pol], ['aviso legal', av]]) {
+      if ((!TITULAR.nif || !TITULAR.domicilio) && !h.includes('se facilita a quien lo solicite en ' + correo)) errs.push(k + ': sin NIF o domicilio no ofrece facilitarlos por correo');
+      if (!TITULAR.nif && !TITULAR.domicilio && (h.match(/\(pendiente de completar\)/g) || []).length !== (TITULAR.nombre ? 0 : 1)) errs.push(k + ': NIF y domicilio vacíos no deben salir como «(pendiente de completar)»');
+    }
+    // El nombre solo sale en el aviso legal y la política (no en bienvenida, manifiesto ni metadatos).
+    if (TITULAR.nombre) for (const f of ['bienvenida.html', 'index.html', 'manifest.webmanifest', 'src/bienvenida.js', 'README.md'])
+      if (fs.existsSync(path.join(root, f)) && fs.readFileSync(path.join(root, f), 'utf8').includes(TITULAR.nombre)) errs.push('el nombre del titular aparece en ' + f);
+  }
   if (LEGAL_V < 2) errs.push('LEGAL_V debe ser 2 o más: el aviso legal ahora incluye al titular');
   if (!T.legalHTML(false).includes('Titular')) errs.push('el aviso legal no incluye al titular');
   // «./?legal»: bienvenida enlaza a él y app.js abre la vista de lectura (sin botón de aceptar), no la de aceptación.

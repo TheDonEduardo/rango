@@ -19,8 +19,9 @@ export const MEDICION_URL='';
 export const SUPABASE_URL='';
 export const SUPABASE_ANON='';
 // TITULAR: datos del responsable del tratamiento (aviso legal y política de privacidad). Rellenar antes de publicar.
-// Si falta alguno, la política muestra «(pendiente de completar)» y `npm test` avisa. Si `correo` está vacío se usa CONTACTO.
-export const TITULAR={nombre:'', nif:'', domicilio:'', correo:'rangoapp.info@gmail.com'};
+// Solo el nombre es público (aviso legal y privacidad). nif y domicilio vacíos: se muestra «se facilita a quien lo solicite en <correo>» (t.privFacilita) y `npm test` avisa.
+// Nunca pongas aquí el NIF ni el domicilio sin decidirlo antes. Si falta el nombre, «(pendiente de completar)». Si `correo` está vacío se usa CONTACTO.
+export const TITULAR={nombre:'Eduardo Lumbreras Jadraque', nif:'', domicilio:'', correo:'rangoapp.info@gmail.com'};
 // PLUS: interruptor de la división gratis/de pago (ver src/plus.js). false = todo abierto, como siempre.
 // Pon true solo cuando haya cuentas y cobro (y el acceso se verifique en el servidor).
 export const PLUS=false;

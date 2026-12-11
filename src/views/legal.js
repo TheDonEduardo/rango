@@ -9,10 +9,12 @@ export const correoTitular=()=>TITULAR.correo||CONTACTO;
 // Datos del titular que faltan por rellenar (el test avisa de ellos).
 export const titularFalta=()=>[['nombre',TITULAR.nombre],['nif',TITULAR.nif],['domicilio',TITULAR.domicilio],['correo',correoTitular()]].filter(x=>!x[1]).map(x=>x[0]);
 const dato=v=>v?esc(v):t.privPendiente;
+// NIF y domicilio: si no se publican, se ofrecen a quien los pida por correo (y si no hay correo, pendiente).
+const datoSolicitud=v=>v?esc(v):correoTitular()?t.privFacilita(esc(correoTitular())):t.privPendiente;
 const proveedor=()=>LISTA_PROVEEDOR?esc(LISTA_PROVEEDOR):t.privProveedorVacio;
-const titular=()=>t.titularLinea(dato(TITULAR.nombre),dato(TITULAR.nif),dato(TITULAR.domicilio),dato(correoTitular()));
+const titular=()=>t.titularLinea(dato(TITULAR.nombre),datoSolicitud(TITULAR.nif),datoSolicitud(TITULAR.domicilio),dato(correoTitular()));
 export function legalHTML(first){
-  const completo=t.legalTexto.map(p=>`<p>${p}</p>`).join('\n  ')+`\n  <p>${t.legalTitular(dato(TITULAR.nombre),dato(TITULAR.nif),dato(TITULAR.domicilio),dato(correoTitular()))}</p>`;
+  const completo=t.legalTexto.map(p=>`<p>${p}</p>`).join('\n  ')+`\n  <p>${t.legalTitular(dato(TITULAR.nombre),datoSolicitud(TITULAR.nif),datoSolicitud(TITULAR.domicilio),dato(correoTitular()))}</p>`;
   // Primer uso: cuatro viñetas con lo esencial y el aviso completo desplegable; en lectura (pie, ?legal) se ve entero.
   if(first)return `<div class="res legal"><div class="res-main"><h1>${t.legalPrimero}</h1>
   <ul class="legal-res">${t.legalResumen.map(p=>`<li>${p}</li>`).join('')}</ul>
