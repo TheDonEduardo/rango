@@ -1,6 +1,6 @@
 // Aviso legal y política de privacidad (en dos capas). Los datos del titular salen de config.js (TITULAR).
 import {t} from '../textos.js';
-import {CONTACTO,TITULAR,LISTA_PROVEEDOR} from '../config.js';
+import {CONTACTO,TITULAR,LISTA_PROVEEDOR,LISTA_ESPERA} from '../config.js';
 import {esc} from '../util.js';
 // Sube LEGAL_V si cambia el texto del aviso: se vuelve a pedir la aceptación.
 export const LEGAL_V=2;
@@ -24,11 +24,13 @@ export function legalHTML(first){
   <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;
 }
 // Política de privacidad: primera capa (lo esencial) y segunda (por tratamiento). «Volver» regresa a la pantalla desde la que se abrió.
-export function privacidadHTML(){
+// `formulario`: modo de la lista de espera (por defecto, el de config.js: con LISTA_ESPERA, formulario; si no, correo).
+export function privacidadHTML(formulario=!!LISTA_ESPERA){
+  const secs=t.privSecciones.map(s=>s[0]==='Lista de espera'&&!formulario?t.privEsperaCorreo:s);
   return `<div class="res legal"><div class="res-main"><h1>${t.privTitulo}</h1>
   <h2>${t.privCapa1}</h2>
-  ${t.privResumen(titular(),dato(correoTitular()),proveedor()).map(p=>`<p>${p}</p>`).join('\n  ')}
+  ${t.privResumen(titular(),dato(correoTitular()),formulario?proveedor():'').map(p=>`<p>${p}</p>`).join('\n  ')}
   <h2>${t.privCapa2}</h2>
-  ${t.privSecciones.map(([h,ps])=>`<h3>${h}</h3>\n  ${ps.map(p=>`<p>${p.replace('{proveedor}',proveedor())}</p>`).join('\n  ')}`).join('\n  ')}</div>
+  ${secs.map(([h,ps])=>`<h3>${h}</h3>\n  ${ps.map(p=>`<p>${p.replace('{proveedor}',proveedor())}</p>`).join('\n  ')}`).join('\n  ')}</div>
   <div><button class="btn primary" data-act="privvolver">${t.volver}</button></div></div>`;
 }

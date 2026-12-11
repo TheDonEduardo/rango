@@ -1,7 +1,7 @@
 // Configuración del despliegue (cámbiala al publicar).
 // CONTACTO: correo al que llegan los avisos de «¿Ves un error?». Vacío: el aviso se copia al portapapeles
 // para que el usuario lo envíe por donde quiera.
-export const CONTACTO='';
+export const CONTACTO='rangoapp.info@gmail.com';
 // OPINION: dirección de un formulario de opinión (Tally, Google Forms…). Con ella, «Danos tu opinión» (menú e inicio) la abre
 // en una pestaña nueva; vacía, abre un correo a CONTACTO («Opinión sobre Rango»); sin ninguna de las dos, el botón no se muestra.
 export const OPINION='';
@@ -20,7 +20,7 @@ export const SUPABASE_URL='';
 export const SUPABASE_ANON='';
 // TITULAR: datos del responsable del tratamiento (aviso legal y política de privacidad). Rellenar antes de publicar.
 // Si falta alguno, la política muestra «(pendiente de completar)» y `npm test` avisa. Si `correo` está vacío se usa CONTACTO.
-export const TITULAR={nombre:'', nif:'', domicilio:'', correo:''};
+export const TITULAR={nombre:'', nif:'', domicilio:'', correo:'rangoapp.info@gmail.com'};
 // PLUS: interruptor de la división gratis/de pago (ver src/plus.js). false = todo abierto, como siempre.
 // Pon true solo cuando haya cuentas y cobro (y el acceso se verifique en el servidor).
 export const PLUS=false;

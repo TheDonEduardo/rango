@@ -1196,7 +1196,10 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (opinionEnlace('', 'a@b.es', 'Opinión sobre Rango') !== 'mailto:a@b.es?subject=Opini%C3%B3n%20sobre%20Rango') errs.push('opinión: mailto mal formado');
   const {t: TX} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
   if (!TX.opinion || !TX.opinionAsunto) errs.push('opinión: faltan textos');
-  if (T.homeHTML().includes('data-act="opinion"') || T.menuHTML().includes('data-act="opinion"')) errs.push('opinión: sin OPINION ni CONTACTO no debe haber botón');
+  const {CONTACTO: CT, OPINION: OP} = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
+  const hayBoton = T.homeHTML().includes('data-act="opinion"') || T.menuHTML().includes('data-act="opinion"');
+  if (!CT && !OP && hayBoton) errs.push('opinión: sin OPINION ni CONTACTO no debe haber botón');
+  if ((CT || OP) && !hayBoton) errs.push('opinión: con OPINION o CONTACTO debe haber botón');
 }
 
 // Política de privacidad: enlazada en el pie; «Volver» regresa al inicio o a Tu progreso, según desde dónde se abrió.
@@ -1213,7 +1216,15 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (!app.innerHTML.includes(x)) errs.push('la política de privacidad no menciona: ' + x);
   T.act('privvolver'); T.goHome();
   // Datos del titular (config.js): si faltan, la política lo dice y el test avisa sin fallar.
-  const {titularFalta, LEGAL_V} = await import(pathToFileURL(path.join(root, 'src/views/legal.js')));
+  const {titularFalta, LEGAL_V, privacidadHTML} = await import(pathToFileURL(path.join(root, 'src/views/legal.js')));
+  // Política de privacidad: la sección «Lista de espera» y los destinatarios dependen del modo (formulario o correo).
+  {
+    const form = privacidadHTML(true), corr = privacidadHTML(false);
+    if (!/casilla que debes marcar/.test(form) || !/lo gestiona un proveedor externo/.test(form)) errs.push('privacidad (formulario): falta el texto del formulario y su casilla');
+    if (/programa de correo/.test(form)) errs.push('privacidad (formulario): no debería hablar del modo correo');
+    if (!/programa de correo/.test(corr) || !/Google \(Gmail\)/.test(corr) || !/pedir la baja escribiendo/.test(corr)) errs.push('privacidad (correo): falta el texto del modo correo');
+    if (/casilla|proveedor externo|proveedor del formulario/.test(corr)) errs.push('privacidad (correo): habla de casilla o de proveedor de formulario');
+  }
   const falta = titularFalta();
   if (falta.length && !T.privacidadHTML().includes('(pendiente de completar)')) errs.push('la política no marca los datos del titular que faltan');
   if (!falta.length && T.privacidadHTML().includes('(pendiente de completar)')) errs.push('la política marca como pendiente un dato del titular ya relleno');

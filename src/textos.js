@@ -197,11 +197,22 @@ export const t={
     `<b>Responsable:</b> ${titular}.`,
     '<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
     '<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).',
-    `<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare, el del correo y, si te apuntas a la lista de espera, ${prov}, que gestiona ese formulario. No vendemos ni cedemos tus datos.`,
+    prov?`<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare, Google (Gmail), que presta el buzón del titular donde llegan los avisos de errores, las opiniones y los correos, y, si te apuntas a la lista de espera, ${prov}, que gestiona ese formulario. No vendemos ni cedemos tus datos.`
+      :'<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare y el del correo (Google, con Gmail, que presta el buzón del titular, donde también llegan los correos de la lista de espera). No vendemos ni cedemos tus datos.',
     `<b>Tus derechos:</b> acceder, rectificar, borrar, llevarte tus datos, oponerte y limitar su uso, escribiendo a ${c}. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).`,
     'Sin cuenta, tus datos no salen de tu dispositivo. Debajo tienes la información completa, tratamiento por tratamiento.',
   ],
   privCapa2:'Información completa',
+  // Lista de espera por correo (sin LISTA_ESPERA): sustituye a la sección «Lista de espera» de privSecciones.
+  privEsperaCorreo:['Lista de espera',[
+    '<b>Datos:</b> tu correo, si nos escribes desde la página de presentación para apuntarte.',
+    '<b>Cómo funciona:</b> envías un correo al titular desde tu propio programa de correo. Al escribirnos aceptas que usemos tu dirección solo para avisarte del lanzamiento en las tiendas de aplicaciones.',
+    '<b>Quién lo gestiona:</b> el buzón del titular lo presta Google (Gmail), como proveedor de correo.',
+    '<b>Base jurídica:</b> tu consentimiento, al escribirnos.',
+    '<b>Conservación:</b> hasta el lanzamiento o hasta que pidas la baja; después la dirección se borra. Puedes pedir la baja escribiendo a ese mismo correo.',
+  ]],
+  bienvenidaPrivForm:(resp,prov)=>`El responsable es ${resp}. El formulario lo gestiona ${prov}, que recibe tu correo. Usaremos tu correo solo para avisarte del lanzamiento; puedes darte de baja y pedir que lo borremos cuando quieras.`,
+  bienvenidaPrivCorreo:(resp,c)=>`El responsable es ${resp}. Nos escribes desde tu propio programa de correo y el buzón lo presta Google (Gmail). Guardamos tu dirección solo para avisarte del lanzamiento y la borramos después; para darte de baja, escribe a ${c}.`,
   privSecciones:[
     ['Sin cuenta',[
       'Tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
@@ -230,8 +241,8 @@ export const t={
       '<b>Conservación:</b> hasta el lanzamiento o hasta que pidas la baja.',
     ]],
     ['Proveedores y transferencias',[
-      'Nos prestan servicio, como encargados del tratamiento: Supabase (alojamiento de las cuentas, en la Unión Europea, Fráncfort), Cloudflare (alojamiento de la web; guarda registros técnicos con tu dirección IP) y el proveedor del correo con el que se envían los códigos de acceso y se reciben los avisos.',
-      'Son empresas de EE. UU.: las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.',
+      'Nos prestan servicio, como encargados del tratamiento: Supabase (alojamiento de las cuentas, en la Unión Europea, Fráncfort) y Cloudflare (alojamiento de la web; guarda registros técnicos con tu dirección IP), además del proveedor del correo con el que se envían los códigos de acceso. Además, Google (Gmail) presta el buzón del titular, donde llegan los avisos de errores, las opiniones y los correos de la lista de espera.',
+      'Son empresas de EE. UU. (Google puede tratar datos fuera del Espacio Económico Europeo): las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.',
     ]],
     ['Edad',[
       'La cuenta es para mayores de 14 años.',

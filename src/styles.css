@@ -162,6 +162,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .foot-home{margin:36px 0 28px;display:grid;gap:12px;color:var(--ink-2);font-size:14px}
 .foot-home p{margin:0}
+.foot-home .link{margin:0;padding:0;min-height:44px;display:inline-flex;align-items:center}
 .foot-home .row{display:flex;gap:10px;flex-wrap:wrap}
 
 /* Botones */

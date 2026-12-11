@@ -718,15 +718,23 @@ async function bienvenidaPrivacidad(b, url) {
   ];
   for (const [nom, extra, visible] of casos) {
     const p = await b.newPage({viewport: {width: 390, height: 844}});
-    if (extra) await p.route('**/src/config.js', async r => {
-      const resp = await r.fetch(), txt = (await resp.text()).replace(`export const ${extra[0]}='';`, `export const ${extra[0]}='${extra[1]}';`);
+    // Se vacían CONTACTO, OPINION y LISTA_ESPERA para no depender de lo configurado en el despliegue, y se pone solo lo que pide el caso.
+    await p.route('**/src/config.js', async r => {
+      const resp = await r.fetch();
+      let txt = (await resp.text()).replace(/export const (CONTACTO|OPINION|LISTA_ESPERA)='[^']*';/g, "export const $1='';");
+      if (extra) txt = txt.replace(`export const ${extra[0]}='';`, `export const ${extra[0]}='${extra[1]}';`);
       await r.fulfill({response: resp, body: txt});
     });
     p.on('pageerror', e => errs.push('error de página: ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push('consola: ' + m.text()));
     await p.goto(url + 'bienvenida.html'); await p.waitForSelector('h1');
-    await p.waitForFunction(() => document.getElementById('espera-resp').textContent !== '', null, {timeout: 5000}).catch(() => errs.push('bienvenida.js no llega a rellenar el responsable'));
+    await p.waitForFunction(() => document.getElementById('espera-txt').textContent !== '', null, {timeout: 5000}).catch(() => errs.push('bienvenida.js no llega a rellenar el responsable'));
     const vis = await p.locator('#espera-priv').isVisible();
     if (vis !== visible) errs.push(`lista de espera ${nom}: la línea de privacidad ${vis ? 'se ve' : 'no se ve'} y ${visible ? 'debería verse' : 'debería ocultarse'}`);
+    if (visible) {
+      const tx = await p.locator('#espera-txt').textContent();
+      const hayForm = /formulario lo gestiona/.test(tx), hayCorreo = /programa de correo/.test(tx);
+      if (nom === 'con formulario' ? !hayForm || hayCorreo : !hayCorreo || hayForm) errs.push(`lista de espera ${nom}: el texto de privacidad no corresponde al modo (${tx.slice(0, 60)})`);
+    }
     if (visible && !(await p.locator('#espera-priv a[href="./?privacidad"]').isVisible())) errs.push(`lista de espera ${nom}: falta el enlace a la política`);
     await p.close();
   }
@@ -739,8 +747,11 @@ async function opinion(b, url) {
   const errs = [];
   for (const [nom, extra, esperado] of [['sin destino', null, 0], ['con formulario', ['OPINION', 'https://example.com/f'],  1], ['con correo', ['CONTACTO', 'hola@example.com'],  1]]) {
     const p = await b.newPage({viewport: {width: 390, height: 844}});
-    if (extra) await p.route('**/src/config.js', async r => {
-      const resp = await r.fetch(), txt = (await resp.text()).replace(`export const ${extra[0]}='';`, `export const ${extra[0]}='${extra[1]}';`);
+    // Se vacían CONTACTO, OPINION y LISTA_ESPERA para no depender de lo configurado en el despliegue, y se pone solo lo que pide el caso.
+    await p.route('**/src/config.js', async r => {
+      const resp = await r.fetch();
+      let txt = (await resp.text()).replace(/export const (CONTACTO|OPINION|LISTA_ESPERA)='[^']*';/g, "export const $1='';");
+      if (extra) txt = txt.replace(`export const ${extra[0]}='';`, `export const ${extra[0]}='${extra[1]}';`);
       await r.fulfill({response: resp, body: txt});
     });
     p.on('pageerror', e => errs.push(nom + ': error de página: ' + e.message));
