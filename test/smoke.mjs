@@ -563,6 +563,17 @@ if (fs.existsSync(semPath)) {
   const gid = U2.guia[1].id;
   T.act('guiarepaso', {g: gid}); for (let i = 2; i < U2.guia.length; i++) T.act('guianext');
   if (st.xp !== 110 || st.leidas[U2.id]) errs.push('la teoría da XP sin haber visto todas las tarjetas');
+  if (U2.guia.length > 2) {
+  // Cada «Ver en la guía» abre la tarjeta enlazada (no un índice viejo), con su posición y «Ver desde el principio»
+  T.act('guiaprev'); T.act('guiafin'); T.render();
+  T.act('guiarepaso', {g: gid});
+  if (!app.innerHTML.includes(`Tarjeta 2 de ${U2.guia.length}`) || !app.innerHTML.includes('data-act="guiainicio"')) errs.push('guía en repaso: falta la posición o «Ver desde el principio»');
+  T.act('guiainicio');
+  if (!app.innerHTML.includes(`Tarjeta 1 de ${U2.guia.length}`) || app.innerHTML.includes('data-act="guiainicio"')) errs.push('«Ver desde el principio» no lleva a la tarjeta 1');
+  T.act('guiafin');
+  if (T.getView() !== 'lesson' || T.getRun() !== run || run.lives !== 3) errs.push('«Ver desde el principio» rompe la vuelta a la lección');
+  }
+  T.act('guiarepaso', {g: gid}); for (let i = 2; i < U2.guia.length; i++) T.act('guianext');
   for (let i = 0; i < U2.guia.length - 1; i++) T.act('guiaprev'); T.act('guiafin');
   if (st.xp !== 120 || !st.leidas[U2.id]) errs.push('la teoría leída desde una pregunta no da XP');
   // «Ver teoría» antes de responder: sin perder la selección
@@ -760,6 +771,13 @@ if (fs.existsSync(semPath)) {
     delete st.done[primera(us[i0 + 3])];
     st.all = true; if (!T.homeHTML().includes('data-id="' + primera(us[i0 + 2]) + '"')) errs.push('plegado: con «Desbloquear todo» no debe plegarse');
     st.all = false;
+    // Desplegar una unidad plegada y volver a plegarla (estado solo en la sesión)
+    const idL = us[i0 + 2].id; T.act('unfold', {id: idL});
+    const h3 = T.homeHTML();
+    if (!new RegExp('data-act="unfold" data-id="' + idL + '" aria-expanded="true" aria-controls="camino-' + idL + '">Ocultar lecciones').test(h3) || !h3.includes('id="camino-' + idL + '"')) errs.push('plegado: la unidad desplegada no ofrece «Ocultar lecciones»');
+    T.act('unfold', {id: idL});
+    const h4 = T.homeHTML();
+    if (h4.includes('data-id="' + primera(us[i0 + 2]) + '"') || !new RegExp('data-act="unfold" data-id="' + idL + '" aria-expanded="false">Ver lecciones').test(h4)) errs.push('plegado: «Ocultar lecciones» no vuelve a plegar la unidad');
   }
   st.done = antes;
 }

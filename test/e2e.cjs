@@ -427,6 +427,11 @@ async function plegadas(b, url, dir) {
     await bt.first().click();
     if (await p.locator(`[data-act=unfold][data-id="${id}"]`).getAttribute('aria-expanded') !== 'true') errs.push(nom + ': aria-expanded no pasa a true');
     if (await p.locator('.node').count() <= antes) errs.push(nom + ': al desplegar no aparecen sus nodos');
+    await p.locator(`[data-act=unfold][data-id="${id}"]`).click();
+    const bv = p.locator(`[data-act=unfold][data-id="${id}"]`);
+    if (await bv.getAttribute('aria-expanded') !== 'false') errs.push(nom + ': aria-expanded no vuelve a false al plegar');
+    if (await p.locator('.node').count() !== antes) errs.push(nom + ': al plegar no desaparecen sus nodos');
+    if (!(await bv.evaluate(el => el === document.activeElement))) errs.push(nom + ': tras plegar el foco no queda en «Ver lecciones»');
     await p.close();
   }
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));

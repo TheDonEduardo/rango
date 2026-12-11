@@ -472,6 +472,7 @@ const ACCIONES={
   impno(){ses.copia=null;render()},
   guianext(){ses.guia.i++;ses.guiaDir='sig';guiaVista();render()},
   guiaprev(){ses.guia.i--;ses.guiaDir='ant';guiaVista();render()},
+  guiainicio(){ses.guia.i=0;ses.guiaDir='ant';guiaVista();render();const b=$app.querySelector('.gnav .btn.primary');if(b)b.focus({preventScroll:true})},
   guiafin(){const g=ses.guia;if(g.modo==='inicio'||g.ganado)medir('guia',{unidad:g.unit.id,tarjeta:g.i+1,de:g.unit.guia.length,completa:g.vistas.size===g.unit.guia.length});ses.guia=null;if(g.modo==='inicio')startRun(g.L);else if(g.modo==='repaso'){ses.view='lesson';render();const b=$app.querySelector('[data-act=next],[data-act=guiarepaso]');if(b&&b.focus)b.focus({preventScroll:true})}else{ses.view='home';render()}},
   weak(){ses.homeY=0;startRun(STATS_L)},
   weakd(b){ses.homeY=0;startRun(Object.assign({},STATS_L,{destreza:b.dataset.d}))},

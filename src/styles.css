@@ -411,6 +411,7 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
 .gej b{font-size:14px;color:var(--ink-2)}
 .gej p{margin:6px 0 0;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
 .guia .gnav{display:flex;gap:10px}.guia .gnav .btn{flex:1}
+.guia .guiaini{display:block;width:auto;min-height:44px;margin:8px auto 0;padding:6px 12px;font-size:14px;color:var(--ink-2)}
 .guia .saltar{width:auto;min-height:44px;padding:6px 12px;font-size:14px;margin-left:4px}
 .ban .unfold+.unfold{margin-left:6px}
 .fb .teoria{display:block;margin:0;font-weight:600}
