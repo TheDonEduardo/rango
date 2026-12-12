@@ -76,6 +76,7 @@ export function herramientasHTML(){
   ${casos?`<section class="sim herr" aria-labelledby="herr-c"><h2 id="herr-c">${t.herrPractica}</h2>${casos}${casosNota}</section>`:''}
   <section class="sim herr" aria-labelledby="herr-r"><h2 id="herr-r">${t.herrRapidas}</h2>${rapidas}</section>
   <section class="sim herr" aria-labelledby="herr-p"><h2 id="herr-p">${t.herrRutas}</h2>${rutas}</section>
-  <section class="sim herr" aria-labelledby="herr-d"><h2 id="herr-d">${t.herrRegistros}</h2>${diarioFilaHerr()}</section></div>
+  <section class="sim herr" aria-labelledby="herr-d"><h2 id="herr-d">${t.herrRegistros}</h2>${diarioFilaHerr()}</section>
+  <section class="sim herr" aria-labelledby="herr-a"><h2 id="herr-a">${t.herrAyuda}</h2>${fila('intro',t.introFila,t.introFilaDesc,'','ayuda')}</section></div>
   <div><button class="btn line" data-act="home">${t.volver}</button></div></div>`;
 }

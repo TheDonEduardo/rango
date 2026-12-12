@@ -38,6 +38,8 @@ import {textoLogros} from './views/logros.js';
 import {asegurarMisiones,anotarMision,cobrarMisiones} from './views/misiones.js';
 import {unidadFinHTML} from './views/unidadfin.js';
 import {ascensoHTML} from './views/ascenso.js';
+import {introHTML,INTRO_N} from './views/intro.js';
+import {textoIA} from './ia.js';
 import {leerReto,enlaceReto} from './reto.js';
 import {t} from './textos.js';
 
@@ -57,7 +59,7 @@ const TEST_PASS=10;
 const TARJETA={ready:()=>true,focus(){const b=$app.querySelector('[data-act=entendido]');if(b&&b.focus)b.focus({preventScroll:true})}};
 const tipoDe=ex=>ex.t==='tarjeta'?TARJETA:TIPOS[ex.t];
 const LADOS_D=['largo','corto'];
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,ascenso:ascensoHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,ascenso:ascensoHTML,intro:introHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
 function cerrarMenu(foco){
   const p=$app.querySelector('#menu-p'),b=$app.querySelector('#menu-b');
   if(!p)return false;
@@ -77,7 +79,7 @@ function render(){
 // Transición entre pantallas: solo cuando cambia la vista (no en redibujos de la misma), con entrada CSS en #app (data-va) en
 // vez de startViewTransition: este la ejecuta de forma asíncrona y muchas acciones leen el DOM justo después de render().
 // Profundidad: inicio 0, pantallas de primer nivel 1, el resto 2. Más hondo: entra desde la derecha; más arriba: desde la izquierda.
-const NIVEL_VISTA={home:0,herramientas:1,stats:1,itinerarios:1,glosario:1,legal:1,privacidad:1,plus:1};
+const NIVEL_VISTA={home:0,intro:1,herramientas:1,stats:1,itinerarios:1,glosario:1,legal:1,privacidad:1,plus:1};
 function dirVista(de,a){
   if(a==='result'||a==='unidadfin'||a==='ascenso')return 'escala';
   const x=NIVEL_VISTA[de]??2,y=NIVEL_VISTA[a]??2;
@@ -87,6 +89,8 @@ let vaT=0;
 function pintar(){
   termOrigen=null;
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
+  // La primera vez, justo después de aceptar el aviso legal y antes del inicio (y de elegir objetivo): la bienvenida.
+  if(ses.view==='home'&&!S.intro){ses.view='intro';ses.intro={i:0,modo:'primera'}}
   const mov=movimiento(),dir=mov&&ses.pintada&&ses.pintada!==ses.view?dirVista(ses.pintada,ses.view):null;
   if(ses.pintada!==ses.view)ses.reqId++;
   ses.pintada=ses.view;
@@ -101,7 +105,7 @@ function pintar(){
   if(ses.view==='result')contar($app.querySelector('[data-cuenta]'));
   if(ses.view==='lesson'&&!run.checked){const T=tipoDe(run.queue[0]);if(T.focus)T.focus()}
   // Guía: el foco va al botón principal, así el teclado y los lectores de pantalla siguen la tarjeta nueva.
-  if(ses.view==='guia'){const b=$app.querySelector('.gnav .btn.primary');if(b&&b.focus)b.focus({preventScroll:true})}
+  if(ses.view==='guia'||ses.view==='intro'){const b=$app.querySelector('.gnav .btn.primary');if(b&&b.focus)b.focus({preventScroll:true})}
   // Caso ramificado: el foco va al título de cada paso (lector de pantalla) o, tras decidir, al botón de continuar.
   if(ses.view==='rama'&&ses.rama){const b=ses.rama.fase==='decidir'?$app.querySelector('h1'):$app.querySelector('.btn.primary');if(b){if(b.tagName==='H1')b.setAttribute('tabindex','-1');b.focus({preventScroll:true})}}
 }
@@ -360,6 +364,18 @@ function abrirSinBloqueo(L){
   ses.homeY=window.scrollY;
   startRun(L);
 }
+// Copia texto al portapapeles: la API moderna y, si falla o no existe, un textarea temporal (sin quitar el foco al botón pulsado).
+async function copiarTexto(texto){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(texto);return true}}catch(e){}
+  try{
+    const antes=document.activeElement,a=document.createElement('textarea');
+    a.value=texto;a.setAttribute('readonly','');a.setAttribute('aria-hidden','true');a.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.appendChild(a);a.select();
+    const ok=document.execCommand&&document.execCommand('copy');
+    a.remove();if(antes&&antes.focus)antes.focus({preventScroll:true});
+    return !!ok;
+  }catch(e){return false}
+}
 const ACCIONES={
   open(b){
     const L=FLAT.find(l=>l.id===b.dataset.id),s=statuses()[L.id];
@@ -476,6 +492,19 @@ const ACCIONES={
     const cb=navigator.clipboard;
     if(cb&&cb.writeText)cb.writeText(cuerpo).then(()=>toast(t.reporteCopiado),()=>toast(t.reporteId(id)));else toast(t.reporteId(id));
   },
+  // «Pregúntaselo a una IA»: copia al portapapeles la pregunta (con o sin la respuesta) o la tarjeta; no abre nada ni envía nada. No redibuja
+  // la pantalla, no quita vidas ni cambia lo elegido: el foco vuelve al botón pulsado.
+  preguntaia(b){
+    let texto;
+    if(ses.view==='guia'&&ses.guia)texto=textoIA('tarjeta',{tarjeta:ses.guia.unit.guia[ses.guia.i]});
+    else if(ses.view==='lesson'&&ses.run){
+      const ex=ses.run.queue[0];
+      if(ex.t==='tarjeta')texto=textoIA('tarjeta',{tarjeta:ex.tarjeta});
+      else texto=textoIA(ses.run.checked?'despues':'antes',{ex,respuesta:TIPOS[ex.t].answer(ex),orden:ses.run.perm&&ses.run.perm.get(ex)});
+    }
+    if(!texto)return;
+    copiarTexto(texto).then(ok=>{toast(ok?t.iaCopiado:t.iaError);if(b&&b.focus&&b.isConnected)b.focus({preventScroll:true})});
+  },
   // «Danos tu opinión»: el formulario en una pestaña nueva, o un correo a CONTACTO.
   opinion(){
     const u=opinionEnlace(OPINION,CONTACTO,t.opinionAsunto);
@@ -500,6 +529,17 @@ const ACCIONES={
   importar(){const i=$app.querySelector('#imp-file');if(i)i.click()},
   impok(){if(!ses.copia)return;if(!importar(ses.copia.estado)){toast(t.copiaNoGuardada);return}ses.copia=null;render();toast(t.copiaHecha)},
   impno(){ses.copia=null;render()},
+  // Bienvenida: tarjetas con los mismos gestos que la guía. «Saltar» y «Empezar» guardan la fecha; «Volver» de la consulta regresa a Herramientas.
+  intro(){ses.intro={i:0,modo:'consulta'};ir('intro')},
+  intronext(){if(ses.intro&&ses.intro.i<INTRO_N-1){ses.intro.i++;ses.guiaDir='sig';render()}},
+  introprev(){if(ses.intro&&ses.intro.i>0){ses.intro.i--;ses.guiaDir='ant';render()}},
+  introfin(){
+    const consulta=ses.intro&&ses.intro.modo==='consulta';
+    if(!S.intro){S.intro=today();save()}
+    ses.intro=null;ses.homeY=0;
+    if(consulta&&ses.herrDesde)return ACCIONES.herrvolver();
+    ACCIONES.home();
+  },
   guianext(){ses.guia.i++;ses.guiaDir='sig';guiaVista();render()},
   guiaprev(){ses.guia.i--;ses.guiaDir='ant';guiaVista();render()},
   guiainicio(){ses.guia.i=0;ses.guiaDir='ant';guiaVista();render();const b=$app.querySelector('.gnav .btn.primary');if(b)b.focus({preventScroll:true})},
@@ -680,6 +720,11 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='ArrowLeft'&&g.i>0){e.preventDefault();ACCIONES.guiaprev()}
     return;
   }
+  // Bienvenida: flechas izquierda y derecha, como en la guía.
+  if(ses.view==='intro'&&ses.intro&&!$app.querySelector('.glos')){
+    if(e.key==='ArrowRight')ACCIONES.intronext();else if(e.key==='ArrowLeft')ACCIONES.introprev();
+    return;
+  }
   if(ses.view!=='lesson'||$app.querySelector('.glos'))return;
   const el=e.target,run=ses.run,T=tipoDe(run.queue[0]);
   // Teclas 1-9: eligen la opción en esa posición (preguntas de elegir), sin estar escribiendo en un campo.
@@ -703,11 +748,12 @@ document.addEventListener('keydown',e=>{
 
 // Guía: deslizar el dedo en horizontal pasa de tarjeta (más de 50 px y más horizontal que vertical).
 let toque=null;
-$app.addEventListener('pointerdown',e=>{if(ses.view==='guia'&&e.pointerType!=='mouse')toque={x:e.clientX,y:e.clientY}});
+$app.addEventListener('pointerdown',e=>{if((ses.view==='guia'||ses.view==='intro')&&e.pointerType!=='mouse')toque={x:e.clientX,y:e.clientY}});
 $app.addEventListener('pointerup',e=>{
-  if(!toque||ses.view!=='guia'||$app.querySelector('.glos')){toque=null;return}
+  if(!toque||!['guia','intro'].includes(ses.view)||$app.querySelector('.glos')){toque=null;return}
   const dx=e.clientX-toque.x,dy=e.clientY-toque.y,g=ses.guia;toque=null;
   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  if(ses.view==='intro'){if(dx<0)ACCIONES.intronext();else ACCIONES.introprev();return}
   if(dx<0&&g.i<g.unit.guia.length-1)ACCIONES.guianext();else if(dx>0&&g.i>0)ACCIONES.guiaprev();
 });
 
@@ -795,5 +841,5 @@ export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
   openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
-  acceptLegal:()=>{S.legal=LEGAL_V},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
+  acceptLegal:(conIntro=false)=>{S.legal=LEGAL_V;if(!conIntro&&!S.intro)S.intro=today()},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
   diarioCampo,homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};

@@ -271,6 +271,19 @@ const give = (ex, v) => ex.t === 'num' ? T.setVal(v) : T.setSel(v);
 
 // Aviso legal: aparece en el primer uso y desaparece al aceptarlo.
 if (!app.innerHTML.includes('Antes de empezar')) errs.push('no aparece el aviso legal en el primer uso');
+// Bienvenida: tras aceptar el aviso legal sale la guía de primer uso (cuatro tarjetas) antes del inicio; «Saltar» y «Empezar» guardan la fecha.
+T.acceptLegal(true); T.render();
+if (T.getView() !== 'intro' || !app.innerHTML.includes('data-act="intronext"') || !app.innerHTML.includes('1 de 4') || !app.innerHTML.includes('data-act="introfin"')) errs.push('intro: tras aceptar el aviso legal debe salir la bienvenida (tarjeta 1 de 4 con «Siguiente» y «Saltar»)');
+if ((app.innerHTML.match(/<h1\b/g) || []).length !== 1 || app.innerHTML.includes('data-act="introprev"')) errs.push('intro: cada tarjeta lleva un solo h1 y la primera no tiene «Anterior»');
+T.act('introprev'); if (!app.innerHTML.includes('1 de 4')) errs.push('intro: «Anterior» en la primera tarjeta no debe mover');
+for (let i = 2; i <= 4; i++) { T.act('intronext'); if (!app.innerHTML.includes(i + ' de 4') || (app.innerHTML.match(/<h1\b/g) || []).length !== 1 || !app.innerHTML.includes('<svg viewBox="0 0 300 120" role="img"')) errs.push('intro: la tarjeta ' + i + ' no se dibuja bien'); }
+if (!/data-act="introfin">Empezar</.test(app.innerHTML) || app.innerHTML.includes('data-act="intronext"')) errs.push('intro: la última tarjeta debe tener «Empezar» como único botón principal');
+T.act('intronext'); if (!app.innerHTML.includes('4 de 4')) errs.push('intro: no se puede pasar de la última tarjeta');
+if (T.getState().intro) errs.push('intro: no debe guardarse como vista antes de salir');
+T.act('introfin');
+if (T.getView() !== 'home' || !/^\d{4}-\d{2}-\d{2}$/.test(T.getState().intro)) errs.push('intro: «Empezar» debe guardar la fecha y llevar al inicio');
+T.render(); if (T.getView() !== 'home') errs.push('intro: no debe volver a salir tras verla');
+T.getState().intro = ''; T.render(); if (T.getView() !== 'intro') errs.push('intro: sin fecha guardada debe salir al abrir el inicio'); T.act('introfin'); T.goHome();
 T.acceptLegal(); T.render();
 if (app.innerHTML.includes('Antes de empezar') || !app.innerHTML.includes('Rango')) errs.push('aceptar el aviso legal no lleva al inicio');
 if (!T.homeHTML().includes('data-act="legal"')) errs.push('falta el enlace al aviso legal en el inicio');
@@ -1378,6 +1391,119 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (!/\[\?&\]legal\\b[\s\S]{0,120}ses\.view='legal'/.test(fs.readFileSync(path.join(root, 'src/app.js'), 'utf8'))) errs.push('app.js no abre el aviso legal con ?legal');
   if (T.legalHTML(false).includes('data-act="legalok"') || !T.legalHTML(false).includes('data-act="home"')) errs.push('el aviso legal en lectura no debe pedir aceptar y debe tener «Volver»');
   if (falta.length) console.warn('AVISO: faltan datos del titular en src/config.js (TITULAR): ' + falta.join(', ') + '. Rellénalos antes de publicar.');
+}
+
+// Buscador del glosario: ordena por rango (empieza por, contiene, definición) y no busca en la definición con menos de 3 caracteres.
+{
+  const {listaGlosario, rangoGlosario} = await import(pathToFileURL(path.join(root, 'src/views/glosario.js')).href);
+  const {GLOSARIO: GL} = await import(pathToFileURL(path.join(root, 'src/content.js')).href);
+  const sin = x => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const dts = h => [...h.matchAll(/<dt>(.*?)<\/dt>/g)].map(m => m[1]);
+  const escH = x => x.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const porTermino = nombre => GL.find(g => escH(g.termino) === nombre);
+  if (dts(listaGlosario('')).length !== GL.length) errs.push('glosario: sin filtro deben salir todos los términos');
+  for (const q of ['p', 'a', 'r', 'e']) {
+    const r = dts(listaGlosario(q)).map(porTermino);
+    if (!r.length || r.some(g => !g)) { errs.push('glosario: «' + q + '» no devuelve términos reconocibles'); continue; }
+    const rangos = r.map(g => rangoGlosario(g, q));
+    if (rangos.some(x => x === null || x === 4)) errs.push('glosario: «' + q + '» no debe buscar en la definición con un solo carácter');
+    if (rangos.some((x, i) => i && x < rangos[i - 1])) errs.push('glosario: «' + q + '» no está ordenado por rango');
+    if (rangos[0] !== 0) errs.push('glosario: «' + q + '» debe empezar por términos que empiezan por esa letra (sale «' + r[0].termino + '»)');
+    const r0 = r.filter((g, i) => rangos[i] === 0).map(g => g.termino);
+    if (r0.join('|') !== [...r0].sort((a, b) => a.localeCompare(b, 'es', {sensitivity: 'base'})).join('|')) errs.push('glosario: «' + q + '» no conserva el orden alfabético dentro del mismo rango');
+  }
+  if (dts(listaGlosario('a')).length >= GL.length) errs.push('glosario: «a» sigue devolviendo todo el glosario');
+  if (!listaGlosario('zzzqq').includes('class="note"')) errs.push('glosario: sin coincidencias debe avisarlo');
+  if (rangoGlosario({termino: 'Riesgo de mercado', alias: ['volatilidad'], d: 'Cuánto sube y baja un precio'}, 'm') !== 0) errs.push('glosario: una palabra del término que empieza por el texto es rango 0');
+  if (rangoGlosario({termino: 'Riesgo', alias: ['Volatilidad histórica'], d: 'x'}, 'hist') !== 1) errs.push('glosario: una palabra de un alias que empieza por el texto es rango 1');
+  if (rangoGlosario({termino: 'Riesgo', alias: [], d: 'x'}, 'sgo') !== 2 || rangoGlosario({termino: 'A', alias: ['Riesgo'], d: 'x'}, 'sgo') !== 3 || rangoGlosario({termino: 'A', d: 'el riesgo sube'}, 'sgo') !== 4) errs.push('glosario: rangos 2, 3 y 4');
+  if (rangoGlosario({termino: 'A', d: 'el riesgo sube'}, 'r') !== null) errs.push('glosario: la definición no cuenta con un solo carácter');
+}
+
+// «Pregúntaselo a una IA»: el texto copiado (antes y después de responder, y de una tarjeta de guía) es texto plano y no revela la respuesta antes.
+{
+  const IA = await import(pathToFileURL(path.join(root, 'src/ia.js')).href);
+  const todas = units.flatMap(u => (u.lessons || []).flatMap(l => l.ex));
+  const ch = todas.find(e => e.t === 'choice'), nu = todas.find(e => e.t === 'num'), tb = todas.find(e => e.table), gr = todas.find(e => e.t === 'tap'), pl = todas.find(e => e.t === 'plan');
+  const ws = x => x.replace(/\s+/g, ' ').trim();
+  const plano = (x, w) => { if (/<\/?[a-z][^>]*>|&(amp|lt|gt|quot);|data-act/i.test(x)) errs.push('ia: el texto de ' + w + ' lleva marcado HTML'); };
+  { const a = IA.textoIA('antes', {ex: ch, respuesta: ch.opts[ch.a]}), d = IA.textoIA('despues', {ex: ch, respuesta: ch.opts[ch.a]});
+    plano(a, 'choice antes'); plano(d, 'choice después');
+    if (!a.startsWith('Estoy aprendiendo a invertir con una app de formación.') || !a.includes('solo pistas paso a paso') || !a.includes(ws(ch.q)) || !a.endsWith('Mi duda: ')) errs.push('ia: el texto previo no sigue la plantilla');
+    for (let i = 0; i < ch.opts.length; i++) if (!a.includes((i + 1) + ') ' + ws(ch.opts[i]))) errs.push('ia: el texto previo no lista la opción ' + (i + 1));
+    // Con el orden de pantalla (run.perm) las opciones se copian en ese orden, numeradas 1, 2, 3… y la correcta lleva su número de pantalla.
+    { const perm = ch.opts.map((_, i) => i).reverse(), ap = IA.textoIA('antes', {ex: ch, respuesta: '', orden: perm}), dp = IA.textoIA('despues', {ex: ch, respuesta: '', orden: perm});
+      perm.forEach((i, k) => { if (!ap.includes((k + 1) + ') ' + ws(ch.opts[i]))) errs.push('ia: las opciones no siguen el orden de pantalla'); });
+      if (!dp.includes('Respuesta correcta: ' + (perm.indexOf(ch.a) + 1) + ') ' + ws(ch.opts[ch.a]))) errs.push('ia: la respuesta correcta debe llevar su número de pantalla'); }
+    if (/Respuesta correcta|Explicación de la app/.test(a) || a.includes(ws(ch.why))) errs.push('ia: el texto previo revela la respuesta o la explicación');
+    if (!d.includes('Respuesta correcta: ' + (ch.a + 1) + ') ') || !d.includes('Explicación de la app: ' + ws(ch.why)) || !d.includes('Explícamelo paso a paso, con un ejemplo sencillo') || !d.includes('No me des recomendaciones de inversión') || !d.endsWith('Mi duda: ')) errs.push('ia: el texto posterior no sigue la plantilla'); }
+  { const a = IA.textoIA('antes', {ex: nu, respuesta: ''}), d = IA.textoIA('despues', {ex: nu, respuesta: '12,50 €'});
+    plano(a, 'num antes'); plano(d, 'num después');
+    if (!a.includes('Hay que escribir un número') || (nu.unit && !a.includes('en ' + nu.unit)) || /Respuesta correcta/.test(a)) errs.push('ia: un ejercicio numérico debe indicar la unidad sin revelar la respuesta: ' + a);
+    if (!d.includes('Respuesta correcta: 12,50 €')) errs.push('ia: el texto posterior de un num debe llevar la respuesta'); }
+  if (tb) { const a = IA.textoIA('antes', {ex: tb, respuesta: ''}); if (!a.includes(ws(tb.table.cols[0])) || !a.includes(' | ') || /<table|<td/.test(a)) errs.push('ia: la tabla debe copiarse como texto'); }
+  if (gr) { const a = IA.textoIA('antes', {ex: gr, respuesta: ''}); if (!a.includes('gráfico de velas que no se puede copiar') || !a.includes(ws(gr.q))) errs.push('ia: un ejercicio con gráfico debe avisar de que no se copia y llevar el enunciado'); }
+  if (pl) { const a = IA.textoIA('antes', {ex: pl, respuesta: ''}); if (!a.includes(ws(pl.place[0].label)) || !a.includes('gráfico de velas')) errs.push('ia: plan debe listar las líneas a colocar'); }
+  { const u = units.find(x => x.guia), c = u.guia[0], x = IA.textoIA('tarjeta', {tarjeta: c});
+    plano(x, 'tarjeta'); if (!x.includes(ws(c.titulo)) || !x.includes(ws(c.texto)) || (c.ejemplo && !x.includes(ws(c.ejemplo))) || !x.includes('Explícamelo con otras palabras y un ejemplo cotidiano') || !x.endsWith('Mi duda: ')) errs.push('ia: el texto de una tarjeta no sigue la plantilla'); }
+  // Orden y emparejar: la lista copiada nunca coincide en ninguna posición con la respuesta (con y sin orden de pantalla, y con uno que tenga elementos en su sitio).
+  for (const ex of todas.filter(e => e.t === 'order' || e.t === 'match')) {
+    const n = (ex.items || ex.pairs).length, correcto = ex.t === 'order' ? ex.items : ex.pairs.map(x => x[1]);
+    const ident = Array.from({length: n}, (_, i) => i), parcial = ident.map(i => i === 0 ? 0 : i === 1 ? n - 1 : i === n - 1 ? 1 : i);
+    for (const orden of [undefined, ident, parcial, ident.slice().reverse(), ident.map(i => (i + 2) % n)]) {
+      const a = IA.textoIA('antes', {ex, respuesta: '', orden}), cab = ex.t === 'order' ? 'Hay que ordenar estos pasos' : 'Descripciones (sin ordenar):';
+      const bloque = a.slice(a.indexOf(cab) + cab.length).split('\n').filter(l => l.startsWith('- ')).slice(0, n).map(l => l.slice(2));
+      if (bloque.length !== n) { errs.push('ia: no se leen los ' + n + ' elementos copiados de ' + ex.id); continue; }
+      bloque.forEach((x, i) => { if (x === correcto[i].replace(/\s+/g, ' ').trim()) errs.push('ia: ' + ex.id + ' copia el elemento ' + (i + 1) + ' en su posición correcta (orden ' + JSON.stringify(orden) + ')'); });
+    }
+  }
+  // Todos los ejercicios del contenido generan texto en los dos modos, sin valores rotos.
+  for (const ex of todas) { try { const a = IA.textoIA('antes', {ex, respuesta: ''}), d = IA.textoIA('despues', {ex, respuesta: 'x'}); if (!d.includes('Mi duda:') || /undefined|NaN|\[object/.test(a + d)) errs.push('ia: texto roto en ' + ex.id); } catch (e) { errs.push('ia: falla con ' + ex.id + ': ' + e.message); } }
+  // Dónde se ofrece: antes de responder solo en lecciones, práctica rápida, repaso y puntos débiles (sin casos reales); después, siempre.
+  { const L = T.FLAT.find(l => l.kind === 'lesson'); T.startRun(L);
+    if (!app.innerHTML.includes('data-act="preguntaia"')) errs.push('ia: la lección normal debe ofrecer «Pregúntaselo a una IA» antes de responder');
+    const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check();
+    if (!/class="fb[^"]*"[\s\S]*data-act="preguntaia"[\s\S]*data-act="reportar"/.test(app.innerHTML)) errs.push('ia: la explicación debe ofrecer «Pregúntaselo a una IA» junto a «¿Ves un error?»');
+    T.act('quit'); T.goHome(); }
+  { T.startTest(); if (app.innerHTML.includes('data-act="preguntaia"')) errs.push('ia: el test de nivel no debe ofrecerlo antes de responder');
+    const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); if (!app.innerHTML.includes('data-act="preguntaia"')) errs.push('ia: el test de nivel debe ofrecerlo tras responder'); T.act('quit'); T.goHome(); }
+  { T.startReto(); if (app.innerHTML.includes('data-act="preguntaia"')) errs.push('ia: el reto del día no debe ofrecerlo antes de responder'); T.act('quit'); T.goHome(); }
+  { const u = units.find(x => x.guia && T.FLAT.some(l => l.unit && l.unit.id === x.id)); T.act('guia', {id: u.id});
+    if (!app.innerHTML.includes('data-act="preguntaia"') || !app.innerHTML.includes('data-act="reportar"')) errs.push('ia: la tarjeta de la guía debe ofrecer «Pregúntaselo a una IA» junto a «¿Ves un error?»'); T.act('guiafin'); T.goHome(); }
+  // Acción: copia al portapapeles sin tocar la lección (ni vidas) y avisa.
+  { const L = T.FLAT.find(l => l.kind === 'lesson'); T.startRun(L); const run = T.getRun(), vidas = run.lives; let copiado = null;
+    def('navigator', {clipboard: {writeText: async x => { copiado = x; }}}); T.act('preguntaia');
+    await new Promise(r => setTimeout(r, 20));
+    if (!copiado || !copiado.includes('Mi duda: ') || run.lives !== vidas || T.getRun() !== run) errs.push('ia: la acción debe copiar el texto sin cambiar la lección');
+    delete globalThis.navigator; T.act('quit'); T.goHome(); }
+}
+
+// Bienvenida: un estado con progreso sin la clave `intro` se marca como visto; uno nuevo no; se sanea y se fusiona; Herramientas la abre en modo consulta.
+{
+  const base = JSON.parse(JSON.stringify(T.getState())); delete base.intro;
+  const conv = o => T.leerCopia(JSON.stringify({app: 'rango', v: base.v, fecha: '2026-01-01', estado: {...base, ...o}}));
+  const FE = /^\d{4}-\d{2}-\d{2}$/;
+  const viejo = conv({xp: 50, done: {}}), viejo2 = conv({xp: 0, done: {'ba1': {acc: 1}}}), nuevo = conv({xp: 0, done: {}, legal: 0, objetivo: null, diario: []});
+  if (!viejo || !FE.test(viejo.estado.intro) || !viejo2 || !FE.test(viejo2.estado.intro)) errs.push('intro: un estado con progreso sin «intro» debe marcarse como visto');
+  if (!nuevo || nuevo.estado.intro !== '') errs.push('intro: un estado sin progreso y sin «intro» debe verla (valor vacío)');
+  for (const o of [{legal: 2}, {objetivo: 'basico'}, {diario: [{id: 'd1', fecha: '2026-01-02', activo: 'X', lado: 'largo', entrada: 10, stop: 9, salida: null, acciones: 5, comision: 0, plan: {siguio: null}, nota: '', mod: 1}]}]) { const c = conv({xp: 0, done: {}, legal: 0, objetivo: null, diario: [], ...o}); if (!c || !FE.test(c.estado.intro)) errs.push('intro: un estado existente sin progreso pero con ' + Object.keys(o)[0] + ' debe marcarse como visto'); }
+  const con = conv({xp: 50, intro: ''}); if (!con || con.estado.intro !== '') errs.push('intro: un estado que ya tiene la clave vacía no se marca');
+  for (const mal of ['ayer', '2026-02-31', 5, null]) { const c = conv({intro: mal}); if (c && c.estado.intro !== '') errs.push('intro: un valor no válido se sanea a vacío: ' + String(mal)); }
+  if (conv({intro: '2026-03-04'}).estado.intro !== '2026-03-04') errs.push('intro: una fecha válida se conserva');
+  if (JSON.parse(T.exportar()).estado.intro === undefined) errs.push('intro: la copia exportada debe llevar «intro»');
+  const A = JSON.parse(JSON.stringify(T.getState())), B = JSON.parse(JSON.stringify(T.getState()));
+  const f1 = T.fusionar({...A, intro: '', mod: 1}, {...B, intro: '2026-05-01', mod: 2}), f2 = T.fusionar({...A, intro: '2026-06-01', mod: 3}, {...B, intro: '2026-05-01', mod: 2}), f3 = T.fusionar({...A, intro: '', mod: 1}, {...B, intro: '', mod: 2});
+  if (f1.intro !== '2026-05-01' || f2.intro !== '2026-05-01' || f3.intro !== '') errs.push('intro: la fusión debe quedarse con la fecha no vacía (la más antigua)');
+  T.openHerramientas(); if (!app.innerHTML.includes('data-act="intro"') || !app.innerHTML.includes('Cómo funciona Rango')) errs.push('intro: Herramientas debe ofrecer «Cómo funciona Rango»');
+  T.act('intro'); if (T.getView() !== 'intro' || app.innerHTML.includes('intro-saltar') || !app.innerHTML.includes('aria-label="Volver a Herramientas"')) errs.push('intro: la consulta desde Herramientas no lleva «Saltar» y sí «Volver a Herramientas»');
+  T.act('introfin'); if (T.getView() !== 'herramientas') errs.push('intro: al terminar la consulta debe volver a Herramientas');
+  T.openHerramientas(); T.act('intro'); T.act('intronext'); T.act('intronext'); T.act('intronext'); T.act('introfin'); if (T.getView() !== 'herramientas') errs.push('intro: «Empezar» en la consulta debe volver a Herramientas');
+  T.goHome();
+  const tx2 = (await import(pathToFileURL(path.join(root, 'src/textos.js')).href)).t;
+  if (!/Pregúntaselo a una IA:<\/b>[^"]*solo copia/.test(JSON.stringify(tx2.privSecciones[0]))) errs.push('privacidad: falta la frase de «Pregúntaselo a una IA» en «Sin cuenta»');
+  for (const c of tx2.introTarjetas) if (c.texto.split(/\s+/).length > 70 || /\p{Extended_Pictographic}/u.test(c.texto + c.titulo)) errs.push('intro: tarjeta de más de 70 palabras o con emojis: ' + c.titulo);
+  if (tx2.introTarjetas.length !== 4) errs.push('intro: deben ser 4 tarjetas');
+  const ht = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); if (!/<\/svg><b>Rango<\/b><p>Cargando/.test(ht.match(/<div class="arranque"[\s\S]*?<\/div>/)[0])) errs.push('index.html: el nombre «Rango» debe ir bajo las velas de la pantalla de carga');
 }
 
 // Cuentas (src/sync.js): sin proyecto configurado no se ofrece nada; la fusión no pierde progreso de ningún

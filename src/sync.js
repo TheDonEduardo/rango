@@ -127,6 +127,8 @@ export function fusionar(a,b){
   r.rango=Math.max(a.rango||0,b.rango||0,rangoDe(r.xp).i);
   const ca=retoLimpio(a.retoAmigo),cb=retoLimpio(b.retoAmigo);
   r.retoAmigo=ca&&cb?(cb.semana>ca.semana?cb:ca.semana>cb.semana?ca:retoLimpio(nuevo.retoAmigo)||ca):ca||cb||null;
+  // Bienvenida vista: gana la fecha no vacía (la más antigua si hay las dos).
+  r.intro=a.intro&&b.intro?(a.intro<b.intro?a.intro:b.intro):a.intro||b.intro||'';
   // Racha: la del dispositivo que practicó más recientemente.
   const ra=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.streak||0)>=(b.streak||0))?a:b;
   for(const c of ['streak','last','day','dayXp','protector'])r[c]=ra[c];

@@ -87,11 +87,14 @@ export function tarjetaHTML(c){
   ${c.ejemplo?`<div class="gej"><b>${t.ejemplo}</b><p>${glos(tx(c.ejemplo))}</p></div>`:''}${graf}`;
 }
 
+// «Pregúntaselo a una IA» y «¿Ves un error?»: dos enlaces discretos juntos, bajo la tarjeta o la explicación.
+export const enlacesAyudaHTML=()=>`<div class="reportes"><button class="link reporte" data-act="preguntaia">${t.preguntaIA}</button><button class="link reporte" data-act="reportar">${t.verError}</button></div>`;
+
 export function guiaHTML(){
   const g=ses.guia,u=g.unit,c=u.guia[g.i],n=u.guia.length,ultima=g.i===n-1;
   const fin=g.modo==='repaso'?t.volverLeccion:t.cerrar;
   const dirT=ses.guiaDir;ses.guiaDir=null;  // la tarjeta entra desde el lado al que se avanza (solo al pasar de tarjeta)
   return `<div class="lesson guia"><div class="lbar"><button class="x" data-act="guiafin" aria-label="${t.cerrarGuia}">${icoX}</button><div class="prog" role="progressbar" aria-label="${t.progresoGuia}" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${g.i+1}"><i style="width:${(g.i+1)/n*100}%"></i></div></div>
-  <div class="qwrap${dirT?' tarj-'+dirT:''}"><p class="kind">${t.guiaDe(u.title)} · ${g.modo==='repaso'?t.tarjetaPos(g.i+1,n):`${g.i+1} / ${n}`}</p>${tarjetaHTML(c)}<button class="link reporte" data-act="reportar">${t.verError}</button></div>
+  <div class="qwrap${dirT?' tarj-'+dirT:''}"><p class="kind">${t.guiaDe(u.title)} · ${g.modo==='repaso'?t.tarjetaPos(g.i+1,n):`${g.i+1} / ${n}`}</p>${tarjetaHTML(c)}${enlacesAyudaHTML()}</div>
   ${g.ganado&&ultima?`<p class="note gleida" role="status">${t.teoriaLeida(LEER_XP)}</p>`:''}<div class="row gnav">${g.i>0?`<button class="btn line" data-act="guiaprev">${t.anterior}</button>`:''}<button class="btn primary" data-act="${ultima?'guiafin':'guianext'}">${ultima?fin:t.siguiente}</button></div>${g.modo==='repaso'&&g.i>0?`<button class="btn ghost guiaini" data-act="guiainicio">${t.verDesdePrincipio}</button>`:''}</div>`;
 }

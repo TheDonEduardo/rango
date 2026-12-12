@@ -15,7 +15,7 @@ import {retoLimpio} from './reto.js';
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',rango:0,retoAmigo:null,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',intro:'',rango:0,retoAmigo:null,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 export const DIAS_XP=60, DIA_XP_MAX=10000;  // XP por día: cuántos días se guardan y tope por día (antes de load())
@@ -34,7 +34,10 @@ export function migrar(j){
 }
 // Estado completo a partir de lo guardado (cualquier versión): rellena lo que falte con los valores por defecto.
 // Un estado sin `rango` (anterior a los rangos) se fija al de su XP sin celebrarlo: `sinRango` se mira antes de rellenar con DEF().
-export const completar=j=>{const sinRango=!(j&&typeof j==='object'&&'rango' in j),s=Object.assign(DEF(),migrar(j));s.stats=Object.assign({ex:{},min:0},s.stats);limpiarEscalares(s);if(sinRango)s.rango=Math.max(s.rango,rangoDe(s.xp).i);return s};
+export const completar=j=>{const sinRango=!(j&&typeof j==='object'&&'rango' in j),sinIntro=!(j&&typeof j==='object'&&'intro' in j),s=Object.assign(DEF(),migrar(j));s.stats=Object.assign({ex:{},min:0},s.stats);limpiarEscalares(s);if(sinRango)s.rango=Math.max(s.rango,rangoDe(s.xp).i);
+  // Quien ya tenía progreso antes de la bienvenida (estado sin la clave `intro`) no la ve: se marca como vista.
+  if(sinIntro&&(s.xp>0||Object.keys(s.done).length||s.legal>0||s.objetivo||s.diario.length))s.intro=today();
+  return s};
 export const confLimpia=c=>{const r=confVacia();if(obj(c))for(const k in r)if(Number.isInteger(c[k])&&c[k]>=0)r[k]=c[k];return r};
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v), num=v=>typeof v==='number'&&Number.isFinite(v);
 // Colección de entradas: se descartan las que no cumplen `ok` (en vez de fallar al usarlas) y las claves peligrosas.
@@ -133,6 +136,7 @@ export function limpiarEscalares(s){
   const mc=s.mercado;
   s.mercado=obj(mc)&&typeof mc.semana==='string'&&/^\d{4}-W\d{2}$/.test(mc.semana)&&ent(mc.ok,999)&&ent(mc.total,999)&&mc.ok<=mc.total?{semana:mc.semana,ok:mc.ok,total:mc.total}:d.mercado;
   s.reto=obj(s.reto)&&fechaValida(s.reto.fecha)&&typeof s.reto.ok==='boolean'?{fecha:s.reto.fecha,ok:s.reto.ok}:d.reto;
+  if(s.intro!==''&&!fechaValida(s.intro))s.intro=d.intro;  // fecha en que se vio la bienvenida ('' = aún no)
   if(typeof s.sonido!=='boolean')s.sonido=d.sonido;
   if(typeof s.confianza!=='boolean')s.confianza=d.confianza;
   s.diario=diarioLimpio(s.diario);  // diario de operaciones: solo operaciones válidas (cifras finitas, stop del lado correcto), como mucho 500

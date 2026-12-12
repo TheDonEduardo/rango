@@ -51,6 +51,8 @@ const PRECACHE = [
   'src/views/misiones.js',
   'src/views/unidadfin.js',
   'src/views/ascenso.js',
+  'src/views/intro.js',
+  'src/ia.js',
   'src/rangos.js',
   'src/reto.js',
   'src/views/diario.js',

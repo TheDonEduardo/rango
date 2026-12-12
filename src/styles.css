@@ -420,6 +420,33 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
 .guia .gleida{margin:0 0 10px;font-weight:600;color:var(--up-ink)}
 .ban .btn.unfold{color:inherit;border-color:currentColor}
 
+.reportes{display:flex;justify-content:center;flex-wrap:wrap;gap:0 22px}
+.reportes .link.reporte{display:inline-flex;align-items:center;margin:0;padding:0 2px;min-height:44px}
+.ayuda-previa{display:flex;justify-content:center;flex-wrap:wrap;gap:0 22px}
+.ayuda-previa .link.teoria.previa{display:inline-flex;align-items:center;margin:0;padding:0 2px;min-height:44px}
+/* Bienvenida (vista intro): el dibujo de cada tarjeta, con velas y fichas de los mismos colores que el resto de la app */
+.dibujo{padding:10px 8px}
+.dibujo svg{display:block;width:100%;height:auto;max-height:150px;overflow:visible}
+.dibujo .m{stroke-width:1.8;stroke-linecap:round}
+.dibujo .u.m{stroke:var(--up)}.dibujo .u.c{fill:var(--up)}
+.dibujo .d.m{stroke:var(--down)}.dibujo .d.c{fill:var(--down)}
+.dibujo .a.m{stroke:var(--accent-edge)}.dibujo .a.c{fill:var(--accent)}
+.dibujo .m.z{stroke:var(--ink-2)}
+.dibujo .l{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:4 4;stroke-linejoin:round}
+.dibujo .r{fill:none;stroke:var(--accent-edge);stroke-width:2;opacity:.55}
+.dibujo .k{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round}
+.dibujo .t{fill:var(--line)}
+.dibujo .t.s{fill:var(--sel);opacity:.5}
+.dibujo .o{fill:none;stroke:var(--ink-2);stroke-width:1.2;opacity:.6}
+.dibujo .p{stroke:var(--sel);stroke-width:1.8;stroke-dasharray:1.5 3;stroke-linecap:round}
+.dibujo .w{stroke:var(--sel);stroke-width:1.5;stroke-linecap:round}
+.dibujo .g{stroke:var(--ink-2);stroke-width:1.2;stroke-dasharray:4 4}
+.dibujo .pt{fill:var(--ink-2)}
+.dibujo .h{fill:var(--down)}
+.intro .lbar .prog{flex:1}
+.intro .gnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding:4px 4px 6px}
+.intro .gnav .btn{width:100%;min-width:0;box-sizing:border-box}
+.intro .intro-saltar{margin:0;padding:0 4px;min-height:44px;display:inline-flex;align-items:center;color:var(--ink-2);font-size:14px;white-space:nowrap}
 .gfig{margin:0 0 14px}
 .fig .ft{font-size:12px;fill:var(--ink);font-weight:600}
 .fig .fkt{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}

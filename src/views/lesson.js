@@ -8,7 +8,7 @@ import {ses,movimiento} from '../ui.js';
 import {TIPOS} from '../exercises/index.js';
 import {glos} from '../glosario.js';
 import {hitosLogrosHTML} from './logros.js';
-import {tarjetaHTML} from './guia.js';
+import {tarjetaHTML,enlacesAyudaHTML} from './guia.js';
 import {BONO,BONO_TRES} from '../misiones.js';
 import {RANGOS} from '../rangos.js';
 import {t} from '../textos.js';
@@ -42,6 +42,15 @@ const veredicto=run=>{const v=run.ok?t.correcto:t.incorrecto;return !run.msg||ru
 export const KINDS_CONF=['lesson','review','srs','reto','weak'];
 export const confActiva=(run,ex)=>S.confianza!==false&&KINDS_CONF.includes(run.L.kind)&&!ex.caso&&!run.seen.has(ex);
 const confHTML=(run,listo)=>`<div class="conf${listo?'':' off'}" role="group" aria-label="${t.confGrupo}"${listo?'':' inert'}>${[['s',t.confSeguro],['d',t.confDudas]].map(([k,x])=>`<button type="button" class="btn line" data-act="conf" data-c="${k}" aria-pressed="${run.conf===k}">${x}</button>`).join('')}</div>`;
+// Antes de responder: «Ver en la guía» (si el ejercicio la tiene) y «Pregúntaselo a una IA» (solo en lecciones, práctica rápida, repaso del
+// día y puntos débiles, y no con casos reales: ahí no hay explicación previa que pedir). Sin ninguno, nada.
+export const KINDS_IA=['lesson','rapida','srs','weak'];
+const ayudaPreviaHTML=(run,ex)=>{
+  const a=[];
+  if(ex.guia)a.push(`<button class="link teoria previa" data-act="guiarepaso" data-g="${ex.guia}">${t.verTeoria}</button>`);
+  if(KINDS_IA.includes(run.L.kind)&&!ex.caso)a.push(`<button class="link teoria previa" data-act="preguntaia">${t.preguntaIA}</button>`);
+  return a.length?`<div class="ayuda-previa">${a.join('')}</div>`:'';
+};
 export function lessonHTML(){
   const run=ses.run,ex=run.queue[0],T=ex.t==='tarjeta'?null:TIPOS[ex.t],prueba=run.L.kind==='test'||run.L.kind==='nivel',pasos=run.total+(run.tarj||0),hecho=run.done+(run.tDone||0)+(run.checked&&(run.ok||prueba)?1:0),pct=Math.round(hecho/pasos*100);  // la barra avanza al comprobar un acierto; en next() done sube y el valor no cambia
   let hearts='';for(let i=0;i<3;i++)hearts+=`<svg class="heart ${i<run.lives?'on':'off'}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.heart}" fill="currentColor"/></svg>`;
@@ -50,14 +59,14 @@ export function lessonHTML(){
   let h=`<div class="lesson"><div class="lbar"><button class="x" data-act="quit" aria-label="${t.salirLeccion}">${icoX}</button><div class="prog${run.checked&&run.ok?' pulso':''}${nuevo?' brilla':''}" role="progressbar" aria-label="${t.progresoLeccion}" aria-valuemin="0" aria-valuemax="${pasos}" aria-valuenow="${hecho}"><i style="width:${pct}%;--de:${run.pctVisto==null?pct:run.pctVisto}%"></i></div>${run.L.kind==='test'||run.L.kind==='nivel'?'':`<div class="lives" role="img" aria-label="${t.vidas(run.lives)}">${hearts}</div>`}${combo?`<span class="combo${nuevo?' pop':''}"><span aria-hidden="true">${t.comboN(run.racha)}</span><span class="sr-only">${t.comboAria(run.racha)}</span></span>`:''}</div>`;
   run.pctVisto=pct;
   // Paso «tarjeta»: teoría intercalada (misma tarjeta que la guía), sin comprobar ni vidas que perder; solo «Entendido».
-  if(ex.t==='tarjeta')return h+`<div class="qwrap entra"><p class="kind">${t.tarjetaIdea}</p>${tarjetaHTML(ex.tarjeta)}<button class="link reporte" data-act="reportar">${t.verError}</button></div><div><button class="btn primary" data-act="entendido">${t.entendido}</button></div></div>`;
+  if(ex.t==='tarjeta')return h+`<div class="qwrap entra"><p class="kind">${t.tarjetaIdea}</p>${tarjetaHTML(ex.tarjeta)}${enlacesAyudaHTML()}</div><div><button class="btn primary" data-act="entendido">${t.entendido}</button></div></div>`;
   h+=`<div class="qwrap${run.checked?'':' entra'}"><p class="kind">${ex.caso?t.casoReal(esc(ex.caso)):''}${t.tipos[ex.t]}</p>${fuenteHTML(ex,run)}<h1 class="q">${glos(tx(ex.q))}</h1>${chartHTML(ex,run)}${tableHTML(ex)}${T.html?T.html(ex,run):''}</div>`;
   if(!run.checked){
-    h+=`<div>${confActiva(run,ex)?confHTML(run,T.ready(ex,run)):''}<button class="btn primary" data-act="check"${T.ready(ex,run)?'':' disabled'}>${t.comprobar}</button>${ex.guia?`<button class="link teoria previa" data-act="guiarepaso" data-g="${ex.guia}">${t.verTeoria}</button>`:''}</div>`;
+    h+=`<div>${confActiva(run,ex)?confHTML(run,T.ready(ex,run)):''}<button class="btn primary" data-act="check"${T.ready(ex,run)?'':' disabled'}>${t.comprobar}</button>${ayudaPreviaHTML(run,ex)}</div>`;
   }else{
     const ans=run.ok?'':(T.answerHTML?T.answerHTML(ex):ex.t==='choice'?'':`<p class="ans">${t.respuesta}: ${tx(T.answer(ex))}</p>`)
       +(ex.guia?`<button class="link teoria" data-act="guiarepaso" data-g="${ex.guia}">${t.repasarTeoria}</button>`:'');
-    h+=`<div class="fb ${run.ok?'good':'bad'}"><div class="fb-h">${run.ok?icoOk:icoX}<span>${veredicto(run)}</span></div>${run.ok||!T.fallo?'':T.fallo(ex,run)}${run.confNota?`<p class="confnota">${run.confNota}</p>`:''}<p>${glos(tx(ex.why))}</p>${ans}<button class="btn primary" data-act="next">${t.continuar}</button><button class="link reporte" data-act="reportar">${t.verError}</button></div>`;
+    h+=`<div class="fb ${run.ok?'good':'bad'}"><div class="fb-h">${run.ok?icoOk:icoX}<span>${veredicto(run)}</span></div>${run.ok||!T.fallo?'':T.fallo(ex,run)}${run.confNota?`<p class="confnota">${run.confNota}</p>`:''}<p>${glos(tx(ex.why))}</p>${ans}<button class="btn primary" data-act="next">${t.continuar}</button>${enlacesAyudaHTML()}</div>`;
   }
   return h+'</div>';
 }

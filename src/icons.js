@@ -23,5 +23,6 @@ export const icoHerr={
   pago:trazo('<path d="M3 17h7l4-10h7"/>'),
   simulador:trazo('<path d="M3 18l5-6 4 3 8-9"/>'),
   rama:trazo('<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8v8M6 12h10"/>'),
+  ayuda:trazo('<path d="M12 3v3M12 18v3"/><rect x="8.5" y="6" width="7" height="12" rx="1.5"/>'),
   diario:trazo('<path d="M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1z"/><path d="M9 9h6M9 13h6"/>'),
 };

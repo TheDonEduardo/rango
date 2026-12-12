@@ -93,6 +93,30 @@ export const t={
   reporteCuerpo:(id,q,r)=>`Ejercicio o tarjeta: ${id}\n${q}\n${r?`Respuesta de la app: ${r}\n`:''}\nQué está mal:\n`,
   reporteCopiado:'Aviso copiado. Pégalo en un correo o mensaje para avisar del error.', reporteId:id=>`No se ha podido copiar. Envía este código a quien mantiene Rango: ${id}`,
 
+  // «Pregúntaselo a una IA»: solo copia un texto al portapapeles; no abre ninguna web ni envía nada.
+  preguntaIA:'Pregúntaselo a una IA', iaCopiado:'Copiado: pégalo en tu asistente de IA', iaError:'No se ha podido copiar. Copia el enunciado a mano.',
+  iaPresenta:'Estoy aprendiendo a invertir con una app de formación.',
+  iaAntesIntro:'No sé cómo resolver esta pregunta y no quiero la respuesta, solo pistas paso a paso:',
+  iaAntesCierre:'¿Qué tengo que saber y por dónde empiezo? Mi duda: ',
+  iaDespuesCierre:'Explícamelo paso a paso, con un ejemplo sencillo y como si no supiera nada del tema. No me des recomendaciones de inversión. Mi duda: ',
+  iaGuiaCierre:'Explícamelo con otras palabras y un ejemplo cotidiano. Mi duda: ',
+  iaOpciones:'Opciones', iaRespuestaCorrecta:'Respuesta correcta', iaExplicacionApp:'Explicación de la app', iaCaso:c=>`Caso real: ${c}`,
+  iaNum:u=>u?`Hay que escribir un número (en ${u}).`:'Hay que escribir un número.',
+  iaGrafico:'La pregunta lleva un gráfico de velas que no se puede copiar: usa solo los datos del enunciado.',
+  iaColocar:l=>`Hay que colocar en el gráfico: ${l}.`, iaSlide:(l,mi,ma,u)=>`Hay que elegir un valor para «${l}» entre ${mi} y ${ma}${u?' '+u:''}.`,
+  iaOrdenar:'Hay que ordenar estos pasos (se dan sin ordenar):', iaEmparejar:'Hay que emparejar cada término con su descripción.',
+  iaTerminos:'Términos', iaDescripciones:'Descripciones (sin ordenar)', iaTitulo:'Título', iaTexto:'Texto', iaEjemplo:'Ejemplo',
+
+  // Bienvenida y guía de primer uso (vista «intro»: 4 tarjetas; la primera vez, tras el aviso legal; después, en Herramientas)
+  introFila:'Cómo funciona Rango', introFilaDesc:'Una guía de cuatro tarjetas para empezar.', introPos:(i,n)=>`${i} de ${n}`, introProgreso:'Progreso de la guía de bienvenida',
+  introSaltar:'Saltar', introEmpezar:'Empezar', introCerrar:'Volver a Herramientas',
+  introTarjetas:[
+    {titulo:'Qué es Rango', texto:'Rango te enseña a invertir con lecciones de cinco minutos. Hay ocho rutas, de Básico a Cripto. Si empiezas de cero, empieza por Básico. El camino es una línea de precio y cada lección es una vela: al completarla se vuelve verde.', alt:'Una línea de precio con velas verdes y rojas; la última, en ámbar, es la lección que te toca.'},
+    {titulo:'Cómo es una lección', texto:'La teoría llega en tarjetas de «Idea nueva» y después vienen los ejercicios. Tienes 3 vidas por lección. Si fallas, ves la explicación y la pregunta vuelve al final. Cada acierto da XP y practicar cada día suma racha.', alt:'Una tarjeta de teoría, una pregunta con tres opciones, tres vidas y una barra de XP.'},
+    {titulo:'Si te atascas', texto:'Los términos subrayados abren su definición en el glosario. «Ver en la guía» te lleva a la teoría de la pregunta. En los ejercicios de números hay una calculadora. Y «Pregúntaselo a una IA» copia la pregunta para que se la hagas a tu asistente.', alt:'Un texto con un término subrayado, una calculadora y un globo de conversación.'},
+    {titulo:'Para no olvidarlo', texto:'Cada día tienes el repaso del día, el reto del día y una meta de XP. En Herramientas hay calculadoras, casos para practicar y esta guía, para volver a ella cuando quieras.', alt:'Siete velas, una por día de la semana, con una línea de meta; la de hoy, en ámbar.'},
+  ],
+
   // Itinerarios
   itinerarios:'Itinerarios', itinTitulo:'Itinerarios guiados', itinNota:'Recorridos con un objetivo concreto que enlazan lecciones de varias rutas. Lo que hagas aquí cuenta también en cada ruta.',
   itin:{cartera:['Tu primera cartera','De qué es una acción a montar y mantener una cartera de fondos indexados.'],
@@ -233,6 +257,7 @@ export const t={
     ['Sin cuenta',[
       'Tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
       '<b>Retar a un amigo:</b> el enlace del reto solo lleva tus XP de la semana, tu racha y el número de la semana. No lleva tu nombre, tu correo ni ningún identificador y no se envía a ningún servidor de Rango: lo compartes tú, con quien quieras, y quien lo abre guarda esas tres cifras en su propio navegador.',
+      '<b>Pregúntaselo a una IA:</b> el botón solo copia el texto de la pregunta o de la tarjeta al portapapeles de tu dispositivo. Rango no lo envía a ningún sitio; lo que pegues en otro servicio queda sujeto a las condiciones de ese servicio.',
     ]],
     ['Con cuenta',[
       '<b>Datos:</b> tu correo electrónico y todo el estado de la app: progreso, XP y racha, estadísticas, preferencias, lo que has introducido en los simuladores (capital, aportaciones, años…), tus planes de la Operación de la semana y las operaciones que anotes en el Diario de operaciones.',
@@ -431,7 +456,7 @@ export const t={
   plusBoton:'Unirme a la lista de espera', plusPronto:'Muy pronto',
   plusNota:'Todavía no se cobra nada: lo que ya usas sigue funcionando igual.',
   // Diario de operaciones (diario.js, views/diario.js): las operaciones las anota el usuario; Rango solo calcula.
-  diario:'Diario de operaciones', herrRegistros:'Tus registros',
+  diario:'Diario de operaciones', herrRegistros:'Tus registros', herrAyuda:'Ayuda',
   diarioExplica:'Anota tus operaciones, reales o simuladas, y mide tus resultados en R. Sin precios ni recomendaciones: solo cálculo.',
   diarioFilaN:(n,ab)=>`${n} ${pl(n,'operación','operaciones')}${ab?`, ${ab} ${pl(ab,'abierta','abiertas')}`:''}`,
   diarioNota:'Se guarda con tu progreso: en este dispositivo y, si tienes cuenta, también en ella. Rango no consulta precios ni te recomienda nada. Cifras en euros.',

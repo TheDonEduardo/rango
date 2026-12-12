@@ -8,6 +8,7 @@
 //   --juego                                misiones, unidad completada, rangos y reto de un amigo, práctica rápida y cabecera estrecha
 //   --tarjetas                             teoría intercalada en la lección y «Sin vidas» (repetir lo que falta)
 //   --calculadora                          la calculadora de los ejercicios num
+//   --intro                                bienvenida (4 tarjetas, axe, capturas) y «Pregúntaselo a una IA»
 //   --diario                               solo el diario de operaciones
 //   --sin-axe                              omite la auditoría de accesibilidad
 // Requiere playwright (y axe-core para la auditoría). En CI se instalan sin tocar package.json.
@@ -477,6 +478,136 @@ async function auditar(b, url) {
   for (const k of ks) console.log(`  ${k}: ${resumen[k].help}\n    en: ${resumen[k].donde.join(', ')}\n    ej: ${resumen[k].ej}`);
   console.log(ks.length ? `  ${ks.length} incidencias de accesibilidad` : '  accesibilidad: sin incidencias');
   return ks.length;
+}
+
+// Bienvenida (vista «intro») y «Pregúntaselo a una IA».
+async function introEIA(b, url, dir) {
+  let AXE = null;
+  try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); }
+  const errs = [], abr = dir ? path.join(dir, 'ux', 'intro') : null; if (abr) fs.mkdirSync(abr, {recursive: true});
+  const MODOS_I = [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['m-360', {width: 360, height: 740}, 'light'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']];
+  const sinDesborde = p => p.evaluate(() => { const r = document.documentElement; const w = r.clientWidth; return [...document.querySelectorAll('#app *')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > w + 1 || b.left < -1); }).map(e => e.tagName + '.' + e.className).slice(0, 3).concat(r.scrollWidth > w + 1 ? ['scroll horizontal'] : []); });
+  for (const [tag, vp, scheme] of MODOS_I) {
+    const p = await b.newPage({viewport: vp, colorScheme: scheme, reducedMotion: 'no-preference', bypassCSP: true, hasTouch: vp.width < 600}); const pe = [];
+    p.on('pageerror', e => pe.push(e.message)); p.on('console', m => m.type() === 'error' && pe.push(m.text()));
+    // Primera vez: aviso legal y, tras aceptarlo, la bienvenida y no el inicio.
+    await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.reload();
+    await p.waitForSelector('[data-act=legalok]');
+    if (await p.locator('.intro').count()) errs.push(tag + ': la bienvenida sale antes del aviso legal');
+    await p.click('[data-act=legalok]'); await p.waitForSelector('.intro h1');
+    if (await p.locator('[data-act=objetivo]').count()) errs.push(tag + ': la bienvenida debe salir antes de elegir objetivo');
+    for (let i = 1; i <= 4; i++) {
+      const h1 = await p.locator('.intro h1').count(), pos = (await p.locator('.intro .kind').innerText()).trim();
+      if (h1 !== 1 || pos !== `${i} de 4`) errs.push(`${tag}: tarjeta ${i}: h1=${h1}, posición «${pos}»`);
+      if ((await p.locator('.intro [role=progressbar]').getAttribute('aria-valuenow')) !== String(i)) errs.push(tag + ': el progreso no marca la tarjeta ' + i);
+      if (i < 4 && (await p.locator('.intro .btn.primary').count()) !== 1) errs.push(tag + ': debe haber un único botón principal');
+      if (i === 4 && (await p.locator('.intro .btn.primary').innerText()) !== 'Empezar') errs.push(tag + ': la última tarjeta no tiene «Empezar»');
+      if (i === 4 && await p.locator('[data-act=introfin]:has-text("Saltar")').count() !== 1) errs.push(tag + ': falta «Saltar»');
+      await p.waitForTimeout(350);  // fin de la entrada animada (axe y capturas miden el estado final)
+      const d = await sinDesborde(p); if (d.length) errs.push(`${tag}: tarjeta ${i} se sale de la pantalla: ${d.join(', ')}`);
+      { const bs = await p.locator('.intro .gnav .btn').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return {w: r.width, l: r.left, r: r.right}; }));
+        if (bs.length === 2 && Math.abs(bs[0].w - bs[1].w) > 1.5) errs.push(`${tag}: tarjeta ${i}: «Anterior» y el principal no miden lo mismo (${bs.map(x => Math.round(x.w))})`);
+        if (bs.some(x => x.l < 6 || x.r > vp.width - 6)) errs.push(`${tag}: tarjeta ${i}: los botones no dejan margen para el anillo de foco`); }
+      const svg = await p.locator('.intro .dibujo svg').boundingBox(); if (!svg || svg.height < 60) errs.push(`${tag}: el dibujo de la tarjeta ${i} es demasiado pequeño`);
+      if (abr && !tag.startsWith('d')) await p.screenshot({path: `${abr}/${tag}-${i}.png`, fullPage: true});
+      else if (abr) await p.screenshot({path: `${abr}/${tag}-${i}.png`});
+      if (AXE) {
+        await p.addScriptTag({content: AXE});
+        const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => v.id + ': ' + v.nodes[0].target.join(' ')));
+        if (r.length) errs.push(`${tag}: axe en la tarjeta ${i}: ${r.join('; ')}`);
+      }
+      if (i < 4) { if (i === 1) { await p.keyboard.press('ArrowLeft'); if ((await p.locator('.intro .kind').innerText()).trim() !== '1 de 4') errs.push(tag + ': la flecha izquierda en la primera tarjeta mueve'); } await p.keyboard.press(i % 2 ? 'ArrowRight' : 'Enter'); if (i % 2 === 0 && (await p.locator('.intro .kind').innerText()).trim() === `${i + 1} de 4`) {} else if (i % 2 === 0) await p.click('[data-act=intronext]'); }
+    }
+    if (vp.width < 600) {  // deslizar el dedo
+      const desliza = dx => p.evaluate(dx => { const el = document.querySelector('.intro .qwrap'), o = {pointerType: 'touch', bubbles: true, clientY: 300}; el.dispatchEvent(new PointerEvent('pointerdown', {...o, clientX: 200})); el.dispatchEvent(new PointerEvent('pointerup', {...o, clientX: 200 + dx})); }, dx);
+      await desliza(120); if ((await p.locator('.intro .kind').innerText()).trim() !== '3 de 4') errs.push(tag + ': deslizar a la derecha no vuelve a la tarjeta anterior');
+      await desliza(-120); if ((await p.locator('.intro .kind').innerText()).trim() !== '4 de 4') errs.push(tag + ': deslizar a la izquierda no avanza');
+    }
+    await p.click('.intro .btn.primary'); await p.waitForSelector('.home');
+    if (!(await p.locator('[data-act=objetivo]').count())) errs.push(tag + ': tras «Empezar» debe verse el inicio con la elección de objetivo');
+    const fecha = await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).intro);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) errs.push(tag + ': «Empezar» no guarda la fecha');
+    await p.reload(); await p.waitForSelector('.home'); if (await p.locator('.intro').count()) errs.push(tag + ': la bienvenida vuelve a salir tras verla');
+    if (pe.length) errs.push(tag + ': errores: ' + pe.join(' | '));
+    await p.close();
+  }
+  // «Saltar» guarda la fecha y lleva al inicio.
+  { const p = await b.newPage({viewport: {width: 390, height: 844}}); await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: ''}))); await p.reload();
+    await p.waitForSelector('.intro h1'); await p.click('.intro-saltar'); await p.waitForSelector('.home');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).intro))) errs.push('«Saltar» no guarda la fecha');
+    await p.close(); }
+  // Un estado con XP o lecciones y sin la clave `intro` no la ve (usuarios que ya usaban la app).
+  for (const st of [{legal: 99, xp: 120, track: 'basico', done: {}}, {legal: 99, track: 'basico', done: {ba1: {acc: 1}}}]) {
+    const p = await b.newPage({viewport: {width: 390, height: 844}}); await p.goto(url); await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), st); await p.reload();
+    await p.waitForSelector('.home, .intro'); if (await p.locator('.intro').count()) errs.push('un estado con progreso sin «intro» ve la bienvenida: ' + JSON.stringify(st));
+    await p.close(); }
+  // Herramientas: «Cómo funciona Rango» abre la bienvenida en modo consulta y «Empezar» y la X regresan a Herramientas.
+  { const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: 'light', bypassCSP: true}); await p.goto(url);
+    await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, xp: 50, track: 'basico', objetivo: 'basico', placement: {skipped: true}, intro: '2026-01-01'}))); await p.reload(); await p.waitForSelector('.home');
+    await p.click('[data-act=herramientas]'); await p.waitForSelector('[data-act=intro]'); await p.click('[data-act=intro]'); await p.waitForSelector('.intro h1');
+    if (await p.locator('.intro-saltar').count() || !(await p.locator('.intro .x').count())) errs.push('consulta: debe llevar la X y no «Saltar»');
+    if (AXE) { await p.waitForTimeout(400); await p.addScriptTag({content: AXE}); const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => v.id + ': ' + v.nodes[0].target.join(' '))); if (r.length) errs.push('axe en la consulta: ' + r.join('; ')); }
+    await p.click('.intro .x'); await p.waitForSelector('[data-act=intro]');
+    await p.click('[data-act=intro]'); for (let i = 0; i < 3; i++) await p.click('[data-act=intronext]'); await p.click('.intro .btn.primary'); await p.waitForSelector('[data-act=intro]');
+    if (!(await p.locator('h1').innerText()).includes('Herramientas')) errs.push('consulta: «Empezar» no vuelve a Herramientas');
+    await p.close(); }
+
+  // «Pregúntaselo a una IA»: en la lección (antes y después de responder), en la tarjeta «Idea nueva» y en la guía.
+  const base = {legal: 99, all: true, skipBasics: true, track: 'basico', done: {}, srs: {}, placement: {skipped: true}};
+  const Lc = lecciones.find(l => l.track === 'basico'), U1 = units.find(u => u.id === (units.find(u => (u.lessons || []).some(l => l.id === Lc.id)).id));
+  const permisos = async p => p.context().grantPermissions(['clipboard-read', 'clipboard-write'], {origin: new URL(url).origin});
+  const leer = p => p.evaluate(() => navigator.clipboard.readText());
+  for (const scheme of ['light', 'dark']) {
+    const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: scheme, bypassCSP: true}); await permisos(p); await p.goto(url);
+    await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), {...base, tarjetas: todasTarj}); await p.reload(); await p.waitForSelector('.home');
+    await p.click(`[data-act=open][data-id="${Lc.id}"]`); await p.waitForSelector('#app h1.q');
+    // Antes de responder: el enlace existe, copia sin tocar nada y avisa.
+    if (!(await p.locator('.lesson [data-act=preguntaia]').count())) errs.push(scheme + ': falta «Pregúntaselo a una IA» antes de responder');
+    const vidas0 = await p.locator('.heart.on').count(), opt = p.locator('.opts .opt').first(), esChoice = await opt.count();
+    if (esChoice) await opt.click();
+    await p.click('.lesson [data-act=preguntaia]'); await p.waitForSelector('#toast:not([hidden])');
+    if (!(await p.locator('#toast').innerText()).startsWith('Copiado: pégalo en tu asistente de IA')) errs.push(scheme + ': el aviso de copiado no sale: ' + await p.locator('#toast').innerText());
+    const c1 = await leer(p); if (!c1.includes('solo pistas paso a paso') || !c1.endsWith('Mi duda: ') || /Respuesta correcta|<|data-act/.test(c1)) errs.push(scheme + ': texto copiado antes de responder incorrecto: ' + c1.slice(0, 160));
+    if ((await p.locator('.heart.on').count()) !== vidas0 || (esChoice && !(await p.locator('.opts .opt.sel').count()))) errs.push(scheme + ': copiar quita vidas o pierde la selección');
+    if (await p.locator('[data-act=next]').count()) errs.push(scheme + ': copiar no debe comprobar la respuesta');
+    if (scheme === 'light' && abr) await p.screenshot({path: `${abr}/ia-antes-m-light.png`, fullPage: true});
+    // Tras responder: junto a «¿Ves un error?».
+    const ex = await responder(p);
+    if (!(await p.locator('.fb [data-act=preguntaia]').count()) || !(await p.locator('.fb [data-act=reportar]').count())) errs.push(scheme + ': la explicación no lleva los dos enlaces');
+    await p.click('.fb [data-act=preguntaia]'); await p.waitForTimeout(100);
+    const c2 = await leer(p); if (!c2.includes('Respuesta correcta: ') || !c2.includes('Explicación de la app: ') || !c2.includes('Explícamelo paso a paso') || /<|data-act/.test(c2)) errs.push(scheme + ': texto copiado tras responder incorrecto: ' + c2.slice(0, 160));
+    if (!(await p.locator('.fb').count()) || !(await p.locator('[data-act=next]').count())) errs.push(scheme + ': copiar tras responder cambia la pantalla');
+    if (scheme === 'light' && abr) await p.screenshot({path: `${abr}/ia-despues-m-light.png`, fullPage: true});
+    if (AXE) { await p.addScriptTag({content: AXE}); const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => v.id + ': ' + v.nodes[0].target.join(' '))); if (r.length) errs.push(scheme + ': axe en la explicación: ' + r.join('; ')); }
+    await p.close();
+  }
+  // Tarjeta «Idea nueva» de una lección y tarjeta de la guía (misma pareja de enlaces).
+  { const p = await b.newPage({viewport: {width: 390, height: 844}, bypassCSP: true}); await permisos(p); await p.goto(url);
+    await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), {...base, tarjetas: {}}); await p.reload(); await p.waitForSelector('.home');
+    await p.click(`[data-act=open][data-id="${Lc.id}"]`); await p.waitForSelector('[data-act=entendido], .lesson [data-act=check]');
+    if (await p.locator('[data-act=entendido]').count()) {
+      if (!(await p.locator('.qwrap [data-act=preguntaia]').count()) || !(await p.locator('.qwrap [data-act=reportar]').count())) errs.push('la tarjeta «Idea nueva» no lleva los dos enlaces');
+      await p.click('.qwrap [data-act=preguntaia]'); await p.waitForTimeout(100);
+      const c = await leer(p); if (!c.includes('Explícamelo con otras palabras y un ejemplo cotidiano') || !c.includes('Título: ')) errs.push('texto de la tarjeta «Idea nueva» incorrecto: ' + c.slice(0, 120));
+      if (!(await p.locator('[data-act=entendido]').count())) errs.push('copiar en la tarjeta «Idea nueva» cambia la pantalla');
+      if (abr) await p.screenshot({path: `${abr}/ia-idea-nueva-m-light.png`, fullPage: true});
+    } else errs.push('la primera lección de Básico no intercala tarjetas');
+    await p.close(); }
+  { const p = await b.newPage({viewport: {width: 360, height: 740}, bypassCSP: true}); await permisos(p); await p.goto(url);
+    await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, skipBasics: true, track: 'tecnico', xp: 50}))); await p.reload(); await p.click('[data-act=guia][data-id=velas]'); await p.waitForSelector('.guia h1');
+    if (!(await p.locator('.guia [data-act=preguntaia]').count()) || !(await p.locator('.guia [data-act=reportar]').count())) errs.push('la tarjeta de la guía no lleva los dos enlaces');
+    await p.click('.guia [data-act=preguntaia]'); await p.waitForTimeout(100);
+    const c = await leer(p); if (!c.includes('Explícamelo con otras palabras')) errs.push('texto de la guía incorrecto: ' + c.slice(0, 120));
+    if (!(await p.locator('.guia h1').count())) errs.push('copiar en la guía cambia la pantalla');
+    const d = await sinDesborde(p); if (d.length) errs.push('la guía a 360 px se sale: ' + d.join(', '));
+    await p.close(); }
+  // No se ofrece antes de responder en el reto del día ni en el test de nivel (sí tras responder).
+  { const p = await b.newPage({viewport: {width: 390, height: 844}, bypassCSP: true}); await p.goto(url);
+    await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), {...base, xp: 340, done: Object.fromEntries(lecciones.filter(l => l.track === 'basico').slice(0, 12).map(l => [l.id, {acc: 1}])), tarjetas: todasTarj}); await p.reload(); await p.waitForSelector('.home');
+    if (await p.locator('[data-act=reto]').count()) { await p.click('[data-act=reto]'); await p.waitForSelector('#app h1.q'); if (await p.locator('[data-act=preguntaia]').count()) errs.push('el reto del día ofrece «Pregúntaselo a una IA» antes de responder'); await responder(p); if (!(await p.locator('.fb [data-act=preguntaia]').count())) errs.push('el reto del día no lo ofrece tras responder'); }
+    await p.close(); }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
 }
 
 // Menú de la cabecera: se abre con el foco en la primera opción, Escape lo cierra y devuelve el foco, y navega a Herramientas.
@@ -1133,7 +1264,7 @@ async function diario(b, url, dir) {
     if (dir) await p.screenshot({path: path.join(dir, `diario-lista-${tag}.png`), fullPage: true});
     // Recargar: sigue guardado. Borrar con confirmación.
     await p.reload(); await p.waitForSelector('.home'); await p.click('[data-act=herramientas]');
-    if (!(await p.locator('.herr').last().innerText()).includes('3 operaciones')) errs.push(tag + ': Herramientas no muestra cuántas operaciones hay');
+    if (!(await p.locator('.herr[aria-labelledby=herr-d]').innerText()).includes('3 operaciones')) errs.push(tag + ': Herramientas no muestra cuántas operaciones hay');
     await p.click('[data-act=diario]'); await p.waitForSelector('.dia-row');
     if (await p.locator('.dia-row').count() !== 3) errs.push(tag + ': tras recargar no están las 3 operaciones');
     await p.locator('[data-act=diaeditar]').first().click(); await p.waitForSelector('#dForm');
@@ -1161,9 +1292,10 @@ async function diario(b, url, dir) {
     await p.addInitScript(() => {
       try {
         const raw = localStorage.getItem('rango.v1'); if (!raw) return;
-        const j = JSON.parse(raw); if (!j || typeof j !== 'object' || 'diasXp' in j) return;
-        j.diasXp = {}; for (const n of [-45, -44, -43]) { const d = new Date(); d.setDate(d.getDate() + n); j.diasXp[d.toLocaleDateString('sv')] = 10; }
-        localStorage.setItem('rango.v1', JSON.stringify(j));
+        const j = JSON.parse(raw); if (!j || typeof j !== 'object') return;
+        let c = false;
+        if (!('diasXp' in j)) { j.diasXp = {}; for (const n of [-45, -44, -43]) { const d = new Date(); d.setDate(d.getDate() + n); j.diasXp[d.toLocaleDateString('sv')] = 10; } c = true; }
+        if (c) localStorage.setItem('rango.v1', JSON.stringify(j));
       } catch (e) {}
     });
     return p;
@@ -1185,6 +1317,7 @@ async function diario(b, url, dir) {
   if (has('--plegadas')) { console.log('Unidades plegadas:'); const f = await plegadas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--tarjetas')) { console.log('Teoría intercalada y «Sin vidas»:'); const f = await tarjetasYVidas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--intro')) { console.log('Bienvenida y «Pregúntaselo a una IA»:'); const f = await introEIA(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--calculadora')) { console.log('Calculadora:'); const f = await calculadora(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--diario')) { console.log('Diario de operaciones:'); const f = await diario(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   console.log(`Recorrido de ${ids.length} lecciones en ${modos.length} modo(s):`);
@@ -1207,6 +1340,7 @@ async function diario(b, url, dir) {
     console.log('Caso ramificado sin stop de Básico (camino del método):'); fallos += await casoRamificado(b, url, dir, 'basico-primera-01', {pref: 'rama-basico', textos: ['4 de 4', '+3.277,34 €', '+16,9 %', 'total aportado']});
     console.log('Caso ramificado sin stop de Materias primas (camino del método):'); fallos += await casoRamificado(b, url, dir, 'materias-roll-01', {pref: 'rama-materias', textos: ['4 de 4', '+1.396,98 €', '+4,0 %', 'total aportado']});
   }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida y «Pregúntaselo a una IA»:'); fallos += await introEIA(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Calculadora de los ejercicios num:'); fallos += await calculadora(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
