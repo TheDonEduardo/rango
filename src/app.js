@@ -3,7 +3,7 @@
 import {today,yest,shuffle,esc,fmt,opinionEnlace} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
 import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow,rapidaElegir} from './state.js';
-import {$app,toast,ses,anunciar,movimiento} from './ui.js';
+import {$app,toast,ocultarToast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
 import {ordenFijo} from './exercises/choice.js';
@@ -22,7 +22,7 @@ import {tamanoPosicion,pagoEstrategia,pagoCambiar,dcfValor,dcfInverso} from './h
 import {calcHTML,calcOutHTML,calcResumen,histOutHTML,historia,CALC_CTRL,aportaciones} from './views/calc.js';
 import {legalHTML,privacidadHTML,LEGAL_V} from './views/legal.js';
 import {statsHTML,statRecord,confRecord,STATS_L,flojos,icsRecordatorio} from './views/stats.js';
-import {guiaHTML,abrirGuia,guiaPendiente,guiaVista} from './views/guia.js';
+import {guiaHTML,abrirGuia,guiaVista,conTarjetas,marcarTarjeta,premiarGuia} from './views/guia.js';
 import {glosarioHTML,listaGlosario} from './views/glosario.js';
 import {ramaHTML,ramaIniciar,ramaElegir,ramaConfirmar,ramaSiguiente} from './views/rama.js';
 import {diarioHTML,diarioFormHTML,diarioNuevo,diarioAbrir,diarioCampo,diarioGuardar,diarioBorrar} from './views/diario.js';
@@ -50,6 +50,10 @@ const MERCADO_L={id:'mercado',title:t.mercadoTitulo,kind:'mercado'};
 const TEST_L={id:'test',title:t.testNivel,kind:'test'};
 const TEST_PASS=10;
 
+// Paso «tarjeta» de una lección: teoría intercalada antes de la primera pregunta que la usa. No es un tipo de ejercicio (no está en TIPOS):
+// sin vidas, sin XP, sin confianza y sin estadísticas; solo «Entendido». `tipoDe` da a la cola un objeto con la misma interfaz.
+const TARJETA={ready:()=>true,focus(){const b=$app.querySelector('[data-act=entendido]');if(b&&b.focus)b.focus({preventScroll:true})}};
+const tipoDe=ex=>ex.t==='tarjeta'?TARJETA:TIPOS[ex.t];
 const LADOS_D=['largo','corto'];
 const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
 function cerrarMenu(foco){
@@ -93,7 +97,7 @@ function pintar(){
   }else window.scrollTo(0,0);
   const run=ses.run;
   if(ses.view==='result')contar($app.querySelector('[data-cuenta]'));
-  if(ses.view==='lesson'&&!run.checked){const T=TIPOS[run.queue[0].t];if(T.focus)T.focus()}
+  if(ses.view==='lesson'&&!run.checked){const T=tipoDe(run.queue[0]);if(T.focus)T.focus()}
   // Guía: el foco va al botón principal, así el teclado y los lectores de pantalla siguen la tarjeta nueva.
   if(ses.view==='guia'){const b=$app.querySelector('.gnav .btn.primary');if(b&&b.focus)b.focus({preventScroll:true})}
   // Caso ramificado: el foco va al título de cada paso (lector de pantalla) o, tras decidir, al botón de continuar.
@@ -178,7 +182,7 @@ const conVariante=e=>{
 function esperar(rutas,f){
   const a=cuerpos(rutas),b=esencial(),p=a&&b?Promise.all([a,b]):a||b;if(!p)return false;
   const id=++ses.reqId;toast(t.cargandoContenido);
-  p.then(()=>{if(id===ses.reqId)f()},()=>{if(id===ses.reqId)toast(t.contenidoError)});
+  p.then(()=>{if(id===ses.reqId){ocultarToast();f()}},()=>{if(id===ses.reqId)toast(t.contenidoError)});
   return true;
 }
 // Rutas de un grupo de ejercicios (el esqueleto ya dice a qué lección y unidad pertenece cada uno).
@@ -200,11 +204,14 @@ function startRun(L,pre){
     :L.kind==='review'?shuffle(L.unit.lessons.flatMap(l=>l.ex)).slice(0,EXAMEN_N).map(conVariante)
     :L.ex.slice(0,1).concat(shuffle(L.ex.slice(1))).concat(puede('casos',S)?shuffle(L.casos).slice(0,1):[]);
   if(!ex.length){ses.view='home';render();return}
-  ses.run={L,res:{},queue:ex.slice(),total:ex.length,done:0,lives:3,firstWrong:0,seen:new Set(),perm:new Map(),sel:null,val:'',checked:false,ok:null,t0:Date.now()};
+  // Lección normal: la teoría que aún no se ha visto se intercala justo antes de la primera pregunta que la usa.
+  const cola=conTarjetas(L,ex);
+  ses.run={L,res:{},queue:cola,total:ex.length,tarj:cola.length-ex.length,tDone:0,guia:null,done:0,lives:3,firstWrong:0,seen:new Set(),perm:new Map(),sel:null,val:'',checked:false,ok:null,t0:Date.now()};
   ses.view='lesson';render();
 }
 function check(){
-  const run=ses.run,ex=run.queue[0],ok=TIPOS[ex.t].correct(ex,run);
+  const run=ses.run,ex=run.queue[0];if(ex.t==='tarjeta')return;
+  const ok=TIPOS[ex.t].correct(ex,run);
   const conf=confActiva(run,ex)?run.conf:null;  // solo si el usuario eligió y la pantalla lo ofrecía (primer intento)
   run.ok=ok;run.checked=true;run.confNota=null;
   // Solo cuenta el primer intento de cada ejercicio. En el test de nivel no hay vidas ni repaso.
@@ -277,9 +284,9 @@ function finish(){
   if(run.L.kind==='nivel'){finishNivel();return}
   const right=run.total-run.firstWrong,acc=right/run.total,xp=right*10+(run.firstWrong===0?10:0),hoy=today();
   medir('leccion',{id:run.L.id,tipo:run.L.kind,acc:Math.round(acc*100)});
-  const racha=sumarRacha();
+  const racha=run.guia?run.guia.racha:sumarRacha();  // con el premio de la guía dentro de la lección, el día ya se contó allí
   if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
-  const xpAntes=S.xp,dayAntes=dayXpNow();
+  const gu=run.guia,xpAntes=gu?gu.xpAntes:S.xp,dayAntes=gu?gu.dayAntes:dayXpNow();  // gu: guía completada con las tarjetas de esta lección (ya sumada)
   asegurarMisiones(hoy);  // antes de sumar nada: los contadores de las misiones de hoy parten de cero
   sumarXp(xp,hoy);
   const lec=run.L.kind==='lesson'||run.L.kind==='review';
@@ -301,14 +308,15 @@ function finish(){
   if(perfecta&&lec)anotarMision('perfecta');
   if(run.L.kind==='srs')anotarMision('repaso');
   if(run.L.kind==='rapida')anotarMision('rapida');
-  const misiones=cobrarMisiones(hoy);
+  let misiones=cobrarMisiones(hoy);
+  if(gu&&gu.mis)misiones=misiones?{nuevas:[...gu.mis.nuevas,...misiones.nuevas],xp:gu.mis.xp+misiones.xp,todas:gu.mis.todas||misiones.todas}:gu.mis;
   const logros=registrarLogros(S,contextoLogros(),hoy);
   // Tiempo dedicado (minutos, para las estadísticas): se cuenta como mucho media hora por sesión.
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-run.t0)/60000);
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
+  ses.lastRes={xp,xpGuia:gu?gu.xp:0,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
   ses.view='result';render();
   if(logros.length)anunciar(textoLogros(logros));
 }
@@ -326,21 +334,20 @@ fijarCasosIncluidos(()=>puede('casos',S));
 setPlanCtx(()=>{
   if(ses.view==='sim'&&ses.simDraft)return {place:SIM_PLACE,step:SEMANA.step,vals:ses.simDraft,after:simInfo};
   const run=ses.run;
-  if(ses.view==='lesson'&&run&&!run.checked){const ex=run.queue[0],T=TIPOS[ex.t];if(T.plan)return T.plan(ex,run)}
+  if(ses.view==='lesson'&&run&&!run.checked){const ex=run.queue[0],T=tipoDe(ex);if(T.plan)return T.plan(ex,run)}
   return null;
 });
 // Acción propia del tipo de ejercicio en curso (elegir opción, colocar un elemento, mover el deslizador…).
 function accionEjercicio(a,b){
   const run=ses.run;if(ses.view!=='lesson'||!run||run.checked)return false;
-  const ex=run.queue[0],f=TIPOS[ex.t].act&&TIPOS[ex.t].act[a];
+  const ex=run.queue[0],T=tipoDe(ex),f=T.act&&T.act[a];
   if(!f)return false;f(b,run,ex);return true;
 }
-// Abre una lección sin mirar los bloqueos de su ruta (itinerarios: el orden lo da el itinerario), con su guía pendiente.
+// Abre una lección sin mirar los bloqueos de su ruta (itinerarios: el orden lo da el itinerario).
 function abrirSinBloqueo(L){
   if(plusActivo()&&!puede(L,S)){abrirPlus();return}
   if(esperar([trackOf(L.unit)],()=>abrirSinBloqueo(L)))return;
   ses.homeY=window.scrollY;
-  if(guiaPendiente(L)){abrirGuia(L.unit,'inicio',{L});ses.view='guia';render();return}
   startRun(L);
 }
 const ACCIONES={
@@ -350,7 +357,6 @@ const ACCIONES={
     if(s==='locked'){toast(!libre(trackOf(L.unit))&&!advancedOpen()?t.bloqueadaBasico:t.bloqueadaAnterior);return}
     if(esperar([trackOf(L.unit)],()=>ACCIONES.open(b)))return;
     ses.homeY=window.scrollY;
-    if(guiaPendiente(L)){abrirGuia(L.unit,'inicio',{L});ses.view='guia';render();return}
     startRun(L);
   },
   // Itinerarios: elegir uno, dejarlo y abrir su siguiente lección (sin los bloqueos de las rutas: el orden lo da el itinerario).
@@ -364,13 +370,26 @@ const ACCIONES={
     if(r.sig.itin){const L=FLAT.find(l=>l.id===r.sig.id);if(L)return abrirSinBloqueo(L)}
     ACCIONES.open({dataset:{id:r.sig.id}})},
   check(b){if(!b.disabled)check()},
-  next,
-  retry(){
-    const L=ses.run.L;
-    if(L.kind==='srs'&&!srsDue().length){toast(t.repasoVacio);ses.simDraft=null;ses.view='home';ses.goCur=false;render();return}
-    startRun(L)
+  // Paso «tarjeta»: la marca como vista (y da el premio de la guía cuando ya están todas, sin aviso: lo recoge el resultado).
+  entendido(){
+    const run=ses.run;if(ses.view!=='lesson'||!run||!run.queue.length||run.queue[0].t!=='tarjeta')return;
+    const p=run.queue.shift();run.tDone++;
+    const nueva=marcarTarjeta(p.unit,p.tarjeta.id),prem=premiarGuia(p.unit,true);
+    if(prem)run.guia=prem;
+    if(nueva||prem)save();
+    if(!run.queue.length){finish();return}
+    run.sel=null;run.conf=null;run.val='';run.checked=false;run.ok=null;render();
   },
-  quit(){const r=ses.run;if(ses.view==='lesson'&&r)medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total});ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
+  next,
+  // «Sin vidas»: sigue la misma lección con lo que falta (fallados y no alcanzados), con las vidas otra vez a 3. Se conservan los
+  // aciertos, el XP y la precisión (solo cuenta el primer intento de cada ejercicio, y esos ya están anotados en `seen`).
+  retry(){
+    const run=ses.run;if(!run)return;
+    if(!run.queue.some(e=>e.t!=='tarjeta')){finish();return}
+    run.lives=3;run.sel=null;run.conf=null;run.val='';run.checked=false;run.ok=null;
+    ses.view='lesson';render();
+  },
+  quit(){const r=ses.run;if(ses.view==='lesson'&&r){medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total})}ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
   home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.simLogros=null;ses.herrDesde=false;asegurarMisiones();ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;irHerr('sim')},
   calc(){irHerr('calc')},
@@ -440,6 +459,7 @@ const ACCIONES={
   reportar(){
     let id,q,r='';
     if(ses.view==='guia'&&ses.guia){const c=ses.guia.unit.guia[ses.guia.i];id=`${ses.guia.unit.id}/${c.id}`;q=c.titulo}
+    else if(ses.view==='lesson'&&ses.run.queue[0].t==='tarjeta'){const p=ses.run.queue[0];id=`${p.unit.id}/${p.tarjeta.id}`;q=p.tarjeta.titulo}
     else{const ex=ses.run.queue[0];id=ex.id||`caso ${ex.caso} (${ses.run.L.id})`;q=ex.q;r=TIPOS[ex.t].answer(ex)}
     const cuerpo=t.reporteCuerpo(id,q,r);
     if(CONTACTO){location.href=`mailto:${CONTACTO}?subject=${encodeURIComponent(t.reporteAsunto(id))}&body=${encodeURIComponent(cuerpo)}`;return}
@@ -473,7 +493,7 @@ const ACCIONES={
   guianext(){ses.guia.i++;ses.guiaDir='sig';guiaVista();render()},
   guiaprev(){ses.guia.i--;ses.guiaDir='ant';guiaVista();render()},
   guiainicio(){ses.guia.i=0;ses.guiaDir='ant';guiaVista();render();const b=$app.querySelector('.gnav .btn.primary');if(b)b.focus({preventScroll:true})},
-  guiafin(){const g=ses.guia;if(g.modo==='inicio'||g.ganado)medir('guia',{unidad:g.unit.id,tarjeta:g.i+1,de:g.unit.guia.length,completa:g.vistas.size===g.unit.guia.length});ses.guia=null;if(g.modo==='inicio')startRun(g.L);else if(g.modo==='repaso'){ses.view='lesson';render();const b=$app.querySelector('[data-act=next],[data-act=guiarepaso]');if(b&&b.focus)b.focus({preventScroll:true})}else{ses.view='home';render()}},
+  guiafin(){const g=ses.guia;if(g.ganado)medir('guia',{unidad:g.unit.id,tarjeta:g.i+1,de:g.unit.guia.length,completa:g.vistas.size===g.unit.guia.length});ses.guia=null;if(g.modo==='repaso'){ses.view='lesson';render();const b=$app.querySelector('[data-act=next],[data-act=guiarepaso]');if(b&&b.focus)b.focus({preventScroll:true})}else{ses.view='home';render()}},
   weak(){ses.homeY=0;startRun(STATS_L)},
   weakd(b){ses.homeY=0;startRun(Object.assign({},STATS_L,{destreza:b.dataset.d}))},
   // Recordatorio: archivo .ics con un evento recurrente; se descarga en el dispositivo y no se envía nada.
@@ -557,7 +577,7 @@ const ACCIONES={
 };
 $app.addEventListener('click',e=>{
   const run=ses.run,svgEl=e.target.closest('.cd[tabindex],.lv');
-  if(svgEl&&ses.view==='lesson'&&!run.checked){const T=TIPOS[run.queue[0].t];if(T.svg)T.svg(svgEl,run);return}
+  if(svgEl&&ses.view==='lesson'&&!run.checked){const T=tipoDe(run.queue[0]);if(T.svg)T.svg(svgEl,run);return}
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act;
   if(accionEjercicio(a,b))return;
@@ -609,7 +629,7 @@ $app.addEventListener('input',e=>{
   if(d.chk==='tamano:usarAtr'&&ses.view==='tamano'){S.tamano.usarAtr=e.target.checked;save();render();const c=$app.querySelector('#chk-tamano-usarAtr');if(c)c.focus({preventScroll:true});return}
   if(d.pagoest&&ses.view==='pago'){S.pago=pagoCambiar(S.pago,e.target.value);save();render();const c=$app.querySelector('#pago-est');if(c)c.focus({preventScroll:true});return}
   const run=ses.run;
-  if(ses.view==='lesson'&&run&&!run.checked){const ex=run.queue[0],T=TIPOS[ex.t];if(T.input)T.input(e,run,ex)}
+  if(ses.view==='lesson'&&run&&!run.checked){const ex=run.queue[0],T=tipoDe(ex);if(T.input)T.input(e,run,ex)}
 });
 document.addEventListener('click',e=>{if(e.target.closest&&!e.target.closest('#menu-p,#menu-b'))cerrarMenu(false)});
 document.addEventListener('keydown',e=>{
@@ -632,7 +652,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(ses.view!=='lesson'||$app.querySelector('.glos'))return;
-  const el=e.target,run=ses.run,T=TIPOS[run.queue[0].t];
+  const el=e.target,run=ses.run,T=tipoDe(run.queue[0]);
   // Teclas 1-9: eligen la opción en esa posición (preguntas de elegir), sin estar escribiendo en un campo.
   if(/^[1-9]$/.test(e.key)&&!run.checked&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(el.closest&&el.closest('input,textarea'))){
     const b=$app.querySelectorAll('.opts>.opt[data-act=pick]')[+e.key-1];
@@ -642,6 +662,8 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&el.closest&&el.closest('.cd[tabindex],.lv')&&!run.checked){e.preventDefault();if(T.svg)T.svg(el.closest('.cd,.lv'),run);return}
   // Enter mantenido (auto-repetición) no debe comprobar y saltar la explicación de un golpe.
   if(e.key!=='Enter'||e.repeat)return;
+  // Paso «tarjeta»: Enter equivale a «Entendido» (si el foco está en otro botón, ese botón hace lo suyo).
+  if(run.queue[0].t==='tarjeta'){if(!(el.closest&&el.closest('button'))){e.preventDefault();ACCIONES.entendido()}return}
   // Enter sobre la opción ya elegida la comprueba; sobre cualquier otro botón, hace lo que haga ese botón.
   const opcion=el.closest&&el.closest('.opts>.opt[data-act=pick]'),elegida=opcion&&!run.checked&&+opcion.dataset.i===run.sel;
   if(el.closest&&el.closest('button')&&!elegida)return;

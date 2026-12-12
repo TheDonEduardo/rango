@@ -12,6 +12,8 @@ export function toast(msg){
     $toast.className='toast sale';toastO=setTimeout(()=>{$toast.hidden=true;$toast.className='toast'},200);
   },Math.max(2400,msg.length*60));
 }
+// Quita el aviso al momento (p. ej. «Cargando el contenido…» al abrir la lección que ya está lista).
+export function ocultarToast(){clearTimeout(toastT);clearTimeout(toastO);$toast.hidden=true;$toast.className='toast'}
 // view: pantalla actual · run: lección en curso · lastRes: resultado que se muestra · homeY: scroll del inicio
 // goCur: al volver, centrar la lección actual · abiertas: unidades completadas desplegadas · simDraft: plan en edición · rama: caso ramificado en curso (nodo, camino, estado)
 export const ses={view:'home',cuenta:null,run:null,lastRes:null,homeY:0,goCur:false,resetArm:false,installEvt:null,abiertas:new Set(),simDraft:null,guia:null,copia:null,glosDesde:null,herrDesde:false,rapida:null,rama:null,diario:null,

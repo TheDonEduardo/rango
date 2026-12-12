@@ -68,8 +68,8 @@ export const t={
 
   // Guía de la unidad
   guia:'Guía', verGuia:u=>`Guía de la unidad: ${u}`, guiaDe:u=>`Guía · ${u}`, progresoGuia:'Progreso de la guía',
-  saltar:'Saltar', guiaNota:n=>`Podrás leerla después con el botón Guía: +${n} XP.`, saltarGuia:'Saltar la guía', cerrarGuia:'Cerrar la guía', cerrar:'Cerrar', ejemplo:'Ejemplo',
-  anterior:'Anterior', siguiente:'Siguiente', empezarLeccion:'Empezar la lección', volverLeccion:'Volver a la lección',
+  tarjetaIdea:'Idea nueva', entendido:'Entendido', cerrarGuia:'Cerrar la guía', cerrar:'Cerrar', ejemplo:'Ejemplo',
+  anterior:'Anterior', siguiente:'Siguiente', volverLeccion:'Volver a la lección',
   repasarTeoria:'Repasar la guía', verTeoria:'Ver en la guía', tarjetaPos:(i,n)=>`Tarjeta ${i} de ${n}`, verDesdePrincipio:'Ver desde el principio',
   teoriaXP:n=>`+${n} XP por leer la guía`, avisoUnir:(a,b)=>`${a}. ${b}`, teoriaLeida:n=>`Guía leída: +${n} XP.`, teoriaFila:(u,n)=>`Guía de ${u}: +${n} XP`, teoriaFilaNota:'Lee la guía entera, solo unos minutos.', leerTeoria:'Leer',
   teoriaMarca:'Guía leída', guiasLeidasT:(a,b)=>`Guías leídas: ${a} de ${b}`,
@@ -137,10 +137,10 @@ export const t={
   bajar:x=>`Bajar ${x}`, subir:x=>`Subir ${x}`, valorCorrecto:(l,v)=>`${l} correcto: ${v}`,
 
   // Resultados
-  leccionCompletada:'Lección completada', repasoCompletado:'Repaso completado', xpGanados:'XP ganados', xpDesglose:(l,m)=>`${n0(l)} de la lección · ${n0(m)} de misiones`, precisionM:'Precisión',
+  leccionCompletada:'Lección completada', repasoCompletado:'Repaso completado', xpGanados:'XP ganados', xpDesglose:(l,g,m)=>[`${n0(l)} de la lección`,g?`${n0(g)} de la guía`:'',m?`${n0(m)} de misiones`:''].filter(Boolean).join(' · '), precisionM:'Precisión',
   diasRacha:n=>pl(n,'día de racha','días de racha'),
   // Hitos del resultado (una línea por hito) y contador de aciertos seguidos junto a la barra.
-  hitoPerfecta:'Lección perfecta: ningún fallo a la primera.', hitoMeta:'Meta diaria cumplida.', hitoUnidad:'Unidad completada.',
+  hitoPerfecta:'Lección perfecta: ningún fallo a la primera.', hitoMeta:'Meta diaria cumplida.', hitoUnidad:'Unidad completada.', hitoGuia:n=>`Guía de la unidad completa: +${n} XP.`,
   hitoRacha:n=>n<=1?'Empiezas una racha.':`Racha en marcha: ${n} días seguidos.`, hitosLista:'Hitos de esta lección',
   // Logros (insignias): título de cada uno, qué pide cada nivel (d) y el progreso hacia el siguiente (prog).
   logrosTitulo:'Logros', logrosNota:'Cada logro sube de nivel con lo que ya haces: bronce, plata, oro y, en algunos, diamante.',
@@ -186,7 +186,7 @@ export const t={
   testDomina:'Las unidades que dominas quedan marcadas como completadas: sigue por la primera pendiente de Básico.',
   testNada:'Empieza por Básico: en pocas lecciones tendrás la base para el resto.',
   sinVidas:'Sin vidas', sinVidasExplica:'Te has equivocado 3 veces en esta lección.',
-  sinVidasNota:'No pasa nada: repasa las explicaciones y vuelve a intentarlo. Las preguntas se barajan de nuevo.', reintentar:'Reintentar lección',
+  sinVidasNota:n=>`Conservas tus aciertos: te ${n===1?'queda 1 pregunta':`quedan ${n} preguntas`} para terminar la lección.`, reintentar:n=>`Repetir las que faltan (${n})`,
 
   // Política de privacidad en dos capas (borrador: revísala con un profesional antes de publicar).
   // Los plazos y textos de aquí son propuestas del desarrollo que debe confirmar el titular.

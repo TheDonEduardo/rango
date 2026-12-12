@@ -257,6 +257,11 @@ await CT.cargarExtras();  // casos, glosario, semana, mercado, ramas e históric
   const disco = JSON.stringify(units.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).map(e => e)), memoria = JSON.stringify(K.UNITS.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).map(e => { const c = {...e}; delete c.lesson; return c; }));
   if (Object.keys(JSON.parse(disco)[0]).sort().join() !== Object.keys(JSON.parse(memoria)[0]).sort().join() || JSON.parse(disco).some((e, i) => JSON.stringify(Object.entries(e).sort()) !== JSON.stringify(Object.entries(JSON.parse(memoria)[i]).sort()))) errs.push('contenido: los ejercicios fundidos no coinciden con los de las unidades');
 }
+// Las lecciones intercalan tarjetas de teoría (paso «tarjeta») hasta que la guía está leída. Salvo los bloques de tarjetas (que usan
+// T.startRun0), las pruebas juegan sin ellas: mientras se arranca la lección, la guía de su unidad cuenta como leída.
+const startRun0 = T.startRun;
+T.startRun = (L, pre) => { const S0 = T.getState(), u = L && L.unit, marca = !!(u && u.id && u.guia && !S0.leidas[u.id]); if (marca) S0.leidas[u.id] = '2000-01-01'; try { startRun0(L, pre); } finally { if (marca) delete S0.leidas[u.id]; } };
+T.startRun0 = startRun0;
 T.abiertoParaTest(false);  // el resto de pruebas comprueba el comportamiento con bloqueo; el modo ABIERTO tiene su bloque aparte
 const ident = ex => (ex.items || ex.pairs).map((_, i) => i);
 const planOf = (ex, k) => Object.fromEntries(ex.place.map(p => [p.id, p[k]]));
@@ -338,10 +343,15 @@ if (T.homeHTML().includes('Inversión pasiva')) errs.push('la ruta Básico muest
 T.setTrack('tecnico');
 if (T.homeHTML().includes('Crecimiento del beneficio')) errs.push('la ruta técnica muestra unidades fundamentales');
 for (const L of T.FLAT) {
-  T.startRun(L);
+  T.startRun0(L);  // con las tarjetas de teoría intercaladas (cada una se pasa con «Entendido»)
   let first = true, guard = 0;
-  while (guard++ < 40 && !app.innerHTML.includes('Lección completada')) {
+  while (guard++ < 60 && !app.innerHTML.includes('Lección completada')) {
     const ex = T.getRun().queue[0];
+    if (ex.t === 'tarjeta') {
+      const h = T.lessonHTML();
+      if (/undefined|NaN|\[object/.test(h) || !h.includes('data-act="entendido"') || h.includes('data-act="check"') || h.includes('data-act="conf"') || !h.includes('<h1 class="q">')) errs.push('tarjeta rota en ' + L.id + ' / ' + ex.tarjeta.id);
+      T.act('entendido'); continue;
+    }
     if (/undefined|NaN|\[object/.test(T.lessonHTML())) errs.push('HTML roto en ' + L.id);
     if (ex.table && !T.lessonHTML().includes('<table>')) errs.push('tabla no renderizada en ' + L.id);
     if (first) { give(ex, wrong(ex)); T.check(); first = false; }
@@ -414,6 +424,31 @@ for (const L of T.FLAT) {
 T.startRun(T.FLAT[0]);
 for (let i = 0; i < 3; i++) { const ex = T.getRun().queue[0]; give(ex, wrong(ex)); T.check(); T.next(); }
 if (!app.innerHTML.includes('Sin vidas')) errs.push('no aparece la pantalla de sin vidas');
+
+// 3b) Sin vidas: «Repetir las que faltan» sigue la misma lección con lo que falta, con 3 vidas y conservando aciertos, XP y precisión.
+{
+  const st = T.getState(), L = T.FLAT.find(l => l.kind === 'lesson' && l.ex.length >= 5), done0 = st.done, xp0 = st.xp;
+  st.done = {};
+  const {ses: sesR} = await import(pathToFileURL(path.join(root, 'src/ui.js')).href);
+  T.startRun(L); const run = T.getRun(), total = run.total;
+  { const ex = run.queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+  for (let i = 0; i < 3; i++) { const ex = T.getRun().queue[0]; give(ex, wrong(ex)); T.check(); T.next(); }
+  const N = total - 1, hf = app.innerHTML;
+  if (T.getView() !== 'fail' || run.queue.length !== N) errs.push(`sin vidas: deberían faltar ${N} ejercicios y faltan ${run.queue.length}`);
+  if (!hf.includes(`Repetir las que faltan (${N})`) || !hf.includes('Conservas tus aciertos') || !hf.includes('data-act="home"') || hf.includes('Reintentar lección')) errs.push('sin vidas: el botón o la nota no corresponden a repetir solo lo que falta');
+  if ((hf.match(/btn primary/g) || []).length !== 1) errs.push('sin vidas: debe haber un solo botón principal');
+  T.act('retry');
+  if (T.getView() !== 'lesson' || T.getRun() !== run || run.lives !== 3 || run.queue.length !== N || run.firstWrong !== 3 || run.done !== 1 || run.seen.size !== 4 || run.total !== total || run.checked) errs.push('sin vidas: repetir debe seguir la misma lección con 3 vidas y lo ya acertado');
+  if ((app.innerHTML.match(/class="heart on"/g) || []).length !== 3) errs.push('sin vidas: tras repetir deben verse 3 vidas');
+  let g = 0; while (g++ < 40 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+  const r = sesR.lastRes;
+  if (T.getView() !== 'result' || !r || r.fallos !== 3 || r.total !== total || Math.abs(r.acc - (total - 3) / total) > 1e-9 || r.xp !== (total - 3) * 10 || st.xp - xp0 !== r.xp) errs.push(`sin vidas: tras repetir, la precisión y el XP deben seguir contando el primer intento (xp ${r && r.xp}, acc ${r && r.acc})`);
+  if (!st.done[L.id] || Math.abs(st.done[L.id].acc - (total - 3) / total) > 1e-9) errs.push('sin vidas: la lección completada tras repetir debe guardarse con su precisión');
+  if (!app.innerHTML.includes('Lección completada')) errs.push('sin vidas: tras repetir debe llegar al resultado de la lección');
+  // Sin nada que repetir (N = 0): termina la lección con normalidad.
+  T.goHome(); T.startRun(L); { const run2 = T.getRun(); run2.queue = []; run2.firstWrong = 1; sesR.view = 'fail'; T.act('retry'); if (T.getView() !== 'result') errs.push('sin vidas: con 0 ejercicios pendientes debe terminar la lección'); }
+  st.done = done0; T.goHome();
+}
 
 // 4) Repaso espaciado: los fallos a la primera quedan para mañana; al acertarlos en el repaso, pasan al siguiente intervalo.
 const srs = T.getState().srs, nFallos = Object.keys(srs).length;
@@ -502,17 +537,15 @@ if (fs.existsSync(semPath)) {
   T.goHome();
 }
 
-// 10) Guía de la unidad: sale sola la primera vez, se puede consultar desde el inicio y se repasa desde un fallo.
+// 10) Guía de la unidad: ya no sale sola; su teoría se intercala en la lección (ver 10c), se consulta desde el inicio y se repasa desde un fallo.
 {
-  const st = T.getState(), guias = st.guias, all = st.all; st.guias = {}; st.all = true;
+  const st = T.getState(), guias = st.guias, tarjetas = st.tarjetas, leidas = st.leidas, all = st.all; st.guias = {}; st.tarjetas = {}; st.leidas = {}; st.all = true;
   const conGuia = units.find(u => u.guia), L1 = conGuia.lessons[0];
   T.act('open', {id: L1.id});
-  if (T.getView() !== 'guia' || !app.innerHTML.includes(conGuia.guia[0].titulo)) errs.push('la guía no sale antes de la primera lección de la unidad');
-  T.act('guianext'); if (!app.innerHTML.includes(conGuia.guia[1].titulo)) errs.push('la guía no pasa a la tarjeta siguiente');
-  T.act('guiaprev'); if (!app.innerHTML.includes(conGuia.guia[0].titulo)) errs.push('la guía no vuelve a la tarjeta anterior');
-  T.act('guiafin');
-  if (T.getView() !== 'lesson' || T.getRun().L.id !== L1.id) errs.push('saltar la guía no empieza la lección');
-  if (!st.guias[conGuia.id]) errs.push('la guía vista no se guarda');
+  if (T.getView() !== 'lesson' || T.getRun().L.id !== L1.id) errs.push('abrir una lección de una unidad nueva debe ir directo a la lección (la guía no sale sola)');
+  { const q = T.getRun().queue, i = q.findIndex(e => e.t !== 'tarjeta'); if (!(i >= 0) || q.slice(0, i).some(e => e.t !== 'tarjeta')) errs.push('las tarjetas intercaladas deben ir antes del ejercicio que las usa');
+    if (!q.some(e => e.t === 'tarjeta')) errs.push('la primera lección de una unidad con guía debe intercalar tarjetas'); }
+  while (T.getRun().queue[0].t === 'tarjeta') T.act('entendido');
   // Repaso desde un fallo: vuelve a la misma lección con la explicación a la vista.
   const run = T.getRun(), ex = run.queue[0];
   give(ex, wrong(ex)); T.check();
@@ -524,28 +557,33 @@ if (fs.existsSync(semPath)) {
     if (T.getView() !== 'lesson' || T.getRun() !== run || !run.checked) errs.push('cerrar la guía no vuelve a la lección');
   }
   T.goHome();
-  T.act('open', {id: L1.id}); if (T.getView() !== 'lesson') errs.push('la guía vuelve a salir sola en una unidad ya vista');
-  T.goHome();
-  T.act('guia', {id: conGuia.id}); T.act('guiafin'); if (T.getView() !== 'home') errs.push('la guía consultada desde el inicio no vuelve al inicio');
-  st.guias = guias; st.all = all;
+  // Una unidad con las tarjetas ya vistas no las repite al reabrir la lección.
+  { const visto = new Set(st.tarjetas[conGuia.id] || []); T.act('open', {id: L1.id});
+    if (T.getRun().queue.some(e => e.t === 'tarjeta' && visto.has(e.tarjeta.id))) errs.push('una tarjeta ya vista vuelve a salir al reabrir la lección'); T.goHome(); }
+  T.act('guia', {id: conGuia.id}); if (!app.innerHTML.includes(conGuia.guia[0].titulo)) errs.push('el botón Guía no abre la primera tarjeta');
+  T.act('guianext'); if (!app.innerHTML.includes(conGuia.guia[1].titulo)) errs.push('la guía no pasa a la tarjeta siguiente');
+  T.act('guiaprev'); if (!app.innerHTML.includes(conGuia.guia[0].titulo)) errs.push('la guía no vuelve a la tarjeta anterior');
+  T.act('guiafin'); if (T.getView() !== 'home') errs.push('la guía consultada desde el inicio no vuelve al inicio');
+  if (!st.guias[conGuia.id]) errs.push('la guía vista no se guarda');
+  st.guias = guias; st.tarjetas = tarjetas; st.leidas = leidas; st.all = all;
 }
 
-// 10b) Leer la teoría da XP: 10 por unidad y una sola vez, solo pasando por todas las tarjetas (no con «Saltar»);
+// 10b) Leer la teoría da XP: 10 por unidad y una sola vez, solo viendo todas las tarjetas;
 // «Ver teoría» durante la lección, fila en «Hoy», marca en la unidad y recuento en estadísticas.
 {
-  const st = T.getState(), guias = st.guias, leidas = st.leidas, all = st.all, xp0 = st.xp, done = st.done, track = st.track, day = st.day, dayXp = st.dayXp;
+  const st = T.getState(), guias = st.guias, tarjetas = st.tarjetas, leidas = st.leidas, all = st.all, xp0 = st.xp, done = st.done, track = st.track, day = st.day, dayXp = st.dayXp;
   // Independiente de la fecha: las misiones del día dependen de un hash de la fecha (si sale «guia», leer la teoría cobraría +10 y +20 de más).
   // Se fijan tres que esta prueba no puede cumplir y se restauran al final.
   const misiones0 = st.misiones;
   st.misiones = {fecha: new Date().toLocaleDateString('sv'), ids: ['lec2', 'racha5', 'repaso'], prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0}, cobradas: []};
-  st.guias = {}; st.leidas = {}; st.all = true; st.done = {}; st.track = 'basico'; st.skipBasics = st.skipBasics || false;
+  st.guias = {}; st.tarjetas = {}; st.leidas = {}; st.all = true; st.done = {}; st.track = 'basico'; st.skipBasics = st.skipBasics || false;
   const conGuia = units.filter(u => u.guia), U = conGuia[0], U2 = conGuia[1], n = U.guia.length, L1 = U.lessons[0];
   if (!('leidas' in T.leerCopia(JSON.stringify({app: 'rango', v: st.v, fecha: '2026-01-01', estado: (({leidas: _, ...r}) => r)(st)})).estado)) errs.push('una copia sin «leidas» no se completa con el valor por defecto');
   if (T.leerCopia(JSON.stringify({app: 'rango', v: st.v, fecha: '2026-01-01', estado: {...st, leidas: null}})) !== null) errs.push('una copia con «leidas» inválido se acepta');
-  // «Saltar» no da XP
+  // Ver solo una tarjeta no da XP
   st.xp = 100; st.dayXp = 0; st.day = null;
-  T.act('open', {id: L1.id}); T.act('guianext'); T.act('guiafin');
-  if (st.xp !== 100 || st.leidas[U.id]) errs.push('saltar la guía da XP o la marca como leída');
+  T.act('guia', {id: U.id}); T.act('guianext'); T.act('guiafin');
+  if (st.xp !== 100 || st.leidas[U.id]) errs.push('ver solo parte de la guía da XP o la marca como leída');
   T.goHome();
   // Pasar por todas las tarjetas: +10 XP, meta diaria y racha; la marca sale en la unidad
   T.act('guia', {id: U.id}); for (let i = 1; i < n; i++) { if (st.xp !== 100) errs.push('la teoría da XP antes de llegar a la última tarjeta'); T.act('guianext'); }
@@ -558,7 +596,7 @@ if (fs.existsSync(semPath)) {
   T.act('guia', {id: U.id}); for (let i = 1; i < n; i++) T.act('guianext'); T.act('guiaprev'); T.act('guianext'); T.act('guiafin');
   if (st.xp !== 110) errs.push('la teoría da XP más de una vez por unidad');
   // Desde «Repasar la teoría» empezando en una tarjeta intermedia: hay que ver también la primera
-  T.act('open', {id: U2.lessons[0].id}); T.act('guiafin');
+  T.startRun(T.FLAT.find(l => l.id === U2.lessons[0].id));
   const run = T.getRun(), ex = run.queue[0];
   const gid = U2.guia[1].id;
   T.act('guiarepaso', {g: gid}); for (let i = 2; i < U2.guia.length; i++) T.act('guianext');
@@ -606,7 +644,98 @@ if (fs.existsSync(semPath)) {
   st.leidas = {[U.id]: '2026-01-01'}; T.openStats();
   if (!app.innerHTML.includes(`Guías leídas: 1 de ${conGuia.length}`)) errs.push('estadísticas: falta el recuento de guías leídas');
   T.goHome();
-  st.guias = guias; st.leidas = leidas; st.all = all; st.xp = xp0; st.done = done; st.track = track; st.day = day; st.dayXp = dayXp; st.misiones = misiones0;
+  st.guias = guias; st.tarjetas = tarjetas; st.leidas = leidas; st.all = all; st.xp = xp0; st.done = done; st.track = track; st.day = day; st.dayXp = dayXp; st.misiones = misiones0;
+}
+
+// 10c) Teoría intercalada: una tarjeta antes de la primera pregunta que la usa (no en repasos), sin repetir, nada con la guía leída;
+// el premio de la guía (una sola vez) cae en el resultado de la lección que completa las tarjetas; saneado y fusión de S.tarjetas.
+{
+  const st = T.getState(), tarjetas = st.tarjetas, leidas = st.leidas, xp0 = st.xp, misiones0 = st.misiones, day = st.day, dayXp = st.dayXp, last = st.last, streak = st.streak, done = st.done, diasXp = st.diasXp;
+  const hoy = new Date().toLocaleDateString('sv');
+  const fijarMis = ids => { st.misiones = {fecha: hoy, ids, prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0}, cobradas: []}; };
+  const jugar = L => { T.startRun0(L); let g = 0; while (g++ < 80 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; if (ex.t === 'tarjeta') { T.act('entendido'); continue; } give(ex, right(ex)); T.check(); T.next(); } };
+  const lecs = T.FLAT.filter(l => l.kind === 'lesson' && l.unit.guia && l.unit.guia.length);
+  const unidadDe = L => L.unit, enlazadas = u => new Set(u.lessons.flatMap(l => l.ex.map(e => e.guia)).filter(Boolean));
+  // Inserción: cada lección, con el estado vacío.
+  let malas = 0;
+  for (const L of lecs) {
+    st.tarjetas = {}; st.leidas = {};
+    T.startRun0(L); const q = T.getRun().queue, u = unidadDe(L), enl = enlazadas(u), primera = u.lessons[0].id === L.id;
+    const cards = q.filter(e => e.t === 'tarjeta'), ids = cards.map(c => c.tarjeta.id), exs = q.filter(e => e.t !== 'tarjeta');
+    const esperado = new Set([...L.ex.map(e => e.guia).filter(Boolean), ...(primera ? u.guia.filter(c => !enl.has(c.id)).map(c => c.id) : [])]);
+    let mal = new Set(ids).size !== ids.length || ids.length !== esperado.size || ids.some(i => !esperado.has(i)) || exs[0] !== L.ex[0] || T.getRun().total !== exs.length || T.getRun().tarj !== cards.length;
+    const sueltas = u.guia.filter(c => !enl.has(c.id) && esperado.has(c.id)).map(c => c.id), iEx = q.findIndex(e => e.t !== 'tarjeta');
+    if (primera && (q.slice(0, sueltas.length).map(c => c.tarjeta && c.tarjeta.id).join() !== sueltas.join())) mal = true;
+    q.forEach((e, i) => { if (e.t !== 'tarjeta' || sueltas.includes(e.tarjeta.id)) return; const sig = q[i + 1]; if (!sig || sig.guia !== e.tarjeta.id || q.slice(0, i).some(x => x.guia === e.tarjeta.id)) mal = true; });
+    if (mal && malas++ < 3) errs.push('tarjetas: orden o conjunto incorrecto en ' + L.id);
+    // Con la guía leída no se intercala nada; con una tarjeta ya vista, esa no sale.
+    st.leidas = {[u.id]: '2026-01-01'}; T.startRun0(L); if (T.getRun().queue.some(e => e.t === 'tarjeta') && malas++ < 3) errs.push('tarjetas: con la guía leída no debe intercalarse nada (' + L.id + ')');
+    if (ids.length) { st.leidas = {}; st.tarjetas = {[u.id]: [ids[0]]}; T.startRun0(L); if (T.getRun().queue.some(e => e.t === 'tarjeta' && e.tarjeta.id === ids[0]) && malas++ < 3) errs.push('tarjetas: una tarjeta ya vista vuelve a salir (' + L.id + ')'); }
+  }
+  // Unidades con una tarjeta que ningún ejercicio enlaza (climax y mpcaso): su primera lección empieza por ella.
+  for (const id of ['climax', 'mpcaso']) {
+    const u = T.FLAT.find(l => l.unit.id === id).unit, g1 = u.guia.find(c => c.id === 'g1'), enl = enlazadas(u);
+    if (!g1 || enl.has('g1')) { errs.push(`tarjetas: ${id} debería tener una g1 sin ejercicio enlazado`); continue; }
+    st.tarjetas = {}; st.leidas = {}; T.startRun0(T.FLAT.find(l => l.id === u.lessons[0].id));
+    const q0 = T.getRun().queue[0]; if (q0.t !== 'tarjeta' || q0.tarjeta.id !== 'g1') errs.push(`tarjetas: la primera lección de ${id} debe empezar con su g1`);
+    T.goHome();
+  }
+  // Repasos y exámenes no intercalan tarjetas.
+  st.tarjetas = {}; st.leidas = {};
+  { const R = T.FLAT.find(l => l.kind === 'review'); T.startRun0(R); if (T.getRun().queue.some(e => e.t === 'tarjeta')) errs.push('tarjetas: el examen de la unidad no debe llevarlas'); T.goHome(); }
+  // El paso tarjeta: etiqueta, un solo botón principal, nada de «Comprobar», confianza ni «Ver en la guía»; no cuenta en estadísticas ni repaso ni medición.
+  { const L = lecs[0], u = L.unit; T.startRun0(L); const run = T.getRun(); let g = 0;
+    while (run.queue[0].t !== 'tarjeta' && g++ < 5) { const ex = run.queue[0]; give(ex, right(ex)); T.check(); T.next(); }
+    const h = app.innerHTML, c = run.queue[0].tarjeta, pasos = run.total + run.tarj, ex0 = Object.keys(st.stats.ex).length, srs0 = Object.keys(st.srs).length, lives = run.lives, hecho0 = run.done + run.tDone;
+    if (!h.includes('Idea nueva') || !h.includes('data-act="entendido"') || (h.match(/btn primary/g) || []).length !== 1 || h.includes('data-act="check"') || h.includes('data-act="conf"') || h.includes('data-act="guiarepaso"') || !h.includes(`aria-valuemax="${pasos}"`)) errs.push('tarjeta en la lección: faltan la etiqueta, «Entendido» como único botón principal o el progreso con tarjetas');
+    if (!new RegExp('<h1 class="q">[^<]*').test(h) || !h.includes(c.titulo.replace(/&/g, '&amp;').slice(0, 8))) errs.push('tarjeta en la lección: falta el título como h1');
+    T.act('check'); if (!run.queue[0] || run.queue[0].t !== 'tarjeta' || run.checked) errs.push('tarjeta en la lección: «Comprobar» no debe hacer nada');
+    T.act('entendido');
+    if (run.lives !== lives || Object.keys(st.stats.ex).length !== ex0 || Object.keys(st.srs).length !== srs0 || run.done + run.tDone !== hecho0 + 1 || !st.tarjetas[u.id].includes(c.id)) errs.push('tarjeta en la lección: «Entendido» no debe quitar vidas ni tocar estadísticas o repaso, y debe guardar la tarjeta como vista');
+    if (run.firstWrong !== 0 || run.seen.size > run.done) errs.push('tarjeta en la lección: no cuenta como ejercicio');
+    T.goHome(); }
+  // Premio único: tarjetas repartidas entre dos lecciones; el XP de la guía llega en el resultado de la segunda, sin aviso en la lección.
+  { const U = lecs.map(l => l.unit).find((u, i, a) => a.indexOf(u) === i && u.lessons.length >= 2 && (() => { const enl = enlazadas(u), vistas = new Set([...u.guia.filter(c => !enl.has(c.id)).map(c => c.id), ...u.lessons[0].ex.map(e => e.guia).filter(Boolean)]); return vistas.size > 0 && vistas.size < u.guia.length; })());
+    if (!U) errs.push('tarjetas: no hay una unidad con tarjetas repartidas en dos lecciones para probar el premio');
+    else {
+      const [F1, F2] = U.lessons.map(l => T.FLAT.find(f => f.id === l.id)), {ses: sesT} = await import(pathToFileURL(path.join(root, 'src/ui.js')).href);
+      st.tarjetas = {}; st.leidas = {}; st.done = {}; st.xp = 1000; st.day = hoy; st.dayXp = 0; fijarMis(['guia', 'reto', 'rapida']);
+      jugar(F1);
+      if (st.leidas[U.id] || sesT.lastRes.xpGuia !== 0 || sesT.lastRes.xpMis !== 0 || st.xp !== 1000 + sesT.lastRes.xp) errs.push('tarjetas: la guía no debe premiarse con tarjetas a medias');
+      const xpA = st.xp; jugar(F2); const r = sesT.lastRes, h = app.innerHTML;
+      if (T.getView() !== 'result' || r.xpGuia !== 10 || r.xpMis !== 10 || !st.leidas[U.id] || st.xp - xpA !== r.xp + 20) errs.push(`tarjetas: el premio de la guía debe sumarse una vez al completar la unidad (guía ${r.xpGuia}, misiones ${r.xpMis}, xp ${st.xp - xpA}/${r.xp})`);
+      if (!h.includes(`data-cuenta="${r.xp + 20}"`) || !h.includes(`${r.xp} de la lección · 10 de la guía · 10 de misiones`) || !h.includes('Guía de la unidad completa: +10 XP') || !r.misiones || r.misiones.nuevas.join() !== 'guia') errs.push('tarjetas: el resultado debe sumar la guía y las misiones con su desglose y una línea de hito');
+      if (!st.diasXp[hoy]) errs.push('tarjetas: el XP de la guía debe contar en el día');
+      const xpB = st.xp; jugar(F2); if (sesT.lastRes.xpGuia !== 0 || sesT.lastRes.xpMis !== 0 || st.xp - xpB !== sesT.lastRes.xp || app.innerHTML.includes('de la guía')) errs.push('tarjetas: la guía no debe premiarse una segunda vez');
+      // Sin misión de guía: solo «de la lección · de la guía».
+      st.tarjetas = {}; st.leidas = {}; fijarMis(['reto', 'rapida', 'repaso']); jugar(F1); jugar(F2);
+      if (sesT.lastRes.xpGuia !== 10 || sesT.lastRes.xpMis !== 0 || !app.innerHTML.includes(`${sesT.lastRes.xp} de la lección · 10 de la guía`) || app.innerHTML.includes('de misiones')) errs.push('tarjetas: sin misiones, el desglose debe ser «de la lección · de la guía»');
+      // Una tarjeta vista en la guía normal también cuenta (y completa lo que falta).
+      st.tarjetas = {}; st.leidas = {}; fijarMis(['reto', 'rapida', 'repaso']); jugar(F1);
+      const resto = U.guia.filter(c => !(st.tarjetas[U.id] || []).includes(c.id));
+      T.act('guia', {id: U.id}); for (let i = 0; i < U.guia.length - 1; i++) T.act('guianext'); T.act('guiafin');
+      if (!U.guia.every(c => st.tarjetas[U.id].includes(c.id)) || !st.leidas[U.id] || !resto.length) errs.push('tarjetas: pasar las tarjetas en la guía debe marcarlas como vistas y premiar la guía');
+      T.goHome();
+      // Abandonar la lección tras completar las tarjetas: el XP ya está sumado y el día cuenta para la racha.
+      { const enl = enlazadas(U), ult = U.guia[U.guia.length - 1].id, previo = U.guia.filter(c => c.id !== ult).map(c => c.id), L = lecs.find(l => l.unit === U && (l.ex.some(e => e.guia === ult) || (U.lessons[0].id === l.id && !enl.has(ult))));
+        st.tarjetas = {[U.id]: previo}; st.leidas = {}; st.last = null; st.streak = 0; st.xp = 500; fijarMis(['reto', 'rapida', 'repaso']);
+        T.startRun0(L); let g = 0; while (g++ < 80 && !st.leidas[U.id] && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; if (ex.t === 'tarjeta') { T.act('entendido'); continue; } give(ex, right(ex)); T.check(); T.next(); }
+        if (!st.leidas[U.id] || st.xp !== 510 || T.getView() !== 'lesson') errs.push('tarjetas: completar la guía en plena lección debe sumar 10 XP sin salir de la lección');
+        if (st.last !== hoy || st.streak !== 1) errs.push('tarjetas: el premio de la guía dentro de la lección debe contar el día en la racha al instante (sin finish ni salir)');
+        T.act('quit'); if (st.last !== hoy || st.streak !== 1) errs.push('tarjetas: abandonar tras ganar el XP de la guía no debe alterar la racha'); T.goHome(); }
+    }
+  }
+  // Saneado, copia y fusión de S.tarjetas.
+  { const base = JSON.parse(JSON.stringify(st)), conv = o => T.leerCopia(JSON.stringify({app: 'rango', v: base.v, fecha: '2026-01-01', estado: {...base, ...o}}));
+    const c = conv({tarjetas: JSON.parse('{"u1":["g1","g1","x","g2","G3",7,"g1234"],"__proto__":["g1"],"a b":["g1"],"u2":"g1","u3":[],"u4":["g3"]}')});
+    if (!c || JSON.stringify(c.estado.tarjetas) !== '{"u1":["g1","g2"],"u4":["g3"]}') errs.push('tarjetas: el saneado debe dejar solo ids g<número> sin repetir y unidades válidas: ' + (c && JSON.stringify(c.estado.tarjetas)));
+    if (conv({tarjetas: null}) !== null || conv({tarjetas: ['g1']}) !== null) errs.push('tarjetas: una copia con «tarjetas» que no es un objeto se acepta');
+    delete base.tarjetas; const c2 = T.leerCopia(JSON.stringify({app: 'rango', v: base.v, fecha: '2026-01-01', estado: base}));
+    if (!c2 || JSON.stringify(c2.estado.tarjetas) !== '{}') errs.push('tarjetas: una copia sin «tarjetas» debe completarse con {}');
+    st.tarjetas = {uA: ['g1', 'g2']}; if (!JSON.parse(T.exportar()).estado.tarjetas || JSON.parse(T.exportar()).estado.tarjetas.uA.join() !== 'g1,g2') errs.push('tarjetas: la copia exportada no lleva las tarjetas vistas');
+    const f = T.fusionar({...JSON.parse(JSON.stringify(st)), tarjetas: {u1: ['g1'], u2: ['g1']}, mod: 1}, {...JSON.parse(JSON.stringify(st)), tarjetas: {u1: ['g2', 'g1'], u3: ['g4']}, mod: 2});
+    if (!f.tarjetas || [...f.tarjetas.u1].sort().join() !== 'g1,g2' || f.tarjetas.u2.join() !== 'g1' || f.tarjetas.u3.join() !== 'g4') errs.push('tarjetas: la fusión debe unir las tarjetas vistas de los dos dispositivos'); }
+  st.tarjetas = tarjetas; st.leidas = leidas; st.xp = xp0; st.misiones = misiones0; st.day = day; st.dayXp = dayXp; st.last = last; st.streak = streak; st.done = done; st.diasXp = diasXp; T.goHome();
 }
 
 // Examen de la unidad: 8 ejercicios; sin fallos marca la unidad como dominada.
@@ -3305,7 +3434,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     { const {ses: sesUi} = await import(pathToFileURL(path.join(root, 'src/ui.js')).href);
       const base = Object.assign({}, sesUi.lastRes, {kind: 'lesson', srs: false});
       sesUi.lastRes = Object.assign({}, base, {xp: 70, xpMis: 60}); const hm = T.resultHTML();
-      if (!hm.includes('data-cuenta="130">+130') || !hm.includes(TX.xpDesglose(70, 60)) || !hm.includes('70 de la lección · 60 de misiones')) errs.push('resultado: la cifra de XP debe sumar lección y misiones con su desglose');
+      if (!hm.includes('data-cuenta="130">+130') || !hm.includes(TX.xpDesglose(70, 0, 60)) || !hm.includes('70 de la lección · 60 de misiones')) errs.push('resultado: la cifra de XP debe sumar lección y misiones con su desglose');
       sesUi.lastRes = Object.assign({}, base, {xp: 70, xpMis: 0});
       if (T.resultHTML().includes('xp-desglose')) errs.push('resultado: sin misiones no debe haber desglose de XP'); }
     // Lección normal: el primer ejercicio fijo sale siempre primero y el resto se baraja (no en repasos ni exámenes).

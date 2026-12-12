@@ -4,7 +4,7 @@
 // por usuario, protegida para que cada uno lea y escriba solo la suya. Sin conexión primero: localStorage manda
 // y se sube unos segundos después de cada cambio; al entrar desde otro dispositivo, los dos estados se fusionan.
 import {SUPABASE_URL,SUPABASE_ANON} from './config.js';
-import {S,STATE_V,DEF,completar,confLimpia,diasLimpios,reemplazar,soloLectura,alGuardar} from './state.js';
+import {S,STATE_V,DEF,completar,confLimpia,diasLimpios,tarjetasLimpias,reemplazar,soloLectura,alGuardar} from './state.js';
 import {KEY} from './util.js';
 import {t} from './textos.js';
 import {fusionarDiario} from './diario.js';
@@ -107,6 +107,9 @@ export function fusionar(a,b){
   r.stats.conf=confLimpia(null);for(const k in r.stats.conf)r.stats.conf[k]=Math.max(confLimpia(a.stats&&a.stats.conf)[k],confLimpia(b.stats&&b.stats.conf)[k]);
   for(const x of [a.stats&&a.stats.ex,b.stats&&b.stats.ex])for(const k in x||{})if(!r.stats.ex[k]||x[k].n>r.stats.ex[k].n)r.stats.ex[k]=x[k];
   for(const c of ['guias','leidas','dominadas','pruebas','sim'])r[c]=Object.assign({},otro[c],r[c]);
+  // Tarjetas de guía vistas: unión por unidad.
+  r.tarjetas={};for(const x of [a.tarjetas,b.tarjetas])for(const k in x||{})r.tarjetas[k]=[...new Set([...(r.tarjetas[k]||[]),...(Array.isArray(x[k])?x[k]:[])])];
+  r.tarjetas=tarjetasLimpias(r.tarjetas);
   // Casos ramificados: lo mejor de cada campo por caso.
   r.ramas={};for(const x of [a.ramas,b.ramas])for(const k in x||{}){const v=x[k],w=r.ramas[k];r.ramas[k]=w?{intentos:Math.max(w.intentos,v.intentos),mejorProceso:Math.max(w.mejorProceso,v.mejorProceso),mejorEur:Math.max(w.mejorEur,v.mejorEur),...['mejorR','mejorPct'].reduce((o,k)=>{if(w[k]!=null||v[k]!=null)o[k]=Math.max(w[k]==null?-Infinity:w[k],v[k]==null?-Infinity:v[k]);return o},{}),fecha:w.fecha>v.fecha?w.fecha:v.fecha}:Object.assign({},v)}
   // Diario de operaciones: unión por id; si está en los dos, la editada más recientemente.

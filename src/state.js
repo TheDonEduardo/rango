@@ -13,7 +13,7 @@ import {misionesVacias,misionesLimpias} from './misiones.js';
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 export const DIAS_XP=60, DIA_XP_MAX=10000;  // XP por día: cuántos días se guardan y tope por día (antes de load())
@@ -40,6 +40,16 @@ const filtrar=(o,ok)=>{const r={};if(obj(o))for(const k of Object.keys(o))if(!PE
 // Mapas de id → fecha AAAA-MM-DD (o true/1 en las guías vistas): los ids son de unidad o de ruta, sin caracteres raros.
 const ID=/^[\w-]{1,64}$/;
 const mapaFechas=(o,permiteBool)=>{const r=filtrar(o,v=>fechaValida(v)||(permiteBool&&(v===true||v===1)));for(const k of Object.keys(r))if(!ID.test(k))delete r[k];return r};
+// Tarjetas de guía ya vistas (en lecciones o en la guía): {unidad: ['g1', ...]}, solo ids con forma g<número> y sin repetir.
+export function tarjetasLimpias(o){
+  const r={};
+  for(const k of Object.keys(filtrar(o,Array.isArray))){
+    if(!ID.test(k))continue;
+    const v=[...new Set(o[k].filter(x=>typeof x==='string'&&/^g\d{1,3}$/.test(x)))].slice(0,12);
+    if(v.length)r[k]=v;
+  }
+  return r;
+}
 const SIM_ESTADOS=['stop','objetivo','abierta','sin entrada'];
 const precio=v=>num(v)&&v>0&&v<1e7;
 // Operación de la semana: solo entradas con la forma que escribe simSave (plan de tres precios ordenados y resultado).
@@ -82,7 +92,7 @@ function limpiarColecciones(s){
   s.aprendidos=filtrar(s.aprendidos,fechaValida);
   s.diasXp=diasLimpios(s.diasXp);
   s.sim=simLimpia(s.sim);
-  s.guias=mapaFechas(s.guias,true);s.leidas=mapaFechas(s.leidas);s.dominadas=mapaFechas(s.dominadas);
+  s.tarjetas=tarjetasLimpias(s.tarjetas);s.guias=mapaFechas(s.guias,true);s.leidas=mapaFechas(s.leidas);s.dominadas=mapaFechas(s.dominadas);
   s.pruebas=pruebasLimpias(s.pruebas);if(s.placement!==undefined)s.placement=placementLimpio(s.placement);  // sin valor por defecto: si falta, sigue faltando
   // Casos ramificados: por id de caso, solo el resumen (intentos, mejor proceso en decisiones acordes al método, mayor resultado y fecha).
   s.ramas=filtrar(s.ramas,v=>obj(v)&&Number.isInteger(v.intentos)&&v.intentos>=1&&v.intentos<=1e6&&Number.isInteger(v.mejorProceso)&&v.mejorProceso>=0&&v.mejorProceso<=99&&num(v.mejorEur)&&Math.abs(v.mejorEur)<=1e9&&((num(v.mejorR)&&Math.abs(v.mejorR)<=1e6)||(num(v.mejorPct)&&Math.abs(v.mejorPct)<=1e6))&&fechaValida(v.fecha));
@@ -176,9 +186,9 @@ export function leerCopia(texto){
     const j=JSON.parse(texto),e=j&&j.estado,obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
     if(!j||j.app!=='rango'||!obj(e)||typeof e.xp!=='number'||!obj(e.done))return null;
     // Los campos que sean colecciones tienen que serlo (una copia retocada con null rompería la app).
-    if(['srs','sim','stats','guias','leidas','aprendidos','dominadas','pruebas','ramas','logros','diasXp'].some(k=>k in e&&!obj(e[k]))||('diario' in e&&!Array.isArray(e.diario))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
+    if(['srs','sim','stats','guias','leidas','tarjetas','aprendidos','dominadas','pruebas','ramas','logros','diasXp'].some(k=>k in e&&!obj(e[k]))||('diario' in e&&!Array.isArray(e.diario))||(obj(e.stats)&&'ex' in e.stats&&!obj(e.stats.ex)))return null;
     // Una copia real tiene unos cientos de entradas por colección: miles de miles no es de Rango.
-    if(['srs','sim','guias','leidas','aprendidos','dominadas','pruebas','ramas','done'].some(k=>obj(e[k])&&Object.keys(e[k]).length>COPIA_ENTRADAS)||(obj(e.stats)&&obj(e.stats.ex)&&Object.keys(e.stats.ex).length>COPIA_ENTRADAS)||(Array.isArray(e.diario)&&e.diario.length>COPIA_ENTRADAS))return null;
+    if(['srs','sim','guias','leidas','tarjetas','aprendidos','dominadas','pruebas','ramas','done'].some(k=>obj(e[k])&&Object.keys(e[k]).length>COPIA_ENTRADAS)||(obj(e.stats)&&obj(e.stats.ex)&&Object.keys(e.stats.ex).length>COPIA_ENTRADAS)||(Array.isArray(e.diario)&&e.diario.length>COPIA_ENTRADAS))return null;
     // Copia hecha con una versión más nueva de Rango: no se puede convertir hacia atrás.
     if((e.v||1)>STATE_V)return 'nueva';
     const estado=completar(JSON.parse(JSON.stringify(j.estado)));
