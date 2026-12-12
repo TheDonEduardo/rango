@@ -494,6 +494,8 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
 .obj-opc .btn span{font-weight:400;font-size:14px;color:var(--ink-2)}
 .objetivo .obj-mas{width:100%;min-height:44px;justify-content:center}
 .obj-opc[hidden]{display:none}
+.test .base-no{margin:-4px 0 -4px}
+.test .base-no .btn.ghost{min-height:44px;padding:6px 4px;font-size:14px;border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 .obj-enl{display:flex;flex-wrap:wrap;gap:0 20px;justify-content:flex-start;margin:-6px 0 -4px}
 .obj-enl .btn.ghost{width:auto;min-height:44px;padding:6px 4px;font-size:14px;border-color:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 .obj-opc .btn.rec{padding:12px 16px}

@@ -1,0 +1,244 @@
+{
+  "n": 2,
+  "id": "cuentas",
+  "track": "basico",
+  "title": "Las cuentas que vas a usar",
+  "blurb": "Porcentajes, variaciones, reglas de tres y medias ponderadas con cifras de andar por casa, antes de usarlas en la bolsa.",
+  "gate": false,
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Porcentajes y decimales",
+      "texto": "Un porcentaje es una parte de cada 100. En la calculadora se pasa a decimal dividiendo entre 100 (y al revés, se multiplica por 100). El X % de una cantidad es la cantidad por el decimal. Lo usarás en riesgo, stop y pesos.",
+      "ejemplo": "7 % = 0,07 y 0,035 = 3,5 %. El 15 % de 200 € = 200 × 0,15 = 30 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Variación porcentual",
+      "texto": "La variación porcentual es la diferencia entre el final y el inicial, dividida entre el inicial. Siempre se divide entre el punto de partida. Sirve para la rentabilidad, la distancia al stop en % y medir caídas y subidas de una cartera.",
+      "ejemplo": "De 40 € a 50 €: 10 ÷ 40 = +25 %. De 50 € a 40 €: 10 ÷ 50 = −20 %."
+    },
+    {
+      "id": "g3",
+      "titulo": "Subir y bajar no se compensan",
+      "texto": "Si baja un 20 % y luego sube un 20 %, no vuelves al inicio, porque el segundo porcentaje se aplica sobre una base menor. Para volver, la subida es mayor que la caída. Lo verás en las caídas de una cartera.",
+      "ejemplo": "100 € − 20 % = 80 €. Subir un 20 % da 96 €; hace falta 20 ÷ 80 = 25 % para volver a 100 €.",
+      "figura": {
+        "type": "barras",
+        "h": 220,
+        "unidad": "€",
+        "ancho": 80,
+        "alt": "Tres barras: 100 € al inicio, 80 € tras caer un 20 % y otra vez 100 € tras subir un 25 %.",
+        "barras": [
+          {
+            "texto": "Inicio",
+            "valor": 100,
+            "tono": "sel"
+          },
+          {
+            "texto": "Cae 20 %",
+            "valor": 80,
+            "tono": "dn"
+          },
+          {
+            "texto": "Sube 25 %",
+            "valor": 100,
+            "tono": "up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g4",
+      "titulo": "Regla de tres",
+      "texto": "Una regla de tres usa una proporción: primero halla el valor de una unidad y luego multiplica por las que quieres. Así pasas de un precio a cuántas acciones caben en tu riesgo (R).",
+      "ejemplo": "3 acciones cuestan 45 €: una cuesta 45 ÷ 3 = 15 € y 7 cuestan 7 × 15 = 105 €."
+    },
+    {
+      "id": "g5",
+      "titulo": "Media ponderada",
+      "texto": "En la media ponderada cada valor cuenta según su peso en dinero: suma de peso × valor. Sirve para la rentabilidad de una cartera. El precio medio de tus compras es el total pagado ÷ las acciones.",
+      "ejemplo": "1.000 € al 10 % y 3.000 € al 2 %: pesos 25 % y 75 %; 0,25 × 10 + 0,75 × 2 = 4 %, no el 6 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "qc1",
+      "title": "Porcentajes y variaciones",
+      "ex": [
+        {
+          "id": "qc1-1",
+          "t": "num",
+          "q": "Tienes 200 € para invertir y decides poner el 15 % en una sola acción. ¿Cuántos euros pones en ella?",
+          "unit": "€",
+          "a": 30,
+          "why": "15 % = 0,15 y 200 × 0,15 = 30 €. Este mismo cálculo te dirá cuántos euros arriesgas o cuánto pesa una posición.",
+          "guia": "g1"
+        },
+        {
+          "id": "qc1-2",
+          "t": "choice",
+          "q": "Con una calculadora quieres sacar el 7 % de 300 €. ¿Qué haces?",
+          "opts": [
+            "Multiplicar 300 por 7",
+            "Multiplicar 300 por 0,7",
+            "Multiplicar 300 por 0,07",
+            "Dividir 300 entre 0,07"
+          ],
+          "a": 2,
+          "why": "7 % = 7 ÷ 100 = 0,07 y 300 × 0,07 = 21 €. Antes de multiplicar, el porcentaje se pasa a decimal.",
+          "guia": "g1",
+          "porque": [
+            "Con 7 se calcularía el 700 %: falta dividir entre 100.",
+            "Con 0,7 se calcularía el 70 %, no el 7 %.",
+            null,
+            "Dividir entre 0,07 agranda el resultado en vez de sacar una parte."
+          ]
+        },
+        {
+          "id": "qc1-3",
+          "t": "num",
+          "q": "Tu cuenta es de 500 € y en una operación aceptas perder como máximo el 2 % de la cuenta. ¿Cuántos euros es ese riesgo?",
+          "unit": "€",
+          "a": 10,
+          "why": "2 % = 0,02 y 500 × 0,02 = 10 €. Así se fija el riesgo en euros de una operación, base del tamaño de posición.",
+          "guia": "g1"
+        },
+        {
+          "id": "qc1-4",
+          "t": "choice",
+          "q": "Al dividir un beneficio entre un precio, la calculadora muestra 0,035. ¿A qué porcentaje equivale?",
+          "opts": [
+            "0,35 %",
+            "3,5 %",
+            "35 %",
+            "0,035 %"
+          ],
+          "a": 1,
+          "why": "Para pasar un decimal a porcentaje se multiplica por 100: 0,035 × 100 = 3,5 %.",
+          "guia": "g1",
+          "porque": [
+            "Es 0,35 % solo si el decimal fuera 0,0035: aquí se multiplica 0,035 por 100.",
+            null,
+            "Un 35 % sería el decimal 0,35, diez veces mayor.",
+            "El 0,035 % sería el decimal 0,00035."
+          ]
+        },
+        {
+          "id": "qc1-5",
+          "t": "num",
+          "q": "Una acción pasa de 40 € a 50 €. ¿Cuánto ha subido, en porcentaje?",
+          "unit": "%",
+          "a": 25,
+          "why": "(50 − 40) ÷ 40 = 10 ÷ 40 = 0,25: sube un 25 %. Se divide entre el precio inicial.",
+          "guia": "g2"
+        },
+        {
+          "id": "qc1-6",
+          "t": "num",
+          "q": "Una acción cae de 50 € a 40 €. ¿Cuánto ha caído, en porcentaje?",
+          "unit": "%",
+          "a": 20,
+          "why": "(50 − 40) ÷ 50 = 10 ÷ 50 = 0,20: cae un 20 %. Misma diferencia de 10 €, pero ahora el inicial es 50 €.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "qc2",
+      "title": "Subidas, proporciones y medias",
+      "ex": [
+        {
+          "id": "qc2-1",
+          "t": "num",
+          "q": "Una acción cae un 20 % y pasa de 100 € a 80 €. ¿Qué porcentaje debe subir después para volver a 100 €?",
+          "unit": "%",
+          "a": 25,
+          "why": "Hay que ganar 20 € sobre los 80 € que quedan: 20 ÷ 80 = 0,25. Subir un 25 % devuelve a 100 €.",
+          "guia": "g3"
+        },
+        {
+          "id": "qc2-2",
+          "t": "choice",
+          "q": "Una cartera pierde la mitad de su valor, un 50 %. ¿Qué subida necesita después para volver al valor inicial?",
+          "opts": [
+            "Subir un 50 %, igual que la caída",
+            "Subir un 25 %, la mitad de la caída",
+            "Subir un 75 %, tres cuartos de lo perdido",
+            "Subir un 100 %, ganar lo que queda"
+          ],
+          "a": 3,
+          "why": "De 100 € a 50 € hay que ganar 50 € sobre 50 €: 50 ÷ 50 = 100 %. Cuanto mayor es la caída, más pide la recuperación.",
+          "guia": "g3",
+          "porque": [
+            "Si sube un 50 % desde 50 € llega a 75 €, no a 100 €.",
+            "Un 25 % desde 50 € solo llega a 62,50 €.",
+            "Un 75 % desde 50 € pasa a 87,50 €, todavía por debajo de 100 €.",
+            null
+          ]
+        },
+        {
+          "id": "qc2-3",
+          "t": "num",
+          "q": "Si 3 acciones de una empresa cuestan 45 € en total, ¿cuántos euros cuestan 7 acciones al mismo precio?",
+          "unit": "€",
+          "a": 105,
+          "why": "Regla de tres: 45 ÷ 3 = 15 € cada una y 7 × 15 = 105 €.",
+          "guia": "g4"
+        },
+        {
+          "id": "qc2-4",
+          "t": "num",
+          "q": "Tu cartera tiene 1.000 € en una acción que sube un 10 % y 3.000 € en otra que sube un 2 %. ¿Qué rentabilidad total tiene la cartera, en porcentaje?",
+          "unit": "%",
+          "a": 4,
+          "why": "Pesos: 25 % y 75 %. Media ponderada: 0,25 × 10 + 0,75 × 2 = 2,5 + 1,5 = 4 %. La media simple (6 %) ignora cuánto dinero hay en cada una.",
+          "guia": "g5"
+        },
+        {
+          "id": "qc2-5",
+          "t": "slide",
+          "q": "Tienes 2.000 € y quieres que una acción pese el 30 % de la cartera. ¿Cuántos euros pones en ella?",
+          "label": "Euros en la acción",
+          "min": 0,
+          "max": 2000,
+          "step": 100,
+          "start": 1200,
+          "a": 600,
+          "unit": "€",
+          "why": "30 % = 0,30 y 2.000 × 0,30 = 600 €. Los 1.400 € restantes quedan en el resto de la cartera.",
+          "show": [
+            {
+              "label": "Peso en la cartera",
+              "k": 0.05,
+              "b": 0,
+              "unit": "%"
+            },
+            {
+              "label": "Resto de la cartera",
+              "k": -1,
+              "b": 2000,
+              "unit": "€"
+            }
+          ],
+          "guia": "g1"
+        },
+        {
+          "id": "qc2-6",
+          "t": "order",
+          "q": "Ordena los pasos para calcular la variación en porcentaje de una acción que pasa de 80 € a 92 €.",
+          "items": [
+            "Restar: 92 − 80 = 12",
+            "Dividir entre el precio inicial: 12 ÷ 80 = 0,15",
+            "Multiplicar por 100: 15",
+            "Escribir el resultado: +15 %"
+          ],
+          "why": "Primero la diferencia, luego se divide entre el inicial, se pasa a porcentaje y se escribe con su signo: +15 %.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

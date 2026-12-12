@@ -2502,5 +2502,17 @@
  {
   "termino": "ponderación por producción",
   "d": "Peso de cada materia prima según el valor de lo que se produce en el mundo. Da mucho peso a la energía."
+ },
+ {
+  "termino": "variación porcentual",
+  "d": "Cuánto cambia una cifra en porcentaje: (final − inicial) ÷ inicial. Se divide siempre entre el valor de partida. Una subida de 40 € a 50 € es un +25 %; una caída de 50 € a 40 €, un −20 %."
+ },
+ {
+  "termino": "media ponderada",
+  "d": "Media en la que cada valor cuenta según su peso: suma de peso × valor. Con 25 % de la cartera al 10 % y 75 % al 2 %, la media ponderada es 4 %, no el 6 % de la media simple."
+ },
+ {
+  "termino": "regla de tres",
+  "d": "Cálculo con una proporción: se halla el valor de una unidad y se multiplica por las que se quieren. Si 3 acciones cuestan 45 €, 7 cuestan 7 × 45 ÷ 3 = 105 €."
  }
 ]

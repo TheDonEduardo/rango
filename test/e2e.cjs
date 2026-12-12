@@ -8,6 +8,7 @@
 //   --juego                                misiones, unidad completada, rangos y reto de un amigo, práctica rápida y cabecera estrecha
 //   --tarjetas                             teoría intercalada en la lección y «Sin vidas» (repetir lo que falta)
 //   --calculadora                          la calculadora de los ejercicios num
+//   --base                                 aviso de base al entrar en una ruta avanzada sin Básico (axe, capturas en DIR/ux/base)
 //   --intro                                bienvenida (4 tarjetas, axe, capturas) y «Pregúntaselo a una IA»
 //   --diario                               solo el diario de operaciones
 //   --sin-axe                              omite la auditoría de accesibilidad
@@ -478,6 +479,43 @@ async function auditar(b, url) {
   for (const k of ks) console.log(`  ${k}: ${resumen[k].help}\n    en: ${resumen[k].donde.join(', ')}\n    ej: ${resumen[k].ej}`);
   console.log(ks.length ? `  ${ks.length} incidencias de accesibilidad` : '  accesibilidad: sin incidencias');
   return ks.length;
+}
+
+// Aviso de base: al elegir una ruta avanzada sin Básico, el inicio ofrece repasar unidades de Básico (enlaces secundarios y «Ahora no»), con axe en claro y oscuro.
+async function avisoBase(b, url, dir) {
+  const errs = [];
+  let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); }
+  const sd = dir ? path.join(dir, 'ux', 'base') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
+  for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
+    const p = await b.newPage({viewport: vp, colorScheme: esq, reducedMotion: 'reduce', bypassCSP: true});
+    p.on('pageerror', e => errs.push(nom + ': error de página: ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(nom + ': ' + m.text()));
+    await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01'}))); await p.reload();
+    await p.waitForSelector('.objetivo'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    await p.click('[data-act=objmas]'); await p.click('[data-act=objetivo][data-track=tecnico]');
+    await p.waitForSelector('.test.base');
+    const botones = await p.locator('.test.base [data-act=baseunidad]').evaluateAll(l => l.map(e => ({t: e.textContent.trim(), c: e.className, h: e.getBoundingClientRect().height})));
+    if (botones.length !== 3 || !botones.every(x => /btn line/.test(x.c) && !/primary/.test(x.c) && x.h >= 44)) errs.push(nom + ': tres enlaces secundarios de 44 px: ' + JSON.stringify(botones));
+    if (!botones.some(x => x.t === 'Las cuentas que vas a usar')) errs.push(nom + ': falta «Las cuentas que vas a usar»');
+    if ((await p.locator('.test').count()) !== 1 || await p.locator('.gate, .objetivo').count()) errs.push(nom + ': debe haber un único aviso');
+    if (await p.locator('.test.base .btn.primary').count()) errs.push(nom + ': el aviso no debe tener botón principal');
+    if (sd) await p.screenshot({path: `${sd}/${nom}.png`});
+    if (AXE) { await p.addScriptTag({content: AXE});
+      const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => ({id: v.id, help: v.help, ej: v.nodes[0].target.join(' ')})));
+      for (const v of r) errs.push(`${nom}: axe ${v.id} (${v.help}) en ${v.ej}`); }
+    // El enlace abre la primera lección de la unidad de Básico.
+    await p.click('.test.base [data-act=baseunidad]:has-text("Las cuentas que vas a usar")'); await p.waitForSelector('.lesson, .guia');
+    if (!(await p.locator('.lesson, .guia').count())) errs.push(nom + ': el enlace no abre la unidad');
+    await p.goto(url); await p.waitForSelector('.home');
+    if (!(await p.locator('.test.base').count())) errs.push(nom + ': el aviso desaparece sin pulsar «Ahora no»');
+    // «Ahora no» lo oculta y no vuelve tras recargar.
+    await p.click('.test.base [data-act=nobase]');
+    if (await p.locator('.test.base').count()) errs.push(nom + ': «Ahora no» no oculta el aviso');
+    await p.reload(); await p.waitForSelector('.home'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    if (await p.locator('.test.base').count()) errs.push(nom + ': el aviso vuelve tras recargar');
+    if (!(await p.locator('.test [data-act=nivel]').count())) errs.push(nom + ': tras cerrarlo debe salir la prueba por unidades');
+    await p.close();
+  }
+  return errs.length ? (console.log(errs.map(e => '  - ' + e).join('\n')), errs.length) : 0;
 }
 
 // Bienvenida (vista «intro») y «Pregúntaselo a una IA».
@@ -1317,6 +1355,7 @@ async function diario(b, url, dir) {
   if (has('--plegadas')) { console.log('Unidades plegadas:'); const f = await plegadas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--tarjetas')) { console.log('Teoría intercalada y «Sin vidas»:'); const f = await tarjetasYVidas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--base')) { console.log('Aviso de base:'); const f = await avisoBase(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--intro')) { console.log('Bienvenida y «Pregúntaselo a una IA»:'); const f = await introEIA(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--calculadora')) { console.log('Calculadora:'); const f = await calculadora(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--diario')) { console.log('Diario de operaciones:'); const f = await diario(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
@@ -1340,6 +1379,7 @@ async function diario(b, url, dir) {
     console.log('Caso ramificado sin stop de Básico (camino del método):'); fallos += await casoRamificado(b, url, dir, 'basico-primera-01', {pref: 'rama-basico', textos: ['4 de 4', '+3.277,34 €', '+16,9 %', 'total aportado']});
     console.log('Caso ramificado sin stop de Materias primas (camino del método):'); fallos += await casoRamificado(b, url, dir, 'materias-roll-01', {pref: 'rama-materias', textos: ['4 de 4', '+1.396,98 €', '+4,0 %', 'total aportado']});
   }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Aviso de base:'); fallos += await avisoBase(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida y «Pregúntaselo a una IA»:'); fallos += await introEIA(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Calculadora de los ejercicios num:'); fallos += await calculadora(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }

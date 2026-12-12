@@ -140,7 +140,7 @@ export function fusionar(a,b){
   if(reto.length){const f=reto.map(x=>x.fecha).sort().pop(),m=reto.filter(x=>x.fecha===f);r.reto={fecha:f,ok:m.some(x=>x.ok)}}
   const mer=[a.mercado,b.mercado].filter(x=>x&&x.semana!=null);
   if(mer.length){const w=mer.map(x=>String(x.semana)).sort().pop(),m=mer.filter(x=>String(x.semana)===w);r.mercado=m.reduce((p,x)=>(x.ok||0)>(p.ok||0)?x:p,m[0])}
-  r.skipBasics=!!(a.skipBasics||b.skipBasics);r.legal=Math.max(a.legal||0,b.legal||0);
+  r.skipBasics=!!(a.skipBasics||b.skipBasics);r.avisoBase=!!(a.avisoBase||b.avisoBase);r.legal=Math.max(a.legal||0,b.legal||0);
   r.placement=r.placement||otro.placement||null;r.objetivo=r.objetivo||otro.objetivo||null;
   r.mod=Math.max(a.mod||0,b.mod||0);
   r.plus=null;  // el acceso de pago no sale de ningún estado guardado (plus.js)

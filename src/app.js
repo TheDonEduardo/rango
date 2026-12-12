@@ -632,6 +632,8 @@ const ACCIONES={
   },
   objmas(b){const m=$app.querySelector('#obj-mas');if(!m)return;ses.objMas=m.hidden;m.hidden=!ses.objMas;b.setAttribute('aria-expanded',String(ses.objMas));if(ses.objMas){const p=m.querySelector('button');if(p)p.focus()}},
   noobjetivo(){S.objetivo='ninguno';save();render()},
+  baseunidad(b){const L=FLAT.find(l=>l.id===b.dataset.id);if(L)abrirSinBloqueo(L)},
+  nobase(){S.avisoBase=true;save();render()},
   nonivel(b){S.pruebas[b.dataset.track]={saltada:true};save();render()},
   notest(){S.placement={skipped:true};save();render()},
   install(){const ev=ses.installEvt;if(!ev)return;ev.prompt();ev.userChoice.finally(()=>{ses.installEvt=null;ses.homeY=window.scrollY;render()})},

@@ -339,10 +339,70 @@ if (!T.homeHTML().includes('data-act="skipbasics"') || T.homeHTML().includes('no
       if (!mid || T.statuses()[mid.id] === 'locked') errs.push('ABIERTO: no se puede abrir una lección de mitad de ' + tr);
     }
     T.setTrack('tecnico');
+    { const hb = T.homeHTML(); if (!hb.includes('data-act="baseunidad"')) errs.push('ABIERTO: falta el aviso de base en Técnico para un usuario nuevo'); }
+    st.avisoBase = true;
     if (!T.homeHTML().includes('data-act="nivel"')) errs.push('ABIERTO: la prueba por unidades desaparece');
+    st.avisoBase = false;
     if (JSON.stringify([st.done, st.all, st.skipBasics, st.xp]) !== antes) errs.push('ABIERTO: modifica el progreso guardado');
   } finally { T.abiertoParaTest(false); T.setTrack('tecnico'); }
   if (!T.homeHTML().includes('class="gate"')) errs.push('ABIERTO=false no restablece el aviso de ruta cerrada');
+}
+// Aviso de base (ruta avanzada sin nada de Básico): cuándo sale y cuándo no, con ABIERTO=true y false.
+{ const st = T.getState(), g0 = {done: st.done, skip: st.skipBasics, ab: st.avisoBase, pr: st.pruebas};
+  const hay = () => T.homeHTML().includes('data-act="baseunidad"');
+  const acciones = h => (h.match(/<button[^>]*data-act="baseunidad"[^>]*>/g) || []);
+  try {
+    st.done = {}; st.skipBasics = false; st.avisoBase = false; st.pruebas = {};
+    T.abiertoParaTest(true);
+    for (const tr of ['pasiva', 'materias', 'fundamental', 'tecnico', 'derivados', 'cripto']) {
+      T.setTrack(tr); const h = T.homeHTML(), b = acciones(h);
+      if (b.length !== 3) errs.push('aviso de base: ' + tr + ' debe ofrecer 3 unidades (' + b.length + ')');
+      if (h.includes('data-act="nivel"') || (h.match(/class="btn primary/g) || []).length > 0 && (/class="test base"[\s\S]*?<\/section>/.exec(h) || [''])[0].includes('btn primary')) errs.push('aviso de base: ' + tr + ' apila otro aviso o usa un botón principal');
+      if (!/data-act="nobase">Ahora no</.test(h)) errs.push('aviso de base: falta «Ahora no» en ' + tr);
+      for (const x of b) if (!/class="btn line"/.test(x)) errs.push('aviso de base: los enlaces deben ser secundarios');
+    }
+    T.setTrack('fundamental');
+    if (!acciones(T.homeHTML()).some(x => x.includes('data-id="' + T.FLAT.find(l => l.unit.id === 'ficha').id + '"'))) errs.push('aviso de base: Fundamental debe ofrecer «Leer la ficha de una acción»');
+    if (!acciones(T.homeHTML()).some(x => x.includes('data-id="qc1"'))) errs.push('aviso de base: falta «Las cuentas que vas a usar»');
+    T.setTrack('basico'); if (hay()) errs.push('aviso de base: no debe salir en Básico');
+    T.setTrack('personal'); if (hay()) errs.push('aviso de base: no debe salir en Finanzas');
+    T.setTrack('tecnico');
+    st.skipBasics = true; if (hay()) errs.push('aviso de base: sale tras saltar los básicos'); st.skipBasics = false;
+    st.done = {bb1: {acc: 1}}; if (hay()) errs.push('aviso de base: sale con una lección de Básico hecha'); st.done = {};
+    const lt = T.FLAT.find(l => (l.unit.track || 'tecnico') === 'tecnico'); st.done = {[lt.id]: {acc: 1}}; if (hay()) errs.push('aviso de base: sale con progreso en la propia ruta'); st.done = {};
+    // «Ahora no» lo oculta para siempre (y entonces sale la prueba por unidades).
+    if (!hay()) errs.push('aviso de base: no sale en Técnico con estado nuevo');
+    T.act('nobase'); if (st.avisoBase !== true || hay() || !T.homeHTML().includes('data-act="nivel"')) errs.push('aviso de base: «Ahora no» no lo oculta');
+    // El enlace abre la primera lección de la unidad de Básico, también con la ruta cerrada (ABIERTO=false).
+    st.avisoBase = false; T.abiertoParaTest(false); st.skipBasics = false; st.all = true;
+    T.act('baseunidad', {id: 'qc1'}); if (!['lesson', 'guia'].includes(T.getView())) errs.push('aviso de base: el enlace no abre la lección (' + T.getView() + ')'); T.goHome();
+    st.all = false;
+    // Saneado y fusión.
+    { const A = JSON.parse(JSON.stringify(st)), B = JSON.parse(JSON.stringify(st)); A.avisoBase = true; B.avisoBase = false;
+      if (!T.fusionar(A, B).avisoBase || !T.fusionar(B, A).avisoBase || T.fusionar(B, B).avisoBase) errs.push('avisoBase: la fusión debe ser un OR'); }
+  } finally { st.done = g0.done; st.skipBasics = g0.skip; st.avisoBase = g0.ab; st.pruebas = g0.pr; st.all = false; T.abiertoParaTest(false); T.setTrack('tecnico'); T.goHome(); }
+}
+// Unidades complementarias y lección actual: una sin hacer que queda antes del progreso no fija la actual ni bloquea; sin progreso posterior, sí.
+{ const st = T.getState(), d0 = st.done, sk0 = st.skipBasics, tr0 = st.track;
+  const B = T.FLAT.filter(l => l.unit.track === 'basico'), ids = u => B.filter(l => l.unit.id === u).map(l => l.id);
+  try {
+    for (const ab of [false, true]) {
+      T.abiertoParaTest(ab); T.setTrack('basico'); st.skipBasics = false;
+      st.done = {}; for (const id of [...ids('acciones'), ...ids('rentriesgo'), ids('grafico')[0]]) st.done[id] = {acc: 1};
+      let ss = T.statuses(); const sig = ids('grafico')[1] || B[B.findIndex(l => l.id === ids('grafico')[0]) + 1].id;
+      if (ss.qc1 === 'locked' || ss.qc1 === 'current' || ss.qc2 === 'locked') errs.push('complementaria (ABIERTO=' + ab + '): cuentas con progreso posterior debe quedar abierta, no actual ni bloqueada: ' + ss.qc1);
+      if (ss[sig] !== 'current') errs.push('complementaria (ABIERTO=' + ab + '): la lección actual debe seguir en Leer un gráfico (' + ss[sig] + ')');
+      { const rv = T.FLAT.find(l => l.unit.id === 'cuentas' && l.kind !== 'lesson').id;
+        for (const hechas of [[], ['qc2']]) { st.done = {}; for (const id of [...ids('acciones'), ...ids('rentriesgo'), ids('grafico')[0], ...hechas]) st.done[id] = {acc: 1};
+          ss = T.statuses(); if (ss[rv] === 'current' || (!ab && ss[rv] !== 'locked') || (ab && ss[rv] !== 'open')) errs.push('complementaria (ABIERTO=' + ab + '): el examen de cuentas con qc1 sin hacer debe quedar ' + (ab ? 'open' : 'locked') + ' y nunca actual (' + ss[rv] + ', hechas: ' + hechas + ')');
+          if (hechas.length && ss.qc1 !== 'open') errs.push('complementaria: con qc2 hecha, qc1 debe seguir abierta (' + ss.qc1 + ')'); }
+        st.done = {}; for (const id of [...ids('acciones'), ...ids('rentriesgo'), ids('grafico')[0], 'qc1', 'qc2']) st.done[id] = {acc: 1};
+        ss = T.statuses(); if (ss[rv] === 'locked') errs.push('complementaria: con sus lecciones hechas el examen no debe quedar bloqueado'); }
+      st.done = {}; for (const id of ids('acciones')) st.done[id] = {acc: 1};
+      ss = T.statuses(); if (ss.qc1 !== 'current') errs.push('complementaria (ABIERTO=' + ab + '): un usuario nuevo debe tener qc1 como actual tras acciones (' + ss.qc1 + ')');
+      st.done = {}; ss = T.statuses(); if (ss.ba1 !== 'current') errs.push('complementaria: sin progreso, la actual es ba1');
+    }
+  } finally { st.done = d0; st.skipBasics = sk0; T.abiertoParaTest(false); T.setTrack(tr0); }
 }
 // Completar solo las unidades básicas obligatorias abre la ruta técnica (las de gate:false no bloquean).
 for (const l of T.FLAT) if (l.unit.track === 'basico' && l.unit.gate !== false) T.getState().done[l.id] = {acc: 1};

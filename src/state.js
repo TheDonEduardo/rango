@@ -15,7 +15,7 @@ import {retoLimpio} from './reto.js';
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',intro:'',rango:0,retoAmigo:null,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',intro:'',rango:0,retoAmigo:null,done:{},all:false,track:'basico',skipBasics:false,avisoBase:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 export const DIAS_XP=60, DIA_XP_MAX=10000;  // XP por día: cuántos días se guardan y tope por día (antes de load())
@@ -131,7 +131,7 @@ export function limpiarEscalares(s){
   for(const k of ['last','day'])if(s[k]!==null&&!fechaValida(s[k]))s[k]=d[k];
   if(!TRACKS.some(r=>r.id===s.track))s.track=d.track;
   if(!META_OPC.includes(s.meta))s.meta=d.meta;
-  for(const k of ['all','skipBasics','medir'])if(s[k]!==true)s[k]=d[k];  // booleanos estrictos: solo `true` cuenta
+  for(const k of ['all','skipBasics','avisoBase','medir'])if(s[k]!==true)s[k]=d[k];  // booleanos estrictos: solo `true` cuenta
   if(typeof s.itin!=='string'||!ID.test(s.itin))s.itin=d.itin;  // id de itinerario (la vista ignora los que no existen)
   const mc=s.mercado;
   s.mercado=obj(mc)&&typeof mc.semana==='string'&&/^\d{4}-W\d{2}$/.test(mc.semana)&&ent(mc.ok,999)&&ent(mc.total,999)&&mc.ok<=mc.total?{semana:mc.semana,ok:mc.ok,total:mc.total}:d.mercado;
@@ -356,12 +356,25 @@ export function advancedOpen(){
   if(basic.every(l=>S.done[l.id]))return true;
   return FLAT.some(l=>!libre(trackOf(l.unit))&&S.done[l.id]);
 }
+// Aviso de base: quien entra en una ruta avanzada sin haber hecho ninguna lección de Básico (ni de la propia ruta) ve qué unidades básicas conviene repasar.
+// Devuelve las primeras lecciones de esas unidades, o null si no aplica (ya lo cerró, saltó los básicos, tiene progreso o la ruta no es avanzada).
+export const BASE_REPASO={pasiva:['cuentas','rentriesgo','etf'],materias:['cuentas','rentriesgo','activos'],fundamental:['cuentas','rentriesgo','ficha'],tecnico:['cuentas','rentriesgo','grafico'],derivados:['cuentas','rentriesgo','acciones'],cripto:['cuentas','rentriesgo','cripto']};
+export function avisoBaseLecciones(s=S){
+  const ids=BASE_REPASO[s.track];
+  if(!ids||s.avisoBase||s.skipBasics)return null;
+  if(FLAT.some(l=>s.done[l.id]&&(trackOf(l.unit)==='basico'||trackOf(l.unit)===s.track)))return null;
+  const r=ids.map(id=>FLAT.find(l=>l.unit.id===id)).filter(Boolean);
+  return r.length?r:null;
+}
 // Estado de cada lección por id. Cada ruta tiene su propia lección actual.
 export function statuses(){
-  const st={},cur={},adv=advancedOpen();
-  FLAT.forEach(l=>{
+  const st={},cur={},adv=advancedOpen(),ult={};
+  // Última lección hecha de cada ruta: una unidad complementaria (gate:false) sin hacer que queda ANTES no fija la lección actual ni bloquea (se hace cuando se quiera).
+  FLAT.forEach((l,i)=>{if(S.done[l.id])ult[trackOf(l.unit)]=i});
+  FLAT.forEach((l,i)=>{
     const t=trackOf(l.unit);
     if(S.done[l.id])st[l.id]='done';
+    else if(l.unit.gate===false&&i<(ult[t]??-1)&&(libre(t)||adv)&&(l.kind==='lesson'||!FLAT.filter(x=>x.unit===l.unit&&x.kind==='lesson').every(x=>S.done[x.id])))st[l.id]=l.kind==='lesson'?'open':todoAbierto()?'open':'locked';  // el examen de esa unidad sigue la regla normal: no se abre ni pasa a «actual» por delante de sus lecciones
     // La lección actual es la primera no hecha que se puede abrir: con Plus activo y sin acceso, las de pago se saltan (siguen con candado).
     else if(!cur[t]&&puede(l,S)){cur[t]=1;st[l.id]=(libre(t)||adv)?'current':'locked'}
     else st[l.id]=todoAbierto()?'open':'locked';

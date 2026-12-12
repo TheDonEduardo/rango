@@ -40,6 +40,7 @@ export const t={
   ruta:'Ruta',
   bloqueoRuta:'Esta ruta se abre al completar la ruta <b>Básico</b>.',
   irBasicos:'Ir a los básicos', saltarBasicos:'Ya opero: saltar los básicos',
+  baseTitulo:'¿Empiezas de cero?', baseExplica:'Antes de esta ruta conviene repasar estas unidades de Básico:', baseAria:'Repasar antes los básicos',
   testNivel:'Test de nivel', testPregunta:'¿Ya sabes de bolsa?',
   testExplica:n=>`Haz el test de nivel: ${n} preguntas, unos 5 minutos. Marcaremos lo que ya dominas y, si aciertas casi todo, se abren las demás rutas.`,
   hacerTest:'Hacer el test',

@@ -4,7 +4,7 @@ import {CONTACTO,OPINION} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
-import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaVisible,esVeterano,RAPIDA_N,rachaEnPeligro,esNovato,novedadHoy} from '../state.js';
+import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaVisible,esVeterano,RAPIDA_N,rachaEnPeligro,esNovato,novedadHoy,avisoBaseLecciones} from '../state.js';
 import {cuentaActiva,sesion} from '../sync.js';
 import {ses,movimiento} from '../ui.js';
 import {simCardHTML} from './sim.js';
@@ -89,6 +89,9 @@ function avisoHTML(TF,hoyPrimary){
   }
   if(!libre(S.track)&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
   if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn line" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.ahoraNo}</button></div></section>`;
+  // Aviso de base: antes de la prueba de nivel, para quien entra en una ruta avanzada sin haber hecho nada de Básico (cuentas, rentabilidad y la unidad que más le sirve).
+  const base=avisoBaseLecciones();
+  if(base)return `<section class="test base" aria-label="${t.baseAria}"><div><b>${t.baseTitulo}</b><span>${t.baseExplica}</span></div><div class="row">${base.map(l=>`<button class="btn line" data-act="baseunidad" data-id="${esc(l.id)}">${esc(l.unit.title)}</button>`).join('')}</div><div class="base-no"><button class="btn ghost" data-act="nobase">${t.ahoraNo}</button></div></section>`;
   // Prueba de nivel de las rutas avanzadas: para quien aún no ha hecho ninguna lección de la ruta.
   // Con Plus activo y sin acceso, la prueba solo cubre unidades gratuitas: si la ruta no tiene ninguna, no se ofrece.
   const hayPrueba=!plusActivo()||UNITS.some(u=>trackOf(u)===S.track&&u.lessons&&puede(u,S));
