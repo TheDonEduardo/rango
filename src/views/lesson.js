@@ -10,6 +10,7 @@ import {glos} from '../glosario.js';
 import {hitosLogrosHTML} from './logros.js';
 import {tarjetaHTML} from './guia.js';
 import {BONO,BONO_TRES} from '../misiones.js';
+import {RANGOS} from '../rangos.js';
 import {t} from '../textos.js';
 
 // Línea discreta bajo «Caso real: …»: fuente y fecha de los datos y que es formación.
@@ -96,6 +97,7 @@ function hitosHTML(r,sk){
     if(n>=2)l.push(`<li>${icoOk}${m.todas?t.hitoMisionesGrupoTodas(m.xp):t.hitoMisionesGrupo(n,m.xp)}</li>`);
     else{for(const id of m.nuevas)l.push(`<li>${icoOk}${esc(t.hitoMision(t.misionTxt[id],BONO))}</li>`);if(m.todas)l.push(`<li>${icoOk}${t.hitoMisionesTodas(BONO_TRES)}</li>`)}
   }
+  if(r.ascenso)l.push(`<li>${icoOk}${t.hitoRango(t.rangos[RANGOS[r.ascenso.a].id])}</li>`);
   if(r.semanaSup)l.push(`<li>${icoOk}${t.hitoSemana(r.semanaSup.ahora,r.semanaSup.antes)}</li>`);
   const lg=hitosLogrosHTML(r.logros);
   return l.length||lg?`<ul class="hitos" aria-label="${t.hitosLista}">${l.join('')}${lg}</ul>`:'';
@@ -112,8 +114,9 @@ export function resultHTML(){
 }
 // Tipos de sesión sin «siguiente lección»: un solo principal «Continuar» (al inicio) y, solo si ofrecen algo distinto, un secundario.
 const SIN_SIG=['rapida','srs','reto','mercado','weak'];
-const sinSig=r=>SIN_SIG.includes(r.kind)||(r.srs&&!r.kind);
+export const sinSig=r=>SIN_SIG.includes(r.kind)||(r.srs&&!r.kind);
 function secundarioHTML(r){
+  if(r.ascenso&&!r.ascensoVisto)return '';
   if(sinSig(r)){
     if(r.kind==='rapida'&&rapidaPool().length>=RAPIDA_N)return `<button class="btn ghost" data-act="practica">${t.rapidaOtra}</button>`;
     if(r.kind==='srs'){const n=Math.min(srsDue().length,SRS_MAX);if(n)return `<button class="btn ghost" data-act="srs">${t.repasoSeguir(n)}</button>`}
@@ -124,6 +127,8 @@ function secundarioHTML(r){
 // Botón principal del resultado: la siguiente lección (o el examen) si la hay y está abierta; si no, «Volver al inicio»
 // (con siguiente, el inicio pasa a «Volver al inicio», secundario).
 function sigHTML(r){
+  // Cruzó un umbral de rango: primero la pantalla de ascenso (que sigue a la unidad completada o al destino de este resultado).
+  if(r.ascenso&&!r.ascensoVisto)return `<button class="btn primary" data-act="ascenso">${t.unidadFinCont}</button>`;
   // Última pieza de una unidad: el botón principal lleva a la pantalla «Unidad completada», que ya ofrece la siguiente unidad.
   if(r.unidadHecha&&r.unidad)return `<button class="btn primary" data-act="unidadfin">${t.unidadFinCont}</button>`;
   if(sinSig(r))return `<button class="btn primary" data-act="home">${t.continuar}</button>`;

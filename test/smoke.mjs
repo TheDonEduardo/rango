@@ -3620,6 +3620,83 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       // Un novato no tiene hito ni línea aunque la semana pasada tenga XP
       reset(hechas(1)); st.diasXp = {[UT.dkey(viPas)]: 5}; st.xp = 5; jugar(lecs[1]);
       if (UIses.lastRes.semanaSup || st.semanaSuperada || T.homeHTML().includes('sem-reto')) errs.push('semana pasada: un novato no tiene reto semanal');
+
+      // Rangos por XP total: bordes, ascenso una sola vez, estado antiguo sin celebrar, saneado y fusión
+      {
+        const RG = await import(pathToFileURL(path.join(root, 'src/rangos.js')).href), RT = await import(pathToFileURL(path.join(root, 'src/reto.js')).href), TX = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
+        const r0 = RG.rangoDe(0), r199 = RG.rangoDe(199), r200 = RG.rangoDe(200), r24 = RG.rangoDe(24999), r25 = RG.rangoDe(25000);
+        if (r0.i !== 0 || r0.falta !== 200 || r0.pct !== 0 || r199.i !== 0 || r199.falta !== 1 || r199.pct !== 99 || r200.i !== 1 || r200.id !== 'junior' || r200.xp !== 200 || r200.sig.id !== 'analista' || r200.falta !== 400 || r200.pct !== 0) errs.push('rangos: bordes 0, 199 y 200: ' + JSON.stringify([r0, r199, r200]));
+        if (r24.i !== 7 || r24.falta !== 1 || r25.i !== 8 || r25.sig !== null || r25.falta !== 0 || r25.pct !== 100 || RG.rangoDe(1e9).i !== 8) errs.push('rangos: bordes del último rango: ' + JSON.stringify([r24, r25]));
+        for (const x of [-5, NaN, 'x', null, undefined, Infinity * 0]) if (RG.rangoDe(x).i !== 0) errs.push('rangos: un XP no válido (' + x + ') es el primer rango');
+        if (RG.RANGOS.some((r, i) => i && r.xp <= RG.RANGOS[i - 1].xp) || RG.RANGOS.some(r => typeof TX.t.rangos[r.id] !== 'string') || Object.keys(TX.t.rangos).length !== RG.RANGOS.length || RG.RANGOS[0].xp !== 0) errs.push('rangos: umbrales crecientes y un nombre por rango en t.rangos');
+        // Ascenso: sale una sola vez, con su línea de hito, su pantalla y su continuación
+        reset(hechas(8)); st.xp = 190; st.rango = 0; st.diasXp = {...diasViejos()};
+        jugar(lecs[9]);
+        const as = UIses.lastRes.ascenso;
+        if (!as || as.de !== 0 || as.a !== 1 || st.rango !== 1 || !app.innerHTML.includes('Nuevo rango: Analista junior') || !app.innerHTML.includes('data-act="ascenso"')) errs.push('rangos: al cruzar 200 XP el resultado debe llevar el ascenso: ' + JSON.stringify(as));
+        T.act('ascenso');
+        if (T.getView() !== 'ascenso' || !app.innerHTML.includes('Ahora eres Analista junior') || !app.innerHTML.includes('Siguiente: Analista a 600 XP') || !app.innerHTML.includes('data-act="ascensoseguir"') || /undefined|NaN/.test(app.innerHTML)) errs.push('rangos: pantalla de ascenso: ' + T.getView());
+        T.act('ascensoseguir');
+        if (T.getView() === 'ascenso' || !UIses.lastRes.ascensoVisto) errs.push('rangos: «Continuar» debe salir de la pantalla de ascenso');
+        T.goHome();
+        jugar(lecs[10]); if (UIses.lastRes.ascenso || app.innerHTML.includes('Nuevo rango')) errs.push('rangos: el ascenso solo sale una vez');
+        // Dos umbrales en una sesión: un solo ascenso del rango de antes al de ahora; fuera de lección queda pendiente para el siguiente resultado
+        reset(hechas(8)); st.xp = 190; st.rango = 0; E.sumarXp(450, hoy);
+        if (st.rango !== 2) errs.push('rangos: sumarXp fuera de lección debe actualizar S.rango');
+        jugar(lecs[9]); if (!UIses.lastRes.ascenso || UIses.lastRes.ascenso.de !== 0 || UIses.lastRes.ascenso.a !== 2) errs.push('rangos: el ascenso ganado fuera de lección sale en el siguiente resultado: ' + JSON.stringify(UIses.lastRes.ascenso));
+        // Un ascenso pendiente no sobrevive a un cambio de estado (importar/reemplazar) ni a un rango que ya no cuadra
+        reset(hechas(8)); st.xp = 190; st.rango = 0; E.sumarXp(450, hoy); E.importar(st);
+        reset(hechas(8)); st.xp = 190; st.rango = 0; jugar(lecs[9]);
+        if (!UIses.lastRes.ascenso || UIses.lastRes.ascenso.de !== 0) errs.push('rangos: tras importar, el ascenso de la sesión anterior no debe colarse ni ocultar el nuevo: ' + JSON.stringify(UIses.lastRes.ascenso));
+        reset(hechas(8)); st.xp = 190; st.rango = 0; E.sumarXp(450, hoy); E.importar(st); if (E.tomarAscenso() !== null) errs.push('rangos: importar() debe descartar el ascenso pendiente');
+        reset(hechas(8)); st.xp = 190; st.rango = 0; E.sumarXp(450, hoy); st.rango = 5; if (E.tomarAscenso() !== null) errs.push('rangos: un pendiente que no cuadra con S.rango se descarta');
+        // Encadenado: la última lección de una unidad que cruza un umbral → ascenso → «Unidad completada» con la siguiente unidad
+        { const U3 = lecs[0].unit, fl = T.FLAT.filter(f => f.unit === U3), L3 = fl.filter(f => f.kind === 'lesson').pop();
+          reset(Object.fromEntries(fl.filter(f => f !== L3).map(f => [f.id, {acc: 1}]))); st.xp = 195; st.rango = 0; st.leidas = {[U3.id]: hoy};
+          jugar(L3);
+          const r3 = UIses.lastRes;
+          if (!r3.unidadHecha || !r3.ascenso || !app.innerHTML.includes('data-act="ascenso"') || app.innerHTML.includes('data-act="unidadfin"') || app.innerHTML.includes('class="btn ghost" data-act="home"')) errs.push('rangos: con unidad completada y ascenso, el resultado lleva primero al ascenso: ' + JSON.stringify([r3.unidadHecha, r3.ascenso]));
+          T.act('ascenso'); if (T.getView() !== 'ascenso') errs.push('rangos: «Continuar» del resultado debe abrir el ascenso');
+          T.act('ascensoseguir');
+          if (T.getView() !== 'unidadfin' || !app.innerHTML.includes('data-act="unidadsig"') || !app.innerHTML.includes('Unidad completada')) errs.push('rangos: tras el ascenso debe venir «Unidad completada» con la siguiente unidad: ' + T.getView()); }
+        // Estado antiguo sin `rango`: se fija al de su XP sin celebrar (y no baja nunca)
+        const v0 = E.completar({xp: 1600, done: {}}), v1 = E.completar({xp: 1600, rango: 2, done: {}}), v2 = E.completar({xp: 50, rango: 99, done: {}}), v3 = E.completar({xp: 700, rango: '4', done: {}}), v4 = E.completar({xp: 50, rango: -1, done: {}}), v5 = E.completar({xp: 50, rango: 3, done: {}});
+        if (v0.rango !== 3 || v1.rango !== 2 || v2.rango !== 0 || v3.rango !== 2 || v4.rango !== 0 || v5.rango !== 3) errs.push('rangos: saneado de S.rango: ' + [v0, v1, v2, v3, v4, v5].map(x => x.rango).join());
+        const v6 = E.completar({xp: 1600, rango: 1, done: {}}); if (v6.rango !== 1) errs.push('rangos: un rango guardado menor que el de su XP no se toca si el campo existe (el ascenso lo celebra)');
+        reset({}); st.xp = 1600; st.rango = 3; st.diasXp = diasViejos(); jugar(lecs[0]);
+        if (UIses.lastRes.ascenso) errs.push('rangos: un veterano con el rango ya fijado no debe ver ascensos');
+        const cpR = E.leerCopia(JSON.stringify({app: 'rango', fecha: hoy, estado: {xp: 7000, done: {}}})), cpR2 = E.leerCopia(JSON.stringify({app: 'rango', fecha: hoy, estado: {xp: 7000, rango: 6, done: {}, retoAmigo: {semana: '2026-W50', xp: 100, racha: 2}}}));
+        if (!cpR || cpR.estado.rango !== 5 || !cpR2 || cpR2.estado.rango !== 6 || !cpR2.estado.retoAmigo || cpR2.estado.retoAmigo.xp !== 100) errs.push('rangos: la copia debe llevar rango y reto de amigo (y fijar el rango de una copia antigua)');
+        // Fusión: gana el mayor rango y la semana de reto mayor
+        const f1 = fus({xp: 1, mod: 5, rango: 4}, {xp: 1, mod: 3, rango: 2}), f2 = fus({xp: 7000, mod: 5, rango: 0}, {xp: 1, mod: 3, rango: 1}), f3 = fus({xp: 1, mod: 5, retoAmigo: {semana: '2026-W49', xp: 9, racha: 1}}, {xp: 1, mod: 3, retoAmigo: {semana: '2026-W50', xp: 50, racha: 2}}), f4 = fus({xp: 1, mod: 5}, {xp: 1, mod: 3}), f5 = fus({xp: 1, mod: 5, retoAmigo: {semana: '2026-W50', xp: 9, racha: 1}}, {xp: 1, mod: 3});
+        if (f1.rango !== 4 || f2.rango !== 5 || f3.retoAmigo.semana !== '2026-W50' || f3.retoAmigo.xp !== 50 || f4.retoAmigo !== null || f5.retoAmigo.xp !== 9) errs.push('rangos/reto: fusión: ' + JSON.stringify([f1.rango, f2.rango, f3.retoAmigo, f4.retoAmigo, f5.retoAmigo]));
+        // Código de reto: válidos, inválidos, semana vieja, números fuera de rango e inyección
+        const b0 = new Date(2026, 11, 14), ok = x => RT.leerReto(x, b0);
+        const V = ['2026-W51.180.5', '2026-W50.0.0', '2026-W50.20000.3650', '2026-W51.0.0'], I = ['2026-W49.10.1', '2026-W52.10.1', '2025-W51.10.1', '2026-W51.20001.1', '2026-W51.10.3651', '2026-W51.-1.1', '2026-W51.1.-1', '2026-W51.1.2.3', '2026-W51.01.2', '2026-W51.1.02', '2026-W51.1.2 ', ' 2026-W51.1.2', '2026-W51.1e3.2', '2026-W51.1.2<script>', '<script>alert(1)</script>', '__proto__', 'constructor', '2026-W51.__proto__.1', '2026-W51.1.1\n', '2026-W00.1.1', '2026-W54.1.1', '2026-W51.1.1.', '2026-W51..1', '2026-W51.1.', '2026-w51.1.1', '2026-W51,1,1', '', 'x'.repeat(5000), null, undefined, 12, ['2026-W51.1.1'], {semana: '2026-W51'}, '2026-W51.99999999999999999999.1'];
+        for (const c of V) if (!ok(c) || ok(c).semana !== c.split('.')[0] || ok(c).xp !== +c.split('.')[1] || ok(c).racha !== +c.split('.')[2] || Object.keys(ok(c)).join() !== 'semana,xp,racha') errs.push('reto: debe valer ' + c);
+        for (const c of I) if (ok(c) !== null) errs.push('reto: no debe valer ' + JSON.stringify(c).slice(0, 60));
+        if (RT.leerReto('2026-W53.5.1', new Date(2027, 0, 4)) === null || RT.leerReto('2026-W52.5.1', new Date(2027, 0, 4)) !== null || RT.leerReto('2027-W01.5.1', new Date(2027, 0, 4)) === null) errs.push('reto: cambio de año (semana 53 de 2026 y 01 de 2027)');
+        const un = RT.enlaceReto('https://x.test/rango/', '2026-W51', 180, 5), pq = new URLSearchParams(un.split('?')[1]).get('reto');
+        if (un !== 'https://x.test/rango/?reto=2026-W51.180.5' || !ok(pq) || RT.codigoReto('2026-W51', 99999, 99999) !== '2026-W51.20000.3650' || RT.codigoReto('2026-W51', -4, NaN) !== '2026-W51.0.0' || /[<>&"' ]/.test(un.split('?')[1])) errs.push('reto: enlace: ' + un);
+        if (RT.retoLimpio({semana: '2026-W51', xp: 1.5, racha: 1}) || RT.retoLimpio({semana: '2026-W51', xp: 1, racha: '2'}) || RT.retoLimpio([]) || RT.retoLimpio('x') || Object.keys(RT.retoLimpio({semana: '2026-W51', xp: 1, racha: 2, x: 'y', __proto__: {z: 1}})).join() !== 'semana,xp,racha') errs.push('reto: retoLimpio');
+        if (E.completar({retoAmigo: {semana: '<b>', xp: 5, racha: 1}, xp: 1}).retoAmigo !== null || E.completar({retoAmigo: 7, xp: 1}).retoAmigo !== null || E.completar({xp: 1}).retoAmigo !== null || E.completar({retoAmigo: {semana: '2026-W50', xp: 5, racha: 1}, xp: 1}).retoAmigo.xp !== 5) errs.push('reto: saneado de S.retoAmigo');
+        // «Hoy»: línea del reto de un amigo (semana actual o anterior), superado, sin XP del amigo, semana vieja y novato; cabecera con el rango
+        const w0 = UT.semanaIso(), pasada = new Date(), vieja = new Date(); pasada.setDate(pasada.getDate() - 7); vieja.setDate(vieja.getDate() - 21); const w1 = UT.semanaIso(pasada);
+        const baseA = () => { reset(hechas(8)); st.xp = 1240; st.streak = 1; st.last = hoy; st.day = hoy; st.dayXp = 0; st.diasXp = {...diasViejos(), [hoy]: 60}; };
+        baseA(); st.retoAmigo = {semana: w0, xp: 180, racha: 5};
+        let hA = T.homeHTML();
+        if (!hA.includes('class="sem-reto amigo"') || !hA.includes('Reto de un amigo: llevas 60 de sus 180 XP esta semana') || !hA.includes('1.240 XP · Analista"')) errs.push('reto: «Hoy» debe mostrar la línea del amigo y el rango en la cabecera');
+        st.retoAmigo = {semana: w1, xp: 180, racha: 5}; if (!T.homeHTML().includes('Reto de un amigo: llevas 60 de sus 180 XP')) errs.push('reto: un reto de la semana anterior debe compararse durante la actual');
+        st.diasXp[hoy] = 200; if (!T.homeHTML().includes('sem-reto amigo hecha') || !T.homeHTML().includes('Has superado a tu amigo (180 XP)')) errs.push('reto: «Hoy» debe mostrar que has superado a tu amigo');
+        st.retoAmigo = {semana: UT.semanaIso(vieja), xp: 180, racha: 5}; if (T.homeHTML().includes('sem-reto amigo')) errs.push('reto: un reto de hace tres semanas no sale');
+        st.retoAmigo = {semana: w0, xp: 0, racha: 0}; if (T.homeHTML().includes('sem-reto amigo')) errs.push('reto: un amigo sin XP no sale');
+        reset(hechas(1)); st.xp = 5; st.diasXp = {[hoy]: 5}; st.retoAmigo = {semana: w0, xp: 180, racha: 5}; if (T.homeHTML().includes('sem-reto amigo')) errs.push('reto: un novato no ve la línea del amigo');
+        // Estadísticas: «Tu rango» (faltan N XP, último rango) y «Retar a un amigo»
+        baseA(); st.xp = 1140; T.act('stats');
+        if (!app.innerHTML.includes('Tu rango') || !app.innerHTML.includes('Faltan 360 XP para Analista sénior') || !app.innerHTML.includes('data-act="retar"') || !app.innerHTML.includes('class="rg-velas"') || /undefined|NaN/.test(app.innerHTML)) errs.push('rangos: Estadísticas debe mostrar «Tu rango» y «Retar a un amigo»');
+        st.xp = 30000; st.rango = 8; T.goHome(); T.act('stats'); if (!app.innerHTML.includes('Has llegado al rango más alto.') || !app.innerHTML.includes('Socio')) errs.push('rangos: el último rango no tiene «faltan»'); T.goHome();
+        if (!T.privacidadHTML().includes('Retar a un amigo') || !T.privacidadHTML().includes('no se envía a ningún servidor de Rango')) errs.push('privacidad: debe explicar el enlace del reto');
+      }
     }
   } finally { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, copia); T.goHome(); }
 }

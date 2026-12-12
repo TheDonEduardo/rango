@@ -5,7 +5,7 @@
 //   node test/e2e.cjs --lecciones r2,bb2   esas lecciones en 4 modos
 //   --capturas DIR                         guarda capturas de cada ejercicio (móvil)
 //   --herramientas                         solo las herramientas (tamaño de posición, curva de pago y DCF)
-//   --juego                                misiones, unidad completada, práctica rápida y cabecera estrecha
+//   --juego                                misiones, unidad completada, rangos y reto de un amigo, práctica rápida y cabecera estrecha
 //   --tarjetas                             teoría intercalada en la lección y «Sin vidas» (repetir lo que falta)
 //   --calculadora                          la calculadora de los ejercicios num
 //   --diario                               solo el diario de operaciones
@@ -259,9 +259,52 @@ async function juego(b, url, dir) {
       if (sd) await q.screenshot({path: `${sd}/resultado-semana-${scheme}.png`, fullPage: true});
       await quieta(q); await axeEn(q, scheme + ' resultado con semana superada'); await q.close();
     }
+    // 2d) Rangos: ascenso al cruzar 200 XP, «Tu rango» en estadísticas y reto de un amigo (enlace `?reto=`).
+    {
+      const dv = {}; for (const n of [-45, -44, -43]) { const d = new Date(); d.setDate(d.getDate() + n); dv[d.toLocaleDateString('sv')] = 10; }
+      const rg = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, tarjetas: todasTarj, srs: {}, streak: 3, last: hoy, day: hoy, dayXp: 0, diasXp: dv};
+      let q = await nuevaPagina(scheme, vp, {...rg, xp: 190, rango: 0, done: hechas(12)});
+      if (!(await q.locator('.chip.xp').getAttribute('aria-label')).includes('190 XP · Becario') || !(await q.locator('.chip.xp').getAttribute('title')).includes('Becario')) errs.push(scheme + ': la píldora de XP debe llevar el rango en aria-label y title');
+      await q.click(`[data-act=open][data-id="${lec[0]}"]`); await q.waitForSelector('#app h1.q');
+      for (let g = 0; g < 14 && !(await q.locator('.res').count()); g++) { await responder(q); await q.click('[data-act=next]'); }
+      if (!(await q.locator('.res .hitos li', {hasText: 'Nuevo rango: Analista junior'}).count()) || await q.locator('.res [data-act=ascenso].primary').count() !== 1 || await q.locator('.res .btn.primary').count() !== 1) errs.push(scheme + ': el resultado no lleva el hito «Nuevo rango» ni un único botón principal hacia el ascenso');
+      await q.click('[data-act=ascenso]'); await q.waitForSelector('.ascenso h1');
+      await q.waitForTimeout(1100);
+      if (await q.locator('h1').count() !== 1 || !(await q.locator('.ascenso h1').innerText()).includes('Ahora eres Analista junior') || !(await q.locator('.ascenso').innerText()).includes('Siguiente: Analista a 600 XP') || await q.locator('.ascenso .btn.primary').count() !== 1 || !(await q.locator('.ascenso [data-act=compartir]').count()) || await q.locator('.ascenso .rg-velas').count() !== 1) errs.push(scheme + ': pantalla de ascenso incompleta');
+      if (sd) await q.screenshot({path: `${sd}/ascenso-${scheme}.png`, fullPage: true});
+      await quieta(q); await axeEn(q, scheme + ' ascenso');
+      await q.click('[data-act=ascensoseguir]'); await q.waitForSelector('.lesson, .hoy');
+      if (await q.locator('.ascenso').count()) errs.push(scheme + ': «Continuar» no sale del ascenso');
+      await q.close();
+      // Estadísticas: «Tu rango» y el botón de retar; el enlace se genera con el menú de compartir (simulado)
+      q = await nuevaPagina(scheme, vp, {...rg, xp: 1140, rango: 2, done: hechas(12), diasXp: {...dv, [hoy]: 60}, streak: 5, dayXp: 60});
+      await q.evaluate(() => { navigator.share = async d => { window.__sh = d; }; });
+      await q.click('.top [data-act=stats]'); await q.waitForSelector('.rg-velas');
+      const sec = await q.locator('.estad').innerText();
+      if (!sec.includes('Tu rango') || !sec.includes('Analista') || !sec.includes('Faltan 360 XP para Analista sénior') || await q.locator('.estad .rg-bar[role=progressbar]').count() !== 1) errs.push(scheme + ': Estadísticas sin la sección «Tu rango» completa');
+      if (sd) await q.screenshot({path: `${sd}/stats-rango-${scheme}.png`});
+      await q.click('[data-act=retar]'); await q.waitForFunction(() => window.__sh);
+      const sh = await q.evaluate(() => window.__sh), mr = /^(.*)\?reto=(\d{4}-W\d{2}\.60\.5)$/.exec(sh.url);
+      if (!mr || /rango\.v1|@/.test(sh.url) || sh.url.includes('#')) errs.push(scheme + ': enlace de reto inesperado: ' + sh.url);
+      await quieta(q); await axeEn(q, scheme + ' estadísticas con rango');
+      if (mr) {
+        // El receptor abre el enlace de un amigo: se guarda, se limpia la dirección y sale la línea en «Hoy»; un código malo se ignora.
+        await q.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), {...rg, xp: 400, rango: 1, done: hechas(12), diasXp: {...dv, [hoy]: 60}, dayXp: 60});
+        const abre = async cod => { await q.goto(mr[1] + '?reto=' + encodeURIComponent(cod)); await q.waitForSelector('#app h1'); await q.waitForSelector('html[data-extras]', {state: 'attached'}); await q.waitForSelector('.hoy'); };
+        await abre(mr[2].replace('.60.5', '.180.4'));
+        const ln = q.locator('.hoy .sem-reto.amigo');
+        if (await q.evaluate(() => location.search) !== '' || await ln.count() !== 1 || !(await ln.innerText()).replace(/ /g, ' ').includes('Reto de un amigo: llevas 60 de sus 180 XP esta semana') || await ln.locator('button, a').count()) errs.push(scheme + ': «Hoy» no muestra la línea del reto de un amigo o no limpia la dirección');
+        if ((await q.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).retoAmigo)).xp !== 180) errs.push(scheme + ': el reto del amigo no se guarda');
+        if (sd) await q.locator('.hoy').screenshot({path: `${sd}/hoy-reto-amigo-${scheme}.png`});
+        await quieta(q); await axeEn(q, scheme + ' inicio con reto de un amigo');
+        await abre('<script>alert(1)</script>');
+        if (await q.evaluate(() => location.search) !== '' || (await q.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).retoAmigo)).xp !== 180) errs.push(scheme + ': un código de reto inválido debe ignorarse sin tocar el reto guardado');
+      }
+      await q.close();
+    }
     // 3) Última pieza de una unidad: resultado → «Unidad completada» → siguiente unidad.
     const done = {}; for (const id of lec.slice(0, -1)) done[id] = {acc: .8}; done[rev] = {acc: 1};
-    p = await nuevaPagina(scheme, vp, {...base, done, xp: 120});
+    p = await nuevaPagina(scheme, vp, {...base, done, xp: 100});
     await p.click(`[data-act=open][data-id="${lec[lec.length - 1]}"]`); await p.waitForSelector('#app h1.q');
     for (let g = 0; g < 14 && !(await p.locator('.res').count()); g++) { await responder(p); await p.click('[data-act=next]'); }
     if (!(await p.locator('.res [data-act=unidadfin].primary').count()) || await p.locator('.res .btn.primary').count() !== 1) errs.push(scheme + ': el resultado de la última pieza no lleva a «Unidad completada» con un solo botón principal');

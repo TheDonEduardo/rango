@@ -1,6 +1,6 @@
 // Semana de actividad: siete mini velas (de lunes a domingo), una por día. Altura = XP del día; verde si cumplió la meta,
 // contorno si practicó sin llegar, doji gris si no practicó. El día de hoy va marcado. Datos de S.diasXp (semanaXp en state.js).
-import {S,semanaXp,semanaAnteriorXp,retoSemana} from '../state.js';
+import {S,semanaXp,semanaAnteriorXp,retoSemana,retoAmigo} from '../state.js';
 import {t} from '../textos.js';
 
 // Resumen de la semana: XP total y días con práctica.
@@ -22,4 +22,11 @@ export function semanaRetoHTML(){
   const vela='<svg class="vela" viewBox="0 0 10 14" aria-hidden="true"><line x1="5" x2="5" y1="1" y2="13"/><rect x="2" y="4" width="6" height="6" rx="1.5"/></svg>';
   if(r.supera)return `<p class="sem-reto hecha"><span class="mt">${vela}${t.semanaRetoOk(r.antes)}</span></p>`;
   return `<p class="sem-reto"><span class="mt">${t.semanaReto(r.ahora,r.antes)}</span><span class="mb" aria-hidden="true"><i style="width:${Math.round(r.ahora/r.antes*100)}%"></i></span></p>`;
+}
+// Reto de un amigo (enlace `?reto=`): una línea discreta como la del reto semanal, bajo ella; con su XP de la semana como referencia.
+export function retoAmigoHTML(){
+  const r=retoAmigo();if(!r)return '';
+  const vela='<svg class="vela" viewBox="0 0 10 14" aria-hidden="true"><line x1="5" x2="5" y1="1" y2="13"/><rect x="2" y="4" width="6" height="6" rx="1.5"/></svg>';
+  if(r.supera)return `<p class="sem-reto amigo hecha"><span class="mt">${vela}${t.retoAmigoOk(r.antes)}</span></p>`;
+  return `<p class="sem-reto amigo"><span class="mt">${t.retoAmigoLinea(r.ahora,r.antes)}</span><span class="mb" aria-hidden="true"><i style="width:${Math.round(r.ahora/r.antes*100)}%"></i></span></p>`;
 }

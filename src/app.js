@@ -1,8 +1,8 @@
 // Arranque, navegación entre pantallas, flujo de una lección y eventos.
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
-import {today,yest,shuffle,esc,fmt,opinionEnlace} from './util.js';
+import {today,yest,shuffle,esc,fmt,opinionEnlace,semanaIso} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
-import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow,rapidaElegir,esNovato,asegurarNoNovato,notaNovedad,semanaSuperadaHito} from './state.js';
+import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow,rapidaElegir,esNovato,asegurarNoNovato,notaNovedad,semanaSuperadaHito,tomarAscenso,semanaActualXp,streakNow} from './state.js';
 import {$app,toast,ocultarToast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
@@ -13,7 +13,7 @@ import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
 import {homeHTML,menuHTML} from './views/home.js';
-import {lessonHTML,resultHTML,failHTML,veredictoTxt,confActiva} from './views/lesson.js';
+import {lessonHTML,resultHTML,failHTML,veredictoTxt,confActiva,sinSig} from './views/lesson.js';
 import {simHTML,simInfo,simValid,simSave,simHist,simulate,SIM_PLACE} from './views/sim.js';
 import {tamanoHTML,tamanoOutHTML,tamanoCtrl,tamanoResumen} from './views/tamano.js';
 import {pagoHTML,pagoOutHTML,pagoCtrl,pagoResumen} from './views/pago.js';
@@ -37,6 +37,8 @@ import {registrarLogros,contextoLogros} from './logros.js';
 import {textoLogros} from './views/logros.js';
 import {asegurarMisiones,anotarMision,cobrarMisiones} from './views/misiones.js';
 import {unidadFinHTML} from './views/unidadfin.js';
+import {ascensoHTML} from './views/ascenso.js';
+import {leerReto,enlaceReto} from './reto.js';
 import {t} from './textos.js';
 
 const SRS_L={id:'srs',title:t.repasoDia,kind:'srs'};
@@ -55,7 +57,7 @@ const TEST_PASS=10;
 const TARJETA={ready:()=>true,focus(){const b=$app.querySelector('[data-act=entendido]');if(b&&b.focus)b.focus({preventScroll:true})}};
 const tipoDe=ex=>ex.t==='tarjeta'?TARJETA:TIPOS[ex.t];
 const LADOS_D=['largo','corto'];
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,ascenso:ascensoHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
 function cerrarMenu(foco){
   const p=$app.querySelector('#menu-p'),b=$app.querySelector('#menu-b');
   if(!p)return false;
@@ -77,7 +79,7 @@ function render(){
 // Profundidad: inicio 0, pantallas de primer nivel 1, el resto 2. Más hondo: entra desde la derecha; más arriba: desde la izquierda.
 const NIVEL_VISTA={home:0,herramientas:1,stats:1,itinerarios:1,glosario:1,legal:1,privacidad:1,plus:1};
 function dirVista(de,a){
-  if(a==='result'||a==='unidadfin')return 'escala';
+  if(a==='result'||a==='unidadfin'||a==='ascenso')return 'escala';
   const x=NIVEL_VISTA[de]??2,y=NIVEL_VISTA[a]??2;
   return y<x||(y===x&&de==='guia'&&a==='lesson')?'vuelve':'avanza';
 }
@@ -318,12 +320,13 @@ function finish(){
   const semanaSup=novato0?null:semanaSuperadaHito();
   if(gu&&gu.mis)misiones=misiones?{nuevas:[...gu.mis.nuevas,...misiones.nuevas],xp:gu.mis.xp+misiones.xp,todas:gu.mis.todas||misiones.todas}:gu.mis;
   const logros=registrarLogros(S,contextoLogros(),hoy);
+  const ascenso=tomarAscenso();  // rango nuevo por el XP de esta sesión (lección, guía premiada dentro de ella y misiones) o de algo anterior fuera de lección
   // Tiempo dedicado (minutos, para las estadísticas): se cuenta como mucho media hora por sesión.
   S.stats.min=(S.stats.min||0)+Math.min(30,(Date.now()-run.t0)/60000);
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,xpGuia:gu?gu.xp:0,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,semanaSup,logros};
+  ses.lastRes={xp,xpGuia:gu?gu.xp:0,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,semanaSup,logros,ascenso};
   ses.view='result';render();
   if(logros.length)anunciar(textoLogros(logros));
 }
@@ -481,7 +484,7 @@ const ACCIONES={
   },
   // Compartir logros: imagen generada en el dispositivo (menú del sistema o descarga).
   compartir(){
-    const r=ses.lastRes,titulo=ses.view==='unidadfin'?t.logroUnidad:ses.view==='result'&&r?(r.dominada?t.logroDominada:r.test||r.nivel?r.title:t.logroLeccion):t.logroRacha;
+    const r=ses.lastRes,titulo=ses.view==='ascenso'?t.logroRango:ses.view==='unidadfin'?t.logroUnidad:ses.view==='result'&&r?(r.dominada?t.logroDominada:r.test||r.nivel?r.title:t.logroLeccion):t.logroRacha;
     compartirLogro(titulo).then(res=>{if(res==='descargado')toast(t.compartirDescargado)});
   },
   // Copia de seguridad del progreso (pantalla de estadísticas).
@@ -519,6 +522,25 @@ const ACCIONES={
   reto(){ses.homeY=window.scrollY;startRun(RETO_L)},
   practica(){ses.homeY=window.scrollY;startRun(RAPIDA_L)},
   // Tras el resultado de la última pieza de una unidad: pantalla «Unidad completada», y desde ella la primera lección de la siguiente.
+  // Ascenso de rango: pantalla propia tras el resultado; su «Continuar» sigue a la unidad completada si la hay o al destino del resultado.
+  ascenso(){const r=ses.lastRes;if(!r||!r.ascenso)return ACCIONES.home();ses.view='ascenso';render()},
+  ascensoseguir(){
+    const r=ses.lastRes;if(!r||!r.ascenso)return ACCIONES.home();
+    r.ascensoVisto=true;
+    if(r.unidadHecha&&r.unidad)return ACCIONES.unidadfin();
+    if(r.sig&&!sinSig(r))return ACCIONES.siguiente({dataset:{id:r.sig.id}});
+    ACCIONES.home();
+  },
+  // Retar a un amigo: enlace a la propia app con la semana ISO, el XP de la semana y la racha (nada más). Menú de compartir o portapapeles.
+  retar(){
+    const xp=semanaActualXp(),racha=streakNow(),url=enlaceReto(location.href.split(/[?#]/)[0],semanaIso(),xp,racha);
+    const copiar=()=>{
+      const w=navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(url):Promise.reject();
+      w.then(()=>toast(t.retoCopiado),()=>toast(t.retoCopiadoError));
+    };
+    if(navigator.share){navigator.share({title:t.nombreApp,text:t.retoTexto(xp,racha),url}).catch(e=>{if(!(e&&e.name==='AbortError'))copiar()})}
+    else copiar();
+  },
   unidadfin(){const r=ses.lastRes;if(!r||!r.unidad)return ACCIONES.home();ses.view='unidadfin';render()},
   unidadsig(b){if(!FLAT.some(l=>l.id===b.dataset.id))return ACCIONES.home();ACCIONES.open(b)},
   mercado(){ses.homeY=window.scrollY;startRun(MERCADO_L)},
@@ -701,6 +723,14 @@ if(typeof location!=='undefined'&&/[?&]legal\b/.test(location.search||'')){
   ses.view='legal';
   const q=new URLSearchParams(location.search);q.delete('legal');const r=q.toString();
   history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
+}
+// Enlace de un amigo («./?reto=2026-W50.180.5»): se valida con rigor (forma, semana actual o anterior, XP y racha en rango), se guarda
+// como S.retoAmigo y se quita de la dirección. Un código no válido se ignora sin avisar. Un reto de una semana anterior al guardado no lo pisa.
+if(typeof location!=='undefined'&&/[?&]reto=/.test(location.search||'')){
+  const q=new URLSearchParams(location.search),r=leerReto(q.get('reto'));
+  if(r&&!(S.retoAmigo&&S.retoAmigo.semana>r.semana)){S.retoAmigo=r;save()}
+  q.delete('reto');const rest=q.toString();
+  history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+(location.hash||''));
 }
 render();
 // Tras el primer pintado, el resto del contenido en segundo plano (primero la ruta guardada). Al llegar una ruta, las

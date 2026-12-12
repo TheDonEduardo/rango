@@ -13,7 +13,8 @@ import {itinActual} from '../itinerarios.js';
 import {ramaFilaHoy} from './rama.js';
 import {plusActivo,puede} from '../plus.js';
 import {guiaSinLeer,guiaLeida,LEER_XP} from './guia.js';
-import {semanaHTML,semanaRetoHTML} from './semana.js';
+import {semanaHTML,semanaRetoHTML,retoAmigoHTML} from './semana.js';
+import {rangoDe,RANGOS} from '../rangos.js';
 import {misionesHTML} from './misiones.js';
 
 // Herramientas de desarrollo (desbloquear todo, reiniciar): solo con ?dev en la dirección.
@@ -25,7 +26,7 @@ export function homeHTML(){
   // Las velas entran escalonadas solo la primera vez que se pinta el inicio en la sesión. Sin movimiento (o con «reducir»), nada de esto.
   const A=ses.anim,mov=movimiento(),anima=mov&&A&&A.xpDe<S.xp,entra=mov&&!ses.inicioVisto,nueva=mov?ses.unidadNueva:null;
   ses.anim=null;ses.unidadNueva=null;ses.inicioVisto=true;
-  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" aria-label="${t.xpTotal(S.xp)}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${fmt(anima?A.xpDe:S.xp,0)}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-controls="menu-p" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
+  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" aria-label="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}" title="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${fmt(anima?A.xpDe:S.xp,0)}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-controls="menu-p" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
   const TF=FLAT.filter(l=>trackOf(l.unit)===S.track),eligiendo=!S.objetivo&&!Object.keys(S.done).length;
   // Quien aún no ha elegido objetivo ni tiene progreso ve solo la tarjeta de objetivo: el selector de ruta aparece después.
   if(!eligiendo)h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${S.track===r.id}">${r.title}</button>`).join('')}</nav>`;
@@ -122,7 +123,7 @@ function hoyHTML(st,TF,dx,crece){
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
   const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
   const cls=k=>prim===k?'primary':'line';
-  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${rachaPeligroHTML()}${S.xp&&Object.values(S.diasXp||{}).filter(x=>x>0).length>=2?semanaHTML({mini:true,crece})+semanaRetoHTML():''}${misionesHTML()}${novedadHoy()?`<p class="novedad">${t.novedadMisiones}</p>`:''}</div>`;
+  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${rachaPeligroHTML()}${S.xp&&Object.values(S.diasXp||{}).filter(x=>x>0).length>=2?semanaHTML({mini:true,crece})+semanaRetoHTML()+retoAmigoHTML():''}${misionesHTML()}${novedadHoy()?`<p class="novedad">${t.novedadMisiones}</p>`:''}</div>`;
   // Filas en orden de prioridad; «Continuar» y como mucho dos más van a la vista y el resto en un plegable (en escritorio se ve todo).
   const F=[];
   if(sigue)F.push(`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`);

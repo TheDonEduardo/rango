@@ -860,6 +860,22 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
   .unidadfin .ufin-lo li:nth-child(2){animation-delay:.43s}.unidadfin .ufin-lo li:nth-child(3){animation-delay:.51s}
 }
 
+/* Rangos: tira de velas (alcanzados en verde, el actual en ámbar, los siguientes en doji gris), barra y pantalla de ascenso. */
+.rg-nom{margin:0 0 4px;font-size:18px}
+.rg-velas{display:block;width:100%;max-width:300px;height:auto;margin:2px 0 8px}
+.rg-velas line{stroke-width:2;stroke-linecap:round}
+.rg-velas .rg-hecho line{stroke:var(--up)}.rg-velas .rg-hecho rect{fill:var(--up)}
+.rg-velas .rg-actual line{stroke:var(--accent-edge)}.rg-velas .rg-actual rect{fill:var(--accent)}
+.rg-velas .rg-falta line{stroke:var(--line)}.rg-velas .rg-falta rect{fill:var(--ink-2);opacity:.55}
+.rg-bar{height:8px;margin-bottom:6px}
+.ascenso .rg-velas{margin:16px auto 0}
+.asc-vela line{stroke:var(--up)}.asc-vela rect{fill:var(--up)}
+@media (prefers-reduced-motion:no-preference){
+  .asc-vela.crece rect{transform-box:fill-box;transform-origin:bottom;animation:ascCrece .7s cubic-bezier(.2,.9,.3,1.1) .15s backwards}
+  .asc-vela.crece line{animation:aparece .3s ease-out backwards}
+  @keyframes ascCrece{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
+}
+
 /* Cabecera en pantallas estrechas: con XP de 5 cifras y racha de 3 todo cabe en 360 px (los botones siguen en 44 px). */
 @media (max-width:420px){
   .top{gap:8px}

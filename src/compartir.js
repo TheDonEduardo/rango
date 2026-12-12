@@ -2,6 +2,7 @@
 // menú del sistema (móvil) o la descarga como PNG. No envía nada a ningún servidor.
 import {UNITS,FLAT,TRACKS,trackOf} from './content.js';
 import {S,streakNow} from './state.js';
+import {RANGOS,rangoDe} from './rangos.js';
 import {t} from './textos.js';
 import {toast} from './ui.js';
 
@@ -17,6 +18,7 @@ export function lienzoLogro(titulo){
   g.fillStyle=C.up;g.beginPath();g.roundRect?g.roundRect(104,124,52,52,10):g.rect(104,124,52,52);g.fill();
   g.fillStyle=C.ink;g.font=fuente(800,64);g.fillText('Rango',190,174);
   g.fillStyle=C.acc;g.font=fuente(700,44);g.fillText(titulo,96,330);
+  g.fillStyle=C.ink2;g.font=fuente(600,36);g.fillText(t.compartirRango(t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id],S.xp),96,384);
   const sk=streakNow();
   g.fillStyle=C.ink;g.font=fuente(800,220);g.fillText(String(sk),96,560);
   g.fillStyle=C.ink2;g.font=fuente(600,48);g.fillText(t.diasRacha(sk),96,630);

@@ -10,6 +10,8 @@ import {t} from './textos.js';
 import {fusionarDiario} from './diario.js';
 import {fusionarLogros} from './logros.js';
 import {fusionarMisiones} from './misiones.js';
+import {rangoDe} from './rangos.js';
+import {retoLimpio} from './reto.js';
 
 const CLAVE='rango.sesion', SUBIR='rango.subirPendiente';
 // Marca del enlace mágico anterior (ya no se usa): se borra para no dejar restos.
@@ -121,6 +123,10 @@ export function fusionar(a,b){
   const na=a.novedades&&a.novedades.hoy,nb=b.novedades&&b.novedades.hoy;
   r.novedades=na&&nb?{hoy:na<nb?na:nb}:na?{hoy:na}:nb?{hoy:nb}:{};
   r.semanaSuperada=(a.semanaSuperada||'')>(b.semanaSuperada||'')?(a.semanaSuperada||''):(b.semanaSuperada||'');
+  // Rango: el mayor alcanzado (y nunca menos que el de su XP, sin celebrarlo). Reto de un amigo: gana la semana mayor.
+  r.rango=Math.max(a.rango||0,b.rango||0,rangoDe(r.xp).i);
+  const ca=retoLimpio(a.retoAmigo),cb=retoLimpio(b.retoAmigo);
+  r.retoAmigo=ca&&cb?(cb.semana>ca.semana?cb:ca.semana>cb.semana?ca:retoLimpio(nuevo.retoAmigo)||ca):ca||cb||null;
   // Racha: la del dispositivo que practicó más recientemente.
   const ra=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.streak||0)>=(b.streak||0))?a:b;
   for(const c of ['streak','last','day','dayXp','protector'])r[c]=ra[c];

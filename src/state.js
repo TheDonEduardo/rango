@@ -7,13 +7,15 @@ import {diarioLimpio} from './diario.js';
 import {calcLimpio,tamanoLimpio,pagoLimpio,dcfLimpio,rapidasLimpias} from './herramientas.js';
 import {logrosLimpios} from './logros.js';
 import {misionesVacias,misionesLimpias} from './misiones.js';
+import {rangoDe,rangoIndiceValido} from './rangos.js';
+import {retoLimpio} from './reto.js';
 
 // Versión del formato guardado. Cada cambio de formato añade un paso a MIGRAR (de la versión n a la n+1),
 // así el progreso de quien ya usa la app se convierte en vez de perderse.
 export const STATE_V=3;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',rango:0,retoAmigo:null,done:{},all:false,track:'basico',skipBasics:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 export const DIAS_XP=60, DIA_XP_MAX=10000;  // XP por día: cuántos días se guardan y tope por día (antes de load())
@@ -31,7 +33,8 @@ export function migrar(j){
   j.v=STATE_V;return j;
 }
 // Estado completo a partir de lo guardado (cualquier versión): rellena lo que falte con los valores por defecto.
-export const completar=j=>{const s=Object.assign(DEF(),migrar(j));s.stats=Object.assign({ex:{},min:0},s.stats);return limpiarEscalares(s)};
+// Un estado sin `rango` (anterior a los rangos) se fija al de su XP sin celebrarlo: `sinRango` se mira antes de rellenar con DEF().
+export const completar=j=>{const sinRango=!(j&&typeof j==='object'&&'rango' in j),s=Object.assign(DEF(),migrar(j));s.stats=Object.assign({ex:{},min:0},s.stats);limpiarEscalares(s);if(sinRango)s.rango=Math.max(s.rango,rangoDe(s.xp).i);return s};
 export const confLimpia=c=>{const r=confVacia();if(obj(c))for(const k in r)if(Number.isInteger(c[k])&&c[k]>=0)r[k]=c[k];return r};
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v), num=v=>typeof v==='number'&&Number.isFinite(v);
 // Colección de entradas: se descartan las que no cumplen `ok` (en vez de fallar al usarlas) y las claves peligrosas.
@@ -93,6 +96,8 @@ function limpiarColecciones(s){
   s.diasXp=diasLimpios(s.diasXp);
   s.novedades=novedadesLimpias(s.novedades);
   if(!(typeof s.semanaSuperada==='string'&&/^\d{4}-W\d{2}$/.test(s.semanaSuperada)))s.semanaSuperada='';
+  s.rango=rangoIndiceValido(s.rango)??rangoDe(s.xp).i;  // índice más alto alcanzado (nunca baja); si no es válido, el de su XP
+  s.retoAmigo=retoLimpio(s.retoAmigo);
   s.sim=simLimpia(s.sim);
   s.tarjetas=tarjetasLimpias(s.tarjetas);s.guias=mapaFechas(s.guias,true);s.leidas=mapaFechas(s.leidas);s.dominadas=mapaFechas(s.dominadas);
   s.pruebas=pruebasLimpias(s.pruebas);if(s.placement!==undefined)s.placement=placementLimpio(s.placement);  // sin valor por defecto: si falta, sigue faltando
@@ -174,9 +179,9 @@ export let S=load();
 // alGuardar: funciones que se avisan tras cada guardado (la sincronización con la cuenta, si está activa).
 export const alGuardar=new Set();
 export function save(){if(soloLect)return;S.mod=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}alGuardar.forEach(f=>f())}
-export function resetState(){soloLect=false;S=DEF();save()}
+export function resetState(){soloLect=false;S=DEF();ascensoPend=null;save()}
 // Aplica un estado fusionado con la cuenta: se guarda tal cual (conserva su `mod`) y no dispara la subida.
-export function reemplazar(estado){if(soloLect)return;S=estado;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+export function reemplazar(estado){if(soloLect)return;S=estado;ascensoPend=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 // Copia de seguridad: archivo JSON con el estado y su versión. Se puede recuperar en otro dispositivo.
 export const exportar=()=>JSON.stringify({app:'rango',v:STATE_V,fecha:today(),estado:S});
@@ -201,7 +206,7 @@ export function leerCopia(texto){
 export function importar(estado){
   estado.mod=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(estado))}catch(e){return false}
-  soloLect=false;S=estado;alGuardar.forEach(f=>f());return true;
+  soloLect=false;S=estado;ascensoPend=null;alGuardar.forEach(f=>f());return true;
 }
 
 // Racha: sigue viva si practicaste hoy o ayer, o anteayer con un protector disponible (se gastará al practicar).
@@ -259,7 +264,18 @@ export function sumarXp(n,hoy=today()){
   const corte=dkey(new Date(+hoy.slice(0,4),+hoy.slice(5,7)-1,+hoy.slice(8,10)-(DIAS_XP-1)));
   for(const k of Object.keys(d))if(k<corte)delete d[k];
   notaNovedad(novato,hoy);
+  subirRango();
 }
+// Rangos: el más alto alcanzado va en S.rango (nunca baja). Si el XP cruza un umbral, el ascenso queda pendiente ({de, a}, no se guarda)
+// hasta que lo recoge el resultado de la siguiente lección (`tomarAscenso`). Fuera de una lección (guía leída, caso ramificado) solo se
+// actualiza S.rango y el ascenso sale en el siguiente resultado.
+let ascensoPend=null;
+function subirRango(){
+  const i=rangoDe(S.xp).i;
+  if(i>S.rango){ascensoPend={de:ascensoPend?ascensoPend.de:S.rango,a:i};S.rango=i}
+}
+// Un pendiente que ya no cuadra con el rango guardado (otro estado lo reemplazó) se descarta.
+export function tomarAscenso(){const a=ascensoPend;ascensoPend=null;return a&&a.a===S.rango&&a.de<a.a?a:null}
 // Novato: menos de NOVATO_DIAS días con XP y menos de NOVATO_LECCIONES lecciones hechas, con menos de NOVATO_XP de XP en total (cubre los
 // estados guardados antes de `diasXp`, que traen {}). Dejar de serlo es definitivo: con `novedades.hoy` (la marca de ese día) ya no se es
 // novato, aunque la poda de `diasXp` deje menos de tres días. «Hoy» queda reducido a la meta y «Continuar», y no hay misiones ni reto.
@@ -307,6 +323,14 @@ export function retoSemana(base=new Date()){
   if(esNovato())return null;
   const antes=semanaAnteriorXp(base);if(antes<=0)return null;
   const ahora=semanaActualXp(base);return {antes,ahora,supera:ahora>antes};
+}
+// Reto de un amigo (S.retoAmigo = {semana, xp, racha}, de un enlace `?reto=`): se compara con tu XP de la semana natural en curso mientras
+// su semana sea la actual o la anterior (si llegó de la pasada, sus XP finales siguen siendo la referencia). Sin novatos ni amigo sin XP.
+export function retoAmigo(base=new Date()){
+  const a=S.retoAmigo;if(!a||esNovato()||a.xp<=0)return null;
+  const ant=new Date(base.getFullYear(),base.getMonth(),base.getDate()-7);
+  if(a.semana!==semanaIso(base)&&a.semana!==semanaIso(ant))return null;
+  const ahora=semanaActualXp(base);return {antes:a.xp,ahora,supera:ahora>a.xp,racha:a.racha};
 }
 // Hito del resultado: la primera vez en la semana ISO que la semana actual supera a la anterior (S.semanaSuperada). Marca y devuelve
 // {antes, ahora}, o null si no toca. Quien llama guarda.

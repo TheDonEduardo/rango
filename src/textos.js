@@ -17,6 +17,17 @@ export const t={
   // Inicio
   racha:n=>`Racha de ${n} ${pl(n,'día','días')}`,
   xpTotal:n=>`${n0(n)} XP en total`,
+  // Rangos por XP total (rangos.js) y retar a un amigo (reto.js)
+  xpRango:(n,r)=>`${n0(n)} XP · ${r}`,
+  rangos:{becario:'Becario',junior:'Analista junior',analista:'Analista',senior:'Analista sénior',gestor:'Gestor',gestorsr:'Gestor sénior',estratega:'Estratega',director:'Director de inversiones',socio:'Socio'},
+  rangoTitulo:'Tu rango', rangoActual:r=>`Rango actual: ${r}`, rangoFalta:(n,r)=>`Faltan ${n0(n)} XP para ${r}`, rangoMax:'Has llegado al rango más alto.',
+  rangoAria:(r,i,n)=>`Rango ${i} de ${n}: ${r}`, rangoBarra:(r)=>`Avance hacia el siguiente rango desde ${r}`,
+  hitoRango:r=>`Nuevo rango: ${r}`,
+  ascensoTitulo:r=>`Ahora eres ${r}`, ascensoSig:(r,xp)=>`Siguiente: ${r} a ${n0(xp)} XP`, ascensoUltimo:'Es el rango más alto de Rango.', ascensoCont:'Continuar',
+  nombreApp:'Rango', logroRango:'Nuevo rango', compartirRango:(r,xp)=>`Rango: ${r} · ${n0(xp)} XP`,
+  retar:'Retar a un amigo', retarNota:'El enlace solo lleva tus XP de esta semana, tu racha y la semana. No lleva tu nombre ni tu correo.',
+  retoTexto:(xp,racha)=>`Te reto en Rango: llevo ${n0(xp)} XP esta semana y una racha de ${racha} ${racha===1?'día':'días'}. ¿Me superas?`, retoCopiado:'Enlace copiado.', retoCopiadoError:'No se pudo copiar el enlace.',
+  retoAmigoLinea:(ahora,antes)=>`Reto de un amigo: llevas ${n0(ahora)} de sus ${n0(antes)} XP esta semana`, retoAmigoOk:antes=>`Has superado a tu amigo (${n0(antes)} XP)`,
   verProgreso:'Tu progreso y puntos débiles', menu:'Menú', menuProgreso:'Tu progreso',
   metaDiaria:'Meta diaria', metaHoy:'Meta de hoy', hoy:'Hoy', metaXP:m=>`${m} XP`,
   protectores:(n,max)=>`Protectores: ${n} de ${max}. Ganas uno cada 7 días seguidos. Si un día no practicas, gastas uno y la racha sigue.`,
@@ -221,6 +232,7 @@ export const t={
   privSecciones:[
     ['Sin cuenta',[
       'Tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
+      '<b>Retar a un amigo:</b> el enlace del reto solo lleva tus XP de la semana, tu racha y el número de la semana. No lleva tu nombre, tu correo ni ningún identificador y no se envía a ningún servidor de Rango: lo compartes tú, con quien quieras, y quien lo abre guarda esas tres cifras en su propio navegador.',
     ]],
     ['Con cuenta',[
       '<b>Datos:</b> tu correo electrónico y todo el estado de la app: progreso, XP y racha, estadísticas, preferencias, lo que has introducido en los simuladores (capital, aportaciones, años…), tus planes de la Operación de la semana y las operaciones que anotes en el Diario de operaciones.',
