@@ -1,8 +1,8 @@
 // Misiones diarias: tres al día, elegidas con la fecha entre las que son posibles para el usuario. Módulo puro (sin DOM ni estado propio):
 // todas las funciones reciben el estado `s`. S.misiones = {fecha, ids, prog, cobradas}:
 //  - ids: las tres misiones del día (se fijan al empezar el día para que no cambien aunque cambie lo que es posible);
-//  - prog: contadores del día (lecciones, racha, repaso, perfecta, rapida) y `xp0`, el XP del día al empezar (el XP de la misión es lo
-//    ganado desde entonces, sin contar el bono de las propias misiones);
+//  - prog: contadores del día (lecciones, racha, repaso, perfecta, rapida), `xp0`, el XP del día al empezar (el XP de la misión es lo
+//    ganado desde entonces, sin contar el bono de las propias misiones) y `guias0`, las guías ya leídas hoy al empezar (no cuentan);
 //  - cobradas: ids ya cobradas (+10 XP cada una, y +20 XP al cobrar las tres: una sola vez).
 // La guía leída y el reto se calculan de lo que ya guarda la app (S.leidas, S.reto).
 export const BONO=10, BONO_TRES=20, MISIONES_N=3;
@@ -20,7 +20,7 @@ export const MISIONES=[
   {id:'rapida',tipo:'rapida',n:1,grupo:'rapida'},
 ];
 export const misionDe=id=>MISIONES.find(m=>m.id===id);
-const CONTADORES=['lecciones','racha','repaso','perfecta','rapida','xp0'];
+const CONTADORES=['lecciones','racha','repaso','perfecta','rapida','xp0','guias0'];
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const progVacio=()=>Object.fromEntries(CONTADORES.map(k=>[k,0]));  // siempre en el mismo orden (la copia sale igual que el estado)
 export const misionesVacias=()=>({fecha:null,ids:[],prog:progVacio(),cobradas:[]});
@@ -36,12 +36,13 @@ export function elegir(hoy,ctx){
   for(const m of orden){if(ids.length>=MISIONES_N)break;if(grupos.has(m.grupo))continue;grupos.add(m.grupo);ids.push(m.id)}
   return ids;
 }
+const guiasHoy=(s,hoy)=>Object.values(s.leidas||{}).filter(f=>f===hoy).length;
 const xpDelDia=(s,hoy)=>s.day===hoy&&Number.isInteger(s.dayXp)?s.dayXp:0;
 // Deja listas las misiones de hoy (las elige si aún no hay o son de otro día). Devuelve true si las acaba de crear.
 export function asegurar(s,hoy,ctx){
   const M=s.misiones;
   if(obj(M)&&M.fecha===hoy&&Array.isArray(M.ids)&&M.ids.length)return false;
-  s.misiones={fecha:hoy,ids:elegir(hoy,ctx),prog:Object.assign(progVacio(),{xp0:xpDelDia(s,hoy)}),cobradas:[]};
+  s.misiones={fecha:hoy,ids:elegir(hoy,ctx),prog:Object.assign(progVacio(),{xp0:xpDelDia(s,hoy),guias0:guiasHoy(s,hoy)}),cobradas:[]};
   return true;
 }
 // XP que ya han dado las propias misiones hoy (no cuenta para la misión de XP).
@@ -52,7 +53,7 @@ export function bonoHoy(s,hoy){
 export function progreso(m,s,hoy){
   const M=s.misiones;if(!obj(M)||M.fecha!==hoy)return 0;
   switch(m.tipo){
-    case 'guia':return Object.values(s.leidas||{}).filter(f=>f===hoy).length;
+    case 'guia':return Math.max(0,guiasHoy(s,hoy)-(M.prog.guias0||0));
     case 'reto':return s.reto&&s.reto.fecha===hoy?1:0;
     case 'xp':return Math.max(0,xpDelDia(s,hoy)-bonoHoy(s,hoy)-(M.prog.xp0||0));
     default:return M.prog[m.tipo]||0;

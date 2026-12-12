@@ -2,7 +2,7 @@
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc,fmt,opinionEnlace} from './util.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
-import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow,rapidaElegir} from './state.js';
+import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow,rapidaElegir,esNovato,asegurarNoNovato,notaNovedad,semanaSuperadaHito} from './state.js';
 import {$app,toast,ocultarToast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
@@ -206,7 +206,7 @@ function startRun(L,pre){
   if(!ex.length){ses.view='home';render();return}
   // Lección normal: la teoría que aún no se ha visto se intercala justo antes de la primera pregunta que la usa.
   const cola=conTarjetas(L,ex);
-  ses.run={L,res:{},queue:cola,total:ex.length,tarj:cola.length-ex.length,tDone:0,guia:null,done:0,lives:3,firstWrong:0,seen:new Set(),perm:new Map(),sel:null,val:'',checked:false,ok:null,t0:Date.now()};
+  ses.run={L,res:{},queue:cola,total:ex.length,tarj:cola.length-ex.length,tDone:0,guia:null,novato:esNovato(),done:0,lives:3,firstWrong:0,seen:new Set(),perm:new Map(),sel:null,val:'',checked:false,ok:null,t0:Date.now()};
   ses.view='lesson';render();
 }
 function check(){
@@ -228,7 +228,7 @@ function check(){
   if(!ok&&!esPrueba(run.L))run.lives--;
   // Refuerzo: sonido y mensaje de ánimo (en una racha de 3 o más aciertos a la primera, la cuenta).
   const unaVez=run.primero;
-  if(unaVez){run.racha=ok?(run.racha||0)+1:0;if(!esPrueba(run.L))anotarMision('racha',run.racha,'max');save()}  // un solo save() por primer intento
+  if(unaVez){run.racha=ok?(run.racha||0)+1:0;if(!esPrueba(run.L)&&!run.novato)anotarMision('racha',run.racha,'max');save()}  // un solo save() por primer intento
   const al=l=>l[Math.floor(Math.random()*l.length)];
   run.msg=ok?(unaVez&&run.racha>=3?t.animoRacha(run.racha):al(t.animoOk)):al(t.animoFallo);
   (ok?sonAcierto:sonFallo)();
@@ -287,11 +287,15 @@ function finish(){
   const racha=run.guia?run.guia.racha:sumarRacha();  // con el premio de la guía dentro de la lección, el día ya se contó allí
   if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
   const gu=run.guia,xpAntes=gu?gu.xpAntes:S.xp,dayAntes=gu?gu.dayAntes:dayXpNow();  // gu: guía completada con las tarjetas de esta lección (ya sumada)
-  asegurarMisiones(hoy);  // antes de sumar nada: los contadores de las misiones de hoy parten de cero
+  // Un novato no tiene misiones ni hito de semana en esta sesión (las misiones empiezan en la siguiente). Vale lo que era al empezar la
+  // lección (`run.novato`): el XP de una guía premiada dentro de ella o de otro día puede sacarlo de novato a mitad.
+  const novato0=run.novato;
+  if(!novato0)asegurarMisiones(hoy);  // antes de sumar nada: los contadores de las misiones de hoy parten de cero
   sumarXp(xp,hoy);
   const lec=run.L.kind==='lesson'||run.L.kind==='review';
   const prev=lec?S.done[run.L.id]:null;
   if(lec)S.done[run.L.id]={acc:Math.max(acc,prev?prev.acc:0)};
+  notaNovedad(novato0,hoy);
   // Hitos para celebrar en el resultado: lección perfecta, meta diaria cruzada, racha que sube hoy y unidad completada con esta lección.
   const perfecta=run.total>1&&run.firstWrong===0,meta=dayAntes<S.meta&&S.dayXp>=S.meta,rachaNueva=racha.usado!==undefined;
   const unidadHecha=lec&&!prev&&!!run.L.unit&&FLAT.filter(l=>l.unit===run.L.unit).every(l=>S.done[l.id]);
@@ -304,11 +308,14 @@ function finish(){
   if(perfecta&&lec)S.stats.perfectas=(S.stats.perfectas||0)+1;
   if(run.L.kind==='srs')S.stats.repasos=(S.stats.repasos||0)+1;
   // Misiones diarias: contadores de esta sesión y cobro de las cumplidas (+10 XP cada una, +20 con las tres).
-  if(lec)anotarMision('lecciones');
-  if(perfecta&&lec)anotarMision('perfecta');
-  if(run.L.kind==='srs')anotarMision('repaso');
-  if(run.L.kind==='rapida')anotarMision('rapida');
-  let misiones=cobrarMisiones(hoy);
+  if(!novato0){
+    if(lec)anotarMision('lecciones');
+    if(perfecta&&lec)anotarMision('perfecta');
+    if(run.L.kind==='srs')anotarMision('repaso');
+    if(run.L.kind==='rapida')anotarMision('rapida');
+  }
+  let misiones=novato0?null:cobrarMisiones(hoy);
+  const semanaSup=novato0?null:semanaSuperadaHito();
   if(gu&&gu.mis)misiones=misiones?{nuevas:[...gu.mis.nuevas,...misiones.nuevas],xp:gu.mis.xp+misiones.xp,todas:gu.mis.todas||misiones.todas}:gu.mis;
   const logros=registrarLogros(S,contextoLogros(),hoy);
   // Tiempo dedicado (minutos, para las estadísticas): se cuenta como mucho media hora por sesión.
@@ -316,7 +323,7 @@ function finish(){
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,xpGuia:gu?gu.xp:0,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,logros};
+  ses.lastRes={xp,xpGuia:gu?gu.xp:0,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,semanaSup,logros};
   ses.view='result';render();
   if(logros.length)anunciar(textoLogros(logros));
 }
@@ -715,6 +722,7 @@ alCargar(k=>{
   if(ses.view==='stats'&&(!document.activeElement||document.activeElement===document.body||!$app.contains(document.activeElement)||!document.activeElement.matches('input,select,textarea,[role=switch],[data-act=meta]')))render();
 });
 // <html data-extras> avisa de que ya llegó todo lo diferido (los tests de navegador esperan a esa marca antes de mirar el inicio).
+asegurarNoNovato();  // quien ya dejó de ser novato no vuelve a serlo (la poda de días no lo devuelve)
 asegurarMisiones();  // las misiones de hoy se fijan al arrancar (pintar no toca S)
 const marcaExtras=()=>{try{document.documentElement.dataset.extras='1'}catch(e){}};
 setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(marcaExtras)},0);

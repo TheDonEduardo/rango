@@ -117,6 +117,10 @@ export function fusionar(a,b){
   // XP por día: el mayor de cada día entre los dos estados.
   r.diasXp={};for(const x of [a.diasXp,b.diasXp])for(const k in x||{})if(!(k in r.diasXp)||x[k]>r.diasXp[k])r.diasXp[k]=x[k];
   r.diasXp=diasLimpios(r.diasXp);
+  // Novedades: gana la fecha más antigua (así no se repite el aviso); semana superada: la más reciente.
+  const na=a.novedades&&a.novedades.hoy,nb=b.novedades&&b.novedades.hoy;
+  r.novedades=na&&nb?{hoy:na<nb?na:nb}:na?{hoy:na}:nb?{hoy:nb}:{};
+  r.semanaSuperada=(a.semanaSuperada||'')>(b.semanaSuperada||'')?(a.semanaSuperada||''):(b.semanaSuperada||'');
   // Racha: la del dispositivo que practicó más recientemente.
   const ra=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.streak||0)>=(b.streak||0))?a:b;
   for(const c of ['streak','last','day','dayXp','protector'])r[c]=ra[c];

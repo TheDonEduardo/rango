@@ -222,6 +222,43 @@ async function juego(b, url, dir) {
       if (await q.locator('.racha-p').count()) errs.push(scheme + ': la racha en peligro sale antes de las 18:00');
       await q.close();
     }
+    // 2c) «Hoy» de novato (solo meta y «Continuar»), reto contra la semana pasada, novedad de un día y hito del resultado.
+    {
+      const lun = new Date(); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7)); const viPas = new Date(lun); viPas.setDate(lun.getDate() - 3);
+      const dv = {}; for (const n of [-45, -44, -43]) { const d = new Date(); d.setDate(d.getDate() + n); dv[d.toLocaleDateString('sv')] = 10; }
+      const pas = viPas.toLocaleDateString('sv'), no = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, tarjetas: todasTarj, srs: {}};
+      const hoyOk = async (q, nom, act) => { await q.waitForSelector('.hoy'); if (sd) await q.locator('.hoy').screenshot({path: `${sd}/${nom}-${scheme}.png`}); await quieta(q); await axeEn(q, scheme + ' ' + act); };
+      // Novato: dos días con XP y dos lecciones.
+      let q = await nuevaPagina(scheme, vp, {...no, xp: 40, streak: 2, last: hoy, day: hoy, dayXp: 40, diasXp: {[hoy]: 40}, done: hechas(2)});
+      if (await q.locator('.hoy .misiones, .hoy .sem-reto, .hoy .novedad').count() || await q.locator('.hoy-row.reto, .hoy-row.rama, .hoy-row.teo, .hoy-toggle').count()) errs.push(scheme + ': «Hoy» de novato no debe llevar misiones, reto, caso, teoría ni «Más para hoy»');
+      if (await q.locator('.hoy .goal').count() !== 1 || await q.locator('.hoy-row.cont .btn.primary').count() !== 1) errs.push(scheme + ': «Hoy» de novato necesita la meta y «Continuar»');
+      await hoyOk(q, 'hoy-novato', 'inicio de novato'); await q.close();
+      // Semana pasada con 180 XP: avance (20 de 180) y superada.
+      for (const [xpHoy, txt, cls] of [[20, 'Esta semana: 20 de los 180 XP de la pasada', 'sem-reto'], [200, 'Ya has superado tu semana pasada (180 XP)', 'sem-reto hecha']]) {
+        q = await nuevaPagina(scheme, vp, {...no, xp: 400, streak: 4, last: hoy, day: hoy, dayXp: xpHoy, diasXp: {...dv, [pas]: 180, [hoy]: xpHoy}, done: hechas(12)});
+        const l = q.locator('.hoy .sem-reto');
+        if (await l.count() !== 1 || !(await l.innerText()).replace(/ /g, ' ').includes(txt)) errs.push(`${scheme}: falta la línea «${txt}»`);
+        else {
+          if (await l.locator('button, a').count()) errs.push(scheme + ': la línea de la semana pasada no lleva botones');
+          if (cls.includes('hecha') !== (await l.getAttribute('class')).includes('hecha') || (cls.includes('hecha') && !(await l.locator('.vela').count())) || (!cls.includes('hecha') && !(await l.locator('.mb').count()))) errs.push(scheme + ': la línea de la semana pasada no cambia de barra a vela al superarla');
+          if (await q.locator('.hoy .semana.mini').count() !== 1 || !(await q.locator('.hoy .misiones').count())) errs.push(scheme + ': la línea de la semana debe convivir con la minisemana y las misiones');
+        }
+        await hoyOk(q, cls.includes('hecha') ? 'hoy-semana-superada' : 'hoy-semana-avance', cls.includes('hecha') ? 'inicio con semana superada' : 'inicio con reto de semana'); await q.close();
+      }
+      // Novedad del día en que se deja de ser novato.
+      q = await nuevaPagina(scheme, vp, {...no, xp: 400, streak: 4, last: hoy, day: hoy, dayXp: 20, diasXp: {...dv, [hoy]: 20}, done: hechas(12), novedades: {hoy}});
+      if (!(await q.locator('.hoy .novedad').count()) || !(await q.locator('.hoy .novedad').innerText()).includes('Nuevo: misiones diarias y reto del día') || await q.locator('.hoy .novedad button').count()) errs.push(scheme + ': falta la novedad de misiones y reto');
+      await hoyOk(q, 'hoy-novedad', 'inicio con novedad'); await q.close();
+      // Resultado: primera vez en la semana que se supera la anterior.
+      q = await nuevaPagina(scheme, vp, {...no, xp: 400, streak: 4, last: hoy, day: hoy, dayXp: 0, diasXp: {...dv, [pas]: 30}, done: hechas(12), misiones: {fecha: hoy, ids: ['racha5', 'xp60', 'repaso'], prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0}, cobradas: []}});
+      await q.click(`[data-act=open][data-id="${lec[0]}"]`); await q.waitForSelector('#app h1.q');
+      for (let g = 0; g < 14 && !(await q.locator('.res').count()); g++) { await responder(q); await q.click('[data-act=next]'); }
+      const hit = q.locator('.res .hitos li', {hasText: 'Has superado tu semana pasada'});
+      if (await hit.count() !== 1 || !/Has superado tu semana pasada: \d+ XP frente a 30\./.test((await hit.innerText()).replace(/ /g, ' '))) errs.push(scheme + ': el resultado no muestra el hito de la semana pasada una sola vez');
+      await q.waitForTimeout(1600);  // fin de las animaciones del resultado
+      if (sd) await q.screenshot({path: `${sd}/resultado-semana-${scheme}.png`, fullPage: true});
+      await quieta(q); await axeEn(q, scheme + ' resultado con semana superada'); await q.close();
+    }
     // 3) Última pieza de una unidad: resultado → «Unidad completada» → siguiente unidad.
     const done = {}; for (const id of lec.slice(0, -1)) done[id] = {acc: .8}; done[rev] = {acc: 1};
     p = await nuevaPagina(scheme, vp, {...base, done, xp: 120});
@@ -1073,6 +1110,21 @@ async function diario(b, url, dir) {
 (async () => {
   const s = await servidor(), url = `http://127.0.0.1:${s.address().port}/`;
   const b = await chromium.launch();
+  // Los escenarios que preparan un estado a mano prueban «Hoy» completo (misiones, reto, teoría…): salvo que fijen `diasXp`, salen de
+  // modo novato con tres días con XP de hace más de un mes. Se inyecta antes de que arranque la app, solo si ya hay un estado guardado.
+  const nuevaPagina = b.newPage.bind(b);
+  b.newPage = async (o) => {
+    const p = await nuevaPagina(o);
+    await p.addInitScript(() => {
+      try {
+        const raw = localStorage.getItem('rango.v1'); if (!raw) return;
+        const j = JSON.parse(raw); if (!j || typeof j !== 'object' || 'diasXp' in j) return;
+        j.diasXp = {}; for (const n of [-45, -44, -43]) { const d = new Date(); d.setDate(d.getDate() + n); j.diasXp[d.toLocaleDateString('sv')] = 10; }
+        localStorage.setItem('rango.v1', JSON.stringify(j));
+      } catch (e) {}
+    });
+    return p;
+  };
   const MOVIL = ['m-light', {width: 390, height: 844}, 'light'];
   const MODOS = [MOVIL, ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']];
   const dir = arg('--capturas'); if (dir) fs.mkdirSync(dir, {recursive: true});

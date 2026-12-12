@@ -296,6 +296,9 @@ if (/animoFallo:\[[^\]]*después/i.test(fs.readFileSync(path.join(root, 'src/tex
   if (!['lesson', 'guia'].includes(T.getView())) errs.push('«Empezar desde cero» debe abrir la primera lección de Básico (vista: ' + T.getView() + ')');
   s0.guias = g0; s0.objetivo = null; T.goHome(); }
 T.getState().objetivo = 'basico';
+// Los bloques siguientes prueban «Hoy» completo (misiones, reto, casos…): salen de modo novato con tres días con XP de hace más de un mes.
+const diasViejos = () => Object.fromEntries([-45, -44, -43].map(n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.toLocaleDateString('sv'), 10]; }));
+T.getState().diasXp = diasViejos();
 if (!T.homeHTML().includes('data-act="test"')) errs.push('no se ofrece el test de nivel a un usuario nuevo');
 { const ht = T.homeHTML();
   if (!/class="btn line" data-act="test"/.test(ht) || !/class="btn ghost" data-act="notest">Ahora no</.test(ht) || /class="btn primary"[^>]*data-act="test"/.test(ht)) errs.push('el aviso del test de nivel debe llevar «Hacer el test» secundario y «Ahora no»'); }
@@ -3400,7 +3403,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const st = T.getState(), copia = JSON.parse(JSON.stringify(st)), hoy = hoyF();
   try {
     const lecs = T.FLAT.filter(l => l.kind === 'lesson');
-    const reset = done => { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, JSON.parse(JSON.stringify(sm.DEF())), {legal: 99, objetivo: 'basico', done}); };
+    const reset = done => { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, JSON.parse(JSON.stringify(sm.DEF())), {legal: 99, objetivo: 'basico', done, diasXp: diasViejos()}); };
     const wrongOf = ex => ex.t === 'num' ? String(ex.a + 777).replace('.', ',') : ex.t === 'choice' ? (ex.a + 1) % ex.opts.length : right(ex);
     const jugar = L => { T.startRun(L); let g = 0; while (g++ < 60 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; give(ex, right(ex)); T.check(); T.next(); } };
     const fijas = (ids, extra = {}) => ({fecha: hoy, ids, prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0, ...extra}, cobradas: []});
@@ -3526,6 +3529,98 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (!['lesson', 'guia'].includes(T.getView())) errs.push('unidad completada: «Siguiente unidad» debe abrir su primera lección (vista ' + T.getView() + ')');
     reset({}); st.xp = 20; jugar(lecs[0]);
     if (app.innerHTML.includes('data-act="unidadfin"')) errs.push('unidad completada: no debe salir si la unidad no está completa');
+
+    // Modo novato: esNovato (bordes), sin misiones ni reto en «Hoy», novedad de un solo día y reto contra la semana pasada.
+    {
+      const E = await import(pathToFileURL(path.join(root, 'src/state.js')).href), UT = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
+      const {fusionar: fus} = await import(pathToFileURL(path.join(root, 'src/sync.js')).href);
+      const dk = n => { const d = new Date(); d.setDate(d.getDate() + n); return UT.dkey(d); };
+      const hechas = n => Object.fromEntries(lecs.slice(0, n).map(l => [l.id, {acc: 1}]));
+      const nv = (dias, n) => E.esNovato({diasXp: dias, done: hechas(n)});
+      if (!nv({}, 0) || !nv({a: 1}, 0) || !nv({[dk(-5)]: 10, [dk(-4)]: 10}, 5)) errs.push('novato: pocos días y pocas lecciones deben ser novato');
+      if (nv({[dk(-5)]: 10, [dk(-4)]: 10, [dk(-3)]: 10}, 0)) errs.push('novato: tres días con XP ya no es novato');
+      if (!nv({[dk(-5)]: 10, [dk(-4)]: 10, [dk(-3)]: 0}, 0)) errs.push('novato: un día con 0 XP no cuenta como día con XP');
+      if (nv({}, 6) || !nv({}, 5)) errs.push('novato: seis lecciones hechas dejan de ser novato y cinco no');
+      if (nv({}, 5) !== true || E.esNovato({diasXp: {}, done: {...hechas(5), 'rev-1': {acc: 1}}}) !== true) errs.push('novato: solo cuentan las lecciones (no los repasos ni ids ajenos)');
+      // «Hoy» de novato: meta y Continuar; sin misiones, reto, caso ni «Más para hoy»; con misiones guardadas de antes tampoco salen
+      reset(hechas(2)); st.diasXp = {}; st.xp = 40; st.streak = 1; st.last = hoy; st.day = hoy; st.dayXp = 40; st.diasXp[hoy] = 40;
+      let h = T.homeHTML();
+      if (!h.includes('class="goal"') || !h.includes('hoy-row cont') || h.includes('class="misiones"') || h.includes('data-act="reto"') || h.includes('hoy-row rama') || h.includes('hoy-row teo') || h.includes('hoy-toggle') || h.includes('class="novedad"') || h.includes('sem-reto')) errs.push('novato: «Hoy» debe ser solo meta y Continuar');
+      // Una lección de un novato no genera ni cobra misiones
+      st.misiones = {fecha: null, ids: [], prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0}, cobradas: []};
+      jugar(lecs[2]);
+      if (st.misiones.ids.length || UIses.lastRes.misiones || UIses.lastRes.xpMis || app.innerHTML.includes('Misión')) errs.push('novato: no debe haber misiones en su lección: ' + JSON.stringify(st.misiones));
+      // La lección que lo saca de novato (sexta) tampoco las cobra; «Hoy» enseña la novedad una sola vez y las misiones nacen al volver
+      reset(hechas(5)); st.diasXp = {}; st.xp = 40; st.day = hoy; st.dayXp = 40; st.diasXp[hoy] = 40; st.last = hoy; st.streak = 1;
+      jugar(lecs[5]);
+      if (E.esNovato() || UIses.lastRes.misiones || st.misiones.ids.length) errs.push('novato: la lección que lo saca de novato no debe cobrar misiones');
+      if (!st.novedades || st.novedades.hoy !== hoy) errs.push('novato: no se anota la novedad el día que se sale: ' + JSON.stringify(st.novedades));
+      T.goHome(); h = T.homeHTML();
+      if (!h.includes(TX.novedadMisiones) || !h.includes('class="novedad"') || !h.includes('class="misiones"') || (h.match(/<li class="mision/g) || []).length !== 3) errs.push('novato: al salir, «Hoy» debe enseñar la novedad y las tres misiones');
+      st.novedades = {hoy: dk(-1)}; if (T.homeHTML().includes('class="novedad"')) errs.push('novato: la novedad solo sale el día en que se sale de novato');
+      st.novedades = {}; jugar(lecs[6]); if (st.novedades.hoy === hoy) errs.push('novato: la novedad de hoy no debe anotarse si ya no era novato');
+      // Dejar de ser novato es definitivo: la poda de días (más de 60) no lo devuelve, ni un estado antiguo sin `diasXp`
+      reset(hechas(2)); st.xp = 100; st.novedades = {}; st.day = null; st.dayXp = 0; st.diasXp = {[dk(-70)]: 10, [dk(-69)]: 10, [dk(-68)]: 10};
+      if (E.esNovato()) errs.push('novato: tres días con XP no es novato');
+      E.sumarXp(10, hoy);
+      if (Object.keys(st.diasXp).length !== 1 || E.esNovato() || st.novedades.hoy === hoy || !st.novedades.hoy) errs.push('novato: la poda de días devuelve al modo novato o anuncia la novedad: ' + JSON.stringify(st.novedades));
+      reset({}); st.xp = 450; st.diasXp = {}; if (E.esNovato()) errs.push('novato: un estado antiguo con 400 XP o más (sin diasXp) no es novato');
+      reset({}); st.xp = 399; st.diasXp = {}; if (!E.esNovato()) errs.push('novato: 399 XP sin días ni lecciones sigue siendo novato');
+      reset(hechas(8)); st.diasXp = {}; st.novedades = {}; if (E.esNovato()) errs.push('novato: 6 lecciones o más ya no es novato'); E.asegurarNoNovato(); if (!st.novedades.hoy || st.novedades.hoy === hoy) errs.push('novato: asegurarNoNovato debe marcar con una fecha pasada');
+      reset(hechas(1)); st.diasXp = {}; st.novedades = {}; E.asegurarNoNovato(); if (st.novedades.hoy || !E.esNovato()) errs.push('novato: asegurarNoNovato no marca a un novato');
+      st.novedades = {hoy: dk(-1)}; if (E.esNovato()) errs.push('novato: con la marca de novedad ya no se es novato');
+      // La lección que saca de novato con una guía premiada dentro de ella no anota ni cobra misiones (novato0 viene de premiarGuia)
+      // (el XP de la guía añade el tercer día con XP: es premiarGuia() quien saca de novato, antes de finish())
+      { const ug = lecs.map(l => l.unit).filter((u, i, a) => a.indexOf(u) === i && u.guia && u.guia.length && u.lessons.length === 2 && u.lessons[1].ex.some(e => e.guia)).pop();
+        const jugarG = L => { T.startRun0(L); let g = 0; while (g++ < 80 && T.getView() === 'lesson') { const ex = T.getRun().queue[0]; if (ex.t === 'tarjeta') { T.act('entendido'); continue; } give(ex, right(ex)); T.check(); T.next(); } };
+        const [F1, F2] = ug.lessons.map(l => T.FLAT.find(f => f.id === l.id)), enl2 = new Set(ug.lessons[1].ex.map(e => e.guia).filter(Boolean));
+        reset(hechas(2)); st.diasXp = {[dk(-3)]: 10, [dk(-2)]: 10}; st.xp = 40; st.leidas = {}; st.done[F1.id] = {acc: 1};
+        st.tarjetas = {[ug.id]: ug.guia.map(c => c.id).filter(id => !enl2.has(id))};
+        if (!E.esNovato()) errs.push('novato: la prueba de guía debe partir de novato');
+        jugarG(F2);
+        if (!UIses.lastRes || !UIses.lastRes.xpGuia) errs.push('novato: la prueba no premió la guía dentro de la lección');
+        if (E.esNovato() || st.misiones.ids.length || UIses.lastRes.misiones || UIses.lastRes.xpMis) errs.push('novato: la lección que lo saca de novato con guía no debe tener misiones: ' + JSON.stringify(st.misiones)); }
+      // Misión «guia»: una guía leída antes de crear las misiones no cuenta
+      { const M = await import(pathToFileURL(path.join(root, 'src/misiones.js')).href), s2 = {day: hoy, dayXp: 0, leidas: {a: hoy, b: '2020-01-01'}};
+        M.asegurar(s2, hoy, {guia: true, repaso: false, reto: false, rapida: false});
+        const mg = M.misionDe('guia'); if (M.progreso(mg, s2, hoy) !== 0) errs.push('misiones: una guía leída antes de crearlas cuenta para la misión');
+        s2.leidas.c = hoy; if (M.progreso(mg, s2, hoy) !== 1) errs.push('misiones: una guía leída después de crearlas debe contar');
+        const mm = M.misionesLimpias({fecha: hoy, ids: ['guia'], prog: {guias0: 2, xp0: 5}, cobradas: []}, E.fechaValida), mf = M.fusionarMisiones(mm, {fecha: hoy, ids: ['guia'], prog: {guias0: 1}, cobradas: []});
+        if (mm.prog.guias0 !== 2 || mf.prog.guias0 !== 2 || M.misionesLimpias({fecha: hoy, ids: ['guia'], prog: {guias0: -3}}, E.fechaValida).prog.guias0 !== 0) errs.push('misiones: guias0 no se sanea o no se fusiona'); }
+      // El reto de la semana pasada solo sale junto a la minisemana
+      { reset(hechas(8)); const pas = new Date(); pas.setDate(pas.getDate() - ((pas.getDay() + 6) % 7) - 3); st.xp = 100; st.streak = 1; st.last = hoy; st.day = hoy; st.dayXp = 20; st.diasXp = {[UT.dkey(pas)]: 100, [hoy]: 20};
+        if (!T.homeHTML().includes('sem-reto')) { errs.push('semana pasada: sin 3 días con XP la línea no sale junto a la minisemana (esperado con 2 días)'); }
+        st.diasXp = {[UT.dkey(pas)]: 100}; if (T.homeHTML().includes('semana mini') || T.homeHTML().includes('sem-reto')) errs.push('semana pasada: la línea no debe salir sin la minisemana'); }
+      // Saneado, fusión y copia de los dos campos nuevos
+      const c0 = E.completar({novedades: {hoy: 'x'}, semanaSuperada: 'foo', xp: 1}), c1 = E.completar({novedades: {hoy: '2026-11-02', otro: 1}, semanaSuperada: '2026-W46', xp: 1});
+      if (JSON.stringify(c0.novedades) !== '{}' || c0.semanaSuperada !== '' || JSON.stringify(c1.novedades) !== '{"hoy":"2026-11-02"}' || c1.semanaSuperada !== '2026-W46') errs.push('novato: saneado de novedades y semanaSuperada');
+      if (JSON.stringify(E.completar({novedades: [1], xp: 1}).novedades) !== '{}' || E.completar({semanaSuperada: 5, xp: 1}).semanaSuperada !== '') errs.push('novato: saneado de tipos inválidos');
+      const fu = fus({xp: 1, mod: 5, novedades: {hoy: '2026-11-05'}, semanaSuperada: '2026-W44'}, {xp: 1, mod: 3, novedades: {hoy: '2026-11-02'}, semanaSuperada: '2026-W46'}), fu2 = fus({xp: 1, mod: 5}, {xp: 1, mod: 3, novedades: {hoy: '2026-11-02'}});
+      if (fu.novedades.hoy !== '2026-11-02' || fu.semanaSuperada !== '2026-W46' || fu2.novedades.hoy !== '2026-11-02') errs.push('novato: fusión (la novedad más antigua, la semana mayor)');
+      const cp = E.leerCopia(JSON.stringify({app: 'rango', fecha: hoy, estado: {xp: 5, done: {}, novedades: {hoy}, semanaSuperada: '2026-W46'}}));
+      if (!cp || cp.estado.novedades.hoy !== hoy || cp.estado.semanaSuperada !== '2026-W46') errs.push('novato: la copia pierde los campos nuevos');
+      // semanaAnteriorXp en la frontera de semana (lunes 14 y domingo 13 de diciembre de 2026)
+      const dd = {'2026-12-06': 99, '2026-12-07': 10, '2026-12-13': 20, '2026-12-14': 5};
+      if (E.semanaAnteriorXp(new Date(2026, 11, 14), dd) !== 30 || E.semanaAnteriorXp(new Date(2026, 11, 13), dd) !== 99 || E.semanaAnteriorXp(new Date(2026, 11, 21), dd) !== 5 || E.semanaAnteriorXp(new Date(2026, 11, 14), {}) !== 0) errs.push('semanaAnteriorXp: fronteras de semana');
+      if (UT.semanaIso(new Date(2026, 11, 14)) !== '2026-W51' || UT.semanaIso(new Date(2026, 11, 13)) !== '2026-W50' || UT.semanaIso(new Date(2027, 0, 3)) !== '2026-W53' || UT.semanaIso(new Date(2027, 0, 4)) !== '2027-W01') errs.push('semanaIso: ' + ['2026-12-14', '2026-12-13', '2027-01-03', '2027-01-04'].join());
+      // Reto contra tu semana pasada: línea en «Hoy», semana pasada en Estadísticas y hito único por semana ISO (con el reloj real)
+      const lun = new Date(); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7)); const viPas = new Date(lun); viPas.setDate(lun.getDate() - 3);
+      const base = () => { reset(hechas(8)); st.xp = 500; st.streak = 1; st.last = hoy; st.day = hoy; st.dayXp = 0; st.diasXp = {...diasViejos(), [UT.dkey(viPas)]: 15}; };
+      base(); st.diasXp[UT.dkey(viPas)] = 9000;
+      h = T.homeHTML();
+      if (!h.includes('class="sem-reto"') || !h.includes('de los 9.000 XP de la pasada') || !h.includes('style="width:0%"') && !/<p class="sem-reto">.*width:/.test(h)) errs.push('semana pasada: «Hoy» debe mostrar el avance contra la semana pasada');
+      T.act('stats'); if (!app.innerHTML.includes('Semana pasada: 9.000 XP')) errs.push('semana pasada: Estadísticas debe mostrarla'); T.goHome();
+      base(); st.diasXp = diasViejos(); if (T.homeHTML().includes('sem-reto')) errs.push('semana pasada: sin XP la semana pasada no hay línea');
+      base(); jugar(lecs[0]);
+      const sup = UIses.lastRes.semanaSup, w = UT.semanaIso();
+      if (!sup || sup.antes !== 15 || sup.ahora < 16 || st.semanaSuperada !== w || !app.innerHTML.includes('Has superado tu semana pasada') || /undefined|NaN/.test(app.innerHTML)) errs.push('semana pasada: el hito debe salir al superarla: ' + JSON.stringify(sup));
+      T.goHome(); if (!T.homeHTML().includes('sem-reto hecha') || !T.homeHTML().includes('Ya has superado tu semana pasada (15 XP)')) errs.push('semana pasada: «Hoy» debe mostrar que la has superado');
+      jugar(lecs[1]); if (UIses.lastRes.semanaSup || app.innerHTML.includes('Has superado tu semana pasada')) errs.push('semana pasada: el hito solo sale una vez por semana');
+      st.semanaSuperada = '2020-W01'; jugar(lecs[2]); if (!UIses.lastRes.semanaSup) errs.push('semana pasada: en otra semana ISO el hito debe poder salir');
+      // Un novato no tiene hito ni línea aunque la semana pasada tenga XP
+      reset(hechas(1)); st.diasXp = {[UT.dkey(viPas)]: 5}; st.xp = 5; jugar(lecs[1]);
+      if (UIses.lastRes.semanaSup || st.semanaSuperada || T.homeHTML().includes('sem-reto')) errs.push('semana pasada: un novato no tiene reto semanal');
+    }
   } finally { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, copia); T.goHome(); }
 }
 

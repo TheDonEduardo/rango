@@ -9,7 +9,7 @@ import {candlesSVG,lineSVG} from '../charts.js';
 import {figuraSVG} from '../figuras.js';
 import {glos} from '../glosario.js';
 import {UNITS} from '../content.js';
-import {S,save,sumarRacha,sumarXp} from '../state.js';
+import {S,save,sumarRacha,sumarXp,esNovato} from '../state.js';
 import {ses,toast} from '../ui.js';
 import {today} from '../util.js';
 import {avisarLogros} from './logros.js';
@@ -42,14 +42,15 @@ export function premiarGuia(u,enLeccion){
   if(S.leidas[u.id]||!guiaCompleta(u))return null;
   const hoy=today(),xpAntes=S.xp,dayAntes=S.day===hoy?S.dayXp:0;
   const racha=sumarRacha();  // el día cuenta ya (si se cierra la pestaña a mitad de lección el XP no queda sin racha)
+  const novato0=esNovato();  // antes de sumar XP y de crear misiones; finish() lo reutiliza (run.guia.novato0)
   asegurarMisiones(hoy);  // antes de sumar XP: las misiones de hoy parten de cero
   sumarXp(LEER_XP,hoy);S.leidas[u.id]=hoy;
-  const mis=cobrarMisiones(hoy);  // «leer una guía» se calcula de S.leidas
+  const mis=novato0?null:cobrarMisiones(hoy);  // «leer una guía» se calcula de S.leidas
   if(!enLeccion){
     const aviso=mis?t.avisoUnir(t.teoriaXP(LEER_XP),textoMisiones(mis)):t.teoriaXP(LEER_XP);
     if(!avisarLogros(aviso).length)toast(aviso);
   }
-  return {xp:LEER_XP,mis,xpAntes,dayAntes,racha};
+  return {xp:LEER_XP,mis,xpAntes,dayAntes,racha,novato0};
 }
 // La tarjeta que se está viendo en la guía cuenta como vista; con todas vistas, premio (una sola vez por unidad).
 export function guiaVista(){

@@ -122,6 +122,11 @@ export const t={
   semanaDia:(nom,xp,est,hoy)=>`${nom}${hoy?' (hoy)':''}: ${est==='futuro'||est==='vacio'?t.semanaEstado[est]:`${xp} XP, ${t.semanaEstado[est]}`}`,
   semanaAria:(xp,d)=>`Esta semana: ${xp} XP y ${d} ${pl(d,'día','días')} con práctica`,
   semanaResumen:(xp,d)=>`Esta semana: ${xp} XP · ${d} ${pl(d,'día','días')} con práctica`,
+  // Reto contra tu semana pasada y novedades de «Hoy».
+  semanaPasada:xp=>`Semana pasada: ${n0(xp)} XP`,
+  semanaReto:(ahora,antes)=>`Esta semana: ${n0(ahora)} de los ${n0(antes)} XP de la pasada`, semanaRetoOk:antes=>`Ya has superado tu semana pasada (${n0(antes)} XP)`,
+  hitoSemana:(ahora,antes)=>`Has superado tu semana pasada: ${n0(ahora)} XP frente a ${n0(antes)}.`,
+  novedadMisiones:'Nuevo: misiones diarias y reto del día',
   confGrupo:'¿Cómo de seguro estás?', confSeguro:'Seguro', confDudas:'Con dudas',
   confSeguroFallo:'Estabas seguro: lo repasarás primero mañana.', confDudaOk:'Acertaste con dudas: volverá en 3 días para afianzarlo.',
   confTitulo:'Confianza', confNota:'Antes de comprobar puedes marcar si estás seguro o tienes dudas. Sirve para ajustar tu repaso.', confBtn:'Marcar mi confianza',

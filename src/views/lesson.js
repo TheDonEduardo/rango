@@ -96,6 +96,7 @@ function hitosHTML(r,sk){
     if(n>=2)l.push(`<li>${icoOk}${m.todas?t.hitoMisionesGrupoTodas(m.xp):t.hitoMisionesGrupo(n,m.xp)}</li>`);
     else{for(const id of m.nuevas)l.push(`<li>${icoOk}${esc(t.hitoMision(t.misionTxt[id],BONO))}</li>`);if(m.todas)l.push(`<li>${icoOk}${t.hitoMisionesTodas(BONO_TRES)}</li>`)}
   }
+  if(r.semanaSup)l.push(`<li>${icoOk}${t.hitoSemana(r.semanaSup.ahora,r.semanaSup.antes)}</li>`);
   const lg=hitosLogrosHTML(r.logros);
   return l.length||lg?`<ul class="hitos" aria-label="${t.hitosLista}">${l.join('')}${lg}</ul>`:'';
 }

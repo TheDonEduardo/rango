@@ -827,6 +827,14 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 .mision.hecha .mt,.mision.hecha .mc{color:var(--ink-2)}
 .mision .vela{width:10px;height:14px;flex:none}.mision .vela line{stroke:var(--up);stroke-width:1.5}.mision .vela rect{fill:var(--up)}
 
+/* Reto contra la semana pasada y novedades en «Hoy»: una línea fina bajo la minisemana, sin ser tarjeta ni botón. */
+.sem-reto{position:relative;display:flex;align-items:center;gap:6px;margin:0;padding-bottom:5px;font-size:13px;line-height:18px;color:var(--ink-2)}
+.sem-reto .mt{display:flex;align-items:center;gap:6px;min-width:0}
+.sem-reto .mb{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ink-2) 32%,var(--surface));overflow:hidden}
+.sem-reto .mb i{display:block;height:100%;background:var(--sel);border-radius:2px}
+.sem-reto .vela{width:10px;height:14px;flex:none}.sem-reto .vela line{stroke:var(--up);stroke-width:1.5}.sem-reto .vela rect{fill:var(--up)}
+.novedad{margin:0;font-size:13px;line-height:18px;color:var(--ink-2)}
+
 /* Racha en peligro: una línea discreta en la tarjeta de la meta con una vela ámbar (sin ser otro botón ni otra tarjeta). */
 .racha-p{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;line-height:18px;color:var(--ink-2)}
 .racha-p svg{flex:none}

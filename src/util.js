@@ -7,6 +7,13 @@ export const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+
 // Reloj inyectable (solo para tests): la hora local de «ahora» decide el aviso de racha en peligro.
 export let reloj=()=>new Date();
 export const ponerReloj=f=>{reloj=f||(()=>new Date())};
+// Semana ISO («AAAA-Www») de una fecha local.
+export function semanaIso(d=new Date()){
+  const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=(x.getUTCDay()+6)%7;
+  x.setUTCDate(x.getUTCDate()-n+3);
+  const a=x.getUTCFullYear(),p=new Date(Date.UTC(a,0,4)),w=1+Math.round(((x-p)/864e5-3+((p.getUTCDay()+6)%7))/7);
+  return a+'-W'+String(w).padStart(2,'0');
+}
 export const today=()=>dkey(new Date());
 export const yest=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
 export const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};

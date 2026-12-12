@@ -4,7 +4,7 @@ import {CONTACTO,OPINION} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
-import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaVisible,esVeterano,RAPIDA_N,rachaEnPeligro} from '../state.js';
+import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaVisible,esVeterano,RAPIDA_N,rachaEnPeligro,esNovato,novedadHoy} from '../state.js';
 import {cuentaActiva,sesion} from '../sync.js';
 import {ses,movimiento} from '../ui.js';
 import {simCardHTML} from './sim.js';
@@ -13,7 +13,7 @@ import {itinActual} from '../itinerarios.js';
 import {ramaFilaHoy} from './rama.js';
 import {plusActivo,puede} from '../plus.js';
 import {guiaSinLeer,guiaLeida,LEER_XP} from './guia.js';
-import {semanaHTML} from './semana.js';
+import {semanaHTML,semanaRetoHTML} from './semana.js';
 import {misionesHTML} from './misiones.js';
 
 // Herramientas de desarrollo (desbloquear todo, reiniciar): solo con ?dev en la dirección.
@@ -114,13 +114,15 @@ function hoyHTML(st,TF,dx,crece){
   // La lección (o el examen) que toca en la ruta, siempre que haya progreso: es la acción principal del inicio.
   const cur=TF.find(l=>st[l.id]==='current');
   const sigue=cur&&advancedOpenFor(S.track)&&(S.xp>0||Object.keys(S.done).length>0);
-  const reto=retoHoy(),hecho=retoHecho();
+  // Novato (pocos días y lecciones): «Hoy» es solo la meta y «Continuar» (más el repaso y el itinerario, si los hay).
+  const novato=esNovato();
+  const reto=novato?null:retoHoy(),hecho=retoHecho();
   const iti=itinActual();
   if(!S.xp&&!due&&!sigue&&!iti)return {html:'',filas:0};
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.
   const prim=sigue?'cont':iti&&iti.sig?'iti':reto&&!hecho?'reto':due?'srs':'';
   const cls=k=>prim===k?'primary':'line';
-  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${rachaPeligroHTML()}${S.xp&&Object.values(S.diasXp||{}).filter(x=>x>0).length>=2?semanaHTML({mini:true,crece}):''}${misionesHTML()}</div>`;
+  const goal=`<div class="goal"><div class="goal-h"><span>${t.metaHoy}</span><span>${Math.min(dx,S.meta)} / ${esc(S.meta)} XP</span></div><div class="bar" role="progressbar" aria-label="${t.metaHoy}" aria-valuemin="0" aria-valuemax="${esc(S.meta)}" aria-valuenow="${Math.min(dx,S.meta)}"><i style="width:${Math.min(100,dx/S.meta*100)}%"></i></div>${rachaPeligroHTML()}${S.xp&&Object.values(S.diasXp||{}).filter(x=>x>0).length>=2?semanaHTML({mini:true,crece})+semanaRetoHTML():''}${misionesHTML()}${novedadHoy()?`<p class="novedad">${t.novedadMisiones}</p>`:''}</div>`;
   // Filas en orden de prioridad; «Continuar» y como mucho dos más van a la vista y el resto en un plegable (en escritorio se ve todo).
   const F=[];
   if(sigue)F.push(`<div class="hoy-row cont"><div><span>${t.unidadN(cur.unit.n)} · ${esc(cur.unit.title)}</span><b>${esc(cur.title)}</b></div><button class="btn primary" data-act="open" data-id="${cur.id}">${t.continuar}</button></div>`);
@@ -138,11 +140,11 @@ function hoyHTML(st,TF,dx,crece){
   }
   // Práctica rápida: cinco preguntas mixtas de lo ya hecho (botón secundario).
   if(rapidaVisible())F.push(`<div class="hoy-row rapida"><div><b>${t.rapidaFila(RAPIDA_N)}</b><span>${t.rapidaExplica}</span></div><button class="btn line" data-act="practica">${t.rapidaBtn}</button></div>`);
-  const rama=ramaFilaHoy();if(rama)F.push(rama);
-  const teoria=cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
+  const rama=novato?null:ramaFilaHoy();if(rama)F.push(rama);
+  const teoria=!novato&&cur&&advancedOpenFor(S.track)&&guiaSinLeer(cur.unit)&&S.xp>0?cur.unit:null;
   if(teoria)F.push(`<div class="hoy-row teo"><div><b>${t.teoriaFila(esc(teoria.title),LEER_XP)}</b><span>${t.teoriaFilaNota}</span></div><button class="btn line" data-act="guiahoy" data-id="${esc(teoria.id)}" aria-label="${t.verGuia(esc(teoria.title))}">${t.leerTeoria}</button></div>`);
   // «Más para hoy» solo si quedarían ocultas 2 filas o más: con una sola de sobra, se muestra sin plegar.
-  const VISTAS=F.length>3+1?3:F.length,extra=F.slice(VISTAS),ab=!!ses.hoyMas;
+  const VISTAS=novato||F.length<=3+1?F.length:3,extra=F.slice(VISTAS),ab=!!ses.hoyMas;
   const mas=extra.length?`<div class="hoy-mas" id="hoy-mas"${ab?'':' hidden'}>${extra.join('')}</div><button class="btn ghost hoy-toggle" data-act="hoymas" aria-expanded="${ab}" aria-controls="hoy-mas" data-n="${extra.length}">${ab?t.hoyMenos:t.hoyMas(extra.length)}</button>`:'';
   return {html:`<section class="hoy" aria-label="${t.hoy}">${goal}${F.slice(0,VISTAS).join('')}${mas}</section>`,filas:F.length};
 }
