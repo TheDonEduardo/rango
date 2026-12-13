@@ -25,7 +25,9 @@ export function candlesSVG(sp,st){
   // Paneles bajo el precio: indicador (arriba) y volumen (abajo), cada uno con su propio eje.
   const VH=sp.vol?48:0,IH=sp.ind?52:0,pbP=pb+(VH?VH+14:0)+(IH?IH+14:0),vmax=VH?(Math.max(...sp.vol)||1):1;
   const sc=scaleOf(vals,H,pt,pbP),y=sc.y;
-  const n=d.length,cw=(W-pl-pr)/n,bw=Math.min(24,cw*0.56);
+  // Con líneas arrastrables se reserva a la derecha una columna (48) para las asas: las velas terminan antes y las líneas la cruzan.
+  const col=planMode&&!st.fijo?48:0;
+  const n=d.length,cw=(W-pl-pr-col)/n,bw=Math.min(24,cw*0.56);
   const tapMode=st&&st.mode==='tap', lvMode=st&&st.mode==='level';
   const cls=k=>{if(!st)return'';if(st.checked){if(k===st.a)return'good';if(k===st.sel)return'bad';return''}return k===st.sel?'sel':''};
   // En modo plan, la escala viaja en atributos para que app.js convierta la posición del dedo en precio.
@@ -65,17 +67,17 @@ export function candlesSVG(sp,st){
     s+=`<line class="trend" x1="${xa.toFixed(1)}" x2="${xb.toFixed(1)}" y1="${ya.toFixed(1)}" y2="${yb2.toFixed(1)}"/>`;
     let xe=xb,ye=yb2;
     if(l.ext){
-      xe=W-pr;ye=yb2+m*(xe-xb);const tope=m>0?(ye>H-pbP):(ye<pt);
+      xe=W-pr-col;ye=yb2+m*(xe-xb);const tope=m>0?(ye>H-pbP):(ye<pt);
       if(tope&&m!==0){ye=m>0?H-pbP:pt;xe=xb+(ye-yb2)/m}
       s+=`<line class="trend ext" x1="${xb.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${yb2.toFixed(1)}" y2="${ye.toFixed(1)}"/>`;
     }
     // Etiqueta al final de la línea, con halo: por debajo de una ascendente y por encima de una descendente; .reft ancla a la derecha (end) y se recorta dentro del área.
     if(l.label){
-      const dy=m<0?14:-6,lx=Math.max(pl+l.label.length*6,Math.min(xe,W-pr-4));
+      const dy=m<0?14:-6,lx=Math.max(pl+l.label.length*6,Math.min(xe,W-pr-col-4));
       s+=`<text class="reft trl" x="${lx.toFixed(1)}" y="${Math.min(H-pbP-2,Math.max(pt+8,ye+dy)).toFixed(1)}">${esc(l.label)}</text>`;
     }
   });
-  (sp.lines||[]).forEach(l=>{if(l.label)s+=`<text class="reft" x="${W-pr-4}" y="${(y(l.y)-5).toFixed(1)}">${esc(l.label)}</text>`});
+  (sp.lines||[]).forEach(l=>{if(l.label)s+=`<text class="reft" x="${W-pr-col-4}" y="${(y(l.y)-5).toFixed(1)}">${esc(l.label)}</text>`});
   if(sp.annot){
     const c=d[0],xr=pl+cw/2+bw/2;
     [['H',c[1]],['C',c[3]],['O',c[0]],['L',c[2]]].forEach(([k,v])=>{

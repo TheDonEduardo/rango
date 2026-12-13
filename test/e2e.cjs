@@ -119,6 +119,8 @@ async function recorrer(b, url, ids, modos, dir) {
           await p.click('[data-act=entendido]'); continue;
         }
         g++;
+        // Líneas arrastrables: captura antes de responder, con las asas a la vista (comprobación visual de que no tapan velas).
+        if (dir && await p.locator('.pl .asa').count()) { await p.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => 0)))); await p.waitForTimeout(150); await p.screenshot({path: `${dir}/${tag}-${id}-${g}-asas.png`, fullPage: true}); }
         const ex = await responder(p);
         if (!(await p.locator('.fb.good').count())) errs.push(`${id}: rechazada «${ex.q.slice(0, 50)}»`);
         if (dir && tag.startsWith('m')) await p.screenshot({path: `${dir}/${tag}-${id}-${g}-${ex.t}.png`, fullPage: true});
