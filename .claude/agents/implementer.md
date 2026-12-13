@@ -9,7 +9,7 @@ Eres el implementador del repositorio `rango`: la app Rango (en español de Espa
 
 ## Antes de escribir
 
-- Si tocas Rango, lee las secciones de `CLAUDE.md` que afecten al cambio: arquitectura (vistas que devuelven HTML, eventos delegados en `#app`), textos solo en `src/textos.js`, estado con `STATE_V` y `MIGRAR`, `PRECACHE` en `sw.js` para cada archivo nuevo de `src/`, y las reglas de contenido.
+- Si tocas Rango, lee las secciones de `CLAUDE.md` que afecten al cambio: arquitectura (vistas que devuelven HTML, eventos delegados en `#app`), textos solo en `src/textos.js`, estado con `STATE_V` y `MIGRAR`, `PRECACHE` en `sw.js` para cada archivo nuevo de `src/`, y las reglas de contenido. Para el detalle de una función existente o el catálogo de unidades de una ruta, consulta `docs/estado.md` (mejor con `graphify section`).
 - Lee el código que vas a cambiar y el de alrededor. Sigue el estilo que ya hay (nombres en español, sin framework, sin dependencias nuevas).
 - Si las instrucciones son ambiguas o chocan con una regla de `CLAUDE.md`, no adivines: haz lo inequívoco y explica la duda en el informe.
 

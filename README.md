@@ -33,4 +33,4 @@ Publicación (repositorio propio, datos con licencia, tiendas e idiomas): `docs/
 
 ## Publicación
 
-La web se publica con GitHub Pages desde la rama `main` (carpeta raíz). Cada sábado, un workflow (`.github/workflows/rango_casos.yml`) regenera los casos reales, la operación y el mercado de la semana con datos de Yahoo Finance y los sube si los tests pasan. Más detalles en `CLAUDE.md` y `docs/publicar.md`.
+La web se publica con GitHub Pages desde la rama `main` (carpeta raíz). Cada sábado, un workflow (`.github/workflows/rango_casos.yml`) regenera los casos reales, la operación y el mercado de la semana con datos de Yahoo Finance y los sube si los tests pasan. Más detalles en `CLAUDE.md`, `docs/estado.md` y `docs/publicar.md`.

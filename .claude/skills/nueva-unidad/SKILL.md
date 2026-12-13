@@ -8,7 +8,7 @@ argument-hint: "[número de unidades] [rutas o temas opcionales]"
 # Nueva unidad de Rango
 
 Argumentos: `$ARGUMENTS` (por defecto, 4 unidades en rutas distintas a las de la tanda anterior).
-Antes de nada lee `CLAUDE.md`: el esquema del contenido y las reglas de escritura mandan sobre esta guía.
+Antes de nada lee `CLAUDE.md`: el esquema del contenido y las reglas de escritura mandan sobre esta guía. El catálogo de unidades por ruta (para no repetir temas) está en `docs/estado.md`: consúltalo con `graphify section "<ruta>"` o léelo por la sección de la ruta.
 
 Los scripts de esta carpeta se ejecutan desde la raíz del repositorio (`python .claude/skills/nueva-unidad/<script>`), incluidos `plantilla.py` y `corregir.py`, que importan `tools/contenido.py` con ruta relativa.
 
@@ -85,9 +85,9 @@ Corrige cada **Error** y cada **Dudoso** que proceda con `corregir.py` (desde la
 
 ## 5. Documentar
 
-- Añade cada unidad a la descripción de su ruta en `CLAUDE.md` («Básico: …», «Finanzas: …»), con su id y lo que enseña. Junto a una unidad que ya esté en la frase, para que el orden tenga sentido.
+- Añade cada unidad a la descripción de su ruta en `docs/estado.md` (sección «Catálogo de unidades por ruta») («Básico: …», «Finanzas: …»), con su id y lo que enseña. Junto a una unidad que ya esté en la frase, para que el orden tenga sentido.
 - Actualiza en el «Traspaso» la línea de contenido verificado con las unidades de la tanda.
-- Recuentos: `python .claude/skills/nueva-unidad/recuentos.py` actualiza `CLAUDE.md`, `README.md` y `bienvenida.html`. Con `--comprobar` solo verifica.
+- Recuentos: `python .claude/skills/nueva-unidad/recuentos.py` actualiza `docs/estado.md`, `README.md` y `bienvenida.html`. Con `--comprobar` solo verifica.
 
 ## 6. Entregar
 

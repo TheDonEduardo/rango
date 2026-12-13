@@ -1,10 +1,10 @@
-"""Recalcula los recuentos de contenido de Rango y los escribe en CLAUDE.md, README.md y bienvenida.html.
+"""Recalcula los recuentos de contenido de Rango y los escribe en docs/estado.md, README.md y bienvenida.html.
 
 Uso (desde la raíz del repositorio):
     python .claude/skills/nueva-unidad/recuentos.py              # actualiza los tres archivos
     python .claude/skills/nueva-unidad/recuentos.py --comprobar  # solo avisa; sale con 1 si algo está desfasado
 
-Solo toca las cifras. Las descripciones de cada ruta en CLAUDE.md («Básico: …», «Técnico: …») se escriben a mano.
+Solo toca las cifras. Las descripciones de cada ruta en docs/estado.md («Básico: …», «Técnico: …») se escriben a mano.
 """
 import json
 import re
@@ -44,7 +44,7 @@ def sustituciones(c):
     NUM = {7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez'}
     nr = NUM[sum(1 for v in r.values() if v)]
     return {
-        'CLAUDE.md': [
+        'docs/estado.md': [
             (r'\(\d+ unidades en Básico, [^)]*\)',
              f"({r['basico']} unidades en Básico, {rutas} y {r['cripto']} en Cripto)"),
             (r'\(\d+ lecciones contando repasos, \d+ preguntas fijas más \d+ casos reales\)',
