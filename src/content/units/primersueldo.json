@@ -1,0 +1,253 @@
+{
+  "n": 18,
+  "id": "primersueldo",
+  "track": "personal",
+  "title": "Tu primer sueldo",
+  "blurb": "Del bruto al neto, en qué orden usar el dinero y cómo repartirlo desde el primer mes.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Del bruto al neto",
+      "texto": "El bruto es lo que pone el contrato; el neto, lo que llega a tu cuenta tras cotizaciones y retención. El presupuesto se hace siempre con el neto. Cómo se calcula está en la unidad de la nómina.",
+      "ejemplo": "Bruto de 1.200 € al mes y neto de 1.068 €: te descuentan 132 €, el 11 %. Con 1.068 € haces las cuentas."
+    },
+    {
+      "id": "g2",
+      "titulo": "Orden de prioridades",
+      "texto": "Orden orientativo: gastos fijos, un colchón mínimo de un mes, deudas caras, completar el colchón de 3 a 6 meses de gastos y, al final, invertir. Invertir sin colchón obliga a vender en el peor momento.",
+      "ejemplo": "Con gastos de 1.000 € al mes, el colchón son entre 3.000 € y 6.000 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Reparto 50/30/20 y colchón",
+      "texto": "Referencia orientativa: 50 % del neto a necesidades, 30 % a gustos y 20 % a ahorro. Meses para el colchón = gastos × meses de colchón ÷ ahorro mensual.",
+      "ejemplo": "Con 1.400 € netos: 700 € de necesidades, 420 € de gustos y 280 € de ahorro. Con gastos de 980 €, un colchón de 4 meses son 3.920 €: a 280 € al mes, 14 meses."
+    },
+    {
+      "id": "g4",
+      "titulo": "Págate primero y no subas el gasto fijo",
+      "texto": "Programa una transferencia al ahorro el día de cobro, antes de gastar. Y no subas los gastos fijos por cobrar más: el alquiler debería quedarse en un 30 % del neto o menos.",
+      "ejemplo": "Con 1.300 € netos, un alquiler de hasta 390 €. Con 1.400 €, uno de 700 € ya es el 50 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ps1",
+      "title": "Del bruto al neto y las prioridades",
+      "ex": [
+        {
+          "id": "ps1-1",
+          "t": "num",
+          "q": "En tu primera nómina, el bruto es de 1.200 € al mes y el neto que llega a tu cuenta, de 1.068 €. ¿Qué porcentaje del bruto te descuentan?",
+          "unit": "%",
+          "a": 11,
+          "why": "1.200 − 1.068 = 132 € de descuentos; 132 ÷ 1.200 = 0,11, es decir, el 11 % del bruto.",
+          "guia": "g1"
+        },
+        {
+          "id": "ps1-2",
+          "t": "choice",
+          "q": "Cobras 1.068 € netos de un bruto de 1.200 €. ¿Con qué cifra haces tu presupuesto mensual?",
+          "opts": [
+            "Con el bruto de 1.200 €: es lo que pone el contrato",
+            "Con la media de ambos, 1.134 €",
+            "Con el neto de 1.068 €: es lo que realmente te llega",
+            "Con el bruto, reservando la diferencia en otra cuenta"
+          ],
+          "a": 2,
+          "why": "El neto, 1.068 €, es el dinero que de verdad puedes gastar y ahorrar; el bruto incluye 132 € que nunca pasan por tu cuenta.",
+          "guia": "g1",
+          "porque": [
+            "El bruto incluye 132 € que se descuentan antes de que cobres: nunca llegan a tu cuenta.",
+            "La media no es una cantidad que cobres; solo existe el neto.",
+            null,
+            "Presupuestar con el bruto y reservar la diferencia complica algo que el neto ya resuelve."
+          ]
+        },
+        {
+          "id": "ps1-3",
+          "t": "order",
+          "q": "Ordena las prioridades del primer sueldo, de la primera a la última.",
+          "items": [
+            "Cubrir los gastos fijos del mes",
+            "Reunir un colchón mínimo, de un mes de gastos",
+            "Pagar las deudas caras, como la de una tarjeta",
+            "Completar el colchón de 3 a 6 meses e invertir lo que sobre"
+          ],
+          "why": "Primero lo imprescindible, luego un colchón mínimo para no endeudarte con cada imprevisto, después las deudas con interés alto y, al final, completar el colchón e invertir.",
+          "guia": "g2"
+        },
+        {
+          "id": "ps1-4",
+          "t": "choice",
+          "q": "Cobras tu primer sueldo, sin deudas y con 0 € de colchón. Tus gastos son de 1.000 € al mes. ¿Qué haces primero con lo que te sobra?",
+          "opts": [
+            "Invertirlo en acciones para que crezca cuanto antes",
+            "Reunir un colchón de entre 3.000 € y 6.000 €",
+            "Gastarlo y empezar a ahorrar el mes siguiente",
+            "Pagar por adelantado varios meses de alquiler"
+          ],
+          "a": 1,
+          "why": "Con gastos de 1.000 € al mes, 3 a 6 meses son entre 3.000 € y 6.000 €: esa red va antes de invertir.",
+          "guia": "g2",
+          "porque": [
+            "Sin colchón, un imprevisto te obligaría a vender las acciones, quizá con pérdidas.",
+            null,
+            "Dejar el ahorro para el mes siguiente retrasa el colchón, y siempre aparece otro gasto.",
+            "Adelantar alquiler no es ahorrar: el dinero sale de tu cuenta y no cubre un imprevisto."
+          ]
+        },
+        {
+          "id": "ps1-5",
+          "t": "match",
+          "q": "Empareja cada término del primer sueldo con su significado.",
+          "pairs": [
+            [
+              "Neto",
+              "Lo que llega a tu cuenta tras los descuentos"
+            ],
+            [
+              "Bruto",
+              "Lo que figura en el contrato antes de descuentos"
+            ],
+            [
+              "Colchón",
+              "Ahorro de 3 a 6 meses de gastos para imprevistos"
+            ],
+            [
+              "Deuda cara",
+              "Deuda con un interés alto, como la de una tarjeta"
+            ]
+          ],
+          "why": "El bruto es el punto de partida del contrato; el neto es lo que usas. El colchón cubre imprevistos y la deuda cara se paga antes de invertir.",
+          "guia": "g2"
+        },
+        {
+          "id": "ps1-6",
+          "t": "slide",
+          "q": "Tu neto es de 1.400 € al mes y aplicas la regla 50/30/20. ¿Cuánto destinas al ahorro cada mes?",
+          "label": "Ahorro al mes",
+          "min": 0,
+          "max": 700,
+          "step": 20,
+          "start": 100,
+          "a": 280,
+          "unit": "€",
+          "why": "El 20 % de 1.400 € son 280 €. Te quedan 700 € para necesidades y 420 € para gustos: 1.120 € en total.",
+          "show": [
+            {
+              "label": "Te quedan para gastar",
+              "k": -1,
+              "b": 1400,
+              "unit": "€"
+            },
+            {
+              "label": "Parte del neto que ahorras",
+              "k": 0.0714286,
+              "b": 0,
+              "unit": "%"
+            }
+          ],
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "ps2",
+      "title": "Repartir, colchón y pagarte primero",
+      "ex": [
+        {
+          "id": "ps2-1",
+          "t": "num",
+          "q": "Cobras 1.200 € netos al mes y aplicas la regla 50/30/20. ¿Cuántos euros al mes destinas a necesidades?",
+          "unit": "€",
+          "a": 600,
+          "why": "El 50 % de 1.200 € son 600 €. Los otros dos tramos son 360 € de gustos (30 %) y 240 € de ahorro (20 %).",
+          "guia": "g3"
+        },
+        {
+          "id": "ps2-2",
+          "t": "num",
+          "q": "Tus gastos son de 980 € al mes y quieres un colchón de 4 meses de gastos. Si ahorras 280 € al mes, ¿cuántos meses tardas en reunirlo?",
+          "unit": "meses",
+          "a": 14,
+          "why": "Colchón: 980 × 4 = 3.920 €. Meses: 3.920 ÷ 280 = 14.",
+          "guia": "g3"
+        },
+        {
+          "id": "ps2-3",
+          "t": "choice",
+          "q": "¿Qué significa «pagarte primero» con tu primer sueldo?",
+          "opts": [
+            "Comprarte algo que te guste antes de pagar los gastos fijos",
+            "Ahorrar lo que sobre al final de mes, si sobra algo",
+            "Dejar el ahorro para cuando ya no tengas ninguna deuda",
+            "Mover el ahorro a otra cuenta el día de cobro, antes de gastar"
+          ],
+          "a": 3,
+          "why": "Una transferencia automática el día de cobro aparta el ahorro antes de que puedas gastarlo, sin depender de la fuerza de voluntad.",
+          "guia": "g4",
+          "porque": [
+            "Eso es gastar primero y ahorrar después; los gastos fijos van antes que los caprichos.",
+            "Lo que sobra a final de mes suele ser poco o nada: el ahorro automático no depende de la fuerza de voluntad.",
+            "El ahorro se hace a la vez que se pagan las deudas; esperar retrasa el hábito.",
+            null
+          ]
+        },
+        {
+          "id": "ps2-4",
+          "t": "num",
+          "q": "Cobras 1.300 € netos al mes y quieres que el alquiler no pase del 30 % del neto. ¿Cuántos euros al mes como máximo?",
+          "unit": "€",
+          "a": 390,
+          "why": "1.300 × 0,30 = 390 €. Un alquiler mayor se come el ahorro cada mes.",
+          "guia": "g4"
+        },
+        {
+          "id": "ps2-5",
+          "t": "choice",
+          "q": "Cobras 1.400 € netos y te mudas a un piso de 700 € al mes porque «ya ganas más». ¿Qué problema tiene?",
+          "opts": [
+            "Es el 50 % del neto: deja poco para ahorrar",
+            "Que el alquiler no debería pasar del 40 % del neto",
+            "Que el alquiler ya no podrá subir en el futuro",
+            "Que deberías comprar la vivienda en vez de alquilarla"
+          ],
+          "a": 0,
+          "why": "700 ÷ 1.400 = 0,5: la mitad del neto. Pierdes 280 € al mes que podrías ahorrar con uno de 420 €.",
+          "guia": "g4",
+          "porque": [
+            null,
+            "La referencia es el 30 %, no el 40 %: 700 € ya es el 50 % del neto.",
+            "Ningún alquiler está congelado: lo que importa aquí es el peso del alquiler en tu neto, hoy.",
+            "Comprar o alquilar es otra decisión; aquí el problema es que el alquiler es el 50 % del neto."
+          ]
+        },
+        {
+          "id": "ps2-6",
+          "t": "slide",
+          "q": "Quieres reunir un colchón de 3.000 € en 10 meses. ¿Cuánto ahorras cada mes?",
+          "label": "Ahorro al mes",
+          "min": 100,
+          "max": 600,
+          "step": 50,
+          "start": 100,
+          "a": 300,
+          "unit": "€",
+          "why": "3.000 ÷ 10 = 300 € al mes; con 300 € × 10 meses llegas justo a los 3.000 €.",
+          "show": [
+            {
+              "label": "Ahorrado en 10 meses",
+              "k": 10,
+              "b": 0,
+              "unit": "€"
+            }
+          ],
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

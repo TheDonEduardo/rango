@@ -1,0 +1,229 @@
+{
+  "n": 27,
+  "id": "op0dte",
+  "track": "derivados",
+  "title": "Opciones que vencen hoy (0DTE)",
+  "blurb": "Theta y gamma el último día, movimiento descontado, comprar como lotería y vender con spread vertical.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Theta y gamma el último día",
+      "texto": "El último día el valor temporal se evapora y la theta se acelera. La gamma es muy alta: la delta salta con movimientos pequeños.",
+      "ejemplo": "Call 100 con la acción a 100 $: 1,80 $ a las 09:30 y 0,40 $ a las 15:00 (−78 %). Una call 101 con delta 0,30 pasa a 0,80 si la acción sube 1,50 $."
+    },
+    {
+      "id": "g2",
+      "titulo": "El movimiento descontado del día",
+      "texto": "La prima de un straddle (call y put del mismo ejercicio) que vence hoy mide el movimiento que descuenta el mercado. Sumada y restada al ejercicio, da los equilibrios.",
+      "ejemplo": "Call 100 a 1,40 $ y put 100 a 1,20 $: 2,60 $, un 2,6 % de 100 $. Equilibrios: 97,40 y 102,60 $."
+    },
+    {
+      "id": "g3",
+      "titulo": "Comprar 0DTE es una lotería",
+      "texto": "Una call lejana cuesta poco y casi siempre vence sin valor. La delta aproxima la probabilidad de acabar dentro del dinero, no de ganar. Horquilla en % = (ask − bid) ÷ punto medio.",
+      "ejemplo": "Bid 0,25 y ask 0,35: 0,10 ÷ 0,30 = 33,3 %. Delta 0,12 ≈ 12 %: 12 de 100 ganan 2,00 $, 88 pierden 0,30 $; con 1 $ de comisión, −3,40 $ por contrato."
+    },
+    {
+      "id": "g4",
+      "titulo": "Vender 0DTE: pérdida máxima y tamaño",
+      "texto": "Vender primas gana poco y pierde mucho un mal día. Un spread vertical de crédito limita la pérdida: ancho − crédito. Contratos = pérdida aceptada ÷ pérdida máxima. Acierto mínimo = pérdida ÷ (ganancia + pérdida).",
+      "ejemplo": "Put 98 a 0,50 $ vendida y put 96 a 0,20 $ comprada: crédito 30 $, pérdida 170 $, acierto mínimo 170 ÷ 200 = 85 %. Con 850 $ aceptados: 5 contratos."
+    },
+    {
+      "id": "g5",
+      "titulo": "Liquidación y asignación",
+      "texto": "Al cierre, una opción dentro del dinero se ejerce. En acciones o ETF puedes recibir o entregar acciones; en índices se liquida en efectivo.",
+      "ejemplo": "Put 98 vendida con el ETF cerrando en 97: te asignan 100 acciones a 98 $ por contrato, 9.800 $."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "op65",
+      "title": "Comprar opciones que vencen hoy",
+      "ex": [
+        {
+          "id": "op65-1",
+          "t": "choice",
+          "q": "Una call 100 con la acción a 100 $ vale 1,80 $ a las 09:30 y vence hoy. Si la acción no se mueve, ¿cuándo pierde valor más deprisa?",
+          "opts": [
+            "En la primera hora, cuando hay más tiempo por delante",
+            "En las últimas horas, cuando queda poco tiempo hasta el cierre",
+            "A un ritmo igual durante toda la sesión, hora por hora",
+            "No pierde valor mientras la acción siga cerca de 100 $"
+          ],
+          "a": 1,
+          "why": "La theta se acelera al final: la prima pasa de 1,80 $ a 0,40 $ a las 15:00 y a casi 0 al cierre aunque la acción siga en 100 $.",
+          "guia": "g1",
+          "porque": [
+            "Con más tiempo por delante, el valor temporal se gasta más despacio, no más deprisa.",
+            null,
+            "La pérdida no es uniforme: se concentra al final, cuando el valor temporal que queda desaparece.",
+            "Cerca del ejercicio es justo donde más valor temporal hay, y se pierde todo antes del cierre."
+          ]
+        },
+        {
+          "id": "op65-2",
+          "t": "num",
+          "q": "Compraste 5 calls 0DTE con delta 0,30. La acción sube 1,50 $ y la delta pasa a 0,80. ¿Cuántas acciones equivalentes más tienes tras ese movimiento?",
+          "unit": "acciones",
+          "a": 250,
+          "why": "Antes: 0,30 × 100 × 5 = 150 acciones equivalentes. Después: 0,80 × 100 × 5 = 400. Diferencia: 250.",
+          "guia": "g1"
+        },
+        {
+          "id": "op65-3",
+          "t": "num",
+          "q": "La acción cotiza a 100 $. Un straddle 0DTE (call 100 a 1,40 $ y put 100 a 1,20 $) cuesta en total 2,60 $. ¿Qué movimiento descuenta el mercado para hoy, en % del precio?",
+          "unit": "%",
+          "a": 2.6,
+          "why": "1,40 + 1,20 = 2,60 $; 2,60 ÷ 100 = 2,6 %. Los equilibrios están en 97,40 y 102,60 $.",
+          "tol": 0.06,
+          "guia": "g2"
+        },
+        {
+          "id": "op65-4",
+          "t": "num",
+          "q": "Una call 0DTE tiene bid 0,25 $ y ask 0,35 $. ¿Cuál es la horquilla en % del punto medio?",
+          "unit": "%",
+          "a": 33.3,
+          "why": "Punto medio: (0,25 + 0,35) ÷ 2 = 0,30 $. Horquilla: 0,10 ÷ 0,30 = 33,3 %: entrar y salir a mercado cuesta una tercera parte de la prima.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "op65-5",
+          "t": "num",
+          "q": "Una call 0DTE muy fuera del dinero cuesta 0,30 $ (30 $ por contrato) y la comisión es de 1 $ por contrato. De cada 100 compras, 12 ganan 2,00 $ netos por acción y 88 pierden la prima. ¿Cuánto pierdes de media por contrato?",
+          "unit": "$",
+          "a": 3.4,
+          "why": "Por acción: 0,12 × 2,00 − 0,88 × 0,30 = 0,24 − 0,264 = −0,024 $, es decir −2,40 $ por contrato; con 1 $ de comisión, −3,40 $.",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "op65-6",
+          "t": "choice",
+          "q": "Una call 0DTE tiene delta 0,12. ¿Qué dice esa delta sobre tus opciones de ganar?",
+          "opts": [
+            "Que hay un 88 % de ganar dinero si compras muchas veces seguidas",
+            "Que cada dólar que suba la acción te dará 12 $ de beneficio fijo",
+            "Que la probabilidad de ganar es exactamente del 12 % en cualquier caso",
+            "Que hay un 12 % aproximado de acabar dentro del dinero, no de ganar"
+          ],
+          "a": 3,
+          "why": "La delta aproxima la probabilidad de acabar dentro del dinero; para ganar hay que superar además el equilibrio, así que la probabilidad real de ganar es menor.",
+          "guia": "g3",
+          "porque": [
+            "Comprar muchas veces no garantiza ganar: la delta apenas indica la probabilidad de acabar dentro del dinero.",
+            "La delta mide cuánto cambia la prima por dólar de la acción, no un beneficio fijo de 12 $.",
+            "Es solo una aproximación, y de acabar dentro del dinero, no de ganar con exactitud.",
+            null
+          ]
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "op66",
+      "title": "Vender opciones que vencen hoy",
+      "ex": [
+        {
+          "id": "op66-1",
+          "t": "num",
+          "q": "Vendes un spread vertical de crédito 0DTE con puts: put 98 vendida a 0,50 $ y put 96 comprada a 0,20 $. ¿Cuál es la pérdida máxima por contrato?",
+          "unit": "$",
+          "a": 170,
+          "why": "Crédito: 0,50 − 0,20 = 0,30 $; ancho: 98 − 96 = 2 $. Pérdida máxima: (2 − 0,30) × 100 = 170 $.",
+          "guia": "g4"
+        },
+        {
+          "id": "op66-2",
+          "t": "num",
+          "q": "Un spread vertical de crédito cobra 30 $ por contrato y cada fallo pierde los 170 $. ¿Qué porcentaje mínimo de aciertos necesitas para no perder dinero?",
+          "unit": "%",
+          "a": 85,
+          "why": "Acierto mínimo = pérdida ÷ (ganancia + pérdida) = 170 ÷ (30 + 170) = 85 %.",
+          "guia": "g4"
+        },
+        {
+          "id": "op66-3",
+          "t": "slide",
+          "q": "Tu cuenta es de 50.000 $ y aceptas perder como máximo 1,7 % (850 $) en un día malo. Cada spread vertical de crédito puede perder 170 $. ¿Cuántos contratos vendes?",
+          "label": "Contratos",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "start": 9,
+          "a": 5,
+          "unit": "",
+          "why": "850 ÷ 170 = 5 contratos; con 6 la pérdida máxima sería 1.020 $, por encima de lo aceptado.",
+          "show": [
+            {
+              "label": "Pérdida máxima",
+              "k": 170,
+              "b": 0,
+              "unit": "$"
+            },
+            {
+              "label": "Crédito cobrado",
+              "k": 30,
+              "b": 0,
+              "unit": "$"
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "op66-4",
+          "t": "choice",
+          "q": "Vendes puts 0DTE sin comprar protección y cobras 50 $ cada día. ¿Cuál es el riesgo principal?",
+          "opts": [
+            "Que un solo día de caída fuerte borre muchas ganancias pequeñas",
+            "Que la theta juegue en tu contra a lo largo de la sesión",
+            "Que la delta no cambie aunque la acción se mueva mucho",
+            "Que la prima cobrada baje antes del cierre y pierdas dinero"
+          ],
+          "a": 0,
+          "why": "Ganas poco casi siempre y pierdes mucho de golpe: 50 $ al día durante meses pueden desaparecer con un hueco a la baja: sin protección, la pérdida puede ser muchas veces lo cobrado (hasta el ejercicio × 100 menos la prima).",
+          "guia": "g4",
+          "porque": [
+            null,
+            "La theta juega a favor del vendedor: la prima que cobró se evapora a su favor.",
+            "La delta cambia deprisa con la gamma alta del último día, no se queda quieta.",
+            "Que la prima baje es bueno para quien la vendió: el riesgo está en los saltos del precio."
+          ]
+        },
+        {
+          "id": "op66-5",
+          "t": "num",
+          "q": "Durante 20 días vendes opciones 0DTE: en 19 ganas 50 $ cada día y en 1 pierdes 1.200 $. ¿Cuánto pierdes en total en esos 20 días?",
+          "unit": "$",
+          "a": 250,
+          "why": "19 × 50 = 950 $ de ganancia; 950 − 1.200 = −250 $. Un día malo borra 24 días de ganancias: más que los 19 buenos.",
+          "guia": "g4"
+        },
+        {
+          "id": "op66-6",
+          "t": "choice",
+          "q": "Vendes una put 98 0DTE sobre un ETF y al cierre el ETF está en 97. ¿Qué puede pasar?",
+          "opts": [
+            "Que te asignen 100 acciones por contrato, porque es una opción sobre un ETF",
+            "Que se liquide en efectivo, igual que cualquier opción sobre índice",
+            "Que la opción siga viva hasta el día siguiente con la misma prima",
+            "Que pierdas solo la prima cobrada, sin ninguna posición abierta"
+          ],
+          "a": 0,
+          "why": "Una put vendida dentro del dinero sobre acciones o ETF puede asignarse y dejarte 100 acciones a 98 $; en índices se liquida en efectivo.",
+          "guia": "g5",
+          "porque": [
+            null,
+            "Solo las opciones de índices con liquidación en efectivo se liquidan así; sobre ETF o acciones hay asignación.",
+            "Una opción 0DTE vence hoy: no queda viva hasta el día siguiente.",
+            "Con la acción en 97 y el ejercicio en 98, la put vale 1 $ y puedes acabar con acciones, no solo perder prima."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

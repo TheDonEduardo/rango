@@ -1222,9 +1222,9 @@ async function calculadora(b, url, dir) {
     await p.keyboard.press('Escape');
     if (await p.locator('.calc-b').getAttribute('aria-expanded') !== 'false' || !(await p.evaluate(() => document.activeElement.classList.contains('calc-b')))) errs.push(nom + ': Escape no cierra el panel ni devuelve el foco');
     await p.click('.calc-b');
-    if ((await p.locator('#calcExpr').innerText()).replace(/\s/g, '') !== `(${a}×2)÷2`) errs.push(nom + ': el panel pierde la operación al cerrarse');
+    if ((await p.locator('#calcExpr').innerText()).replace(/\s/g, '') !== a) errs.push(nom + ': tras «=» la operación debe pasar a ser el resultado ' + a);
     // Teclado físico dentro del panel, «Usar resultado»: copia al campo, foco en él y «Comprobar» listo.
-    await p.locator('[data-act=calctecla]').first().focus(); await p.keyboard.press('Backspace'); await p.keyboard.press('Backspace'); await p.keyboard.type('/2');
+    await p.locator('[data-act=calctecla]').first().focus(); await p.keyboard.type('*2/2');   // tras «=» el operador continúa desde el resultado
     await tecla('=');   // Enter con el foco en una tecla la activa de forma nativa (no evalúa «=»)
     await p.click('[data-act=calcusar]');
     if (await p.inputValue('#numIn') !== a) errs.push(`${nom}: «Usar resultado» pone «${await p.inputValue('#numIn')}» en el campo y debería poner ${a}`);

@@ -2514,5 +2514,38 @@
  {
   "termino": "regla de tres",
   "d": "Cálculo con una proporción: se halla el valor de una unidad y se multiplica por las que se quieren. Si 3 acciones cuestan 45 €, 7 cuestan 7 × 45 ÷ 3 = 105 €."
+ },
+ {
+  "termino": "regla 50/30/20",
+  "alias": [
+   "50/30/20"
+  ],
+  "d": "Reparto orientativo del neto: 50 % a necesidades, 30 % a gustos y 20 % a ahorro. Es una referencia, no una norma."
+ },
+ {
+  "termino": "0DTE",
+  "alias": [
+   "opciones 0DTE",
+   "opción 0DTE"
+  ],
+  "d": "Opción que vence el mismo día en que se opera («cero días hasta el vencimiento»). Pierde valor temporal en horas y su delta cambia muy deprisa."
+ },
+ {
+  "termino": "rNPV",
+  "alias": [
+   "valor ajustado por probabilidad"
+  ],
+  "d": "Valor de un fármaco ajustado por su probabilidad de éxito: valor si se aprueba × probabilidad acumulada − coste restante de desarrollo."
+ },
+ {
+  "termino": "ensayo clínico",
+  "alias": [
+   "ensayos clínicos"
+  ],
+  "d": "Estudio con pacientes que prueba si un fármaco es seguro y eficaz. Se hace en fases (1, 2 y 3) antes de pedir la aprobación."
+ },
+ {
+  "termino": "uranio",
+  "d": "Metal que usan como combustible los reactores nucleares. Se compra sobre todo con contratos a largo plazo; el mercado al contado es pequeño."
  }
 ]

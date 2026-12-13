@@ -1,0 +1,299 @@
+{
+  "n": 32,
+  "id": "hijocoste",
+  "track": "personal",
+  "title": "Cuánto cuesta tener un hijo",
+  "blurb": "Gastos por etapas, el ingreso que dejas de ganar y cómo ajustar presupuesto, colchón y ahorro.",
+  "revisar": "2027-12",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Gastos por etapas",
+      "texto": "El gasto cambia con la edad: alto de 0 a 3 años, menor de 3 a 12 y alto otra vez de 12 a 18. Multiplica el gasto mensual por 12 y por los años de la etapa.",
+      "ejemplo": "0-3 años: 450 € al mes = 5.400 € al año y 16.200 € en la etapa. 3-12: 350 € → 37.800 €. 12-18: 500 € → 36.000 €. Total 90.000 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Lo que dejas de ganar",
+      "texto": "Reducir jornada o pedir excedencia no saca dinero de tu cuenta, pero es ingreso que dejas de ganar: un coste de oportunidad que a menudo pesa más que los gastos.",
+      "ejemplo": "Con 1.500 € netos y una reducción del 20 %, dejas de ingresar 300 € al mes: 3.600 € al año."
+    },
+    {
+      "id": "g3",
+      "titulo": "Presupuesto, colchón y ayudas",
+      "texto": "Con el hijo suben tus gastos mensuales y el colchón (meses × gastos) debe subir con ellos. Existen ayudas y deducciones públicas: compruébalas con la norma vigente y no las cuentes hasta confirmarlas.",
+      "ejemplo": "Gastos de 1.800 € + 450 € = 2.250 € al mes. Con 4 meses de colchón: 9.000 €, frente a 7.200 € antes."
+    },
+    {
+      "id": "g4",
+      "titulo": "Ahorrar para sus estudios",
+      "texto": "Una aportación pequeña y constante, desde pronto, aprovecha el tiempo. Con rentabilidad constante, cada euro aportado al mes se multiplica por un factor que crece con los años.",
+      "ejemplo": "Con 0,5 % al mes, cada euro mensual vale 163,9 € en 10 años. 50 € al mes: 8.195 €, de ellos 6.000 € aportados y 2.195 € de ganancia."
+    },
+    {
+      "id": "g5",
+      "titulo": "Seguro de vida",
+      "texto": "Si faltaras, el seguro debe cubrir las deudas pendientes y los gastos de la familia que tu ingreso cubre, durante los años de dependencia. Es una cifra orientativa.",
+      "ejemplo": "Deuda de 80 mil € y 9 mil € al año durante 8 años: 80 + 72 = 152 mil €."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "hc1",
+      "title": "Gastos por etapas y coste de oportunidad",
+      "ex": [
+        {
+          "id": "hc1-1",
+          "t": "num",
+          "q": "Un hijo cuesta 450 € al mes de los 0 a los 3 años, que son 36 meses. ¿Cuántos miles de euros suma esa etapa?",
+          "unit": "mil €",
+          "a": 16.2,
+          "why": "450 × 36 = 16.200 €, es decir, 16,2 mil €.",
+          "tol": 0.05,
+          "table": {
+            "cols": [
+              "Etapa",
+              "Gasto al mes",
+              "Años"
+            ],
+            "rows": [
+              [
+                "0-3 años",
+                "450 €",
+                "3"
+              ],
+              [
+                "3-12 años",
+                "350 €",
+                "9"
+              ],
+              [
+                "12-18 años",
+                "500 €",
+                "6"
+              ]
+            ],
+            "note": "Cifras ficticias y orientativas."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "hc1-2",
+          "t": "choice",
+          "q": "Según la tabla de gastos por etapas, ¿en qué etapa es mayor el gasto de cada año?",
+          "opts": [
+            "De 0 a 3 años",
+            "De 3 a 12 años",
+            "De 12 a 18 años"
+          ],
+          "a": 2,
+          "why": "Al año: 450 × 12 = 5.400 € de 0 a 3, 350 × 12 = 4.200 € de 3 a 12 y 500 × 12 = 6.000 € de 12 a 18.",
+          "table": {
+            "cols": [
+              "Etapa",
+              "Gasto al mes",
+              "Años"
+            ],
+            "rows": [
+              [
+                "0-3 años",
+                "450 €",
+                "3"
+              ],
+              [
+                "3-12 años",
+                "350 €",
+                "9"
+              ],
+              [
+                "12-18 años",
+                "500 €",
+                "6"
+              ]
+            ],
+            "note": "Cifras ficticias y orientativas."
+          },
+          "guia": "g1",
+          "porque": [
+            "Son 450 × 12 = 5.400 € al año, menos que los 6.000 € de la adolescencia.",
+            "Son 350 × 12 = 4.200 € al año: la etapa de menor gasto anual.",
+            null
+          ]
+        },
+        {
+          "id": "hc1-3",
+          "t": "num",
+          "q": "Tu neto es de 1.500 € al mes y pasas a una jornada del 80 %, con el sueldo reducido en proporción. ¿Cuántos euros al mes dejas de ingresar?",
+          "unit": "€",
+          "a": 300,
+          "why": "Pierdes el 20 % del neto: 1.500 × 0,20 = 300 € al mes, 3.600 € al año.",
+          "guia": "g2"
+        },
+        {
+          "id": "hc1-4",
+          "t": "choice",
+          "q": "Reduces la jornada y dejas de ingresar 300 € netos al mes. ¿Cómo lo cuentas en el coste de tener un hijo?",
+          "opts": [
+            "Como un coste: ingreso que dejas de ganar, 3.600 € al año",
+            "Como un gasto que sale de tu cuenta cada mes, igual que el pediatra",
+            "No se cuenta, porque no se lo pagas a nadie",
+            "Solo se cuenta si la reducción dura más de cinco años"
+          ],
+          "a": 0,
+          "why": "300 × 12 = 3.600 € al año que podrías haber cobrado: es un coste de oportunidad, aunque no salga dinero de tu cuenta.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "No es un gasto que salga de tu cuenta: es dinero que dejas de ingresar.",
+            "Que no se lo pagues a nadie no lo hace gratis: es lo que cuesta no cobrarlo.",
+            "No hay un mínimo de años: cada euro que dejas de ingresar cuenta desde el primer mes."
+          ]
+        },
+        {
+          "id": "hc1-5",
+          "t": "order",
+          "q": "Ordena los pasos para ajustar tu presupuesto al tener un hijo.",
+          "items": [
+            "Anota tus gastos actuales",
+            "Suma los gastos nuevos del hijo y resta el ingreso que dejarás de ganar",
+            "Recalcula cuánto te queda para ahorrar",
+            "Ajusta el colchón a los gastos nuevos"
+          ],
+          "why": "Se parte de lo que ya gastas, se suma lo nuevo y se resta el ingreso perdido, se ve cuánto queda para ahorrar y, con los gastos nuevos ya conocidos, se ajusta el colchón.",
+          "guia": "g3"
+        },
+        {
+          "id": "hc1-6",
+          "t": "match",
+          "q": "Empareja cada concepto con su cálculo.",
+          "pairs": [
+            [
+              "Gasto anual",
+              "Gasto al mes × 12"
+            ],
+            [
+              "Total de una etapa",
+              "Gasto anual × años de la etapa"
+            ],
+            [
+              "Ingreso perdido al mes",
+              "Neto × porcentaje de reducción de jornada"
+            ],
+            [
+              "Coste de oportunidad",
+              "Lo que dejas de ganar por elegir otra opción"
+            ]
+          ],
+          "why": "Cada cifra sale de la anterior: 450 × 12 = 5.400 € al año y × 3 años = 16.200 €. El ingreso perdido, 1.500 × 0,20 = 300 € al mes, es coste de oportunidad.",
+          "guia": "g1"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "hc2",
+      "title": "Colchón, estudios y seguro",
+      "ex": [
+        {
+          "id": "hc2-1",
+          "t": "num",
+          "q": "Tus gastos son de 1.800 € al mes y con el hijo suben 450 € más. Quieres un colchón de 4 meses de los gastos nuevos. ¿Cuántos miles de euros necesitas?",
+          "unit": "mil €",
+          "a": 9,
+          "why": "1.800 + 450 = 2.250 € al mes; × 4 meses = 9.000 €, es decir, 9 mil € (antes eran 7.200 €).",
+          "tol": 0.05,
+          "guia": "g3"
+        },
+        {
+          "id": "hc2-2",
+          "t": "slide",
+          "q": "Quieres reunir unos 8.200 € para sus estudios en 10 años. Con una rentabilidad constante del 0,5 % al mes, cada euro aportado al mes se convierte en 163,9 € en esos 10 años. ¿Cuánto aportas al mes?",
+          "label": "Aportación al mes",
+          "min": 10,
+          "max": 100,
+          "step": 10,
+          "start": 20,
+          "a": 50,
+          "unit": "€",
+          "why": "50 × 163,9 = 8.195 €, casi los 8.200 € buscados. Con 40 € llegarías a 6.556 € y con 60 €, a 9.834 €.",
+          "show": [
+            {
+              "label": "Reunido en 10 años",
+              "k": 163.9,
+              "b": 0,
+              "unit": "€"
+            },
+            {
+              "label": "Aportado en total",
+              "k": 120,
+              "b": 0,
+              "unit": "€"
+            }
+          ],
+          "guia": "g4"
+        },
+        {
+          "id": "hc2-3",
+          "t": "num",
+          "q": "Aportas 50 € al mes durante 10 años y cada euro aportado al mes se convierte en 163,9 €. ¿Cuántos miles de euros de ganancia hay sobre lo aportado?",
+          "unit": "mil €",
+          "a": 2.2,
+          "why": "50 × 163,9 = 8.195 €; aportado: 50 × 120 meses = 6.000 €. Ganancia: 8.195 − 6.000 = 2.195 €, unos 2,2 mil €.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "hc2-4",
+          "t": "choice",
+          "q": "Dos familias aportan 50 € al mes a los estudios de su hijo con la misma rentabilidad constante: una desde que nace y otra desde que cumple 8 años. Al llegar a los 18, ¿qué ocurre?",
+          "opts": [
+            "Tienen lo mismo, porque la aportación mensual es la misma",
+            "La que empieza antes aporta más y su dinero crece durante más tiempo",
+            "La que empieza tarde, porque su dinero sufre menos caídas",
+            "Depende solo de la rentabilidad; el momento de empezar no influye"
+          ],
+          "a": 1,
+          "why": "Desde el nacimiento son 216 aportaciones (10.800 €) y desde los 8 años, 120 (6.000 €), y las primeras tienen más años para crecer.",
+          "guia": "g4",
+          "porque": [
+            "Desde el nacimiento son 216 aportaciones y desde los 8 años, 120: no tienen lo mismo.",
+            null,
+            "Con rentabilidad constante no hay caídas que evitar: empezar tarde solo resta meses de aportación y crecimiento.",
+            "Con la misma rentabilidad, empezar antes da más aportaciones y más tiempo de crecimiento."
+          ]
+        },
+        {
+          "id": "hc2-5",
+          "t": "num",
+          "q": "Tienes una deuda pendiente de 80 mil € y tu ingreso cubre 9 mil € al año de gastos de la familia durante los 8 años de dependencia del hijo. ¿Cuántos miles de euros de capital cubriría un seguro de vida orientativo?",
+          "unit": "mil €",
+          "a": 152,
+          "why": "Deuda: 80 mil €. Gastos: 9 × 8 = 72 mil €. Capital orientativo: 80 + 72 = 152 mil €.",
+          "tol": 0.5,
+          "guia": "g5"
+        },
+        {
+          "id": "hc2-6",
+          "t": "choice",
+          "q": "Has oído que existen ayudas y deducciones públicas por hijos. ¿Cómo las tratas en tu presupuesto?",
+          "opts": [
+            "Las ignoras: no merece la pena mirarlas antes de que nazca",
+            "Compruebas cuáles te corresponden y cuentas solo las confirmadas",
+            "Las cuentas todas desde el primer día, aunque no las hayas pedido",
+            "Copias lo que cobró un conocido, que será parecido al tuyo"
+          ],
+          "a": 1,
+          "why": "Las ayudas dependen de la norma y de tu situación: compruébalas con la norma vigente y no las cuentes hasta confirmarlas.",
+          "guia": "g3",
+          "porque": [
+            "Las ayudas existen y pueden compensar parte del gasto: ignorarlas es perder información útil.",
+            null,
+            "Contarlas sin confirmar puede dejar el presupuesto corto si luego no te corresponden.",
+            "Cada situación es distinta: lo que cobró otra persona no es una cifra fiable para ti."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

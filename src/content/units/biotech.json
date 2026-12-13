@@ -1,0 +1,252 @@
+{
+  "n": 43,
+  "id": "biotech",
+  "track": "fundamental",
+  "title": "Valorar una biotecnológica",
+  "blurb": "Probabilidad de éxito por fase, valor ajustado, caja, dilución y el riesgo de un ensayo binario.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Fases y probabilidad acumulada",
+      "texto": "Un fármaco pasa por preclínica, fase 1, 2, 3 y aprobación, y la mayoría fracasa. La probabilidad acumulada es el producto de superar cada fase restante. Son medias del sector: un punto de partida que se ajusta con los datos del ensayo y la enfermedad.",
+      "ejemplo": "Fase 2 con 30 %, fase 3 con 60 %, aprobación 90 %: 0,3 × 0,6 × 0,9 = 16,2 %."
+    },
+    {
+      "id": "g2",
+      "titulo": "Valor ajustado por probabilidad",
+      "texto": "Sin ventas hoy, el valor está en fármacos futuros (como en las empresas sin beneficio). El rNPV simplificado es el valor si se aprueba × probabilidad acumulada − coste restante de desarrollo.",
+      "ejemplo": "1.600 M€ × 0,16 − 90 M€ = 166 M€."
+    },
+    {
+      "id": "g3",
+      "titulo": "Suma de fármacos y caja",
+      "texto": "El valor de la empresa es la suma del valor ajustado de cada fármaco más la caja. Dividido entre las acciones, da el valor por acción.",
+      "ejemplo": "Fármacos 827 M€ + caja 300 M€ = 1.127 M€. Entre 100 millones de acciones: 11,27 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Caja, meses y dilución",
+      "texto": "Meses de autonomía = caja ÷ consumo mensual. Si no alcanza, llega una ampliación: dilución = acciones nuevas ÷ acciones totales tras ampliar. Su dinero entra en caja: valor por acción = (valor + nuevas × precio) ÷ totales.",
+      "ejemplo": "270 ÷ 15 = 18 meses. 20 nuevas sobre 100 totales: 20 %. (900 + 25 × 8) ÷ 125 = 8,80 €."
+    },
+    {
+      "id": "g5",
+      "titulo": "Resultado binario y tamaño",
+      "texto": "Un ensayo clave deja dos escenarios: el valor salta o se hunde. Limita el peso: peso máximo = pérdida tolerada ÷ caída posible.",
+      "ejemplo": "Pérdida tolerada del 1,2 % y caída del 60 %: peso máximo del 2 %. En 50.000 €, 1.000 € (pérdida de 600 €)."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ub1",
+      "title": "Fases y valor ajustado por probabilidad",
+      "ex": [
+        {
+          "id": "ub1-1",
+          "t": "num",
+          "q": "Un fármaco en fase 2 vale 1.600 M€ si se aprueba. Su probabilidad acumulada de aprobación es del 16 % y le quedan 90 M€ de coste de desarrollo. ¿Cuál es su valor ajustado por probabilidad (rNPV simplificado)?",
+          "unit": "mill. €",
+          "a": 166,
+          "why": "1.600 × 0,16 = 256 M€; 256 − 90 = 166 M€.",
+          "guia": "g2"
+        },
+        {
+          "id": "ub1-2",
+          "t": "choice",
+          "q": "Un fármaco que vale 1.600 M€ si se aprueba pasa de fase 2 a fase 3 con buenos datos y su valor ajustado sube. ¿Por qué sube?",
+          "opts": [
+            "Porque el mercado potencial del fármaco crece con cada fase superada",
+            "Porque las probabilidades de cada fase se suman al pasar de una a otra",
+            "Porque la probabilidad acumulada de aprobación pasa del 16 % al 54 %",
+            "Porque el coste restante de desarrollo aumenta y eso suma valor al fármaco"
+          ],
+          "a": 2,
+          "why": "Con 1.600 M€ si se aprueba, 16 % vale 256 M€ antes de costes y 54 % vale 864 M€: lo que cambia es la probabilidad, no el mercado.",
+          "guia": "g1",
+          "porque": [
+            "El fármaco es el mismo: el mercado potencial no cambia por pasar de fase, de hecho el valor si se aprueba sigue en 1.600 M€.",
+            "Las probabilidades de cada fase se multiplican, no se suman; sumarlas daría más del 100 %.",
+            null,
+            "El coste restante baja al avanzar y, aunque subiera, restaría valor: no lo suma."
+          ]
+        },
+        {
+          "id": "ub1-3",
+          "t": "num",
+          "q": "Probabilidad de superar cada fase: fase 2, 30 %; fase 3, 60 %; aprobación, 90 %. ¿Cuál es la probabilidad acumulada de que un fármaco hoy en fase 2 llegue a aprobación?",
+          "unit": "%",
+          "a": 16.2,
+          "why": "0,30 × 0,60 × 0,90 = 0,162, es decir 16,2 %. Se multiplican, no se suman.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "ub1-4",
+          "t": "order",
+          "q": "Ordena las etapas de un fármaco, de la más temprana a la más avanzada.",
+          "items": [
+            "Preclínica",
+            "Fase 1",
+            "Fase 2",
+            "Fase 3",
+            "Aprobación"
+          ],
+          "why": "El desarrollo avanza de menos a más pacientes y de seguridad a eficacia; cada paso superado eleva la probabilidad acumulada.",
+          "guia": "g1"
+        },
+        {
+          "id": "ub1-5",
+          "t": "num",
+          "q": "Una biotecnológica tiene tres fármacos. A, en fase 3: vale 1.200 M€ si se aprueba, probabilidad 54 % y coste restante 100 M€. B, en fase 2: 2.000 M€, 16 % y 80 M€. C, en fase 1: 900 M€, 11 % y 60 M€. ¿Cuánto suman sus valores ajustados?",
+          "unit": "mill. €",
+          "a": 827,
+          "why": "A: 1.200 × 0,54 − 100 = 548. B: 2.000 × 0,16 − 80 = 240. C: 900 × 0,11 − 60 = 39. Total: 548 + 240 + 39 = 827 M€.",
+          "table": {
+            "cols": [
+              "Fármaco",
+              "Si se aprueba",
+              "Probabilidad",
+              "Coste restante"
+            ],
+            "rows": [
+              [
+                "A (fase 3)",
+                "1.200 M€",
+                "54 %",
+                "100 M€"
+              ],
+              [
+                "B (fase 2)",
+                "2.000 M€",
+                "16 %",
+                "80 M€"
+              ],
+              [
+                "C (fase 1)",
+                "900 M€",
+                "11 %",
+                "60 M€"
+              ]
+            ],
+            "note": "Empresa ficticia."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "ub1-6",
+          "t": "choice",
+          "q": "La probabilidad acumulada del 54 % para un fármaco en fase 3 es una media del sector. ¿Cómo la usas con un fármaco concreto?",
+          "opts": [
+            "Como punto de partida, ajustándola con los datos del ensayo y la enfermedad",
+            "La descartas: los datos del ensayo anulan por completo cualquier media",
+            "La aplicas sin cambios: una media del sector no admite ajuste alguno",
+            "La subes al 100 % si el efecto observado en fase 2 fue claro y mejor"
+          ],
+          "a": 0,
+          "why": "Con un 54 % de media, un diseño sólido puede justificar algo más y uno débil algo menos; ni 0 ni 100 %: ningún ensayo está resuelto antes de acabar.",
+          "guia": "g1",
+          "porque": [
+            null,
+            "Un solo ensayo no anula la media: un efecto claro en fase 2 la mejora, pero no la elimina.",
+            "Una media sirve de punto de partida y puede ajustarse; tratarla como inamovible ignora los datos del fármaco.",
+            "Nada llega al 100 % antes del resultado: muchos fármacos con buen efecto en fase 2 fracasan en fase 3."
+          ]
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "ub2",
+      "title": "Caja, dilución y ensayos binarios",
+      "ex": [
+        {
+          "id": "ub2-1",
+          "t": "num",
+          "q": "Una biotecnológica sin ingresos tiene 270 M€ de caja y consume 15 M€ al mes. ¿Cuántos meses de autonomía tiene?",
+          "unit": "meses",
+          "a": 18,
+          "why": "270 ÷ 15 = 18 meses.",
+          "guia": "g4"
+        },
+        {
+          "id": "ub2-2",
+          "t": "num",
+          "q": "Una biotecnológica tiene 80 millones de acciones y emite 20 millones nuevas. ¿Qué porcentaje de las acciones totales tras la ampliación son las nuevas?",
+          "unit": "%",
+          "a": 20,
+          "why": "Total tras ampliar: 80 + 20 = 100 millones; 20 ÷ 100 = 20 %.",
+          "guia": "g4"
+        },
+        {
+          "id": "ub2-3",
+          "t": "num",
+          "q": "Una biotecnológica vale 900 M€ (fármacos 600 M€ y caja 300 M€) y tiene 100 millones de acciones. Emite 25 millones de acciones nuevas a 8,00 € y los fármacos no cambian de valor. ¿Cuál es su valor por acción tras la ampliación?",
+          "unit": "€",
+          "a": 8.8,
+          "why": "Entran 25 × 8,00 = 200 M€ de caja: 900 + 200 = 1.100 M€ entre 125 millones de acciones = 8,80 €, frente a 9,00 € antes.",
+          "tol": 0.01,
+          "guia": "g4"
+        },
+        {
+          "id": "ub2-4",
+          "t": "choice",
+          "q": "Una biotecnológica tiene caja para 7 meses y conocerá el resultado de su ensayo clínico clave dentro de 9 meses. ¿Qué riesgo añade esta situación?",
+          "opts": [
+            "Que el ensayo falle con certeza por falta de fondos",
+            "Que su caja crezca sola al acercarse el resultado del ensayo",
+            "Que tenga que repartir parte de la caja como dividendo",
+            "Que deba ampliar capital antes del resultado, diluyendo al accionista"
+          ],
+          "a": 3,
+          "why": "La caja se acaba 2 meses antes del dato, así que probablemente toque ampliar sin conocer el resultado, a un precio que no refleja el éxito.",
+          "guia": "g4",
+          "porque": [
+            "Falta de fondos no hace fallar un ensayo con certeza; lo que cambia es cuándo y a qué precio hay que financiarlo.",
+            "Sin ingresos, la caja solo baja con el consumo mensual; no crece al acercarse el resultado.",
+            "Una empresa sin ingresos y con caja corta no reparte dividendos: necesita el dinero para el ensayo.",
+            null
+          ]
+        },
+        {
+          "id": "ub2-5",
+          "t": "num",
+          "q": "Una biotecnológica con 100 millones de acciones cotiza a 12,00 €. Su fármaco principal aporta 700 M€ de ese valor. Si el ensayo falla y ese fármaco pasa a valer 0, ¿cuánto cae su valor por acción, en %?",
+          "unit": "%",
+          "a": 58.3,
+          "why": "Valor total: 12 × 100 = 1.200 M€. Sin el fármaco: 1.200 − 700 = 500 M€, es decir 5,00 € por acción. Caída: 7 ÷ 12 = 58,3 %.",
+          "tol": 0.06,
+          "guia": "g5"
+        },
+        {
+          "id": "ub2-6",
+          "t": "slide",
+          "q": "Tu cartera es de 50.000 € y aceptas perder como máximo 1,2 % (600 €) si falla el ensayo de una biotecnológica y su acción cae un 60 %. ¿Qué peso máximo le das en la cartera?",
+          "label": "Peso en la cartera",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "start": 8,
+          "a": 2,
+          "unit": "%",
+          "why": "Pérdida tolerada ÷ caída posible = 1,2 % ÷ 60 % = 2 %: 1.000 € de posición, y 60 % de 1.000 € = 600 €.",
+          "show": [
+            {
+              "label": "Posición",
+              "k": 500,
+              "b": 0,
+              "unit": "€"
+            },
+            {
+              "label": "Pérdida si falla",
+              "k": 300,
+              "b": 0,
+              "unit": "€"
+            }
+          ],
+          "guia": "g5"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

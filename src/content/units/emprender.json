@@ -1,0 +1,247 @@
+{
+  "n": 23,
+  "id": "emprender",
+  "track": "personal",
+  "title": "Dejar el trabajo para emprender",
+  "blurb": "Colchón personal, capital del negocio, meses de margen, punto de equilibrio y un plan con fecha de salida.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Colchón personal",
+      "texto": "Antes de dejar el empleo, reúne un colchón personal de unos 12 meses de gastos: los primeros ingresos del negocio suelen ser irregulares y tus gastos no esperan.",
+      "ejemplo": "Con gastos de 1.250 € al mes: 12 × 1.250 = 15.000 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "Capital del negocio y margen",
+      "texto": "El dinero del negocio va aparte del colchón. Los meses de margen (runway) son la caja del negocio entre su pérdida mensual.",
+      "ejemplo": "Con 30.000 € ahorrados y gastos de 1.500 € al mes: 18.000 € de colchón y 12.000 € para el negocio. Si pierde 1.000 € al mes, tiene 12.000 ÷ 1.000 = 12 meses."
+    },
+    {
+      "id": "g3",
+      "titulo": "Punto de equilibrio en clientes",
+      "texto": "Es el número de clientes en el que los ingresos cubren los costes: costes fijos ÷ margen por cliente. Con menos, pierdes dinero cada mes.",
+      "ejemplo": "Costes fijos de 1.500 € y 125 € de margen por cliente: 1.500 ÷ 125 = 12 clientes."
+    },
+    {
+      "id": "g4",
+      "titulo": "El sueldo que te pones",
+      "texto": "Un sueldo neto (ya pagados cuota e impuestos) se suma a los costes fijos antes de dividir; redondea hacia arriba. Su diferencia con el de antes es un coste de oportunidad: lo que te cuesta emprender.",
+      "ejemplo": "Con 1.200 € fijos y 1.000 € de sueldo: 2.200 ÷ 80 = 27,5, o sea 28 clientes. De 1.600 € a 1.000 €: 600 € al mes, 7.200 € al año."
+    },
+    {
+      "id": "g5",
+      "titulo": "Plan con fecha y cifra de salida",
+      "texto": "Fija antes de empezar una fecha, una cifra mínima y qué harás si no llegas. Decidirlo en frío evita seguir perdiendo ahorros por orgullo.",
+      "ejemplo": "«Si a los 12 meses no tengo 12 clientes, vuelvo a un empleo»: la fecha coincide con los 12 meses de margen de caja."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "em1",
+      "title": "Colchón, capital y meses de margen",
+      "ex": [
+        {
+          "id": "em1-1",
+          "t": "num",
+          "q": "Tus gastos personales son de 1.250 € al mes y quieres un colchón de 12 meses antes de dejar el empleo. ¿Cuántos miles de euros necesitas?",
+          "unit": "mil €",
+          "a": 15,
+          "why": "1.250 × 12 = 15.000 €, es decir, 15 mil €.",
+          "tol": 0.05,
+          "guia": "g1"
+        },
+        {
+          "id": "em1-2",
+          "t": "choice",
+          "q": "Tienes 30.000 € ahorrados, tus gastos son de 1.500 € al mes y el negocio necesita 12.000 € para arrancar. Con un colchón de 12 meses, ¿cómo lo repartes?",
+          "opts": [
+            "30.000 € para el negocio, así tendrá más margen",
+            "15.000 € para cada uno, a partes iguales",
+            "18.000 € de colchón y 12.000 € para el negocio",
+            "6.000 € de colchón y 24.000 € para el negocio"
+          ],
+          "a": 2,
+          "why": "El colchón son 1.500 × 12 = 18.000 € y el negocio necesita 12.000 €: 18.000 + 12.000 = 30.000 €. Cada bolsa cubre lo suyo.",
+          "guia": "g2",
+          "porque": [
+            "Sin colchón, un mal resultado te deja sin negocio y sin dinero para vivir.",
+            "Con 15.000 € de colchón cubres solo 10 meses de gastos, no los 12 que buscas.",
+            null,
+            "Con 6.000 € de colchón cubres solo 4 meses de gastos y dejas más caja de la que el negocio pide."
+          ]
+        },
+        {
+          "id": "em1-3",
+          "t": "num",
+          "q": "Tu negocio tiene 12.000 € de caja y pierde 1.000 € al mes mientras consigue clientes. ¿Cuántos meses de margen tiene?",
+          "unit": "meses",
+          "a": 12,
+          "why": "Meses de margen = caja ÷ pérdida mensual = 12.000 ÷ 1.000 = 12 meses.",
+          "guia": "g2"
+        },
+        {
+          "id": "em1-4",
+          "t": "slide",
+          "q": "Quieres que tu negocio aguante 10 meses con pérdidas de 1.200 € al mes. ¿Cuántos miles de euros de caja reservas?",
+          "label": "Caja del negocio",
+          "min": 4,
+          "max": 20,
+          "step": 1,
+          "start": 6,
+          "a": 12,
+          "unit": "mil €",
+          "why": "10 meses × 1.200 € = 12.000 €, es decir, 12 mil €. Con 6 mil € solo tendrías 5 meses de margen.",
+          "show": [
+            {
+              "label": "Meses de margen",
+              "k": 0.833333,
+              "b": 0,
+              "unit": "meses",
+              "dec": 1
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "em1-5",
+          "t": "choice",
+          "q": "Tu negocio necesita más caja y tienes tu colchón personal de 12 meses intacto. ¿Qué haces?",
+          "opts": [
+            "Uso el colchón: es dinero que ya tengo y el negocio lo devolverá",
+            "Retiro la mitad del colchón, solo por un tiempo",
+            "Dejo de pagar mis gastos personales hasta que el negocio funcione",
+            "Recorto gastos del negocio o busco otra fuente, sin tocar el colchón"
+          ],
+          "a": 3,
+          "why": "El colchón cubre tus gastos si el negocio falla; si lo gastas en él, un mal resultado te deja sin negocio y sin red.",
+          "guia": "g2",
+          "porque": [
+            "Si el negocio fracasa, perderías también tu red de seguridad; el colchón no es capital.",
+            "Retirar la mitad deja 6 meses y es la misma mezcla: el colchón deja de cubrir tus gastos.",
+            "Tus gastos personales siguen existiendo: no pagarlos genera deudas y no es una opción.",
+            null
+          ]
+        },
+        {
+          "id": "em1-6",
+          "t": "match",
+          "q": "Empareja cada término de dejar el empleo con su significado.",
+          "pairs": [
+            [
+              "Colchón personal",
+              "Meses de tus gastos que reservas antes del salto"
+            ],
+            [
+              "Capital del negocio",
+              "Dinero aparte para montarlo y cubrir sus pérdidas iniciales"
+            ],
+            [
+              "Margen en meses",
+              "Caja del negocio ÷ pérdida mensual"
+            ],
+            [
+              "Pérdida mensual",
+              "Lo que el negocio gasta de más frente a lo que ingresa"
+            ]
+          ],
+          "why": "El colchón protege tu vida; el capital, el negocio. Con 12.000 € de caja y 1.000 € de pérdida mensual, el margen son 12 meses.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "em2",
+      "title": "Equilibrio, sueldo y plan con fecha",
+      "ex": [
+        {
+          "id": "em2-1",
+          "t": "num",
+          "q": "Tu negocio tiene costes fijos de 1.500 € al mes y cada cliente deja 125 € de margen. ¿Cuántos clientes necesitas para llegar al punto de equilibrio?",
+          "unit": "clientes",
+          "a": 12,
+          "why": "1.500 ÷ 125 = 12 clientes: con menos pierdes dinero y con más empiezas a ganarlo.",
+          "guia": "g3"
+        },
+        {
+          "id": "em2-2",
+          "t": "num",
+          "q": "Tus costes fijos son de 1.200 € al mes, cada cliente deja 80 € de margen y quieres sacar un sueldo neto de 1.000 € al mes, ya pagados cuota e impuestos. ¿Cuántos clientes necesitas como mínimo?",
+          "unit": "clientes",
+          "a": 28,
+          "why": "(1.200 + 1.000) ÷ 80 = 2.200 ÷ 80 = 27,5; como no hay medio cliente, redondeas hacia arriba: 28.",
+          "tol": 0.5,
+          "guia": "g4"
+        },
+        {
+          "id": "em2-3",
+          "t": "num",
+          "q": "Antes ganabas 1.600 € netos al mes y en tu negocio te pones un sueldo neto de 1.000 €, ya pagados cuota e impuestos. ¿Cuántos miles de euros al año te cuesta esa diferencia?",
+          "unit": "mil €",
+          "a": 7.2,
+          "why": "1.600 − 1.000 = 600 € al mes; × 12 = 7.200 € al año, es decir, 7,2 mil €.",
+          "tol": 0.05,
+          "guia": "g4"
+        },
+        {
+          "id": "em2-4",
+          "t": "choice",
+          "q": "En tu negocio te pones un sueldo neto de 1.000 € al mes, ya pagados cuota e impuestos, y antes ganabas 1.600 €. ¿Cómo interpretas la diferencia?",
+          "opts": [
+            "Es un error: debes ponerte el mismo sueldo desde el primer mes",
+            "No cuenta, porque es una decisión tuya y no un coste",
+            "Es un coste de oportunidad: lo que te cuesta emprender",
+            "Es dinero que el negocio te debe y cobrarás sin falta"
+          ],
+          "a": 2,
+          "why": "Son 600 € al mes menos que en tu empleo: no sale de tu cuenta, pero la diferencia es un coste de oportunidad, lo que te cuesta emprender.",
+          "guia": "g4",
+          "porque": [
+            "No hay obligación de ponerse el mismo sueldo: lo importante es que la cifra sea sostenible.",
+            "Sí cuenta: lo que dejas de ganar es el coste real de emprender, aunque lo decidas tú.",
+            null,
+            "El negocio no te debe nada: ese dinero nunca fue ingreso tuyo."
+          ]
+        },
+        {
+          "id": "em2-5",
+          "t": "order",
+          "q": "Ordena los pasos de un plan con fecha y cifra de salida.",
+          "items": [
+            "Fija la fecha de revisión y la cifra mínima de clientes",
+            "Mide cada mes clientes y caja frente a esa cifra",
+            "En la fecha, compara lo medido con la cifra",
+            "Si no llegas, ejecuta la salida pactada"
+          ],
+          "why": "La fecha y la cifra se deciden antes, en frío; se mide durante y, llegado el día, se cumple lo pactado en vez de seguir perdiendo ahorros.",
+          "guia": "g5"
+        },
+        {
+          "id": "em2-6",
+          "t": "slide",
+          "q": "Tus costes fijos son de 1.200 € al mes y cada cliente deja 80 € de margen. Quieres que el negocio no necesite más de 25 clientes. ¿Qué sueldo mensual máximo te puedes poner?",
+          "label": "Sueldo al mes",
+          "min": 0,
+          "max": 1600,
+          "step": 100,
+          "start": 1400,
+          "a": 800,
+          "unit": "€",
+          "why": "25 clientes × 80 € = 2.000 € de margen; menos 1.200 € de costes fijos, quedan 800 € para tu sueldo.",
+          "show": [
+            {
+              "label": "Clientes necesarios",
+              "k": 0.0125,
+              "b": 15,
+              "unit": "",
+              "dec": 1
+            }
+          ],
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

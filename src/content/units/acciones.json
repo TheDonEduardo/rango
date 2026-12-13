@@ -237,7 +237,7 @@
           "q": "Compras 200 acciones a 5,00 € con una comisión del 0,1 % y un mínimo de 4 €. ¿Cuántos euros pagas de comisión?",
           "unit": "€",
           "a": 4,
-          "why": "200 × 5,00 € = 1.000 €, y el 0,1 % son 1 €. Como no llega al mínimo, pagas 4 €: un 0,4 % de la compra. Con importes pequeños, el mínimo manda.",
+          "why": "200 × 5,00 € = 1.000 €, y el 0,1 % son 1 € (no 10 €: eso sería el 1 %). Como no llega al mínimo, pagas 4 €: un 0,4 % de la compra.",
           "guia": "g4"
         }
       ]

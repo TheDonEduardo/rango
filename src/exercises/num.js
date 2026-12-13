@@ -15,6 +15,8 @@ export function pista(ex,val){
   const d=Math.abs(v-a);
   if(d>tol&&d<=10*tol)return t.pistaRedondeo;
   if(cerca(v,a/1000,tol/1000)||cerca(v,a*1000,tol*1000))return t.pistaMiles;
+  // Un cero de más o de menos (factor 10): con «%» en el enunciado habla del porcentaje.
+  if(cerca(v,a/10,tol/10)||cerca(v,a*10,tol*10))return t.pistaDiez(/%/.test(ex.q||''));
   return '';
 }
 // Calculadora del ejercicio «num»: parser propio de expresiones (sin eval ni Function: la CSP lo impide). Va aquí para no añadir otro archivo a precargar.
@@ -78,7 +80,7 @@ export function formatear(v){
 
 // Calculadora: el estado vive en run.calc (por ejercicio) y se cambia sin redibujar la lección, para no perder lo escrito.
 const TECLAS=[['(',')','⌫','C'],['7','8','9','÷'],['4','5','6','×'],['1','2','3','−'],['0',',','=','+']];
-const estadoCalc=(run,ex)=>{if(!run.calc||run.calc.ex!==ex)run.calc={ex,open:false,expr:'',res:null,err:''};return run.calc};
+const estadoCalc=(run,ex)=>{if(!run.calc||run.calc.ex!==ex)run.calc={ex,open:false,expr:'',res:null,err:'',fresco:false};return run.calc};
 const nombreTecla=k=>k==='⌫'?t.calcBorrar:k==='C'?t.calcLimpiar:k==='='?t.calcIgual:t.calcOps[k]||k;
 function calcHTML(ex,run){
   const c=estadoCalc(run,ex);
@@ -97,9 +99,12 @@ function calcPintar(c){
 }
 function calcIgual(c){
   if(c.expr===''){c.err='vacio';c.res=null;return false}
-  const r=evaluar(c.expr);
+  // El prefijo que es el resultado anterior se evalúa con su valor exacto, no con el texto redondeado a 4 decimales.
+  let x=c.expr;
+  if(c.base!=null&&c.baseTxt&&x.startsWith(c.baseTxt))x='('+c.base.toFixed(15).replace(/0+$/,'').replace(/\.$/,'')+')'+x.slice(c.baseTxt.length);
+  const r=evaluar(x);
   if(r.ok){c.res=r.valor;c.err='';return true}
-  c.res=null;c.err=r.error;return false;
+  c.res=null;c.err=r.error;c.fresco=false;return false;
 }
 function calcAbrir(run,abrir,foco){
   const c=run.calc;if(!c)return;
@@ -112,11 +117,17 @@ function calcAbrir(run,abrir,foco){
 function calcTecla(run,k){
   const c=run.calc;if(!c)return;
   c.err='';
-  if(k==='⌫')c.expr=c.expr.slice(0,-1);
-  else if(k==='C'){c.expr='';c.res=null}
-  else if(k==='=')calcIgual(c);
-  else c.expr+=k;
+  if(k==='⌫'){c.expr=c.expr.slice(0,-1);c.base=null}
+  else if(k==='C'){c.expr='';c.res=null;c.base=null}
+  else if(k==='='){
+    // Como una calculadora normal: la operación pasa a ser su resultado y se puede seguir operando (c.fresco = recién evaluado).
+    if(calcIgual(c)){c.expr=formatear(c.res);c.fresco=true;c.base=c.res;c.baseTxt=c.expr}
+  }else{
+    if(c.fresco&&!'+−×÷'.includes(k)){c.expr='';c.base=null}
+    c.expr+=k;
+  }
   if(k!=='=')c.res=null;
+  if(k!=='=')c.fresco=false;
   calcPintar(c);
 }
 function calcUsar(run){

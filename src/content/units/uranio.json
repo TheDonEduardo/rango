@@ -1,0 +1,223 @@
+{
+  "n": 12,
+  "id": "uranio",
+  "track": "materias",
+  "title": "Uranio y energía nuclear",
+  "blurb": "Demanda rígida, contratos largos, oferta lenta, mineras y fondos físicos, y riesgos.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Demanda de los reactores",
+      "texto": "La demanda es rígida y previsible: depende de los reactores en operación. Toneladas al año = reactores × consumo por reactor. Cada reactor nuevo suma demanda durante décadas.",
+      "ejemplo": "120 reactores × 150 t = 18.000 t al año. Diez reactores nuevos añaden 1.500 t."
+    },
+    {
+      "id": "g2",
+      "titulo": "Contratos largos y precio al contado",
+      "texto": "Las eléctricas compran casi todo con contratos a largo plazo y el resto al contado, un mercado pequeño y volátil. Su coste es la media ponderada.",
+      "ejemplo": "80 % a 60 $/kg y 20 % a 100 $/kg: 0,8 × 60 + 0,2 × 100 = 68 $/kg. Con el contado a 150 $: 78 $/kg (+14,7 %)."
+    },
+    {
+      "id": "g3",
+      "titulo": "Un coste pequeño de la luz",
+      "texto": "El combustible (uranio, conversión, enriquecimiento y fabricación) pesa poco en el coste de la electricidad nuclear: encarecerlo apenas cambia la decisión de operar. La demanda es poco sensible al precio.",
+      "ejemplo": "Luz a 60 €/MWh, combustible 6 € (10 %). Si el combustible se duplica: 66 €/MWh, solo +10 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Oferta concentrada y lenta",
+      "texto": "Pocas minas producen casi todo y una nueva tarda unos 10 años. Déficit = demanda − producción de las minas; lo cubren existencias hasta que se agotan.",
+      "ejemplo": "Demanda 18 mil t y minas 15,6 mil t: déficit de 2,4 mil t al año."
+    },
+    {
+      "id": "g5",
+      "titulo": "Cómo invertir y qué riesgos hay",
+      "texto": "Una minera gana (precio − coste) × producción y amplifica el precio. Un fondo de uranio físico puede cotizar con prima o descuento sobre su valor liquidativo. Riesgos: accidentes, política y volatilidad extrema.",
+      "ejemplo": "80 $/kg, coste 50, 2 millones de kg: 60 mill. $; a 100 $: 100 mill. (+66,7 %). Caer un 60 % exige +150 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "ur1",
+      "title": "Demanda, contratos y coste del combustible",
+      "ex": [
+        {
+          "id": "ur1-1",
+          "t": "num",
+          "q": "Un país ficticio tiene 120 reactores y cada uno consume 150 toneladas de uranio al año. ¿Cuántos miles de toneladas de uranio consume al año?",
+          "unit": "mil t",
+          "a": 18,
+          "why": "120 × 150 = 18.000 toneladas, es decir 18 mil t al año.",
+          "guia": "g1"
+        },
+        {
+          "id": "ur1-2",
+          "t": "num",
+          "q": "Una eléctrica compra el 80 % de su uranio con contratos a largo plazo a 60 $/kg y el 20 % al contado a 100 $/kg. ¿Cuál es su precio medio ponderado?",
+          "unit": "$/kg",
+          "a": 68,
+          "why": "0,8 × 60 + 0,2 × 100 = 48 + 20 = 68 $/kg.",
+          "guia": "g2"
+        },
+        {
+          "id": "ur1-3",
+          "t": "slide",
+          "q": "Una eléctrica paga 60 $/kg por contrato a largo plazo y 100 $/kg al contado. Quiere un precio medio de como máximo 70 $/kg. ¿Qué parte mínima de sus compras debe ir a largo plazo?",
+          "label": "Parte a largo plazo",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "start": 40,
+          "a": 75,
+          "unit": "%",
+          "why": "Precio medio = 100 − 0,4 × parte; con 75 % queda 100 − 30 = 70 $/kg. Con 70 % sería 72 $/kg.",
+          "show": [
+            {
+              "label": "Precio medio",
+              "k": -0.4,
+              "b": 100,
+              "unit": "$/kg",
+              "dec": 1
+            }
+          ],
+          "guia": "g2"
+        },
+        {
+          "id": "ur1-4",
+          "t": "choice",
+          "q": "Una eléctrica compra el 80 % a 60 $/kg con contratos largos y el 20 % al contado. El contado pasa de 100 a 150 $/kg (+50 %). ¿Cómo cambia su coste medio?",
+          "opts": [
+            "Sube un 50 %, igual que el precio al contado",
+            "Sube unos 15 %, porque solo la parte al contado cambia de precio",
+            "Baja, porque los contratos largos la protegen de cualquier subida",
+            "No cambia, porque solo cuenta el precio de los contratos largos"
+          ],
+          "a": 1,
+          "why": "Pasa de 68 a 0,8 × 60 + 0,2 × 150 = 78 $/kg: +14,7 %, bastante menos que el +50 % del contado.",
+          "guia": "g2",
+          "porque": [
+            "El contado solo es el 20 % de las compras: el 80 % sigue a 60 $/kg, así que el coste medio no sube un 50 %.",
+            null,
+            "El contado más caro sí encarece la parte comprada así: el coste medio sube, aunque poco.",
+            "Sí cuenta: el 20 % al contado se paga a 150 $/kg y eso mueve el coste medio."
+          ]
+        },
+        {
+          "id": "ur1-5",
+          "t": "choice",
+          "q": "La demanda de uranio reacciona poco a su precio. ¿Qué explica esa baja sensibilidad?",
+          "opts": [
+            "Que las centrales cambian de combustible cuando sube el precio",
+            "Que el combustible pesa poco en el coste de la electricidad nuclear",
+            "Que las eléctricas compran casi todo su uranio al contado",
+            "Que el precio del uranio apenas oscila y por eso no se compara"
+          ],
+          "a": 1,
+          "why": "Con un combustible del 10 % del coste de la luz, duplicar su coste sube la electricidad solo un 10 %: no cambia la decisión de operar.",
+          "guia": "g3",
+          "porque": [
+            "Los reactores no cambian de combustible según el precio: están diseñados para uranio.",
+            null,
+            "Las eléctricas compran sobre todo con contratos largos, no al contado.",
+            "El uranio sí oscila bastante; la baja sensibilidad viene del poco peso de su coste."
+          ]
+        },
+        {
+          "id": "ur1-6",
+          "t": "num",
+          "q": "Una central produce electricidad a 60 €/MWh, de los que el combustible son 6 €/MWh. Si el coste del combustible se duplica y todo lo demás no cambia, ¿cuánto sube el coste de la electricidad, en %?",
+          "unit": "%",
+          "a": 10,
+          "why": "El combustible pasa de 6 a 12 €/MWh: el total sube de 60 a 66 €/MWh, es decir +10 %.",
+          "guia": "g3"
+        }
+      ],
+      "ultimo": 6
+    },
+    {
+      "id": "ur2",
+      "title": "Oferta, mineras, fondos y riesgos",
+      "ex": [
+        {
+          "id": "ur2-1",
+          "t": "num",
+          "q": "La demanda de uranio es de 18 mil toneladas al año y las minas producen 15,6 mil. ¿De cuántos miles de toneladas al año es el déficit?",
+          "unit": "mil t",
+          "a": 2.4,
+          "why": "Déficit = demanda − oferta = 18 − 15,6 = 2,4 mil t al año.",
+          "tol": 0.06,
+          "guia": "g4"
+        },
+        {
+          "id": "ur2-2",
+          "t": "choice",
+          "q": "Con un déficit de 2,4 mil t al año, se anuncia una mina nueva. ¿Por qué el déficit no se cubre pronto?",
+          "opts": [
+            "Porque las minas nuevas producen menos de lo previsto",
+            "Porque el déficit se cubre cuando aumenta el número de reactores",
+            "Porque una mina nueva tarda unos 10 años en producir",
+            "Porque la demanda crece más deprisa cuanto más se produce"
+          ],
+          "a": 2,
+          "why": "Entre permisos, construcción y puesta en marcha, una mina tarda unos 10 años; mientras, el déficit se cubre con existencias hasta que se agoten.",
+          "guia": "g4",
+          "porque": [
+            "Una mina nueva no tiene por qué producir menos de lo previsto; lo que retrasa es su plazo.",
+            "Los reactores no cubren el déficit: son quienes lo generan con su demanda.",
+            null,
+            "La demanda no depende de lo que se produzca; el plazo de las minas es el problema."
+          ]
+        },
+        {
+          "id": "ur2-3",
+          "t": "num",
+          "q": "Una minera vende uranio a 80 $/kg, produce 2 millones de kg al año y su coste es de 50 $/kg. ¿Qué beneficio obtiene al año, en millones de $?",
+          "unit": "mill. $",
+          "a": 60,
+          "why": "(80 − 50) × 2 = 60 millones de $.",
+          "guia": "g5"
+        },
+        {
+          "id": "ur2-4",
+          "t": "num",
+          "q": "La misma minera (coste 50 $/kg, 2 millones de kg) ve subir el uranio de 80 a 100 $/kg. ¿Cuánto sube su beneficio, en %?",
+          "unit": "%",
+          "a": 66.7,
+          "why": "Antes: 30 × 2 = 60 mill. $. Ahora: 50 × 2 = 100 mill. $. Sube 40 ÷ 60 = 66,7 % con un precio solo un 25 % mayor.",
+          "tol": 0.06,
+          "guia": "g5"
+        },
+        {
+          "id": "ur2-5",
+          "t": "choice",
+          "q": "Un fondo que compra uranio físico cotiza a 95 € por participación y su valor liquidativo es de 100 €. ¿Qué significa?",
+          "opts": [
+            "Que cotiza con un descuento del 5 % sobre el valor de su uranio",
+            "Que cotiza con una prima del 5 % sobre el valor de su uranio",
+            "Que el fondo ha perdido el 5 % del uranio que había comprado",
+            "Que el fondo debe pagar una comisión del 5 % al vender"
+          ],
+          "a": 0,
+          "why": "El descuento es (100 − 95) ÷ 100 = 5 %: pagas menos de lo que valen sus activos, aunque puede ampliarse o cerrarse.",
+          "guia": "g5",
+          "porque": [
+            null,
+            "Una prima sería cotizar por encima del valor liquidativo, y aquí cotiza por debajo.",
+            "El descuento compara precio y valor liquidativo; no dice que el fondo haya perdido uranio.",
+            "Una diferencia entre precio de mercado y valor liquidativo no es una comisión de venta."
+          ]
+        },
+        {
+          "id": "ur2-6",
+          "t": "num",
+          "q": "El precio del uranio cae un 60 %. ¿Cuánto debe subir después, en %, para volver al precio inicial?",
+          "unit": "%",
+          "a": 150,
+          "why": "Con 100 antes, quedan 40; para volver a 100 hace falta 60 ÷ 40 = +150 %.",
+          "guia": "g5"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

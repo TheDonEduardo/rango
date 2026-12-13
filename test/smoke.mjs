@@ -1999,6 +1999,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   caso({a: 1.06, tol: 0.005}, '1060', t.pistaMiles, 'factor 1000');
   caso({a: 1060, tol: 0.5}, '1,06', t.pistaMiles, 'factor 1000 al revés');
   caso({a: 7.36, tol: 0.005}, '42', '', 'sin pista');
+  caso({a: 4, unit: '€', tol: 0.005, q: 'Comisión del 0,1 %'}, '40', t.pistaDiez(true), 'factor 10 con %');
+  caso({a: 4, unit: '€', tol: 0.005, q: 'Comisión del 0,1 %'}, '0,4', t.pistaDiez(true), 'factor 10 al revés con %');
+  caso({a: 120, unit: '€', tol: 0.5, q: 'Cuota'}, '12', t.pistaDiez(false), 'factor 10 sin %');
+  caso({a: 0.05, tol: 0.005, q: 'x'}, '0,005', t.pistaRedondeo, 'a pequeño: manda el redondeo');
+  caso({a: 0, tol: 0.005, q: 'x'}, '0', '', 'a = 0 sin pista de factor 10');
   caso({a: 0.5, tol: 0.005}, '0,01', '', 'tol escalada: 0,01 no es 0,5 ÷ 100');
   caso({a: 450, unit: '€', tol: 0.5}, '4,5', '', 'sin pista de porcentaje en euros');
   caso({a: 5, unit: '%', tol: 0.05}, '0,05', t.pistaDecimal, 'porcentaje con unidad %');
@@ -2016,9 +2021,39 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (formatear(evaluar('0,1+0,2').valor) !== '0,3' || formatear(10 / 3) !== '3,3333' || formatear(-2.5) !== '-2,5' || formatear(1234) !== '1234' || formatear(-0.00001) !== '0' || formatear(2.00004) !== '2') errs.push('calculadora: formatear no redondea a 4 decimales sin ceros sobrantes');
     const {parseNum: pn} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
     if (pn(formatear(-12.5)) !== -12.5 || pn(formatear(7 / 8)) !== 0.875) errs.push('calculadora: el resultado formateado no se lee con parseNum'); }
+  // Calculadora: «=» deja el resultado como operación y se sigue desde él.
+  { const {default: NUM} = await import(pathToFileURL(path.join(root, 'src/exercises/num.js')).href);
+    const run = {calc: {ex: {}, open: true, expr: '', res: null, err: '', fresco: false}};
+    const tk = (...ks) => ks.forEach(k => NUM.calcKey({key: k, target: {closest: () => null}}, run));
+    const E = () => run.calc.expr;
+    tk('1', '0', '0', '*', '1', '5', 'Enter');
+    if (E() !== '1500') errs.push('calculadora: «100×15» y «=» debe dejar 1500 y deja «' + E() + '»');
+    tk('/', '1', '0', '0', 'Enter');
+    if (E() !== '15') errs.push('calculadora: 1500 ÷ 100 = debe dejar 15 y deja «' + E() + '»');
+    tk('3');
+    if (E() !== '3') errs.push('calculadora: un dígito tras «=» debe empezar una operación nueva');
+    tk('Enter', '+');
+    if (E() !== '3+') errs.push('calculadora: tras «=» un operador continúa desde el resultado');
+    tk('Enter');
+    if (E() !== '3+' || run.calc.fresco) errs.push('calculadora: «=» con expresión inválida no debe cambiar nada');
+    tk('C', '2', '−', '5', 'Enter');
+    if (E() !== '-3') errs.push('calculadora: 2−5 debe dejar -3 y deja «' + E() + '»');
+    tk('×', '2', ',', '5', 'Enter');
+    if (E() !== '-7,5') errs.push('calculadora: -3 × 2,5 debe dejar -7,5 y deja «' + E() + '»');
+    tk('Backspace');
+    if (E() !== '-7,') errs.push('calculadora: ⌫ tras «=» borra sobre el resultado');
+    tk('C', '1', '/', '3', 'Enter', '*', '3', '0', '0', 'Enter');
+    if (E() !== '100') errs.push('calculadora: «1÷3 = ×300 =» debe dar 100 y da «' + E() + '»');
+    tk('C', '1', '/', '3', '0', '0', '0', '0', 'Enter');
+    if (E() !== '0') errs.push('calculadora: 1÷30000 se muestra «' + E() + '»');
+    tk('*', '3', '0', '0', '0', '0', 'Enter');
+    if (E() !== '1') errs.push('calculadora: «1÷30000 = ×30000 =» debe dar 1 y da «' + E() + '»');
+    tk('C', '1', '0', 'Enter', '(');
+    if (E() !== '(') errs.push('calculadora: «(» tras «=» empieza una operación nueva'); }
   { const {parseNum} = await import(pathToFileURL(path.join(root, 'src/util.js')).href);
     if (parseNum('\u22125,5') !== -5.5 || parseNum('-5,5') !== -5.5 || parseNum('5,5') !== 5.5) errs.push('parseNum: no acepta el signo menos U+2212'); }
   for (const k of ['pistaDecimal', 'pistaRedondeo', 'pistaMiles']) if (/\b7,36\b|\b4\b/.test(t[k])) errs.push('la pista revela la respuesta: ' + k);
+  for (const v of [true, false]) if (/\b7,36\b|\b4\b/.test(t.pistaDiez(v))) errs.push('la pista revela la respuesta: pistaDiez(' + v + ')');
   // En la pantalla: antes del «why».
   const ex = {id: 'x-1', t: 'num', q: 'Pregunta de prueba', unit: '%', a: 5, tol: 0.05, why: 'PORQUE-XYZ'};
   T.startRun({id: 'p', kind: 'lesson', title: 'p', unit: {n: 1, id: 'p', title: 'p'}, ex: [ex], casos: []});
