@@ -15,7 +15,42 @@
       "id": "g2",
       "titulo": "Por qué existe",
       "texto": "Mucha gente compra puts para cubrir su cartera y esa demanda las encarece. Además, la bolsa suele caer de golpe más que subir de golpe, y quien vende puts cobra por asumir ese riesgo. Cuanto más abajo, más volatilidad.",
-      "ejemplo": "Acción a 100 $: call de 110 $ con un 28 %, put de 95 $ con un 31 % y put de 90 $ con un 34 %."
+      "ejemplo": "Acción a 100 $: call de 110 $ con un 28 %, put de 95 $ con un 31 % y put de 90 $ con un 34 %.",
+      "figura": {
+        "type": "curvas",
+        "h": 200,
+        "x": [
+          90,
+          95,
+          110
+        ],
+        "alt": "Volatilidad implícita según el ejercicio con la acción a 100 dólares: 34 % en la put de 90, 31 % en la put de 95 y 28 % en la call de 110; baja al subir el ejercicio.",
+        "series": [
+          {
+            "data": [34,31,28],
+            "tono": "sel"
+          }
+        ],
+        "margen": 12,
+        "marcas": [
+          {
+            "i": 0,
+            "y": 34,
+            "texto": "Put 90: 34 %"
+          },
+          {
+            "i": 1,
+            "y": 31,
+            "texto": "Put 95: 31 %"
+          },
+          {
+            "i": 2,
+            "y": 28,
+            "texto": "Call 110: 28 %",
+            "lado": "i"
+          }
+        ]
+      }
     },
     {
       "id": "g3",

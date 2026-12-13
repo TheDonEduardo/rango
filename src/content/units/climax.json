@@ -21,7 +21,30 @@
       "id": "g3",
       "titulo": "Vender en fuerza o esperar",
       "texto": "Vender una parte en la subida asegura beneficio; esperar al stop devuelve parte. Mide ambos en R (1R = entrada − stop inicial). Vender en fuerza renuncia a lo que siga subiendo. Al resto, un stop que siga al precio.",
-      "ejemplo": "Entrada 40 €, stop 38 € (1R = 2 €). A 62 €, +11R; a 54 €, +7R. Mitad en cada una: 9R, frente a 7R si esperas."
+      "ejemplo": "Entrada 40 €, stop 38 € (1R = 2 €). A 62 €, +11R; a 54 €, +7R. Mitad en cada una: 9R, frente a 7R si esperas.",
+      "figura": {
+        "type": "barras",
+        "h": 230,
+        "unidad": "R",
+        "alt": "Resultado en múltiplos R de una entrada a 40 euros con stop en 38: vender todo a 62 euros da 11R, todo a 54 euros da 7R y vender la mitad en cada precio da 9R.",
+        "barras": [
+          {
+            "texto": "Todo a 62 €",
+            "valor": 11,
+            "tono": "sel"
+          },
+          {
+            "texto": "Todo a 54 €",
+            "valor": 7,
+            "tono": "sel"
+          },
+          {
+            "texto": "Mitad y mitad",
+            "valor": 9,
+            "tono": "up"
+          }
+        ]
+      }
     },
     {
       "id": "g4",

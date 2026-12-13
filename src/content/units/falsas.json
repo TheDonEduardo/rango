@@ -9,7 +9,48 @@
       "id": "g1",
       "titulo": "Cuándo ha fallado",
       "texto": "Una ruptura falla cuando el precio vuelve a cerrar dentro de la base poco después de salir. Decide la regla antes de entrar: un cierre por debajo del techo es la señal más habitual.",
-      "ejemplo": "Techo en 50 €: ruptura hasta 51 € y, dos días después, cierre en 49,30 €."
+      "ejemplo": "Techo en 50 €: ruptura hasta 51 € y, dos días después, cierre en 49,30 €.",
+      "figura": {
+        "type": "velas",
+        "h": 230,
+        "alt": "Cuatro velas laterales bajo un techo de 50 euros, una vela que lo supera hasta 51 euros y dos velas más que terminan cerrando de nuevo dentro de la base, en 49,30 euros.",
+        "data": [
+          [48.8,49.8,48.2,49.2],
+          [49.2,50,48.6,49.6],
+          [49.6,50,48.8,49.4],
+          [49.4,49.9,48.6,49.5],
+          [49.8,51,49.7,50.8],
+          [50.8,51,50,50.3],
+          [50.3,50.5,49.1,49.3]
+        ],
+        "zonas": [
+          {
+            "i1": 0,
+            "i2": 3,
+            "texto": "Base"
+          },
+          {
+            "i1": 4,
+            "i2": 6,
+            "texto": "Ruptura"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 50,
+            "texto": "Techo 50 €",
+            "lado": "i",
+            "tono": "sel"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 6,
+            "y": 49.3,
+            "texto": "49,30 €"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

@@ -15,7 +15,7 @@
       "id": "g2",
       "titulo": "Quién la mantiene",
       "texto": "Los nodos verifican las reglas. Mineros o validadores proponen los bloques nuevos y cobran por ello, en parte con las comisiones que pagas, siempre en la moneda de la red.",
-      "ejemplo": "Comisión de 0,0002 BTC con el bitcoin a 100.000 $: 20 $."
+      "ejemplo": "Comisión de 0,0002 BTC (1 BTC = 100.000.000 satoshis) con el bitcoin a 100.000 $: 20 $."
     },
     {
       "id": "g3",

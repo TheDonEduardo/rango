@@ -15,7 +15,7 @@
     {
       "id": "g2",
       "titulo": "Qué las sostiene",
-      "texto": "Las respaldadas guardan dinero y deuda a corto plazo por cada moneda. Su fiabilidad depende de que esas reservas existan y estén auditadas.",
+      "texto": "Las respaldadas guardan dinero y deuda a corto plazo por cada moneda. Otras se respaldan con más cripto en garantía que monedas emitidas. Su fiabilidad depende de que esas reservas existan y estén auditadas.",
       "ejemplo": "49.000 millones en reservas para 50.000 millones de monedas: 98 %."
     },
     {
@@ -42,7 +42,7 @@
           "q": "¿Qué es una moneda estable?",
           "opts": [
             "Una cripto diseñada para valer siempre 1 dólar",
-            "Una cripto cuyo precio no puede bajar nunca",
+            "Una cripto cuyo precio sigue al del bitcoin",
             "Una moneda oficial emitida por un banco central",
             "Un fondo de inversión con garantía del Estado"
           ],
@@ -51,7 +51,7 @@
           "guia": "g1",
           "porque": [
             null,
-            "Puede bajar si pierde la paridad, como ha pasado varias veces.",
+            "No sigue a ninguna cripto: intenta valer lo mismo que una moneda como el dólar.",
             "La emite una empresa, no un banco central.",
             "No es un fondo ni tiene garantía pública."
           ]

@@ -15,7 +15,51 @@
       "id": "g2",
       "titulo": "Equilibrios",
       "texto": "El equilibrio inferior es el ejercicio de la put menos la prima total; el superior, el de la call más la prima total.",
-      "ejemplo": "90 − 2,70 = 87,30 $ y 110 + 2,70 = 112,70 $."
+      "ejemplo": "90 − 2,70 = 87,30 $ y 110 + 2,70 = 112,70 $.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "x": [
+          80,
+          87.3,
+          90,
+          110,
+          112.7,
+          120
+        ],
+        "alt": "Resultado por acción al vencimiento de un strangle vendido con put de 90 y call de 110 dólares y 2,70 dólares de prima: ganancia constante entre 90 y 110, equilibrios en 87,30 y 112,70 y pérdidas fuera de ese rango.",
+        "series": [
+          {
+            "data": [-7.3,0,2.7,2.7,0,-7.3],
+            "tono": "ink"
+          }
+        ],
+        "margen": 12,
+        "lineas": [
+          {
+            "y": 2.7,
+            "texto": "Ganancia máx.: 2,70 $",
+            "tono": "up"
+          },
+          {
+            "y": 0,
+            "tono": "ink"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 1,
+            "y": 0,
+            "texto": "87,30 $"
+          },
+          {
+            "i": 4,
+            "y": 0,
+            "texto": "112,70 $",
+            "lado": "i"
+          }
+        ]
+      }
     },
     {
       "id": "g3",

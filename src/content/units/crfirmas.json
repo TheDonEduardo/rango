@@ -8,7 +8,7 @@
     {
       "id": "g1",
       "titulo": "Firmar es autorizar",
-      "texto": "Cada firma con tu monedero autoriza algo: un envío, un permiso a un contrato o un mensaje. Lee qué te pide antes de aceptar: una firma no se deshace.",
+      "texto": "Cada firma con tu monedero autoriza algo: un envío, un permiso a un contrato o un mensaje. Lee qué te pide antes de aceptar: una firma no se deshace. Entra en la aplicación desde un enlace guardado, no desde anuncios ni mensajes.",
       "ejemplo": "«Permitir gastar tus monedas estables» no es una consulta: da acceso a tu saldo."
     },
     {
@@ -88,7 +88,7 @@
           "q": "¿Cuándo conviene revocar un permiso de gasto?",
           "opts": [
             "Cuando ya no usas esa aplicación",
-            "Nunca: revocar es peligroso",
+            "Cada vez que cambias de red en el monedero",
             "Solo si la aplicación ya ha sido atacada",
             "Cada vez que el precio sube"
           ],
@@ -97,7 +97,7 @@
           "guia": "g2",
           "porque": [
             null,
-            "Revocar solo quita permisos; no pone en riesgo tus fondos.",
+            "Cambiar de red no toca los permisos: cada uno sigue activo en su red hasta que lo revocas.",
             "Si esperas al ataque, puede que ya sea tarde.",
             "El precio no tiene nada que ver con los permisos."
           ]

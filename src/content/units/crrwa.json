@@ -142,7 +142,7 @@
           "opts": [
             "Se transfiere en minutos, a cualquier hora, y se divide en fracciones",
             "Elimina el riesgo de que el emisor del activo deje de pagar sus deudas",
-            "Asegura que siempre habrá un comprador dispuesto a pagar el precio del activo",
+            "Asegura que habrá un comprador dispuesto a pagar el precio del activo",
             "Hace que el activo rinda más que si no estuviera tokenizado en la cadena"
           ],
           "a": 0,

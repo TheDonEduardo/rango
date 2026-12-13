@@ -15,13 +15,67 @@
       "id": "g2",
       "titulo": "Dos partes de la prima",
       "texto": "La prima suma el valor intrínseco, lo que darías ejerciendo hoy, y el valor temporal, lo que pagas por el tiempo que queda. Fuera del dinero, toda la prima es valor temporal.",
-      "ejemplo": "Call de 50 $ a 7 $ con la acción a 54 $: 4 $ intrínsecos y 3 $ temporales."
+      "ejemplo": "Call de 50 $ a 7 $ con la acción a 54 $: 4 $ intrínsecos y 3 $ temporales.",
+      "figura": {
+        "type": "barras",
+        "h": 210,
+        "ancho": 140,
+        "alt": "Prima de 7 dólares de una call de 50 dólares con la acción a 54: 4 dólares de valor intrínseco apilados bajo 3 dólares de valor temporal.",
+        "barras": [
+          {
+            "texto": "Call de 50 $, acción a 54 $",
+            "segmentos": [
+              {
+                "valor": 4,
+                "texto": "Intrínseco 4 $",
+                "tono": "up"
+              },
+              {
+                "valor": 3,
+                "texto": "Temporal 3 $",
+                "tono": "acc"
+              }
+            ]
+          }
+        ],
+        "unidad": "$"
+      }
     },
     {
       "id": "g3",
       "titulo": "El tiempo se come la prima",
       "texto": "El valor temporal se pierde cada día (la theta) y cada vez más deprisa al acercarse el vencimiento. Comprar opciones exige que el movimiento llegue pronto.",
-      "ejemplo": "Una theta de 0,06 $ al día: en 10 días, de 2,40 $ a 1,80 $."
+      "ejemplo": "Una theta de 0,06 $ al día: en 10 días, de 2,40 $ a 1,80 $.",
+      "figura": {
+        "type": "curvas",
+        "h": 200,
+        "x": [
+          0,
+          5,
+          10
+        ],
+        "alt": "Prima de una opción que baja con el paso de los días: de 2,40 dólares hoy a 1,80 dólares diez días después, con una pérdida diaria constante de 0,06 dólares.",
+        "series": [
+          {
+            "data": [2.4,2.1,1.8],
+            "tono": "dn"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 2.4,
+            "texto": "Hoy: 2,40 $",
+            "tono": "ink"
+          },
+          {
+            "y": 1.8,
+            "texto": "Día 10: 1,80 $",
+            "tono": "ink",
+            "lado": "i"
+          }
+        ],
+        "margen": 12
+      }
     },
     {
       "id": "g4",

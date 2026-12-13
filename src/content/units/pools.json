@@ -231,7 +231,7 @@
           "q": "¿Por qué un pool de dos monedas estables tiene muy poca pérdida impermanente?",
           "opts": [
             "Porque ese pool no cobra comisiones por intercambio",
-            "Porque las monedas estables suben siempre de precio",
+            "Porque las monedas estables pagan intereses dentro del pool",
             "Porque su precio relativo casi no cambia si mantienen paridad",
             "Porque la fórmula del pool no se aplica a esos pares"
           ],
@@ -240,7 +240,7 @@
           "guia": "g4",
           "porque": [
             "Sí cobra comisiones, pero no explican la pérdida baja.",
-            "Las estables no suben siempre: su precio se mantiene alrededor de 1 dólar.",
+            "Ese interés no cambia la pérdida: depende solo de cuánto se mueve el precio relativo r.",
             null,
             "La fórmula se aplica igual: simplemente sale casi cero."
           ]

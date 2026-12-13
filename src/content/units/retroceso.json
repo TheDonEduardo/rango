@@ -21,7 +21,37 @@
       "id": "g3",
       "titulo": "Pausa sana",
       "texto": "Volumen bajo y un retroceso moderado, de un 5 a un 15 %. Los niveles de Fibonacci, como el 50 %, son referencias.",
-      "ejemplo": "Subida de 40 € a 60 €: el 50 % está en 50 €."
+      "ejemplo": "Subida de 40 € a 60 €: el 50 % está en 50 €.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "alt": "Subida de 40 a 60 euros seguida de un retroceso hasta 50 euros, la mitad del tramo, marcado con una línea horizontal.",
+        "series": [
+          {
+            "data": [40,44,48,52,56,60,56,52,50],
+            "tono": "ink"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 60,
+            "texto": "Máximo: 60 €",
+            "tono": "up",
+            "lado": "i"
+          },
+          {
+            "y": 50,
+            "texto": "50 %: 50 €",
+            "tono": "acc",
+            "lado": "i"
+          },
+          {
+            "y": 40,
+            "texto": "Mínimo: 40 €",
+            "tono": "sel"
+          }
+        ]
+      }
     },
     {
       "id": "g4",

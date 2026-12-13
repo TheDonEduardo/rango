@@ -76,7 +76,7 @@
           "opts": [
             "La blanda solo puede proponerla el equipo fundador de la red",
             "En la dura, los nodos sin actualizar rechazan bloques y quedan aparte",
-            "La dura crea siempre una moneda nueva con valor propio",
+            "La dura crea de inmediato una moneda nueva con valor propio",
             "En la blanda, los usuarios deben vender sus monedas antes"
           ],
           "a": 1,
@@ -85,7 +85,7 @@
           "porque": [
             "Quién la propone no distingue una de otra: lo que cambia es si los nodos antiguos aceptan los bloques nuevos.",
             null,
-            "Una dura puede acabar en dos monedas, pero solo si parte de la comunidad sigue la cadena antigua: no siempre hay moneda nueva.",
+            "Una dura puede acabar en dos monedas, pero solo si parte de la comunidad sigue la cadena antigua: no es automático.",
             "Vender antes no es un requisito: las monedas siguen en la cadena y los nodos antiguos aceptan una blanda."
           ]
         },

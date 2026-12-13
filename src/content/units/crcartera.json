@@ -63,7 +63,7 @@
           "unit": "€",
           "a": 600,
           "why": "800 € × 75 % = 600 €. Es una medida simple de lo que puede moverse esa posición en un año.",
-          "guia": "g1"
+          "guia": "g2"
         },
         {
           "id": "cj1-3",
@@ -152,7 +152,7 @@
           "t": "choice",
           "q": "Al rebalancear vendes cripto con ganancia. ¿Qué tienes en cuenta?",
           "opts": [
-            "Que vender para rebalancear nunca tributa",
+            "Que vender para rebalancear no tributa porque sigues en cripto",
             "Que puede tributar en España: calculas el impuesto",
             "Que solo tributa si reinviertes en más cripto después",
             "Que solo tributa lo que dejas sin reinvertir"

@@ -41,7 +41,7 @@
           "q": "¿Por qué existen las capas 2 sobre Ethereum?",
           "opts": [
             "Para sustituir a Ethereum y que ninguna aplicación dependa de ella",
-            "Para que las operaciones sean anónimas y nadie pueda rastrearlas jamás en la red",
+            "Para que las operaciones sean anónimas y nadie pueda rastrearlas en la red",
             "Para procesar más operaciones con menos comisión sin saturar la red principal",
             "Para que la red principal no necesite validadores ni nodos"
           ],

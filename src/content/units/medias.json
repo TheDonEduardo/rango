@@ -9,7 +9,39 @@
       "id": "g1",
       "titulo": "Qué es una media móvil",
       "texto": "Es el promedio de los últimos cierres, recalculado cada sesión. Suaviza el ruido, pero va por detrás del precio: cuantas más sesiones promedia, más lenta es.",
-      "ejemplo": "Cierres de 20, 22, 21, 23 y 24 €: media de 5 sesiones, 22,00 €. Si mañana cierra a 26 € y sale el de 20 €, pasa a 23,2 €."
+      "ejemplo": "Cierres de 20, 22, 21, 23 y 24 €: media de 5 sesiones, 22,00 €. Si mañana cierra a 26 € y sale el de 20 €, pasa a 23,2 €.",
+      "figura": {
+        "type": "curvas",
+        "h": 200,
+        "alt": "Cinco cierres consecutivos de 20, 22, 21, 23 y 24 euros dibujados como línea, con su media de 22 euros como línea horizontal discontinua.",
+        "series": [
+          {
+            "data": [20,22,21,23,24],
+            "tono": "ink"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 22,
+            "texto": "Media: 22,00 €",
+            "tono": "acc",
+            "lado": "i"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 4,
+            "y": 24,
+            "texto": "24 €",
+            "lado": "i"
+          },
+          {
+            "i": 0,
+            "y": 20,
+            "texto": "20 €"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

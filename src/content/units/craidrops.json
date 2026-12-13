@@ -178,7 +178,7 @@
           "opts": [
             "El proyecto ha quemado todos los tokens repartidos",
             "Muchos receptores venden de golpe tokens que les han salido gratis y superan la demanda",
-            "Los tokens repartidos quedan bloqueados para siempre",
+            "Los tokens repartidos quedan bloqueados hasta que el proyecto lo decida",
             "La ley obliga a mantener el token un año completo tras recibir el reparto"
           ],
           "a": 1,
@@ -196,7 +196,7 @@
           "t": "choice",
           "q": "Eres residente fiscal en España y recibes un airdrop. ¿Qué frase sobre impuestos es correcta?",
           "opts": [
-            "Al ser gratis, nunca tributa ni al recibirlo ni al vender lo recibido después",
+            "Al ser gratis, no tributa ni al recibirlo ni al vender lo recibido después",
             "Tributa un 50 % del valor al recibirlo, sea cual sea tu renta anual",
             "Suele tributar al recibirlo en la base general y al venderlo en la del ahorro",
             "Solo tributa si su valor supera un millón de euros en un año"

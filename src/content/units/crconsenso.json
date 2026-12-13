@@ -41,7 +41,7 @@
           "q": "En una red de prueba de participación, ¿qué pone en juego un validador para poder validar bloques?",
           "opts": [
             "Máquinas que compiten resolviendo un cálculo",
-            "Una cuota de entrada que nunca recupera",
+            "Una cuota de entrada que paga a los demás validadores",
             "Monedas depositadas como garantía",
             "Su identidad personal ante un supervisor"
           ],
@@ -50,7 +50,7 @@
           "guia": "g1",
           "porque": [
             "Eso es la prueba de trabajo, no la de participación: allí la garantía es el capital, no las máquinas.",
-            "El depósito no es una cuota que se pierda: se recupera si el validador se porta bien.",
+            "El depósito no es una cuota que se pague a otros: se recupera si el validador se porta bien.",
             null,
             "No se identifica ante ningún supervisor: lo que cuenta es el depósito de monedas."
           ]

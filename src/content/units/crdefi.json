@@ -20,7 +20,7 @@
     {
       "id": "g3",
       "titulo": "Los riesgos",
-      "texto": "Fallos de código, robos, liquidaciones y pérdida impermanente. No hay garantía de depósitos ni a quién reclamar. Comprueba auditorías e historial antes de entrar.",
+      "texto": "Fallos de código, robos, liquidaciones y pérdida impermanente (lo que vale menos tu parte de un fondo de liquidez frente a mantener las dos monedas cuando cambian de precio). No hay garantía de depósitos ni a quién reclamar. Comprueba auditorías e historial antes de entrar.",
       "ejemplo": "Un contrato con un fallo puede vaciarse en minutos, y no hay devolución."
     },
     {
@@ -90,7 +90,7 @@
           "q": "Pides prestados 1.400 USDC dejando ETH por valor de 2.000 $ como garantía. ¿Qué porcentaje del valor de la garantía has pedido?",
           "unit": "%",
           "a": 70,
-          "why": "1.400 ÷ 2.000 = 70 %. En DeFi siempre se pide menos de lo que se deja en garantía: no hay estudio de solvencia, solo garantía.",
+          "why": "1.400 ÷ 2.000 = 70 %. En los préstamos DeFi habituales se pide menos de lo que se deja en garantía: no hay estudio de solvencia, solo garantía.",
           "guia": "g2"
         },
         {

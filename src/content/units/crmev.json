@@ -162,7 +162,7 @@
             "Se ejecuta con normalidad, porque el bot paga la diferencia"
           ],
           "a": 1,
-          "why": "El precio real (20,60 €) supera tu máximo (20,20 €), así que la orden falla y solo se paga la comisión de red. Si el bot hubiera subido solo a 20,15 €, se ejecutaría y perderías 150 €: el tope limita la pérdida, no la evita.",
+          "why": "El precio real (20,60 €) supera tu máximo (20,20 €), así que la orden falla y solo se paga la comisión de red. Si el bot hubiera subido solo a 20,15 €, se ejecutaría y perderías 0,15 € por token: el tope limita la pérdida, no la evita.",
           "guia": "g3",
           "porque": [
             "Nadie te devuelve la diferencia: por eso el máximo se fija antes, para que la orden falle.",

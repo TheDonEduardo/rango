@@ -133,10 +133,10 @@
         {
           "id": "zc2-3",
           "t": "choice",
-          "q": "Con la cripto un 54 % abajo, ¿qué hace Pablo?",
+          "q": "Pablo puso un 5 % de su patrimonio en cripto y su cripto va un 54 % abajo. ¿Qué hace?",
           "opts": [
             "Mantener el plan: el tamaño ya limitaba el daño",
-            "Vender todo y no volver a invertir nunca más en cripto",
+            "Vender todo de golpe y dejar de invertir en cripto",
             "Pedir un préstamo para comprar más barato",
             "Pasarlo todo a la moneda que menos ha caído"
           ],
@@ -153,7 +153,7 @@
         {
           "id": "zc2-4",
           "t": "choice",
-          "q": "Tiene sus criptomonedas en una plataforma. ¿Qué hace con ellas?",
+          "q": "Pablo tiene sus criptomonedas en una plataforma. ¿Qué hace con ellas?",
           "opts": [
             "Pasar lo que no usa a un monedero propio",
             "Dejarlo todo en la plataforma que más paga",
@@ -178,11 +178,10 @@
             "Decidir el peso máximo en cripto",
             "Elegir pocas monedas y repartir",
             "Comprar poco a poco en una plataforma autorizada",
-            "Guardar las claves de forma segura",
-            "Declarar las operaciones en la renta",
-            "Revisar el peso una vez al año"
+            "Pasar lo comprado a un monedero propio",
+            "Revisar el peso al cabo de un año"
           ],
-          "why": "Primero el tamaño, que es lo que protege; después qué y cómo comprar; luego la custodia y los impuestos, y al final revisar sin reaccionar a cada caída.",
+          "why": "Primero el tamaño, que es lo que protege; después qué y cómo comprar; luego pasar lo comprado a tu monedero y, pasado un año, revisar el peso.",
           "guia": "g4"
         }
       ],

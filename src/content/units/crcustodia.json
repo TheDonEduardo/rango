@@ -21,7 +21,7 @@
     {
       "id": "g3",
       "titulo": "Elegir plataforma",
-      "texto": "Comprueba que esté autorizada para operar en la UE y que no figure en la lista de advertencias de la CNMV. Suma el margen y la comisión para saber lo que pagas.",
+      "texto": "Comprueba que esté autorizada para operar en la UE y que no figure en la lista de advertencias de la CNMV. Suma el margen y la comisión para saber lo que pagas. Compruébalo con la norma vigente.",
       "ejemplo": "Margen del 1,5 % y comisión del 0,5 %: 20 € por cada 1.000 €."
     },
     {
@@ -42,7 +42,7 @@
           "q": "«Si no son tus claves, no son tus monedas». ¿Qué significa?",
           "opts": [
             "Si una plataforma guarda tus claves, dependes de que siga solvente",
-            "Que nadie puede perder sus criptomonedas nunca",
+            "Que las criptomonedas no se pueden perder si usas una plataforma",
             "Que debes compartir tus claves con la plataforma de custodia",
             "Que las criptomonedas solo existen en papel"
           ],
@@ -131,7 +131,7 @@
             "Si pierdes la frase semilla, nadie te la recupera",
             "Que la plataforma pueda congelar tus fondos",
             "Que el banco te cobre comisiones por custodia mensual",
-            "Ninguno: es la forma más segura en todo caso"
+            "Que la red pueda bloquear tu monedero propio"
           ],
           "a": 0,
           "why": "Te liberas del riesgo de la plataforma a cambio de asumir tú la custodia. Guarda la frase semilla en papel, en un lugar seguro y nunca en fotos ni en la nube.",
@@ -140,7 +140,7 @@
             null,
             "Eso es un riesgo de dejar las monedas en la plataforma.",
             "Tu banco no interviene en un monedero propio.",
-            "Tiene un riesgo claro: si pierdes la frase semilla, pierdes todo."
+            "La red no bloquea monederos: acepta cualquier transacción bien firmada con tus claves."
           ]
         }
       ],

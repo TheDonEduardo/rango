@@ -9,7 +9,45 @@
       "id": "g1",
       "titulo": "La bandera",
       "texto": "Tras una subida rápida con volumen, el mástil, el precio hace una pausa corta y ordenada que retrocede poco. Se compra al superar el máximo de la bandera.",
-      "ejemplo": "Mástil de 30 € a 42 €, un 40 %. Bandera de 42 € a 39 €: un 7,1 %."
+      "ejemplo": "Mástil de 30 € a 42 €, un 40 %. Bandera de 42 € a 39 €: un 7,1 %.",
+      "figura": {
+        "type": "velas",
+        "h": 230,
+        "alt": "Mástil de tres velas que sube de 30 a 42 euros, un 40 %, seguido de una bandera de cuatro velas que retrocede de 42 a 39 euros, un 7,1 %.",
+        "data": [
+          [30,34,29.5,33.5],
+          [33.5,38,33,37.5],
+          [37.5,42.5,37,42],
+          [42,42.5,40.5,41],
+          [41,41.5,39.5,40],
+          [40,41,39,40.5],
+          [40.5,40.8,38.8,39]
+        ],
+        "zonas": [
+          {
+            "i1": 0,
+            "i2": 2,
+            "texto": "Mástil +40 %"
+          },
+          {
+            "i1": 3,
+            "i2": 6,
+            "texto": "Bandera −7,1 %"
+          }
+        ],
+        "lineas": [
+          {
+            "y": 42,
+            "texto": "42 €",
+            "lado": "i"
+          },
+          {
+            "y": 39,
+            "texto": "39 €",
+            "lado": "i"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

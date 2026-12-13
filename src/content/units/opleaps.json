@@ -15,7 +15,25 @@
       "id": "g2",
       "titulo": "Apalancamiento",
       "texto": "Con delta 0,80, el contrato equivale a unas 80 acciones y gana más en porcentaje, pero también pierde más. Compara siempre el capital que arriesgas.",
-      "ejemplo": "La acción sube de 20 a 22 $, un 10 %: la call gana unos 1,60 $ de 6 $, un 26,7 %. Para 400 acciones equivalentes, 5 contratos cuestan 3.000 $, no 8.000 $."
+      "ejemplo": "La acción sube de 20 a 22 $, un 10 %: la call gana unos 1,60 $ de 6 $, un 26,7 %. Para 400 acciones equivalentes, 5 contratos cuestan 3.000 $, no 8.000 $.",
+      "figura": {
+        "type": "barras",
+        "h": 220,
+        "unidad": "$",
+        "alt": "Capital necesario para una exposición equivalente a 400 acciones: 8.000 dólares comprando acciones frente a 3.000 dólares con cinco calls de delta 0,80.",
+        "barras": [
+          {
+            "texto": "400 acciones",
+            "valor": 8000,
+            "tono": "sel"
+          },
+          {
+            "texto": "5 calls",
+            "valor": 3000,
+            "tono": "acc"
+          }
+        ]
+      }
     },
     {
       "id": "g3",

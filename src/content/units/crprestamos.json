@@ -10,13 +10,13 @@
       "id": "g1",
       "titulo": "De dónde sale el interés",
       "texto": "Al depositar cripto, la plataforma lo presta y te paga solo una parte. Ya no tienes tus claves: tienes un derecho de cobro contra ella. El interés es el precio del riesgo.",
-      "ejemplo": "Los prestatarios pagan un 9 % y recibes un 6 %: la plataforma se queda 3 puntos, un tercio (3 ÷ 9 ≈ 33 %). 5.000 $ al 6 %: 300 $ al año.",
+      "ejemplo": "Los prestatarios pagan un 8 % y recibes un 6 %: la plataforma se queda 2 puntos, una cuarta parte (2 ÷ 8 = 25 %). 5.000 $ al 6 %: 300 $ al año.",
       "figura": {
         "type": "barras",
         "unidad": " %",
         "h": 210,
         "ancho": 90,
-        "alt": "Los prestatarios pagan un 9 %: 6 son para quien depositó y 3 para la plataforma. Quien depositó recibe un 6 %.",
+        "alt": "Los prestatarios pagan un 8 %: 6 son para quien depositó y 2 para la plataforma. Quien depositó recibe un 6 %.",
         "barras": [
           {
             "texto": "Pagan ellos",
@@ -27,8 +27,8 @@
                 "tono": "up"
               },
               {
-                "valor": 3,
-                "texto": "Plataf. 3",
+                "valor": 2,
+                "texto": "Plataf. 2",
                 "tono": "acc"
               }
             ]
@@ -157,7 +157,7 @@
             "Depositar cuanto antes, porque este tipo de ofertas duran poco",
             "Preguntarte de dónde sale el interés, quién lo paga y con qué garantía antes de entrar",
             "Fiarte del rendimiento porque otros usuarios lo muestran en redes sociales",
-            "Comparar solo el rendimiento y elegir siempre el más alto"
+            "Comparar los rendimientos y quedarte con el más alto de todos"
           ],
           "a": 1,
           "why": "Un interés sin origen claro es la señal de alarma: sin saber quién paga y qué lo garantiza, no puedes medir el riesgo.",

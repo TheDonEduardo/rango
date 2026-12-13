@@ -200,7 +200,7 @@
           "t": "choice",
           "q": "Tu hijo hereda tus criptomonedas. ¿Qué debe saber sobre los efectos fiscales?",
           "opts": [
-            "Que no hay ninguno, porque las criptomonedas nunca tributan al heredarlas",
+            "Que no hay ninguno, porque las criptomonedas no tributan al heredarlas",
             "Que son los mismos en todos los países, así que no hace falta comprobar",
             "Que puede haberlos y conviene comprobarlos con la norma vigente",
             "Que el monedero los calcula y los declara solo"

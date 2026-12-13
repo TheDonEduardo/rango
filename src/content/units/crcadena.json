@@ -100,7 +100,7 @@
           "opts": [
             "Posible intención de vender, sin certeza: pueden ser movimientos internos",
             "Venta segura en los próximos días, porque nadie envía monedas para otra cosa",
-            "Que los tenedores ya no confían en la red y la abandonan para siempre",
+            "Que los tenedores ya no confían en la red y la están abandonando",
             "Que el precio subirá porque las plataformas acumulan más monedas"
           ],
           "a": 0,
@@ -145,7 +145,7 @@
           "q": "¿Qué es la capitalización realizada?",
           "opts": [
             "El precio de mercado multiplicado por las monedas que se han vendido ya",
-            "La capitalización de mercado menos las monedas perdidas para siempre",
+            "La capitalización de mercado menos las monedas que se dan por perdidas",
             "Cada moneda valorada al precio de su último movimiento en la cadena",
             "El total de euros que las plataformas han cobrado en comisiones"
           ],
@@ -173,7 +173,7 @@
           "t": "choice",
           "q": "El MVRV está muy alto y tu plan fija un peso concreto en cripto. ¿Qué haces?",
           "opts": [
-            "Vender todo, porque un MVRV alto marca siempre el final del ciclo",
+            "Vender todo, porque un MVRV alto marca el final del ciclo",
             "Comprar más, porque los tenedores en ganancias empujan el precio",
             "Mirar tu peso frente al plan: la métrica es contexto, no una orden",
             "Cambiar el plan para que siga el MVRV cada mes"

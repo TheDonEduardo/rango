@@ -59,7 +59,7 @@
       "id": "g4",
       "titulo": "Aislado, cruzado y cadenas",
       "texto": "Margen aislado: solo arriesgas el de esa posición. Cruzado: todo el saldo la respalda. Muchas liquidaciones seguidas venden a mercado, empujan el precio y activan más liquidaciones.",
-      "ejemplo": "Cuenta de 600 USDC y posición de 500 con 100 de margen: pérdida máxima 100 USDC en aislado y 600 en cruzado."
+      "ejemplo": "Cuenta de 600 USDC y posición corta de 500 con 100 de margen: pérdida máxima 100 USDC en aislado y 600 en cruzado."
     }
   ],
   "lessons": [
@@ -158,7 +158,7 @@
             ]
           ],
           "why": "Con margen controlas una posición mayor que tu dinero: las ganancias y las pérdidas se calculan sobre el tamaño de la posición, no sobre el margen.",
-          "guia": "g1"
+          "guia": "g2"
         }
       ],
       "ultimo": 5
@@ -214,7 +214,7 @@
             "Todo el saldo que tengas en la cuenta",
             "Solo la tasa de financiación pagada hasta ese momento",
             "Solo el margen asignado a esa posición, sin tocar el resto",
-            "Nada: la plataforma cubre siempre las pérdidas"
+            "Nada: la plataforma te devuelve el margen al liquidarte"
           ],
           "a": 2,
           "why": "El margen aislado limita la pérdida al margen asignado a esa posición; el resto del saldo queda fuera de riesgo.",
@@ -223,16 +223,16 @@
             "Eso ocurre con margen cruzado, no con aislado.",
             "La financiación es un coste aparte, no el límite de pérdida.",
             null,
-            "La plataforma liquida la posición, pero no cubre pérdidas de nadie."
+            "Al liquidarte pierdes el margen asignado: la plataforma no te lo devuelve."
           ]
         },
         {
           "id": "qp2-5",
           "t": "num",
-          "q": "Tu cuenta tiene 600 USDC. Abres una posición de 500 USDC con 100 USDC de margen y eliges margen cruzado. ¿Cuántos USDC puedes perder como máximo?",
+          "q": "Tu cuenta tiene 600 USDC. Abres una posición corta de 500 USDC con 100 USDC de margen y eliges margen cruzado. ¿Cuántos USDC puedes perder como máximo?",
           "unit": "USDC",
           "a": 600,
-          "why": "Con margen cruzado, todo el saldo respalda la posición: puedes perder los 600 USDC. Con margen aislado, el máximo sería de 100 USDC.",
+          "why": "Con margen cruzado, todo el saldo respalda la posición: puedes perder los 600 USDC. Con margen aislado, el máximo sería de 100 USDC. En corto la pérdida no tiene techo, así que solo la limita el saldo.",
           "guia": "g4"
         },
         {

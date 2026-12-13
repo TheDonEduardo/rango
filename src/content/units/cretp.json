@@ -27,7 +27,7 @@
     {
       "id": "g4",
       "titulo": "Impuestos y tamaño",
-      "texto": "Tributan como acciones: venderlos genera ganancia o pérdida y no se pueden traspasar sin impuestos. Y el tamaño sigue siendo tu protección.",
+      "texto": "Tributan como acciones: venderlos genera ganancia o pérdida y no se pueden traspasar sin impuestos. Y el tamaño sigue siendo tu protección. Compruébalo con la norma vigente.",
       "ejemplo": "Ganancia de 600 € al 19 %: 114 €."
     }
   ],
@@ -62,7 +62,7 @@
           "q": "¿Qué ventaja tiene un ETP de bitcoin frente a comprar bitcoin directamente?",
           "opts": [
             "No gestionas claves ni dependes de plataformas cripto",
-            "Rinde siempre más que comprar el propio bitcoin",
+            "Rinde más que el bitcoin gracias a su gestión",
             "No tiene ningún riesgo de caída",
             "No tiene ninguna comisión anual"
           ],
