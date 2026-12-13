@@ -45,7 +45,7 @@
       "id": "g3",
       "titulo": "Acertar no basta",
       "texto": "Importa cuánto ganas cuando aciertas frente a cuánto pierdes cuando fallas. Muchos aciertos pequeños no compensan unas pocas pérdidas grandes.",
-      "ejemplo": "Aciertas 6 de 10 ganando un 5 % y fallas 4 perdiendo un 10 %: 0,6 × 5 − 0,4 × 10 = −1 % de media."
+      "ejemplo": "En 10 operaciones, 6 ganan un 5 % (6 × 5 = +30) y 4 pierden un 10 % (4 × 10 = −40). Suma: −10 puntos entre 10 operaciones: −1 % de media."
     },
     {
       "id": "g4",

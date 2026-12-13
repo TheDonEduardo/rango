@@ -147,7 +147,7 @@
         ],
         "h": 270
       },
-      "ejemplo": "50 acciones a 20 € con stop en 18 €: arriesgas 100 €. Con objetivo en 26 €, ganas 3 por cada 1 que arriesgas."
+      "ejemplo": "50 acciones a 20 € con stop en 18 €: si salta, pierdes 2 € × 50 = 100 €. Con objetivo en 26 €, ganarías 6 € × 50 = 300 €: 3 por cada 1 que arriesgas."
     }
   ],
   "lessons": [

@@ -15,7 +15,7 @@
       "id": "g2",
       "titulo": "De dónde sale la ganancia",
       "texto": "Ganas de dos formas: vendiendo más caro de lo que compraste y cobrando dividendos, si la empresa los reparte. La rentabilidad se mide en % sobre lo que invertiste.",
-      "ejemplo": "Compras a 25 € y sube a 28 €: (28 − 25) ÷ 25 = 12 %. Con 40 acciones ganas 120 € sobre 1.000 €."
+      "ejemplo": "Compras 40 acciones a 25 €: pagas 40 × 25 = 1.000 €. Suben a 28 €: ahora valen 40 × 28 = 1.120 €. Has ganado 120 €. En porcentaje: 120 ÷ 1.000 = 12 %."
     },
     {
       "id": "g3",
@@ -48,13 +48,13 @@
           }
         ]
       },
-      "ejemplo": "Compraste a 30 € y pones un stop en 27 €: si el precio toca 27 €, vende y tu pérdida se queda en un 10 %."
+      "ejemplo": "Compraste a 30 € y pones un stop en 27 €: si el precio toca 27 €, vende y pierdes 3 € por acción, un 10 % de lo que pagaste."
     },
     {
       "id": "g4",
       "titulo": "Lo que cuesta operar",
       "texto": "Cada operación tiene costes: la comisión del bróker y el spread, la diferencia entre el precio al que puedes comprar y el que puedes vender. Con importes pequeños pesan mucho.",
-      "ejemplo": "100 acciones a 15 € con 5 € de comisión al comprar y 5 € al vender: necesitas que suba a 15,10 € solo para no perder."
+      "ejemplo": "Compras 100 acciones a 15 €: pagas 1.500 €. Entre la compra y la venta pagas 5 + 5 = 10 € de comisión: 0,10 € por acción. Hasta que no suba a 15,10 € no recuperas lo pagado."
     }
   ],
   "lessons": [
