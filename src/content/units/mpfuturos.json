@@ -1,0 +1,281 @@
+{
+  "n": 4,
+  "id": "mpfuturos",
+  "track": "materias",
+  "title": "Futuros por dentro",
+  "blurb": "Garantía inicial y de mantenimiento, liquidación diaria, llamada de margen y vencimiento.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Qué controla un contrato",
+      "texto": "Un contrato fija una cantidad de unidades. Valor que controla = unidades × precio. No lo pagas: depositas una garantía inicial, una parte de ese valor que respalda las pérdidas. Apalancamiento = valor ÷ garantía. Garantía total = contratos × garantía por contrato.",
+      "ejemplo": "20 unidades a 40 $ controlan 800 $. Con 100 $ de garantía, el apalancamiento es 8. Con 2 contratos, la garantía total es 200 $."
+    },
+    {
+      "id": "g2",
+      "titulo": "Liquidación diaria",
+      "texto": "Cada día el mercado liquida tu posición: ganancia o pérdida del día = variación del precio × unidades. Se abona o se carga en tu cuenta sin esperar al cierre.",
+      "ejemplo": "Compras 20 unidades a 40 $. Cierra a 38 $: pierdes 2 × 20 = 40 $; quedan 60 $ de 100 $. Sin ingresar nada, al día siguiente sube a 39 $: +20 $, tienes 80 $."
+    },
+    {
+      "id": "g3",
+      "titulo": "Mantenimiento y llamada de margen",
+      "texto": "La garantía de mantenimiento es el saldo mínimo de la cuenta. Si tras la liquidación queda por debajo, llega una llamada de margen: repones hasta la garantía inicial. Caída aguantable por unidad = (saldo − mantenimiento) ÷ unidades.",
+      "ejemplo": "Saldo 100 $, mantenimiento 75 $, 20 unidades: (100 − 75) ÷ 20 = 1,25 $. A 38 $, el saldo es 60 $: ingresas 40 $."
+    },
+    {
+      "id": "g4",
+      "titulo": "Vencimiento: cerrar o rolar",
+      "texto": "Cada contrato vence en una fecha y muchos acaban en entrega física de la mercancía, algo que un especulador evita. Se cierra con la operación contraria o se rola al siguiente vencimiento antes de esa fecha. Resultado = suma de liquidaciones diarias.",
+      "ejemplo": "Compras a 40 $ y cierras a 43 $: 3 × 20 = 60 $ de ganancia. Para seguir, vendes ese contrato y compras el siguiente."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp35",
+      "title": "Valor, garantía y apalancamiento",
+      "ex": [
+        {
+          "id": "mp35-1",
+          "t": "num",
+          "q": "Un contrato de futuros de un metal cubre 20 unidades y el precio es de 40 $ por unidad. ¿Cuántos $ vale lo que controla el contrato?",
+          "unit": "$",
+          "a": 800,
+          "why": "20 unidades × 40 $ = 800 $: es el valor que controla el contrato, aunque no lo pagues entero.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp35-2",
+          "t": "num",
+          "q": "Un contrato cubre 20 unidades de un metal a 40 $ y exige una garantía inicial de 100 $. ¿Cuántas veces es mayor el valor que controla que la garantía?",
+          "unit": "",
+          "a": 8,
+          "why": "Valor: 20 × 40 = 800 $. Apalancamiento: 800 ÷ 100 = 8 veces.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp35-3",
+          "t": "slide",
+          "q": "Tu cuenta tiene 500 $ y cada contrato de 20 unidades de un metal a 40 $ exige una garantía inicial de 100 $. Quieres dedicar como máximo el 60 % de la cuenta a garantías. ¿Cuántos contratos puedes abrir?",
+          "label": "Contratos",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "start": 7,
+          "a": 3,
+          "unit": "",
+          "why": "El 60 % de 500 $ son 300 $, y 300 ÷ 100 = 3 contratos, que controlan 3 × 800 = 2.400 $.",
+          "guia": "g1",
+          "show": [
+            {
+              "label": "Garantía total",
+              "k": 100,
+              "b": 0,
+              "unit": "$"
+            },
+            {
+              "label": "Valor que controlas",
+              "k": 800,
+              "b": 0,
+              "unit": "$"
+            },
+            {
+              "label": "Parte de la cuenta en garantía",
+              "k": 20,
+              "b": 0,
+              "unit": "%"
+            }
+          ]
+        },
+        {
+          "id": "mp35-4",
+          "t": "choice",
+          "q": "¿Qué es la garantía inicial de un contrato de futuros?",
+          "opts": [
+            "El precio completo del contrato, que se paga al abrirlo y se recupera al cerrar",
+            "Un depósito parcial que respalda las posibles pérdidas del contrato",
+            "Una comisión que cobra el bróker por abrir el contrato y que no se devuelve",
+            "El beneficio mínimo que el mercado asegura a quien compra el contrato"
+          ],
+          "a": 1,
+          "why": "Es un depósito parcial (aquí 100 $ sobre un valor de 800 $) que respalda las pérdidas del contrato; no es su precio ni una comisión.",
+          "guia": "g1",
+          "porque": [
+            "No: no pagas el valor del contrato, solo un depósito; el resto es lo que apalanca la posición.",
+            null,
+            "No: la garantía no es una comisión; sigue siendo tuya y se ajusta con las ganancias y pérdidas.",
+            "No: no hay beneficio asegurado; el depósito cubre pérdidas, no garantiza ganancias."
+          ]
+        },
+        {
+          "id": "mp35-5",
+          "t": "num",
+          "q": "Compras 1 contrato de 20 unidades de un metal a 40 $. Al cierre del día el precio queda en 38 $. ¿Cuántos $ pierdes ese día por la liquidación diaria?",
+          "unit": "$",
+          "a": 40,
+          "why": "(40 − 38) × 20 unidades = 40 $, que se cargan en tu cuenta ese mismo día.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp36",
+      "title": "Liquidación diaria, llamada de margen y vencimiento",
+      "ex": [
+        {
+          "id": "mp36-1",
+          "t": "num",
+          "q": "Abres 1 contrato de 20 unidades de un metal a 40 $ con 100 $ en la cuenta. El primer día el precio cierra en 38 $ y el segundo, en 39 $. Si no ingresas nada, ¿cuántos $ hay en la cuenta tras el segundo día?",
+          "unit": "$",
+          "a": 80,
+          "why": "Primer día: −2 × 20 = −40 $, quedan 60 $. Segundo día: +1 × 20 = +20 $. Total: 80 $.",
+          "table": {
+            "cols": [
+              "Dato",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Unidades por contrato",
+                "20"
+              ],
+              [
+                "Precio de apertura",
+                "40 $"
+              ],
+              [
+                "Garantía inicial",
+                "100 $"
+              ]
+            ],
+            "note": "Contrato ficticio."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp36-2",
+          "t": "num",
+          "q": "Un contrato de 20 unidades se abre a 40 $ con 100 $ en la cuenta y una garantía de mantenimiento de 75 $. ¿Cuántos $ por unidad puede bajar el precio sin que haya llamada de margen?",
+          "unit": "$",
+          "a": 1.25,
+          "why": "Margen de maniobra: 100 − 75 = 25 $. Entre 20 unidades: 25 ÷ 20 = 1,25 $ por unidad (hasta 38,75 $).",
+          "table": {
+            "cols": [
+              "Dato",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Unidades por contrato",
+                "20"
+              ],
+              [
+                "Precio de apertura",
+                "40 $"
+              ],
+              [
+                "Garantía inicial",
+                "100 $"
+              ],
+              [
+                "Garantía de mantenimiento",
+                "75 $"
+              ]
+            ],
+            "note": "Contrato ficticio."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp36-3",
+          "t": "choice",
+          "q": "¿Qué es una llamada de margen?",
+          "opts": [
+            "Un aviso de que tu saldo bajó del mantenimiento y debes reponer fondos",
+            "Una oferta del bróker para ampliar tu posición con más apalancamiento",
+            "Un cobro de la bolsa por entregar la mercancía en la fecha de vencimiento",
+            "Una orden que cierra tu contrato solo cuando ya hay ganancias"
+          ],
+          "a": 0,
+          "why": "Cuando las pérdidas diarias dejan el saldo por debajo de la garantía de mantenimiento, el bróker te exige reponer fondos.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "No: en una llamada el bróker no ofrece más apalancamiento; exige fondos porque el saldo se quedó corto.",
+            "No: la entrega al vencimiento es otro proceso; la llamada ocurre antes, si el saldo cae.",
+            "No: no cierra solo con ganancias; avisa de pérdidas que dejaron el saldo bajo el mínimo."
+          ]
+        },
+        {
+          "id": "mp36-4",
+          "t": "num",
+          "q": "Un contrato de 20 unidades se abrió a 40 $ con una garantía inicial de 100 $ y un mantenimiento de 75 $. El precio cae a 38 $. Si el bróker pide reponer hasta la garantía inicial, ¿cuántos $ debes ingresar?",
+          "unit": "$",
+          "a": 40,
+          "why": "Pérdida: 2 × 20 = 40 $; saldo 60 $, por debajo de 75 $. Para volver a 100 $ ingresas 100 − 60 = 40 $.",
+          "table": {
+            "cols": [
+              "Dato",
+              "Valor"
+            ],
+            "rows": [
+              [
+                "Unidades por contrato",
+                "20"
+              ],
+              [
+                "Precio de apertura",
+                "40 $"
+              ],
+              [
+                "Garantía inicial",
+                "100 $"
+              ],
+              [
+                "Garantía de mantenimiento",
+                "75 $"
+              ]
+            ],
+            "note": "Contrato ficticio."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp36-5",
+          "t": "choice",
+          "q": "Tienes un contrato de futuros de un metal con entrega física y no quieres recibir la mercancía. ¿Qué haces al acercarse el vencimiento?",
+          "opts": [
+            "Esperar a recibir la mercancía y venderla después en el mercado al contado",
+            "Pedir al regulador que aplace la fecha de vencimiento del contrato",
+            "Dejar el contrato abierto, porque se cancela solo y sin coste al vencer",
+            "Cerrar la posición o rolarla al siguiente vencimiento antes de esa fecha"
+          ],
+          "a": 3,
+          "why": "Antes de la fecha se cierra con la operación contraria o se rola al siguiente contrato; el resultado es la suma de las liquidaciones diarias.",
+          "guia": "g4",
+          "porque": [
+            "No: recibir mercancía física exige almacenarla y transportarla; el especulador evita la entrega cerrando antes.",
+            "No: el regulador no aplaza el vencimiento de un contrato a petición de un inversor.",
+            "No: con entrega física, al vencer se entrega o se recibe la mercancía; el contrato no se cancela solo.",
+            null
+          ]
+        },
+        {
+          "id": "mp36-6",
+          "t": "order",
+          "q": "Ordena la vida de un contrato de futuros, desde que lo abres hasta antes de su entrega física.",
+          "items": [
+            "Abres el contrato y depositas la garantía inicial",
+            "Cada día se liquida en tu cuenta la ganancia o pérdida",
+            "Si el saldo baja del mantenimiento, llega la llamada de margen",
+            "Cierras o rolas el contrato antes del vencimiento"
+          ],
+          "why": "Primero la garantía, luego la liquidación diaria que puede provocar la llamada de margen y, al final, el cierre o roll antes del vencimiento.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

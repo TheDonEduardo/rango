@@ -1,0 +1,270 @@
+{
+  "n": 16,
+  "id": "mpmargenes",
+  "track": "materias",
+  "title": "Márgenes de transformación",
+  "blurb": "Crack spread y crush de soja: por qué el margen dice más del negocio que el precio del insumo.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Crack spread",
+      "texto": "Un refinador compra crudo (el insumo) y vende productos; el crack spread es su margen. En el 3:2:1, 3 barriles de crudo dan 2 de gasolina y 1 de diésel: margen por barril = (2 × gasolina + diésel − 3 × crudo) ÷ 3.",
+      "ejemplo": "Crudo 80 $, gasolina 100 $, diésel 112 $: productos 312 $, crudo 240 $; (312 − 240) ÷ 3 = 24 $ por barril."
+    },
+    {
+      "id": "g2",
+      "titulo": "Crush de soja",
+      "texto": "Un procesador tritura habas de soja en harina y aceite. Margen del crush = valor de la harina y el aceite − coste de las habas, por tonelada de habas.",
+      "ejemplo": "Por t de habas: 0,8 t de harina a 300 $ y 0,2 t de aceite a 900 $ valen 240 + 180 = 420 $. Habas a 380 $: margen 40 $; a 400 $, 20 $."
+    },
+    {
+      "id": "g3",
+      "titulo": "Cuando sube el insumo",
+      "texto": "El beneficio del transformador depende del margen, no del precio del insumo. Si el insumo sube y los productos no, el margen se estrecha. Variación = (nuevo − antiguo) ÷ antiguo.",
+      "ejemplo": "Crudo de 80 a 86 $ con gasolina y diésel iguales: productos 312 $, crudo 258 $, margen 18 $ por barril. Cae de 24 a 18 $: −25 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Leer el margen",
+      "texto": "Compara el margen en % del insumo: margen ÷ precio del crudo. Un margen alto lleva a procesar más y a más producto, y se estrecha; con uno bajo, las refinerías tienden a recortar. El beneficio de la refinadora sigue al margen, no solo al crudo.",
+      "ejemplo": "Margen de 24 $ con crudo a 80 $: 30 %. Margen de 20 $ con crudo a 100 $: 20 %, más estrecho."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp37",
+      "title": "Crack spread y crush",
+      "ex": [
+        {
+          "id": "mp37-1",
+          "t": "num",
+          "q": "Una refinería convierte 3 barriles de crudo en 2 de gasolina y 1 de diésel (3:2:1). La gasolina vale 100 $ por barril y el diésel, 112 $. ¿Cuántos $ valen los productos obtenidos?",
+          "unit": "$",
+          "a": 312,
+          "why": "2 × 100 + 112 = 312 $: es lo que ingresa la refinería por esos 3 barriles de crudo.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp37-2",
+          "t": "num",
+          "q": "Una refinería convierte 3 barriles de crudo en 2 de gasolina y 1 de diésel. El crudo vale 80 $ por barril, la gasolina 100 $ y el diésel 112 $. ¿Cuántos $ de margen gana por barril de crudo?",
+          "unit": "$",
+          "a": 24,
+          "why": "Productos: 2 × 100 + 112 = 312 $. Crudo: 3 × 80 = 240 $. Margen: (312 − 240) ÷ 3 = 24 $ por barril.",
+          "table": {
+            "cols": [
+              "Producto",
+              "Precio por barril"
+            ],
+            "rows": [
+              [
+                "Crudo (insumo)",
+                "80 $"
+              ],
+              [
+                "Gasolina",
+                "100 $"
+              ],
+              [
+                "Diésel",
+                "112 $"
+              ]
+            ],
+            "note": "Precios ficticios. Por 3 barriles de crudo salen 2 de gasolina y 1 de diésel."
+          },
+          "guia": "g1"
+        },
+        {
+          "id": "mp37-3",
+          "t": "match",
+          "q": "Empareja cada término de los márgenes de transformación con su descripción.",
+          "pairs": [
+            [
+              "Crack spread",
+              "Margen del refinador: lo que vale lo que vende menos el crudo"
+            ],
+            [
+              "3:2:1",
+              "Por 3 barriles de crudo, 2 de gasolina y 1 de diésel"
+            ],
+            [
+              "Crush de soja",
+              "Margen de triturar habas en harina y aceite"
+            ],
+            [
+              "Insumo",
+              "Materia prima que compra el transformador, como el crudo"
+            ]
+          ],
+          "why": "El crack spread mide el margen del refinador (3:2:1 es su receta simple) y el crush, el del procesador de soja; el insumo es lo que compran.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp37-4",
+          "t": "num",
+          "q": "Una tonelada de habas de soja da 0,8 t de harina y 0,2 t de aceite. La harina vale 300 $ por t, el aceite 900 $ por t y las habas 380 $ por t. ¿Cuántos $ de margen deja el crush por tonelada de habas?",
+          "unit": "$",
+          "a": 40,
+          "why": "Harina: 0,8 × 300 = 240 $. Aceite: 0,2 × 900 = 180 $. Suman 420 $; menos 380 $ de las habas, 40 $.",
+          "table": {
+            "cols": [
+              "Producto",
+              "Precio por t",
+              "Por t de habas"
+            ],
+            "rows": [
+              [
+                "Habas (insumo)",
+                "380 $",
+                "1 t"
+              ],
+              [
+                "Harina",
+                "300 $",
+                "0,8 t"
+              ],
+              [
+                "Aceite",
+                "900 $",
+                "0,2 t"
+              ]
+            ],
+            "note": "Precios ficticios."
+          },
+          "guia": "g2"
+        },
+        {
+          "id": "mp37-5",
+          "t": "slide",
+          "q": "Una tonelada de habas de soja da 0,8 t de harina a 300 $ por t y 0,2 t de aceite a 900 $ por t. ¿A qué precio de las habas por tonelada el margen del crush es de 20 $?",
+          "label": "Precio de las habas ($ por t)",
+          "min": 300,
+          "max": 460,
+          "step": 10,
+          "start": 340,
+          "a": 400,
+          "unit": "$",
+          "why": "Los productos valen 0,8 × 300 + 0,2 × 900 = 420 $ por t de habas. Para un margen de 20 $, las habas valen 420 − 20 = 400 $.",
+          "guia": "g2",
+          "show": [
+            {
+              "label": "Margen del crush por t",
+              "k": -1,
+              "b": 420,
+              "unit": "$"
+            }
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp38",
+      "title": "Cuando sube el insumo",
+      "ex": [
+        {
+          "id": "mp38-1",
+          "t": "num",
+          "q": "El crudo sube a 86 $ por barril, mientras la gasolina sigue en 100 $ y el diésel en 112 $. En un 3:2:1, ¿cuántos $ de margen gana la refinería por barril de crudo?",
+          "unit": "$",
+          "a": 18,
+          "why": "Productos: 2 × 100 + 112 = 312 $. Crudo: 3 × 86 = 258 $. Margen: (312 − 258) ÷ 3 = 18 $ por barril.",
+          "table": {
+            "cols": [
+              "Producto",
+              "Precio por barril"
+            ],
+            "rows": [
+              [
+                "Crudo (insumo)",
+                "86 $"
+              ],
+              [
+                "Gasolina",
+                "100 $"
+              ],
+              [
+                "Diésel",
+                "112 $"
+              ]
+            ],
+            "note": "Precios ficticios. Por 3 barriles de crudo salen 2 de gasolina y 1 de diésel."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp38-2",
+          "t": "num",
+          "q": "El margen de una refinería baja de 24 $ a 18 $ por barril de crudo. ¿Cuánto cae, en %?",
+          "unit": "%",
+          "a": 25,
+          "why": "(24 − 18) ÷ 24 = 0,25: cae un 25 %, aunque el crudo solo subió un 7,5 % (de 80 a 86 $).",
+          "guia": "g3"
+        },
+        {
+          "id": "mp38-3",
+          "t": "choice",
+          "q": "El crudo sube mientras la gasolina y el diésel no cambian de precio. ¿Qué le pasa al margen del refinador?",
+          "opts": [
+            "Se ensancha: procesa un insumo más caro y lo vende como producto",
+            "Se estrecha: paga más por el crudo y cobra igual por los productos",
+            "No cambia, porque depende de los barriles procesados y no del precio",
+            "Sube, porque con crudo caro quedan menos refinerías compitiendo"
+          ],
+          "a": 1,
+          "why": "Con productos a 312 $ y el crudo de 240 a 258 $, el margen pasa de 24 a 18 $ por barril: se estrecha.",
+          "guia": "g3",
+          "porque": [
+            "No: un insumo más caro no se convierte en margen; el refinador cobra lo mismo y paga más.",
+            null,
+            "No: el margen es un precio por barril; no depende de cuántos barriles se procesen.",
+            "No: la competencia no cambia al instante y la cuenta ya muestra un margen menor."
+          ]
+        },
+        {
+          "id": "mp38-4",
+          "t": "order",
+          "q": "Ordena de la causa al efecto cómo un margen alto acaba estrechándose.",
+          "items": [
+            "El margen de las refinerías es alto",
+            "Las refinerías procesan más crudo",
+            "Aumenta la oferta de gasolina y diésel",
+            "El margen se estrecha"
+          ],
+          "why": "Un margen alto invita a procesar más; más producto en el mercado presiona sus precios y el margen vuelve a estrecharse.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp38-5",
+          "t": "num",
+          "q": "Una refinería gana 20 $ de margen por barril cuando el crudo vale 100 $. ¿Qué % del precio del crudo es ese margen?",
+          "unit": "%",
+          "a": 20,
+          "why": "20 ÷ 100 = 0,20: el margen es el 20 % del crudo, más estrecho que el 30 % de 24 $ sobre 80 $.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp38-6",
+          "t": "choice",
+          "q": "¿Qué explica mejor el beneficio de una refinadora cotizada?",
+          "opts": [
+            "El precio del crudo en solitario, sin mirar lo que cobra por los productos",
+            "El precio de la gasolina en solitario, sin mirar lo que paga por el crudo",
+            "Lo que cobra por sus productos menos lo que paga por el crudo",
+            "El precio del gas natural, que fija el precio de todos los combustibles"
+          ],
+          "a": 2,
+          "why": "Su ingreso son los productos y su coste, el crudo: lo que importa es la diferencia. Con crudo a 80 y 86 $ y productos iguales, el margen cae de 24 a 18 $.",
+          "guia": "g4",
+          "porque": [
+            "No: si el crudo sube y los productos también, el margen puede mantenerse; mirar solo el crudo engaña.",
+            "No: la gasolina sola tampoco basta; si el crudo sube lo mismo, el margen no mejora.",
+            null,
+            "No: el gas natural no fija el precio de los combustibles ni el margen de refinar."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

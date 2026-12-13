@@ -219,7 +219,7 @@
  },
  {
   "termino": "apalancamiento",
-  "d": "Invertir con dinero prestado: multiplica las ganancias y también las pérdidas."
+  "d": "Controlar una posición mayor que tu dinero, con un préstamo o con una garantía (como en los futuros): multiplica las ganancias y también las pérdidas."
  },
  {
   "termino": "interés compuesto",
@@ -1844,7 +1844,7 @@
  },
  {
   "termino": "interés abierto",
-  "d": "Número de contratos de opciones vivos que aún no se han cerrado ni vencido."
+  "d": "Número de contratos vivos (de opciones o de futuros) que aún no se han cerrado ni vencido."
  },
  {
   "termino": "bid",
@@ -2547,5 +2547,60 @@
  {
   "termino": "uranio",
   "d": "Metal que usan como combustible los reactores nucleares. Se compra sobre todo con contratos a largo plazo; el mercado al contado es pequeño."
+ },
+ {
+  "termino": "garantía inicial",
+  "d": "Depósito parcial que exige el bróker al abrir un contrato de futuros. Respalda las pérdidas posibles; no es el precio del contrato."
+ },
+ {
+  "termino": "garantía de mantenimiento",
+  "d": "Saldo mínimo que debe tener la cuenta con un futuro abierto. Si las pérdidas diarias lo dejan por debajo, llega la llamada de margen."
+ },
+ {
+  "termino": "llamada de margen",
+  "alias": [
+   "llamadas de margen"
+  ],
+  "d": "Aviso del bróker de que el saldo bajó de la garantía de mantenimiento: hay que reponer fondos hasta la garantía inicial o se cierra la posición."
+ },
+ {
+  "termino": "liquidación diaria",
+  "d": "Cada día se abona o se carga en tu cuenta la ganancia o pérdida de tu futuro: variación del precio × unidades."
+ },
+ {
+  "termino": "crack spread",
+  "alias": [
+   "crack spreads"
+  ],
+  "d": "Margen del refinador entre lo que valen los productos (gasolina, diésel) y el crudo que compra. En el 3:2:1, 3 barriles de crudo dan 2 de gasolina y 1 de diésel."
+ },
+ {
+  "termino": "crush de soja",
+  "alias": [
+   "crush"
+  ],
+  "d": "Margen del procesador de soja: lo que valen la harina y el aceite que salen de una tonelada de habas, menos lo que cuestan las habas."
+ },
+ {
+  "termino": "sobreoferta",
+  "d": "La oferta supera a la demanda: sobran unidades y el precio tiende a caer."
+ },
+ {
+  "termino": "informe COT",
+  "alias": [
+   "COT"
+  ],
+  "d": "Informe semanal del regulador de los futuros de EE. UU. con las posiciones de los grandes operadores: datos del martes, normalmente publicados el viernes."
+ },
+ {
+  "termino": "coberturista",
+  "alias": [
+   "coberturistas"
+  ],
+  "d": "Productor o consumidor que usa los futuros para cubrir el riesgo de su negocio, no para especular."
+ },
+ {
+  "termino": "posición neta",
+  "d": "Contratos largos menos contratos cortos de un grupo de operadores. Positiva, apuesta por la subida; negativa, por la bajada."
  }
 ]

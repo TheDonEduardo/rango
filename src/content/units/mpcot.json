@@ -1,0 +1,226 @@
+{
+  "n": 22,
+  "id": "mpcot",
+  "track": "materias",
+  "title": "El informe COT",
+  "blurb": "Quién está posicionado: coberturistas frente a especuladores, posición neta, interés abierto y extremos.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "El informe COT",
+      "texto": "Cada semana el regulador de los futuros de EE. UU. (CFTC) publica el informe COT: las posiciones de los grandes operadores por tipo. Los coberturistas (productores y consumidores) cubren el riesgo de su negocio; los especuladores grandes buscan beneficio. Datos del martes, normalmente publicados el viernes.",
+      "ejemplo": "Un productor vende futuros para fijar su precio; un fondo compra esperando una subida. El viernes ves el martes: 3 días de retraso."
+    },
+    {
+      "id": "g2",
+      "titulo": "Posición neta",
+      "texto": "Posición neta = contratos largos − contratos cortos. Positiva, el grupo apuesta por la subida; negativa, por la bajada. Los productores suelen estar cortos porque venden por adelantado.",
+      "ejemplo": "Especuladores: 150 mil largos y 90 mil cortos, neta de +60 mil. Coberturistas: 100 mil largos y 190 mil cortos, neta de −90 mil."
+    },
+    {
+      "id": "g3",
+      "titulo": "Interés abierto",
+      "texto": "El interés abierto es el total de contratos vivos, sin cerrar ni vencer. % neto = posición neta ÷ interés abierto: permite comparar épocas con mercados de distinto tamaño.",
+      "ejemplo": "Neta de +60 mil con 400 mil de interés abierto: 15 %. Con la misma neta y 300 mil, 20 %."
+    },
+    {
+      "id": "g4",
+      "titulo": "Extremos de posicionamiento",
+      "texto": "Compara el % neto con su rango histórico: posición en el rango = (actual − mínimo) ÷ (máximo − mínimo). Un extremo largo deja pocos compradores nuevos y mucho que vender si el precio gira, pero puede durar meses: es un riesgo; confírmalo con el precio.",
+      "ejemplo": "Rango del % neto: −5 % a +20 %; hoy +18 %: (18 + 5) ÷ (20 + 5) = 92 %."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp41",
+      "title": "Quién informa y posición neta",
+      "ex": [
+        {
+          "id": "mp41-1",
+          "t": "choice",
+          "q": "¿Qué recoge el informe COT de los futuros?",
+          "opts": [
+            "Las operaciones de cada inversor particular, con su nombre y apellidos",
+            "Las posiciones de los grandes operadores, agrupadas por tipo",
+            "Las previsiones de precios que elabora el regulador para cada mercado",
+            "Los precios de cierre diarios de todas las materias primas del mundo"
+          ],
+          "a": 1,
+          "why": "Es una foto semanal de cuántos contratos tiene cada grupo de grandes operadores, como coberturistas y especuladores.",
+          "guia": "g1",
+          "porque": [
+            "No: el informe agrupa posiciones por tipo de operador y no identifica a inversores individuales.",
+            null,
+            "No: el regulador publica posiciones, no previsiones de precio.",
+            "No: no es una lista de precios; recoge cuántos contratos tiene cada grupo."
+          ]
+        },
+        {
+          "id": "mp41-2",
+          "t": "match",
+          "q": "Empareja cada término del informe COT con su descripción.",
+          "pairs": [
+            [
+              "Coberturista",
+              "Usa los futuros para cubrir el riesgo de su negocio"
+            ],
+            [
+              "Especulador grande",
+              "Busca beneficio con el movimiento del precio"
+            ],
+            [
+              "Martes",
+              "Día al que se refieren los datos de cada informe"
+            ],
+            [
+              "Viernes",
+              "Día en que se publica el informe"
+            ]
+          ],
+          "why": "Productores y consumidores cubren riesgo; los especuladores buscan beneficio. Los datos son del martes y salen el viernes.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp41-3",
+          "t": "choice",
+          "q": "El informe COT se publica el viernes con datos del martes. ¿Qué implica para quien lo lee?",
+          "opts": [
+            "Que ve posiciones en tiempo real, aunque con algún minuto de retraso",
+            "Que las posiciones ya están cerradas, porque se cierran el martes",
+            "Que el informe predice con exactitud lo que harán los grandes el lunes",
+            "Que ve la foto del martes y las posiciones pueden haber cambiado ya"
+          ],
+          "a": 3,
+          "why": "Hay 3 días de retraso: el informe describe el pasado reciente y no anticipa lo que harán los grandes operadores.",
+          "guia": "g1",
+          "porque": [
+            "No: el informe es semanal y con tres días de retraso, no en tiempo real.",
+            "No: las posiciones siguen abiertas; el martes es solo la fecha de la foto.",
+            "No: describe el pasado reciente y no anticipa las decisiones de nadie.",
+            null
+          ]
+        },
+        {
+          "id": "mp41-4",
+          "t": "num",
+          "q": "Los especuladores grandes de un metal tienen 150 mil contratos largos y 90 mil cortos. ¿Cuántos miles de contratos suma su posición neta?",
+          "unit": "",
+          "a": 60,
+          "why": "Posición neta = largos − cortos = 150 − 90 = 60 mil contratos, positiva: apuestan por la subida.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp41-5",
+          "t": "num",
+          "q": "Los coberturistas de un metal tienen 100 mil contratos largos y 190 mil cortos. ¿Cuántos miles de contratos más cortos que largos tienen?",
+          "unit": "",
+          "a": 90,
+          "why": "190 − 100 = 90 mil: su neta es de −90 mil, lo habitual en productores que venden por adelantado su producción.",
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp42",
+      "title": "Interés abierto y extremos",
+      "ex": [
+        {
+          "id": "mp42-1",
+          "t": "num",
+          "q": "Los especuladores grandes de un metal tienen una posición neta de +60 mil contratos y el interés abierto es de 400 mil. ¿Qué % neto sobre el interés abierto tienen?",
+          "unit": "%",
+          "a": 15,
+          "why": "60 ÷ 400 = 0,15: su neta equivale al 15 % del interés abierto.",
+          "guia": "g3"
+        },
+        {
+          "id": "mp42-2",
+          "t": "choice",
+          "q": "¿Qué mide el interés abierto de un futuro?",
+          "opts": [
+            "Los contratos que siguen vivos, sin cerrar ni vencer",
+            "Los contratos negociados durante la sesión de hoy",
+            "El dinero total depositado como garantía por los operadores",
+            "El número de operadores con posiciones largas abiertas"
+          ],
+          "a": 0,
+          "why": "Es el total de contratos vivos al cierre; así el % neto permite comparar épocas con mercados de distinto tamaño.",
+          "guia": "g3",
+          "porque": [
+            null,
+            "No: eso es el volumen; el interés abierto cuenta lo que sigue vivo al cierre.",
+            "No: se mide en contratos, no en dinero depositado como garantía.",
+            "No: cuenta contratos, no operadores; cada contrato tiene un largo y un corto."
+          ]
+        },
+        {
+          "id": "mp42-3",
+          "t": "slide",
+          "q": "El interés abierto de un metal es de 300 mil contratos. ¿Qué posición neta, en miles de contratos, supone un 20 % del interés abierto?",
+          "label": "Posición neta (miles de contratos)",
+          "min": 0,
+          "max": 120,
+          "step": 15,
+          "start": 105,
+          "a": 60,
+          "unit": "",
+          "why": "20 % de 300 mil son 60 mil contratos: 60 ÷ 300 = 0,20. Con la misma neta y 400 mil de interés abierto sería solo el 15 %.",
+          "guia": "g3",
+          "show": [
+            {
+              "label": "% neto sobre interés abierto",
+              "k": 0.3333333333333333,
+              "b": 0,
+              "unit": "%",
+              "dec": 1
+            }
+          ]
+        },
+        {
+          "id": "mp42-4",
+          "t": "num",
+          "q": "El % neto de los especuladores grandes de un metal ha oscilado entre −5 % y +20 %. Hoy está en +18 %. ¿En qué % de su rango se encuentra, si el mínimo es el 0 % y el máximo el 100 %?",
+          "unit": "%",
+          "a": 92,
+          "why": "(18 + 5) ÷ (20 + 5) = 23 ÷ 25 = 0,92: están al 92 % del rango, cerca del extremo largo.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp42-5",
+          "t": "choice",
+          "q": "Los especuladores grandes de un metal están en un extremo largo de su rango histórico. ¿Cómo se lee?",
+          "opts": [
+            "Como una señal de caída inmediata: el precio girará en pocos días",
+            "Como un riesgo mayor de giro, que puede tardar meses en llegar",
+            "Como una señal de que ya no quedan vendedores en el mercado",
+            "Como un motivo para ignorar el precio y fijarse solo en el informe"
+          ],
+          "a": 1,
+          "why": "Con casi todos ya comprados quedan pocos compradores nuevos y mucho que vender si el precio gira, pero el extremo puede durar meses.",
+          "guia": "g4",
+          "porque": [
+            "No: un extremo no marca un giro con fecha; puede durar meses antes de que el precio gire.",
+            null,
+            "No: siempre quedan vendedores; lo que escasea son compradores nuevos.",
+            "No: el informe se contrasta con el precio y la tendencia, no los sustituye."
+          ]
+        },
+        {
+          "id": "mp42-6",
+          "t": "order",
+          "q": "Ordena los pasos para leer el posicionamiento de los especuladores en un informe COT.",
+          "items": [
+            "Calcular la posición neta: largos − cortos",
+            "Dividirla entre el interés abierto para sacar el % neto",
+            "Situar ese % en su rango histórico",
+            "Contrastar con el precio y la tendencia antes de decidir"
+          ],
+          "why": "Primero la neta, luego el % sobre el interés abierto, después su posición en el rango y, al final, el contraste con el precio.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

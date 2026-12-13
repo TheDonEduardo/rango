@@ -1,0 +1,282 @@
+{
+  "n": 18,
+  "id": "mpciclo",
+  "track": "materias",
+  "title": "El ciclo de la oferta",
+  "blurb": "Precios altos curan precios altos: oferta rígida, retraso de la inversión, coste marginal y señales para leerlo.",
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "Oferta rígida a corto plazo",
+      "texto": "A corto plazo la oferta apenas responde al precio: las minas y pozos existentes producen casi al máximo y abrir otros lleva años. Si sube la demanda, el déficit = demanda − oferta, y el precio sube hasta frenar la demanda.",
+      "ejemplo": "Demanda de 100 a 105 millones de t y oferta de 100 a 101: faltan 105 − 101 = 4 millones de t."
+    },
+    {
+      "id": "g2",
+      "titulo": "Retraso y sobreoferta",
+      "texto": "Con el precio alto, muchos productores invierten a la vez. Un proyecto tarda años en producir, así que la oferta nueva llega junta y puede superar la demanda: sobreoferta = oferta − demanda. Entonces el precio cae: precios altos curan precios altos.",
+      "ejemplo": "Oferta de 101 a 115 millones de t y demanda de 108: sobran 115 − 108 = 7 millones de t."
+    },
+    {
+      "id": "g3",
+      "titulo": "Coste marginal, el suelo",
+      "texto": "Ordena a los productores de menor a mayor coste. El coste marginal de producción es el del último necesario para cubrir la demanda. Por debajo, ese productor pierde y recorta: suelo aproximado, porque cerrar cuesta.",
+      "ejemplo": "Demanda de 90 mill. t: A+B+C+D = 20 + 30 + 25 + 15 = 90; coste marginal 70 $ (D). A 65 $ pierden D y E: 25 mill. t."
+    },
+    {
+      "id": "g4",
+      "titulo": "Leer el ciclo",
+      "texto": "Tres señales: la inversión (capex) de las mineras, las existencias y el precio frente al coste marginal. Capex en alza, llegará oferta. Los productores ganan más al final de la subida: precio alto y costes aún moderados.",
+      "ejemplo": "El capex pasa de 50 a 80 mil millones: (80 − 50) ÷ 50 = 60 %. Existencias al alza con el precio cayendo hacia el coste marginal: sobra oferta."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "mp39",
+      "title": "Oferta rígida y sobreoferta",
+      "ex": [
+        {
+          "id": "mp39-1",
+          "t": "num",
+          "q": "La demanda de un metal sube de 100 a 105 millones de t y la oferta, de 100 a 101 millones de t. ¿Cuántos millones de t faltan?",
+          "unit": "",
+          "a": 4,
+          "why": "105 − 101 = 4 millones de t: ese déficit empuja el precio hasta que la demanda se frene.",
+          "guia": "g1"
+        },
+        {
+          "id": "mp39-2",
+          "t": "choice",
+          "q": "¿Por qué a corto plazo una subida de la demanda de un metal mueve tanto su precio?",
+          "opts": [
+            "Porque los productores reducen la producción para dejar subir más el precio",
+            "Porque abrir una mina nueva lleva pocas semanas y el mercado lo anticipa",
+            "Porque los metales no se pueden almacenar y el precio sube a la vez",
+            "Porque la oferta apenas puede crecer con las minas que ya existen"
+          ],
+          "a": 3,
+          "why": "Las minas existentes ya producen casi al máximo y abrir otras lleva años; por eso un déficit de 4 millones de t se resuelve con precio.",
+          "guia": "g1",
+          "porque": [
+            "No: cuando el precio sube, los productores producen todo lo que pueden, no menos.",
+            "No: abrir una mina nueva lleva años, no semanas; por eso la oferta no responde pronto.",
+            "No: los metales se almacenan; el problema es que la producción no se puede subir deprisa.",
+            null
+          ]
+        },
+        {
+          "id": "mp39-3",
+          "t": "num",
+          "q": "Tras años de inversión, la oferta de un metal pasa de 101 a 115 millones de t y la demanda es de 108. ¿Cuántos millones de t sobran?",
+          "unit": "",
+          "a": 7,
+          "why": "115 − 108 = 7 millones de t de sobreoferta, que presionan el precio a la baja.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp39-4",
+          "t": "order",
+          "q": "Ordena de la causa al efecto el ciclo de un metal tras una subida de precio.",
+          "items": [
+            "El precio sube con fuerza",
+            "Los productores aprueban proyectos nuevos",
+            "Pasan años hasta que los proyectos producen",
+            "La oferta nueva llega junta y el precio cae"
+          ],
+          "why": "El precio alto atrae inversión, que tarda años en producir y llega toda a la vez: precios altos curan precios altos.",
+          "guia": "g2"
+        },
+        {
+          "id": "mp39-5",
+          "t": "choice",
+          "q": "Cada productor invierte con prudencia, pero el sector acaba con sobreoferta. ¿Por qué?",
+          "opts": [
+            "Todos reaccionan al mismo precio alto y sus proyectos terminan a la vez",
+            "Los productores pactan producir más para hundir el precio de sus rivales",
+            "Los proyectos nuevos son más baratos y producen en pocos meses",
+            "La demanda cae justo cuando se abren las minas, sin relación con los precios"
+          ],
+          "a": 0,
+          "why": "La oferta pasa de 101 a 115 millones de t porque los proyectos aprobados con el mismo precio llegan a la vez, con demanda de 108.",
+          "guia": "g2",
+          "porque": [
+            null,
+            "No: pactar producir más para hundir el precio de los rivales va contra el interés de todos; el exceso nace de proyectos simultáneos.",
+            "No: los proyectos nuevos tardan años; la sobreoferta llega justo por ese retraso.",
+            "No: la sobreoferta nace de la inversión simultánea con el precio alto, no de una caída casual de la demanda."
+          ]
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "mp40",
+      "title": "Coste marginal y cómo leer el ciclo",
+      "ex": [
+        {
+          "id": "mp40-1",
+          "t": "num",
+          "q": "Cinco productores de un metal producen: A, 20 mill. t a 40 $ por t; B, 30 a 50 $; C, 25 a 60 $; D, 15 a 70 $; E, 10 a 80 $. La demanda es de 90 millones de t. ¿Cuál es el coste marginal de producción, en $ por t?",
+          "unit": "$",
+          "a": 70,
+          "why": "A, B, C y D suman 20 + 30 + 25 + 15 = 90 millones de t: el último productor necesario es D, con 70 $ por t.",
+          "table": {
+            "cols": [
+              "Productor",
+              "Producción (mill. t)",
+              "Coste por t"
+            ],
+            "rows": [
+              [
+                "A",
+                "20",
+                "40 $"
+              ],
+              [
+                "B",
+                "30",
+                "50 $"
+              ],
+              [
+                "C",
+                "25",
+                "60 $"
+              ],
+              [
+                "D",
+                "15",
+                "70 $"
+              ],
+              [
+                "E",
+                "10",
+                "80 $"
+              ]
+            ],
+            "note": "Mercado ficticio de un metal."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp40-2",
+          "t": "num",
+          "q": "Cinco productores de un metal producen: A, 20 mill. t a 40 $ por t; B, 30 a 50 $; C, 25 a 60 $; D, 15 a 70 $; E, 10 a 80 $. Si el precio baja a 65 $ por t, ¿cuántos millones de t de producción pierden dinero?",
+          "unit": "",
+          "a": 25,
+          "why": "A 65 $ pierden D (coste de 70 $) y E (80 $): 15 + 10 = 25 millones de t. Son los que recortarían primero.",
+          "table": {
+            "cols": [
+              "Productor",
+              "Producción (mill. t)",
+              "Coste por t"
+            ],
+            "rows": [
+              [
+                "A",
+                "20",
+                "40 $"
+              ],
+              [
+                "B",
+                "30",
+                "50 $"
+              ],
+              [
+                "C",
+                "25",
+                "60 $"
+              ],
+              [
+                "D",
+                "15",
+                "70 $"
+              ],
+              [
+                "E",
+                "10",
+                "80 $"
+              ]
+            ],
+            "note": "Mercado ficticio de un metal."
+          },
+          "guia": "g3"
+        },
+        {
+          "id": "mp40-3",
+          "t": "choice",
+          "q": "El precio de un metal cae por debajo del coste marginal de producción. ¿Qué ocurre con la oferta?",
+          "opts": [
+            "Los productores más baratos cierran antes, porque ganan menos por unidad",
+            "Los productores más caros pierden dinero y recortan o cierran",
+            "Los productores producen más para compensar el menor precio por unidad",
+            "El precio queda fijo hasta que la demanda suba otra vez"
+          ],
+          "a": 1,
+          "why": "Por debajo de 70 $, D y E pierden dinero; recortan o cierran y la oferta baja, lo que sostiene el precio de forma aproximada.",
+          "guia": "g3",
+          "porque": [
+            "No: los más baratos son los que más ganan por unidad; los primeros en perder son los más caros.",
+            null,
+            "No: producir más con pérdidas empeora el resultado; los que pierden recortan.",
+            "No: el precio no se queda fijo; la menor oferta lo sostiene de forma aproximada."
+          ]
+        },
+        {
+          "id": "mp40-4",
+          "t": "num",
+          "q": "El gasto en inversión (capex) de las mineras de un metal pasa de 50 a 80 mil millones de $. ¿Cuánto sube, en %?",
+          "unit": "%",
+          "a": 60,
+          "why": "(80 − 50) ÷ 50 = 0,60: un 60 % más de capex, señal de que llegará más oferta en unos años.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp40-5",
+          "t": "match",
+          "q": "Empareja cada señal del ciclo de un metal con su lectura.",
+          "pairs": [
+            [
+              "El capex de las mineras sube con fuerza",
+              "Llegará más oferta dentro de unos años"
+            ],
+            [
+              "Las existencias suben y el precio cae",
+              "Hoy sobra oferta"
+            ],
+            [
+              "El precio baja del coste marginal",
+              "Los productores más caros recortarán"
+            ],
+            [
+              "Las mineras recortan su capex",
+              "La oferta futura crecerá menos"
+            ]
+          ],
+          "why": "El capex anticipa la oferta futura, las existencias miden la actual y el coste marginal marca el suelo aproximado del precio.",
+          "guia": "g4"
+        },
+        {
+          "id": "mp40-6",
+          "t": "choice",
+          "q": "¿Por qué los beneficios de los productores suelen ser más altos hacia el final de la subida de precios?",
+          "opts": [
+            "Porque los costes de producir bajan cuando el precio sube con fuerza",
+            "Porque los productores venden por debajo del coste para ganar cuota",
+            "Porque el precio está alto y los costes aún no han subido tanto",
+            "Porque la oferta nueva ya ha llegado y vende más a precios altos"
+          ],
+          "a": 2,
+          "why": "Beneficio por unidad = precio − coste: con el precio en máximos y los costes aún moderados, el margen es el mayor del ciclo, justo antes de que llegue la oferta nueva.",
+          "guia": "g4",
+          "porque": [
+            "No: los costes no bajan cuando el precio sube; si acaso suben con retraso.",
+            "No: nadie vende por debajo del coste para ganar cuota en un metal con precios altos.",
+            null,
+            "No: la oferta nueva llega después y es lo que hace caer el precio y el beneficio."
+          ]
+        }
+      ],
+      "ultimo": 6
+    }
+  ]
+}

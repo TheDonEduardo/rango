@@ -26,8 +26,8 @@
     {
       "id": "g4",
       "titulo": "Futuros y mineras",
-      "texto": "Un futuro usa margen: depositas una parte y controlas un valor mayor. Pérdida en % del margen = caída × apalancamiento. Una productora depende además de sus costes, deuda y gestión.",
-      "ejemplo": "Contrato de 100 unidades a 80 $ (8.000 $) con margen de 800 $: apalancamiento de 10. Una caída del 5 % (400 $) se come la mitad del margen."
+      "texto": "Un futuro pide una garantía: depositas una parte y controlas un valor mayor. Pérdida en % de la garantía = caída × apalancamiento. Una productora depende además de sus costes, deuda y gestión.",
+      "ejemplo": "Contrato de 100 unidades a 80 $ (8.000 $) con garantía de 800 $: apalancamiento de 10. Una caída del 5 % (400 $) se come la mitad de la garantía."
     }
   ],
   "lessons": [
@@ -170,7 +170,7 @@
         {
           "id": "mp4-1",
           "t": "num",
-          "q": "Un contrato de futuros cubre 100 unidades de un metal a 80 $ y exige un margen de 800 $. ¿Cuántas veces es mayor el valor del contrato que el margen?",
+          "q": "Un contrato de futuros cubre 100 unidades de un metal a 80 $ y exige una garantía de 800 $. ¿Cuántas veces es mayor el valor del contrato que la garantía?",
           "unit": "",
           "a": 10,
           "why": "100 × 80 = 8.000 $; 8.000 ÷ 800 = 10. Ese es el apalancamiento: controlas 10 veces lo depositado.",
@@ -179,19 +179,19 @@
         {
           "id": "mp4-2",
           "t": "num",
-          "q": "Un contrato de futuros cubre 100 unidades de un metal a 80 $, con un margen de 800 $. Si el precio baja a 76 $, ¿cuántos $ pierdes?",
+          "q": "Un contrato de futuros cubre 100 unidades de un metal a 80 $, con una garantía de 800 $. Si el precio baja a 76 $, ¿cuántos $ pierdes?",
           "unit": "$",
           "a": 400,
-          "why": "(80 − 76) × 100 = 400 $: la mitad del margen de 800 $ con una caída del 5 %.",
+          "why": "(80 − 76) × 100 = 400 $: la mitad de la garantía de 800 $ con una caída del 5 %.",
           "guia": "g4"
         },
         {
           "id": "mp4-3",
           "t": "num",
-          "q": "Un futuro tiene un apalancamiento de 10 veces sobre el margen depositado. Si el precio cae un 12 %, ¿qué % del margen pierdes?",
+          "q": "Un futuro tiene un apalancamiento de 10 veces sobre la garantía depositada. Si el precio cae un 12 %, ¿qué % de la garantía pierdes?",
           "unit": "%",
           "a": 120,
-          "why": "12 % × 10 = 120 %: pierdes más que el margen y la plataforma te exige reponerlo.",
+          "why": "12 % × 10 = 120 %: pierdes más que la garantía y la plataforma te exige reponerlo.",
           "guia": "g4"
         },
         {
