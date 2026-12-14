@@ -192,6 +192,14 @@ if (!man.icons.some(i => i.purpose === 'maskable')) errs.push('falta icono maska
 for (const f of ['index.html', 'bienvenida.html']) {
   const h = fs.readFileSync(path.join(root, f), 'utf8');
   if (!/http-equiv="Content-Security-Policy"[^>]*script-src 'self'/.test(h)) errs.push(f + ': falta la política de seguridad de contenido');
+  // Único tercero admitido: Cloudflare Turnstile (CAPTCHA de las cuentas), solo en index.html (scripts y marcos).
+  { const csp = (h.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
+    const ext = [...csp.matchAll(/https?:\/\/[^\s;]+/g)].map(m => m[0]).filter(u => u !== 'https://awzrpdiksgbzfpxszpso.supabase.co' && u !== 'https:');
+    const ok = f === 'index.html' ? ['https://challenges.cloudflare.com'] : [];
+    for (const u of ext) if (!ok.includes(u)) errs.push(f + ': la política de seguridad admite un origen no previsto: ' + u);
+    if (f === 'index.html' && !/script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(csp)) errs.push(f + ': script-src debe admitir challenges.cloudflare.com (Turnstile)');
+    if (f === 'index.html' && !/frame-src https:\/\/challenges\.cloudflare\.com;/.test(csp)) errs.push(f + ': falta frame-src de Turnstile');
+    if (/'unsafe-eval'|script-src[^;]*'unsafe-inline'/.test(csp)) errs.push(f + ': la política permite scripts en línea o eval'); }
   // Los bloques de datos `application/ld+json` no se ejecutan: se admiten (futuro JSON-LD) si su contenido es JSON válido.
   for (const m of h.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (/type="application\/ld\+json"/.test(m[1])) { try { JSON.parse(m[2]); } catch { errs.push(f + ': JSON-LD no válido'); } }
@@ -1578,7 +1586,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
 // Cuentas (src/sync.js): sin proyecto configurado no se ofrece nada; la fusión no pierde progreso de ningún
 // dispositivo; y el flujo completo funciona contra un servidor simulado (enlace, retorno, bajada, fusión y subida).
 {
-  T.openStats(); if (app.innerHTML.includes('cuenta-email')) errs.push('se ofrece la cuenta sin Supabase configurado'); T.goHome();
+  { const {SUPABASE_URL: su, SUPABASE_ANON: sa} = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
+    T.openStats(); const hay = app.innerHTML.includes('cuenta-email');
+    if (su && sa) { if (!hay) errs.push('no se ofrece la cuenta con Supabase configurado'); }
+    else if (hay) errs.push('se ofrece la cuenta sin Supabase configurado');
+    T.goHome(); }
   const a = {xp: 300, mod: 2, done: {x1: {acc: 0.5}, x2: {acc: 1}}, srs: {e1: {step: 1, due: '2026-11-20'}, e2: {step: 0, due: '2026-11-12'}},
     aprendidos: {e3: '2026-10-01'}, stats: {ex: {e1: {n: 3, f: 1, u: 1}}, min: 10}, guias: {g: 1}, leidas: {u1: '2026-11-01'}, dominadas: {}, pruebas: {}, sim: {},
     streak: 4, last: '2026-11-10', meta: 80, track: 'tecnico'};
@@ -1599,11 +1611,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const st = T.getState(), copia = JSON.parse(JSON.stringify(st)), llamadas = [];
   let guardado = {v: st.v, xp: 99999, done: {zz: {acc: 1}}, srs: {}, mod: 1};
   const fetchAntes = globalThis.fetch;
-  let usuarioOtp = 'u1';
+  let usuarioOtp = 'u1', otpFallo = null;
   globalThis.fetch = async (url, o = {}) => {
-    llamadas.push([o.method || 'GET', url.replace('https://x.supabase.co', ''), o.headers]);
+    llamadas.push([o.method || 'GET', url.replace('https://x.supabase.co', ''), o.headers, o.body]);
     const ok = (d, s = 200) => ({ok: s < 300, status: s, text: async () => d == null ? '' : JSON.stringify(d)});
-    if (url.includes('/auth/v1/otp')) return ok({});
+    if (url.includes('/auth/v1/otp')) return otpFallo ? ok(otpFallo.cuerpo, otpFallo.status) : ok({});
     if (url.includes('/auth/v1/verify')) { const b = JSON.parse(o.body); return b.token === '123456' ? ok({access_token: 'T1', refresh_token: 'R1', expires_in: 3600, user: {id: usuarioOtp, email: b.email}}) : b.token === '999999' ? ok({}, 429) : ok({}, 403); }
     if (url.includes('/rest/v1/progreso?select')) return ok(guardado ? [{estado: guardado}] : []);
     if (url.endsWith('/rest/v1/progreso')) { guardado = JSON.parse(o.body).estado; return ok(null, 201); }
@@ -1616,6 +1628,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   await T.pedirCodigo('a@b.es');
   if (llamadas[0][1] !== '/auth/v1/otp' || llamadas[0][0] !== 'POST' || llamadas[0][2].apikey !== 'ANON') errs.push('cuenta: el código no se pide bien (POST /auth/v1/otp sin redirect_to)');
   if (store['rango.pendiente']) errs.push('cuenta: pedir el código deja la marca pendiente del enlace');
+  { const c0 = JSON.parse(llamadas[0][3]); if (c0.gotrue_meta_security || c0.email !== 'a@b.es' || c0.create_user !== true) errs.push('cuenta: sin CAPTCHA, el cuerpo del código debe ser solo {email, create_user}');
+    await T.pedirCodigo('a@b.es', 'TK'); const c1 = JSON.parse(llamadas[llamadas.length - 1][3]);
+    if (!c1.gotrue_meta_security || c1.gotrue_meta_security.captcha_token !== 'TK' || c1.email !== 'a@b.es') errs.push('cuenta: con CAPTCHA, el código debe llevar gotrue_meta_security.captcha_token'); }
   // Código erróneo, caducado o con demasiados intentos: lanza con su estado y no guarda nada.
   for (const [cod, est] of [['000000', 403], ['999999', 429]]) {
     let e = null; try { await T.verificarCodigo('a@b.es', cod, null); } catch (x) { e = x; }
@@ -1640,6 +1655,103 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   T.openStats(); if (!app.innerHTML.includes('id="cuenta-email"') || !app.innerHTML.includes('for="cuenta-email"') || !app.innerHTML.includes('aria-live="polite"')) errs.push('cuenta: la pantalla no pide el correo con etiqueta y aviso aria-live');
   UIses.cuenta = {email: 'a@b.es', hasta: Date.now() + 60000, error: ''}; T.openStats();
   if (!/id="cuenta-codigo"[^>]*inputmode="numeric"[^>]*autocomplete="one-time-code"/.test(app.innerHTML) || !app.innerHTML.includes('data-act="cuentacodigo"') || !/id="cuenta-reenviar" disabled/.test(app.innerHTML) || !app.innerHTML.includes('data-act="cuentacambiar"')) errs.push('cuenta: la pantalla del código no tiene campo numérico, Entrar, Reenviar con espera y Cambiar correo');
+  // CAPTCHA (Turnstile) con un window.turnstile simulado: solo se monta con intención del usuario, el envío sin token espera,
+  // los botones siguen al token, un fallo de carga reintenta, re-montar vacía el token y el error de CAPTCHA de Supabase se avisa como tal.
+  { const TXc = (await import(pathToFileURL(path.join(root, 'src/textos.js')))).t, {captchaActivo: cAct, ponerClaveCaptcha: ponerClave} = await import(pathToFileURL(path.join(root, 'src/captcha.js')).href);
+    ponerClave('CLAVE-TEST');  // no depende de config.js; al final del bloque se vacía y se comprueba el flujo sin CAPTCHA
+    if (!cAct()) errs.push('captcha: la clave simulada no activa el CAPTCHA');
+    const qAntes = app.querySelector, stAntes = globalThis.setTimeout, ctAntes = globalThis.clearTimeout, ceAntes = document.createElement, hdAntes = document.head;
+    const temp = []; globalThis.setTimeout = (f, ms) => { temp.push({f, ms, activo: true}); return temp.length; }; globalThis.clearTimeout = id => { if (temp[id - 1]) temp[id - 1].activo = false; };
+    const tick = () => new Promise(r => stAntes(r, 5)), pend = () => temp.filter(x => x.activo);
+    const ts = {n: 0, rend: [], resets: [], removes: [], render(c, o) { this.rend.push({c, o}); return 'w' + (++this.n); }, reset(w) { this.resets.push(w); }, remove(w) { this.removes.push(w); }};
+    window.turnstile = ts;
+    const mkCont = () => ({dataset: {}, isConnected: true, after() {}});
+    let cont = mkCont();
+    const email = {id: 'cuenta-email', value: 'a@b.es', focus() {}}, btn = {disabled: false, id: '', dataset: {act: 'cuentaenviar'}, isConnected: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }}, bloq = () => btn.disabled || btn.attrs['aria-disabled'] === 'true', msg = {textContent: ''};
+    app.querySelector = sel => sel === '#cuenta-captcha' ? cont : sel === '#cuenta-email' ? email : sel === '#cuenta-msg' ? msg : sel.includes('data-act=cuentaenviar') ? btn : null;
+    document.createElement = () => ({setAttribute() {}});
+    const otps = () => llamadas.filter(l => l[1] === '/auth/v1/otp'), cb = (k, v) => ts.rend[ts.rend.length - 1].o[k](v);
+    const reiniciar = () => { UIses.cuenta = null; UIses.cuentaErr = ''; UIses.captcha = ''; UIses.captchaQuiere = false; UIses.captchaPend = ''; msg.textContent = ''; btn.disabled = false; btn.attrs = {}; };
+    reiniciar();
+    // 1. Abrir Estadísticas (y redibujarlas) no pide nada a Cloudflare: ni script ni widget.
+    T.openStats(); T.openStats(); await tick();
+    if (ts.rend.length || cont.dataset.montado) errs.push('captcha: se monta el widget sin intención del usuario');
+    if (!app.innerHTML.includes('id="cuenta-captcha"') || /data-act="cuentaenviar" disabled/.test(app.innerHTML)) errs.push('captcha: sin intención el botón «Enviar código» debe estar habilitado');
+    // 2. Al enfocar el correo se monta; el botón espera al token y se libera con él.
+    T.activarCaptcha(); await tick();
+    if (ts.rend.length !== 1 || !T.hayWidget() || !bloq()) errs.push('captcha: al enfocar el correo debe montarse el widget y bloquear el envío hasta el token');
+    T.activarCaptcha(); await tick(); if (ts.rend.length !== 1) errs.push('captcha: enfocar dos veces monta dos widgets');
+    cb('callback', 'TK1'); if (UIses.captcha !== 'TK1' || bloq()) errs.push('captcha: con token el botón debe habilitarse');
+    cb('expired-callback'); if (UIses.captcha !== '' || !bloq()) errs.push('captcha: al caducar el token el botón debe bloquearse');
+    // 3. Envío sin token: no se pide el código, se avisa y se envía solo cuando llega el token.
+    const n0 = otps().length; T.act('cuentaenviar');
+    if (otps().length !== n0 || msg.textContent !== TXc.cuentaCaptchaFalta || UIses.captchaPend !== 'a@b.es') errs.push('captcha: un envío sin token debe bloquearse con aviso y quedar pendiente');
+    cb('callback', 'TK2'); await tick();
+    { const o = otps(); if (o.length !== n0 + 1 || JSON.parse(o[o.length - 1][3]).gotrue_meta_security.captcha_token !== 'TK2') errs.push('captcha: el envío pendiente no sale con el token nuevo'); }
+    if (msg.textContent === TXc.cuentaCaptchaFalta || UIses.captchaPend) errs.push('captcha: tras llegar el token debe borrarse el aviso de espera');
+    if (!ts.resets.length || UIses.captcha) errs.push('captcha: el token es de un solo uso: debe descartarse y reiniciar el widget tras enviar');
+    // 4. Salir de Estadísticas quita el widget y el token; volver no monta nada; pulsar sin token monta y envía.
+    UIses.captcha = 'RESTO'; const rm0 = ts.removes.length; T.goHome();
+    if (ts.removes.length !== rm0 + 1 || UIses.captcha !== '' || UIses.captchaQuiere || T.hayWidget()) errs.push('captcha: al salir de Estadísticas debe quitarse el widget, el token y la intención');
+    reiniciar(); cont = mkCont(); const r0 = ts.rend.length; T.openStats(); await tick();
+    if (ts.rend.length !== r0) errs.push('captcha: al volver a Estadísticas no debe montarse sin intención');
+    T.act('cuentaenviar'); await tick();
+    if (ts.rend.length !== r0 + 1 || otps().length !== n0 + 1 || UIses.captchaPend !== 'a@b.es') errs.push('captcha: pulsar «Enviar código» sin widget debe montarlo y esperar al token');
+    cb('callback', 'TK3'); await tick(); if (otps().length !== n0 + 2) errs.push('captcha: pulsar sin widget no acaba enviando el código');
+    // 5. Re-montar (redibujar Estadísticas con intención) descarta el token anterior.
+    UIses.cuenta = null; cont = mkCont(); UIses.captcha = 'VIEJO'; const rm1 = ts.removes.length; T.openStats(); await tick();
+    if (UIses.captcha !== '' || ts.removes.length !== rm1 + 1 || !bloq()) errs.push('captcha: re-montar el widget debe vaciar el token, quitar el anterior y bloquear el envío');
+    // 6. error-callback: reinicia con espera creciente (3 s, 6 s…) y, agotados los intentos, avisa y libera el botón.
+    temp.length = 0; cb('error-callback'); cb('error-callback');
+    { const p = pend().map(x => x.ms); if (p.length !== 1 || p[0] !== 6000) errs.push('captcha: error-callback debe sustituir el reinicio por otro con espera creciente (6000), hay ' + p); }
+    pend()[0].f(); if (!ts.resets.length) errs.push('captcha: el reinicio tras un error no se ejecuta');
+    for (let i = 0; i < 5; i++) cb('error-callback');
+    if (UIses.captchaQuiere || bloq() || msg.textContent !== TXc.cuentaCaptchaError) errs.push('captcha: agotados los reinicios debe avisar y dejar volver a pulsar');
+    reiniciar(); T.goHome();
+    // 7. Fallo de carga del script: reintenta el montaje con espera creciente (3, 6, 12, 24 s) y, al agotarlos, para y avisa.
+    delete window.turnstile; temp.length = 0;
+    document.head = {appendChild(s) { queueMicrotask(() => s.onerror()); }}; document.createElement = () => ({remove() {}, setAttribute() {}});
+    cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); await tick();
+    const esperas = [];
+    for (let i = 0; i < 6; i++) { const x = pend()[0]; if (!x) break; esperas.push(x.ms); x.activo = false; x.f(); await tick(); }
+    if (esperas.join() !== '3000,6000,12000,24000') errs.push('captcha: los reintentos de carga deben esperar 3, 6, 12 y 24 s y parar (' + esperas + ')');
+    if (UIses.captchaQuiere || msg.textContent !== TXc.cuentaCaptchaError || cont.dataset.montado) errs.push('captcha: agotada la carga debe avisar y permitir volver a empezar');
+    // Un reintento pendiente se descarta si el contenedor ya no está en la página.
+    reiniciar(); temp.length = 0; cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); await tick(); cont.isConnected = false;
+    { const x = pend()[0]; if (!x) errs.push('captcha: falta el reintento de carga'); else { const antes = temp.length; x.f(); await tick(); if (temp.length !== antes) errs.push('captcha: reintenta el montaje en un contenedor desconectado'); } }
+    window.turnstile = ts; document.head = hdAntes; document.createElement = () => ({setAttribute() {}}); reiniciar(); T.goHome();
+    // 8. Supabase rechaza el CAPTCHA (400 captcha_failed): se avisa del CAPTCHA, no de un fallo de envío, y se espera otro token.
+    cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); await tick(); cb('callback', 'TK4');
+    otpFallo = {status: 400, cuerpo: {error_code: 'captcha_failed', msg: 'captcha verification process failed'}}; const rs0 = ts.resets.length;
+    T.act('cuentaenviar'); await tick();
+    if (msg.textContent !== TXc.cuentaCaptchaError || !bloq() || ts.resets.length <= rs0) errs.push('captcha: un error captcha_failed de Supabase debe mostrar el aviso de CAPTCHA, reiniciar el widget y esperar token');
+    cb('callback', 'TK5'); if (msg.textContent === TXc.cuentaCaptchaError || bloq()) errs.push('captcha: con un token nuevo debe borrarse el aviso de CAPTCHA y liberarse el botón');
+    otpFallo = {status: 400, cuerpo: {error_code: 'validation_failed', msg: 'otro'}}; T.act('cuentaenviar'); await tick();
+    if (msg.textContent !== TXc.cuentaEnviarError) errs.push('captcha: un 400 que no es de CAPTCHA debe seguir mostrando el error de envío');
+    otpFallo = null; reiniciar(); T.goHome();
+    // 9. «Cambiar correo» descarta el envío pendiente (no sale solo cuando llegue un token).
+    UIses.captchaPend = 'a@b.es'; UIses.cuenta = {email: 'a@b.es', hasta: 0, error: ''}; T.openStats(); T.act('cuentacambiar');
+    if (UIses.captchaPend !== '' || UIses.cuenta) errs.push('captcha: «Cambiar correo» debe vaciar el envío pendiente');
+    reiniciar(); T.goHome();
+    // 10. Un fallo de carga con el contenedor ya desconectado no avisa ni reintenta ni toca el contenedor nuevo.
+    delete window.turnstile; temp.length = 0;
+    document.head = {appendChild(s) { queueMicrotask(() => s.onerror()); }}; document.createElement = () => ({remove() {}, setAttribute() {}});
+    cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); cont.isConnected = false; msg.textContent = ''; await tick();
+    if (msg.textContent || pend().length || !cont.dataset.montado) errs.push('captcha: el rechazo de carga en un contenedor desconectado debe ignorarse (sin aviso ni reintento)');
+    window.turnstile = ts; document.head = hdAntes; document.createElement = () => ({setAttribute() {}}); reiniciar(); T.goHome();
+    // 11. Con espera de token el botón usa aria-disabled enlazado a la nota (sigue enfocable); sin CAPTCHA no hay nada.
+    UIses.captchaQuiere = true; T.openStats();
+    if (!/data-act="cuentaenviar" aria-disabled="true" aria-describedby="cuenta-captcha-nota"/.test(app.innerHTML) || /data-act="cuentaenviar"[^>]* disabled/.test(app.innerHTML) || !/id="cuenta-captcha-nota" role="status"/.test(app.innerHTML)) errs.push('captcha: esperando el token, «Enviar código» debe llevar aria-disabled y aria-describedby a la nota viva (sin disabled)');
+    reiniciar(); T.goHome();
+    ponerClave('');
+    { const r0 = ts.rend.length, o0 = otps().length; cont = mkCont(); T.openStats(); T.activarCaptcha(); await tick();
+      if (app.innerHTML.includes('id="cuenta-captcha"') || /data-act="cuentaenviar"[^>]*(disabled|aria-disabled)/.test(app.innerHTML)) errs.push('captcha: sin sitekey no debe haber contenedor ni botón bloqueado');
+      if (ts.rend.length !== r0 || cont.dataset.montado || bloq()) errs.push('captcha: sin sitekey no se monta nada');
+      T.act('cuentaenviar'); await tick(); const o = otps();
+      if (o.length !== o0 + 1 || JSON.parse(o[o.length - 1][3]).gotrue_meta_security) errs.push('captcha: sin sitekey el código se pide sin gotrue_meta_security y sin esperar'); }
+    ponerClave('CLAVE-TEST'); reiniciar(); T.goHome();
+    ponerClave('');
+    app.querySelector = qAntes; globalThis.setTimeout = stAntes; globalThis.clearTimeout = ctAntes; document.createElement = ceAntes; document.head = hdAntes; delete window.turnstile; }
   UIses.cuenta = null; T.goHome(); store['rango.sesion'] = sesionGuardada;
   // Los textos del nuevo flujo existen.
   { const tx = (await import(pathToFileURL(path.join(root, 'src/textos.js')))).t;

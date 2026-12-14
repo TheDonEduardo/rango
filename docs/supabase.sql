@@ -1,5 +1,5 @@
 -- Rango: tabla de progreso para las cuentas (ver src/sync.js y docs/persistencia.md).
--- Ejecútalo una vez en el editor SQL del proyecto de Supabase (región de Frankfurt).
+-- Ejecútalo una vez en el editor SQL del proyecto de Supabase (región de Irlanda).
 
 create table if not exists public.progreso (
   user_id uuid primary key references auth.users (id) on delete cascade,

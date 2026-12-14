@@ -16,8 +16,11 @@ export const LISTA_PROVEEDOR='';
 export const MEDICION_URL='';
 // SUPABASE_URL y SUPABASE_ANON: proyecto de Supabase para las cuentas y la sincronización (ver docs/persistencia.md
 // y docs/supabase.sql). La clave «anon» es pública por diseño; la de servicio no va nunca aquí. Vacías: sin cuentas.
-export const SUPABASE_URL='';
-export const SUPABASE_ANON='';
+export const SUPABASE_URL='https://awzrpdiksgbzfpxszpso.supabase.co';
+export const SUPABASE_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF3enJwZGlrc2diemZweHN6cHNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODgyNDksImV4cCI6MjExMjU2NDI0OX0.oZ6HFP8XEhn6uNV1YfyE1cKOQZKiIk7BQDpg_FfH36g';
+// TURNSTILE_SITEKEY: clave PÚBLICA del CAPTCHA de Cloudflare Turnstile para pedir el código de acceso (ver src/captcha.js).
+// Vacía: sin CAPTCHA. La clave SECRETA va en Supabase (Authentication → Attack Protection), nunca aquí.
+export const TURNSTILE_SITEKEY='0x4AAAAAAGvFN49UvVtGliwq';
 // CUENTAS_HOST: las cuentas solo se ofrecen en este hostname (y en localhost/127.0.0.1 para desarrollo y pruebas): el origen
 // de github.io se comparte entre páginas del mismo usuario y no es seguro para sesiones. Ver hostPermitido().
 export const CUENTAS_HOST='getrango.app';

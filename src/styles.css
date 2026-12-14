@@ -85,8 +85,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Aviso de copia: una fila compacta bajo «Hoy», con el estilo de tarjeta normal */
 .respaldo-fila{margin:12px 0 0;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .respaldo-fila span{flex:1 1 150px;min-width:0;font-size:14px;color:var(--ink-2)}
-.respaldo-fila .acc{display:flex;gap:8px;flex:none}
-.respaldo-fila .btn{padding:6px 12px;font-size:13px;min-height:44px}
+.respaldo-fila .acc{display:flex;flex-wrap:wrap;gap:8px;flex:0 1 auto;min-width:0;max-width:100%}
+.respaldo-fila .btn{padding:6px 12px;font-size:13px;min-height:44px;flex:1 1 auto;max-width:100%}
 /* Resumen de las calculadoras bajo el título */
 .resumen{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums;min-height:1.4em}
 .resumen:empty{display:none}
@@ -168,8 +168,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Botones */
 .btn{width:100%;padding:14px 18px;border-radius:14px;border:0;font-weight:700;font-size:16px;letter-spacing:.01em}
 .btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-edge);margin-bottom:4px}
-.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-edge)}
-.btn.primary[disabled]{background:var(--line);color:var(--ink-2);box-shadow:0 4px 0 var(--locked);cursor:not-allowed}
+.btn.primary:not([aria-disabled="true"]):active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent-edge)}
+.btn.primary[disabled],.btn.primary[aria-disabled="true"]{background:var(--line);color:var(--ink-2);box-shadow:0 4px 0 var(--locked);cursor:not-allowed}
+.btn[disabled],.btn[aria-disabled="true"]{cursor:not-allowed}
 .btn.ghost{background:none;border:2px solid var(--line);color:var(--ink);width:auto;padding:8px 14px;font-size:14px;font-weight:600}
 .btn.line{background:none;border:2px solid var(--line);color:var(--ink)}
 
@@ -529,6 +530,7 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
 .row.cuenta{display:flex;gap:10px;flex-wrap:wrap}.row.cuenta .btn{flex:1 1 140px}
 .row.cuenta input{flex:1 1 220px;min-width:0;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
 .row.cuenta .cuenta-etq{flex:1 0 100%;font-size:14px;color:var(--ink-2)}
+.cuenta-captcha:empty{display:none}.cuenta-captcha{margin-top:10px}
 .cuenta-msg:empty{display:none}.cuenta-msg{color:var(--down-ink)}
 .row.cuenta input:focus-visible{outline:none;border-color:var(--sel)}
 
@@ -621,11 +623,11 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
   .btn.line,.btn.ghost{box-shadow:0 2px 0 var(--line)}
   .btn.line[aria-pressed="true"],.btn.ghost[aria-pressed="true"]{box-shadow:0 2px 0 var(--sel)}
   .ban .btn.unfold{box-shadow:0 2px 0 color-mix(in srgb,currentColor 35%,transparent)}
-  .btn.line:not([disabled]):active,.btn.ghost:not([disabled]):active,.ban .btn.unfold:active{transform:translateY(2px);box-shadow:0 0 0 transparent}
+  .btn.line:not([disabled],[aria-disabled="true"]):active,.btn.ghost:not([disabled],[aria-disabled="true"]):active,.ban .btn.unfold:active{transform:translateY(2px);box-shadow:0 0 0 transparent}
   .node .g{transition:transform .15s ease-out}
   @media (hover:hover){
-    .btn.line:not([disabled],[aria-pressed="true"]):hover,.btn.ghost:not(.unfold,[aria-pressed="true"]):hover{border-color:var(--ink-2)}
-    .btn.primary:not([disabled]):hover{filter:brightness(1.05)}
+    .btn.line:not([disabled],[aria-disabled="true"],[aria-pressed="true"]):hover,.btn.ghost:not(.unfold,[disabled],[aria-disabled="true"],[aria-pressed="true"]):hover{border-color:var(--ink-2)}
+    .btn.primary:not([disabled],[aria-disabled="true"]):hover{filter:brightness(1.05)}
     .node:hover .g{transform:translateY(-2px)}
   }
   .node:active .g{transform:translateY(3px) scale(.95)}

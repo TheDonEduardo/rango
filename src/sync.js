@@ -33,15 +33,21 @@ export const sesion=()=>cuentaActiva()?leerSesion():null;
 async function pedir(ruta,{method='GET',body,token,headers={}}={}){
   if(!cuentaActiva())throw new Error('cuentas desactivadas en este host');
   const r=await fetch(cfg.url+ruta,{method,headers:Object.assign({apikey:cfg.anon,'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{},headers),body:body==null?undefined:JSON.stringify(body)});
-  if(!r.ok){const e=new Error(ruta+': '+r.status);e.status=r.status;throw e}
+  if(!r.ok){
+    const e=new Error(ruta+': '+r.status);e.status=r.status;
+    // Código y mensaje del error de Supabase (p. ej. error_code «captcha_failed»), solo para que la app distinga el fallo del CAPTCHA.
+    try{const j=JSON.parse(await r.text());e.codigo=String(j.error_code||j.code||'').slice(0,80);e.mensaje=String(j.msg||j.message||j.error_description||'').slice(0,200)}catch(x){}
+    throw e;
+  }
   const txt=await r.text();return txt?JSON.parse(txt):null;
 }
 
 // Acceso con código de un solo uso: pedirCodigo() hace que Supabase envíe por correo un código de 6 dígitos y
 // verificarCodigo() lo canjea por la sesión. No hay redirección ni tokens en la dirección (funciona en la PWA
 // instalada de iOS, donde un enlace abriría Safari con otro almacenamiento) y el código solo vale para ese correo.
-export async function pedirCodigo(email){
-  await pedir('/auth/v1/otp',{method:'POST',body:{email,create_user:true}});
+// `captcha`: token de Turnstile (si hay CAPTCHA); Supabase lo valida con la clave secreta.
+export async function pedirCodigo(email,captcha){
+  await pedir('/auth/v1/otp',{method:'POST',body:Object.assign({email,create_user:true},captcha?{gotrue_meta_security:{captcha_token:captcha}}:{})});
 }
 // Canjea el código por la sesión. Devuelve true (sesión guardada) o 'rechazado' (el usuario no confirmó el cambio de
 // cuenta). Si el código es incorrecto o caducó, o no hay red, lanza un error con `status` y no guarda nada.

@@ -8,6 +8,7 @@ import {setPlanCtx} from './drag.js';
 import {TIPOS} from './exercises/index.js';
 import {ordenFijo} from './exercises/choice.js';
 import {CONTACTO,OPINION} from './config.js';
+import {captchaActivo,captchaEspera,montarCaptcha,quitarCaptcha,reiniciarCaptcha,hayWidget} from './captcha.js';
 import {cuentaActiva,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir} from './sync.js';
 import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
@@ -96,6 +97,11 @@ function pintar(){
   ses.pintada=ses.view;
   if(mov){clearTimeout(vaT);if(dir){$app.dataset.va=dir;vaT=setTimeout(()=>{delete $app.dataset.va},320)}else delete $app.dataset.va}
   $app.innerHTML=VISTAS[ses.view]();
+  // CAPTCHA: solo en Estadísticas y solo con intención del usuario (ses.captchaQuiere); al salir se quita el widget y el token.
+  if(captchaActivo()){
+    if(ses.view!=='stats'){quitarCaptcha();ses.captchaQuiere=false;ses.captchaPend=''}
+    else if(ses.captchaQuiere)montarCaptcha($app.querySelector('#cuenta-captcha'),alCambiarCaptcha);
+  }
   if(ses.view==='home')contarChip($app.querySelector('[data-hasta]'));
   if(ses.view==='home'){
     if(ses.goCur){const n=$app.querySelector('.node.current');if(n)n.scrollIntoView({block:'center'});ses.goCur=false}
@@ -116,21 +122,73 @@ function renderAqui(act){
 }
 // Cuenta con código: mensaje de error en su región aria-live (sin redibujar, para no perder lo escrito) y envío del código.
 // El error se guarda (en ses.cuenta o, antes de enviar el código, en ses.cuentaErr) para que sobreviva a un redibujo.
-const msgCuenta=txt=>{if(ses.cuenta)ses.cuenta.error=txt;else ses.cuentaErr=txt;const m=$app.querySelector('#cuenta-msg');if(m)m.textContent=txt};
+const msgCuenta=txt=>{
+  if((ses.cuenta?ses.cuenta.error:ses.cuentaErr)!==txt){if(ses.cuenta)ses.cuenta.error=txt;else ses.cuentaErr=txt}
+  const m=$app.querySelector('#cuenta-msg');if(m&&m.textContent!==txt)m.textContent=txt;
+};
+const msgActual=()=>ses.cuenta?ses.cuenta.error:ses.cuentaErr;
 let relojCodigo=null;
+// CAPTCHA: el token es de un solo uso y el widget solo se monta con intención (escribir el correo o pedir el código).
+// Los botones de envío están bloqueados solo mientras hay intención y falta el token.
+const botonCodigo=b=>b.id==='cuenta-reenviar'||b.dataset&&b.dataset.act==='cuentareenviar';
+// Bloqueo real (disabled): envío en curso o cuenta atrás del reenvío. Esperar al token solo lo marca con aria-disabled
+// (el botón sigue enfocable y el clic deja el envío pendiente) y lo enlaza con la nota viva.
+const bloqueoReal=b=>!!ses.cuentaEnviando||(botonCodigo(b)&&!!ses.cuenta&&Date.now()<ses.cuenta.hasta);
+const bloqueaBoton=b=>bloqueoReal(b)||captchaEspera();
+function aplicarBloqueo(b){
+  if(!b)return;
+  const real=bloqueoReal(b),espera=!real&&captchaEspera();
+  b.disabled=real;
+  if(espera){b.setAttribute('aria-disabled','true');b.setAttribute('aria-describedby','cuenta-captcha-nota')}
+  else{b.removeAttribute('aria-disabled');b.removeAttribute('aria-describedby')}
+}
+function activarCaptcha(){
+  if(!captchaActivo()||ses.view!=='stats')return;
+  ses.captchaQuiere=true;
+  montarCaptcha($app.querySelector('#cuenta-captcha'),alCambiarCaptcha);
+  if(!ses.captcha)alCambiarCaptcha('espera');  // botones bloqueados y aviso hasta que llegue el token
+}
+function alCambiarCaptcha(estado){
+  const ok=estado==='listo',enviar=$app.querySelector('[data-act=cuentaenviar]'),re=$app.querySelector('#cuenta-reenviar');
+  if(estado==='fallo'){ses.captchaQuiere=false;ses.captchaPend=''}  // sin reintentos: al volver a pulsar se empieza de nuevo
+  aplicarBloqueo(enviar);aplicarBloqueo(re);
+  const n=$app.querySelector('#cuenta-captcha-nota');
+  if(ok){
+    if(n)n.remove();
+    if([t.cuentaCaptchaError,t.cuentaCaptchaFalta].includes(msgActual()))msgCuenta('');
+    const p=ses.captchaPend;
+    if(p){ses.captchaPend='';enviarCodigo(p)}  // el usuario ya había pulsado: se envía en cuanto llega el token
+  }else if(estado==='fallo'){
+    if(n)n.remove();
+    msgCuenta(t.cuentaCaptchaError);
+  }else{
+    if(!n&&captchaEspera()){const c=$app.querySelector('#cuenta-captcha');if(c){const p=document.createElement('p');p.className='note';p.id='cuenta-captcha-nota';p.setAttribute('role','status');p.textContent=t.cuentaCaptchaEspera;c.after(p)}}
+    if(estado==='error')msgCuenta(t.cuentaCaptchaError);  // captcha.js reintenta solo, con espera creciente y tope
+  }
+}
+// Supabase rechaza el token del CAPTCHA con 400 y un código/mensaje que lo menciona (p. ej. error_code «captcha_failed»).
+const errorCaptcha=e=>!!e&&e.status===400&&/captcha/i.test((e.codigo||'')+' '+(e.mensaje||''));
 function enviarCodigo(email){
   if(ses.cuentaEnviando)return;  // un envío en curso: ni Enter ni un segundo clic piden otro código
+  if(captchaActivo()&&!ses.captcha){
+    // Sin token todavía: se monta el widget (si no lo estaba) y se envía solo en cuanto llegue.
+    ses.captchaPend=email;msgCuenta(t.cuentaCaptchaFalta);activarCaptcha();
+    alCambiarCaptcha('espera');
+    return;
+  }
   ses.cuentaEnviando=true;
-  const b=$app.querySelector('[data-act=cuentaenviar],[data-act=cuentareenviar]');if(b)b.disabled=true;
-  pedirCodigo(email).then(()=>{
+  const b=$app.querySelector('[data-act=cuentaenviar],[data-act=cuentareenviar]');aplicarBloqueo(b);
+  const tk=ses.captcha;if(captchaActivo())reiniciarCaptcha();  // el token se usa una sola vez
+  pedirCodigo(email,tk).then(()=>{
     ses.cuentaEnviando=false;ses.cuentaErr='';
     ses.cuenta={email,hasta:Date.now()+60000,error:'',codigo:''};
     if(ses.view==='stats'){render();const i=$app.querySelector('#cuenta-codigo');if(i)i.focus({preventScroll:true})}
     clearTimeout(relojCodigo);
-    relojCodigo=setTimeout(()=>{const b=$app.querySelector('#cuenta-reenviar');if(b)b.disabled=false;const n=$app.querySelector('#cuenta-espera');if(n)n.remove()},60000);
+    relojCodigo=setTimeout(()=>{aplicarBloqueo($app.querySelector('#cuenta-reenviar'));const n=$app.querySelector('#cuenta-espera');if(n)n.remove()},60000);
   },e=>{
-    ses.cuentaEnviando=false;if(b&&b.isConnected)b.disabled=false;
-    msgCuenta(e&&e.status===429?t.cuentaMuchos:t.cuentaEnviarError);
+    ses.cuentaEnviando=false;if(b&&b.isConnected)aplicarBloqueo(b);  // con CAPTCHA espera al token nuevo (y al reenviar, a la cuenta atrás)
+    // El token ya se descartó y el widget se reinició al enviar; si falló el CAPTCHA, se avisa de eso y no de un fallo de envío.
+    msgCuenta(errorCaptcha(e)?t.cuentaCaptchaError:e&&e.status===429?t.cuentaMuchos:t.cuentaEnviarError);
   });
 }
 // Resultado: los XP ganados suben de 0 a su valor en medio segundo (no con «reducir movimiento»).
@@ -593,7 +651,7 @@ const ACCIONES={
     enviarCodigo(email);
   },
   cuentareenviar(){const c=ses.cuenta;if(c&&c.email&&Date.now()>=c.hasta)enviarCodigo(c.email)},
-  cuentacambiar(){ses.cuenta=null;render();const i=$app.querySelector('#cuenta-email');if(i)i.focus({preventScroll:true})},
+  cuentacambiar(){ses.cuenta=null;ses.captchaPend='';render();const i=$app.querySelector('#cuenta-email');if(i)i.focus({preventScroll:true})},
   cuentacodigo(){
     const c=ses.cuenta,i=$app.querySelector('#cuenta-codigo'),cod=i?i.value.replace(/\s/g,''):'';
     if(!c||!c.email||c.verificando)return;
@@ -681,6 +739,8 @@ $app.addEventListener('change',e=>{
   r.onload=()=>{const c=leerCopia(String(r.result));if(c==='nueva'||!c){campo.value='';toast(c==='nueva'?t.copiaNueva:t.copiaMala);return}ses.copia=c;render();const b=$app.querySelector('[data-act=impok]');if(b)b.focus({preventScroll:true})};
   r.readAsText(e.target.files[0]);
 });
+// Intención del usuario: al enfocar el correo se carga el CAPTCHA (no antes).
+$app.addEventListener('focusin',e=>{if(e.target&&e.target.id==='cuenta-email')activarCaptcha()});
 $app.addEventListener('input',e=>{
   if(e.target.id==='cuenta-codigo'&&ses.cuenta){ses.cuenta.codigo=e.target.value;return}
   if(e.target.id==='glos-q'){$app.querySelector('#glosLista').innerHTML=listaGlosario(e.target.value);return}
@@ -843,5 +903,5 @@ export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
   openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
-  acceptLegal:(conIntro=false)=>{S.legal=LEGAL_V;if(!conIntro&&!S.intro)S.intro=today()},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
+  acceptLegal:(conIntro=false)=>{S.legal=LEGAL_V;if(!conIntro&&!S.intro)S.intro=today()},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,pedirCodigo,verificarCodigo,activarCaptcha,hayWidget,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
   diarioCampo,homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};

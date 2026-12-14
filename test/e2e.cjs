@@ -1329,6 +1329,10 @@ async function diario(b, url, dir) {
   const nuevaPagina = b.newPage.bind(b);
   b.newPage = async (o) => {
     const p = await nuevaPagina(o);
+    // Turnstile (CAPTCHA de las cuentas) no se pide a Cloudflare: las auditorías no dependen de internet. El api.js falso define
+    // window.turnstile; render llama al callback con un token falso (el widget no dibuja nada, como con appearance «interaction-only»).
+    await p.route('https://challenges.cloudflare.com/**', r => r.fulfill({status: 200, contentType: 'application/javascript',
+      body: "window.turnstile={n:0,render(c,o){const id='w'+(++this.n);setTimeout(()=>o.callback&&o.callback('token-falso-'+id),20);return id},reset(id){},remove(id){}};"}));
     await p.addInitScript(() => {
       try {
         const raw = localStorage.getItem('rango.v1'); if (!raw) return;
