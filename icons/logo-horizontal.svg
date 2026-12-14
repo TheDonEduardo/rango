@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 640">
+  <rect width="1800" height="640" rx="90" fill="#12202F"/>
+  <polyline points="180,390 330,300 480,210" fill="none" stroke="#E8EEF5" stroke-width="18" stroke-linejoin="round"/>
+  <line x1="180" y1="282" x2="180" y2="498" stroke="#2BC48A" stroke-width="23" stroke-linecap="round"/>
+  <rect x="109" y="304" width="142" height="172" rx="30" fill="#2BC48A"/>
+  <line x1="330" y1="163" x2="330" y2="437" stroke="#F5B041" stroke-width="23" stroke-linecap="round"/>
+  <rect x="259" y="191" width="142" height="218" rx="30" fill="#F5B041"/>
+  <line x1="480" y1="117" x2="480" y2="303" stroke="#64748B" stroke-width="23" stroke-linecap="round"/>
+  <rect x="409" y="135" width="142" height="150" rx="30" fill="#64748B"/>
+  <text x="620" y="380" font-family="'Bricolage Grotesque','Segoe UI',sans-serif" font-size="230" font-weight="800" fill="#E8EEF5">RANGO</text>
+  <text x="628" y="482" font-family="'Segoe UI',sans-serif" font-size="72" fill="#9AA9BA">aprende a invertir jugando</text>
+</svg>
