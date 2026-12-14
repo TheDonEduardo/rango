@@ -1569,6 +1569,12 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const ht = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); if (!/<\/svg><b>Rango<\/b><p>Cargando/.test(ht.match(/<div class="arranque"[\s\S]*?<\/div>/)[0])) errs.push('index.html: el nombre «Rango» debe ir bajo las velas de la pantalla de carga');
 }
 
+// Cuentas solo en getrango.app (y localhost/127.0.0.1 para desarrollo): github.io y otros hosts no las ofrecen.
+{ const {hostPermitido: hp, CUENTAS_HOST} = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
+  if (CUENTAS_HOST !== 'getrango.app') errs.push('CUENTAS_HOST debe ser getrango.app');
+  for (const [h, ok] of [['getrango.app', true], ['localhost', true], ['127.0.0.1', true], ['thedoneduardo.github.io', false], ['www.getrango.app', false], ['getrango.app.evil.com', false], ['', false]])
+    if (hp(h) !== ok) errs.push(`hostPermitido(${h}) debería ser ${ok}`); }
+
 // Cuentas (src/sync.js): sin proyecto configurado no se ofrece nada; la fusión no pierde progreso de ningún
 // dispositivo; y el flujo completo funciona contra un servidor simulado (enlace, retorno, bajada, fusión y subida).
 {

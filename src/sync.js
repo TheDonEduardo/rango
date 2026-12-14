@@ -3,7 +3,7 @@
 // Acceso con código de un solo uso por correo. El estado se guarda en la tabla «progreso» (docs/supabase.sql), una fila
 // por usuario, protegida para que cada uno lea y escriba solo la suya. Sin conexión primero: localStorage manda
 // y se sube unos segundos después de cada cambio; al entrar desde otro dispositivo, los dos estados se fusionan.
-import {SUPABASE_URL,SUPABASE_ANON} from './config.js';
+import {SUPABASE_URL,SUPABASE_ANON,hostPermitido} from './config.js';
 import {S,STATE_V,DEF,completar,confLimpia,diasLimpios,tarjetasLimpias,reemplazar,soloLectura,alGuardar} from './state.js';
 import {KEY} from './util.js';
 import {t} from './textos.js';
@@ -21,7 +21,8 @@ try{localStorage.removeItem('rango.pendiente')}catch(e){}
 // se aparca (`rango.v1.aparcado.<uid>`) y la cuenta nueva empieza con lo suyo; al volver el dueño, se recupera.
 const DUENO='rango.dueno', APARCADO=KEY+'.aparcado.', MAX_SUBIDA=900*1024, UID=/^[\w-]{1,64}$/;
 let cfg={url:SUPABASE_URL.replace(/\/$/,''),anon:SUPABASE_ANON}, temporizador=null, espera=5000;
-export const cuentaActiva=()=>!!(cfg.url&&cfg.anon);
+// Sin `location` (Node, tests) solo cuenta la configuración; en el navegador, además, el hostname debe estar permitido.
+export const cuentaActiva=()=>!!(cfg.url&&cfg.anon)&&(typeof location==='undefined'||hostPermitido(location.hostname));
 export function configurar(c){cfg={url:c.url.replace(/\/$/,''),anon:c.anon};if(c.espera!=null)espera=c.espera}  // para los tests
 export const estadoCuenta={ultima:null,error:false};
 
@@ -30,6 +31,7 @@ const guardarSesion=s=>{try{s?localStorage.setItem(CLAVE,JSON.stringify(s)):loca
 export const sesion=()=>cuentaActiva()?leerSesion():null;
 
 async function pedir(ruta,{method='GET',body,token,headers={}}={}){
+  if(!cuentaActiva())throw new Error('cuentas desactivadas en este host');
   const r=await fetch(cfg.url+ruta,{method,headers:Object.assign({apikey:cfg.anon,'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{},headers),body:body==null?undefined:JSON.stringify(body)});
   if(!r.ok){const e=new Error(ruta+': '+r.status);e.status=r.status;throw e}
   const txt=await r.text();return txt?JSON.parse(txt):null;

@@ -143,7 +143,7 @@ Sistema de tokens en `src/styles.css` (`:root`, con variante oscura por `prefers
 - Modo pruebas: `ABIERTO=true` en `src/config.js` es TEMPORAL (todo desbloqueado para todos). Antes de lanzar, ponerlo a `false`.
 - Cumplimiento: la Operación de la semana es RETROSPECTIVA (nunca se pide planificar sobre el precio actual de un valor real); los casos reales son solo de cálculo, con enunciados en hipotético («Si se comprara…»), con fuente y fecha y marcados como formación; nunca recomendaciones ni «compra/vende». Es formación, no recomendación de inversión; el aviso va en su propia pantalla.
 - Datos personales: `TITULAR` en config.js; solo el nombre es público y solo sale en el aviso legal y la política (nunca en bienvenida, pie ni metadatos); NIF y domicilio vacíos = «se facilita a quien lo solicite en <correo>»; no escribas NIF ni domicilio en el repositorio. Si añades algo que trate datos, actualiza la política de privacidad; si activas `MEDICION_URL`, menciónalo en ella y añade su dominio a `connect-src`.
-- Cuentas (Supabase): desactivadas (`SUPABASE_URL`/`SUPABASE_ANON` vacíos) hasta crear el proyecto de Supabase y poner CAPTCHA en `pedirCodigo` (el dominio propio ya está). Pasos en docs/persistencia.md.
+- Cuentas (Supabase): solo en getrango.app (`CUENTAS_HOST`; en github.io quedan desactivadas aunque haya claves); desactivadas (`SUPABASE_URL`/`SUPABASE_ANON` vacíos) hasta crear el proyecto de Supabase y poner CAPTCHA en `pedirCodigo` (el dominio propio ya está). Pasos en docs/persistencia.md.
 - Uso de herramientas de terceros: ver «Comandos» (no OmniRoute, Headroom ni MemPalace).
 
 Pendiente (por orden sugerido):
