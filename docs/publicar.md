@@ -6,20 +6,19 @@ Pasos que dependen de decisiones o cuentas del propietario. El código ya está 
 
 Hecho: Rango vive en https://github.com/TheDonEduardo/rango (historial separado con `git subtree split --prefix=rango`). Los workflows están en `.github/workflows/`, `.claude/` en la raíz y los generadores leen los valores de `RANGO_TICKERS` o de `tools/tickers.txt` (copia de la lista del bot). Comprobación tras cualquier cambio: `npm test`, `python -I tools/test_casos.py`, `python -I tools/test_semana.py`, `node test/e2e.cjs` y `python .claude/skills/nueva-unidad/recuentos.py --comprobar`.
 
-## 1 ter. Web en GitHub Pages
+## 1 ter. Web en GitHub Pages (histórico, en transición)
 
-Settings → Pages → Deploy from a branch → `main` y carpeta `/ (root)`. La web queda en `https://thedoneduardo.github.io/rango/`. `.nojekyll` desactiva Jekyll. Un repositorio privado necesita un plan de GitHub que admita Pages privado; si no, hay que hacerlo público (comprueba antes que no hay datos que no quieras publicar).
+Sigue publicando en paralelo mientras dura la mudanza a Cloudflare Pages (sección siguiente, la actual). Settings → Pages → Deploy from a branch → `main` y carpeta `/ (root)`. La web queda en `https://thedoneduardo.github.io/rango/`. `.nojekyll` desactiva Jekyll. Un repositorio privado necesita un plan de GitHub que admita Pages privado; si no, hay que hacerlo público (comprueba antes que no hay datos que no quieras publicar).
 
-## 1 bis. Web en Cloudflare Pages
+## 1 bis. Web en Cloudflare Pages (actual: https://getrango.app/)
 
 1. En dash.cloudflare.com → Workers y Pages → Crear → Pages → Conectar con Git, elige este repositorio y la rama `main`.
 2. Configuración de compilación: sin framework, **sin comando de compilación** y directorio de salida `/` (la app ya es estática).
 3. Cada push a `main` publica la web; cada rama o pull request tiene su propia dirección de vista previa.
 4. Las cabeceras de seguridad y de caché están en `_headers`. Si cambias la política de seguridad de index.html o bienvenida.html, cámbiala también allí.
 5. Dominio propio: en el proyecto de Pages → Dominios personalizados → añade el dominio (y `www`). Si el dominio está en Cloudflare, los registros DNS se crean solos; si no, añade el registro CNAME que te indique Cloudflare en tu registrador.
-6. Con la dirección definitiva, ponla en Supabase (Authentication → URL Configuration: Site URL y Redirect URLs).
-
-Al tener dominio: en index.html y bienvenida.html, cambia `og:image` a la dirección completa (`https://tu-dominio/icons/og.png`) para que la vista previa salga en todas las redes.
+6. Cloudflare quita el `.html` (`/index.html` responde 308 a `/`): el service worker precarga `./` y no `index.html`. `og:image`, `og:url` y `canonical` ya son absolutos (`https://getrango.app/...`).
+7. Con la dirección definitiva, ponla en Supabase (Authentication → URL Configuration: Site URL y Redirect URLs).
 
 Antes o después, en el repositorio del bot: el bot ya no usa Gemini, pero la clave antigua sigue en el historial de git. Anúlala en Google AI Studio.
 
@@ -64,9 +63,8 @@ Los textos de la interfaz están en `src/textos.js`: para traducir la interfaz b
 
 ## SEO al tener dominio
 
-Hecho sin dominio: títulos y descripciones de `index.html` y `bienvenida.html` (el test comprueba longitudes, `lang`, un solo `h1` en la portada, `og:image` e imágenes con `alt`, `width` y `height`), `og:image:alt`, favicon PNG, `id` del manifiesto y pie con aviso legal y privacidad. Pendiente al tener dominio:
+Hecho sin dominio: títulos y descripciones de `index.html` y `bienvenida.html` (el test comprueba longitudes, `lang`, un solo `h1` en la portada, `og:image` e imágenes con `alt`, `width` y `height`), `og:image:alt`, favicon PNG, `id` del manifiesto pie con aviso legal y privacidad, y `og:image` y `og:url` absolutas con `<link rel="canonical">` (`https://getrango.app/...`). Pendiente al tener dominio:
 
-- `og:image` y `og:url` absolutas (muchas redes no resuelven rutas relativas) y `<link rel="canonical">` en cada página indexable.
 - `robots.txt` y `sitemap.xml` en la raíz (añadirlos a `PRECACHE` solo si hace falta; no son parte de la app).
 - JSON-LD (`<script type="application/ld+json">`; el test ya lo admite si es JSON válido): `WebSite` y `SoftwareApplication`, con la oferta según `PLUS` (gratis, o 6,99 €/mes y 49,99 €/año). Sin `Organization` hasta completar `TITULAR` en `src/config.js`.
 - Decidir la portada: `bienvenida.html` en la raíz y la app en `/app/`. Implica cambiar `start_url`, `scope` e `id` del manifiesto, `sw.js` (alcance y `PRECACHE`), la CSP, los enlaces `./` y `./?privacidad` de la bienvenida y las rutas relativas del contenido.

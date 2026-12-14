@@ -2,10 +2,9 @@
 // Todo va red primero (código, contenido y fuentes llegan siempre de la misma versión); sin conexión, la caché.
 // Las fuentes se sirven desde fonts/: la app no pide nada a terceros.
 // Subir CACHE ya no es necesario para publicar código nuevo; solo sirve para vaciar la caché antigua.
-const CACHE = 'rango-v4';
+const CACHE = 'rango-v5';
 const PRECACHE = [
   './',
-  'index.html',
   'manifest.webmanifest',
   'src/app.js',
   'src/bienvenida.js',
@@ -104,7 +103,7 @@ const OPCIONALES = [
 
 // Núcleo: lo mínimo para arrancar sin conexión (página, código, estilos, esqueleto de unidades y fuentes).
 // Si falta algo del núcleo, la instalación falla y se reintenta más tarde (mejor que dejar un SW roto).
-const esNucleo = u => u === './' || u === 'index.html' || u === 'src/content/units.json' || /\.(js|css)$/.test(u) || u.startsWith('fonts/');
+const esNucleo = u => u === './' || u === 'src/content/units.json' || /\.(js|css)$/.test(u) || u.startsWith('fonts/');
 
 // Descarga un archivo y lo guarda; un reintento si falla. cache: 'reload' salta la caché HTTP del navegador.
 function guardar(c, u) {
