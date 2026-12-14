@@ -77,7 +77,7 @@
     {
       "id": "g4",
       "titulo": "Tamaño y gestión",
-      "texto": "Dimensiona con la pérdida que tú fijas, no con el débito, porque el riesgo real está por arriba. Para limitarlo, cierra antes del vencimiento o compra una call más alta, que convierte la estructura en una mariposa.",
+      "texto": "Dimensiona con la pérdida que tú fijas, no con el débito, porque el riesgo real está por arriba. Para limitarlo, cierra antes del vencimiento o compra una call más alta, que pone tope a la pérdida por arriba.",
       "ejemplo": "Con una call de 120 $ comprada por 1 $, la pérdida máxima es de 3 $ por acción (300 $) en cualquier precio."
     }
   ],

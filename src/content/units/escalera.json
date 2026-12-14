@@ -9,7 +9,39 @@
       "id": "g1",
       "titulo": "Vencimientos escalonados",
       "texto": "Una escalera reparte el dinero en bonos o depósitos que vencen en años distintos. Cada año vence un tramo: tienes liquidez sin vender nada.",
-      "ejemplo": "50.000 € en cinco tramos de 10.000 €, con vencimientos de 1 a 5 años."
+      "ejemplo": "50.000 € en cinco tramos de 10.000 €, con vencimientos de 1 a 5 años.",
+      "figura": {
+        "type": "barras",
+        "h": 210,
+        "alt": "Escalera de cinco tramos de 10.000 euros cada uno, con vencimientos a 1, 2, 3, 4 y 5 años, 50.000 euros en total.",
+        "barras": [
+          {
+            "texto": "1 año",
+            "valor": 10000,
+            "tono": "sel"
+          },
+          {
+            "texto": "2 años",
+            "valor": 10000,
+            "tono": "sel"
+          },
+          {
+            "texto": "3 años",
+            "valor": 10000,
+            "tono": "sel"
+          },
+          {
+            "texto": "4 años",
+            "valor": 10000,
+            "tono": "sel"
+          },
+          {
+            "texto": "5 años",
+            "valor": 10000,
+            "tono": "sel"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

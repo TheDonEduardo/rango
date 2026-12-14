@@ -119,7 +119,7 @@
           "q": "La acción cae y te ejercen: compras a 45 $ habiendo cobrado 1,50 $. ¿Cuál es tu coste real por acción?",
           "unit": "$",
           "a": 43.5,
-          "why": "45 − 1,50 = 43,50 $. Es también tu punto de equilibrio: acabas comprando más barato que si hubieras comprado el día que vendiste la put.",
+          "why": "45 − 1,50 = 43,50 $. Es también tu punto de equilibrio: 1,50 $ por debajo del ejercicio.",
           "guia": "g2"
         },
         {

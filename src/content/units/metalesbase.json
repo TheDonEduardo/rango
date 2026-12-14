@@ -65,7 +65,7 @@
     {
       "id": "g4",
       "titulo": "Diferencial de calidad y ciclo industrial",
-      "texto": "Cada metal cotiza en una calidad de referencia y las demás llevan un diferencial de calidad. Estos metales siguen la producción industrial y la amplifican: supón que el zinc se mueve 2,5 veces lo que ella. Es contexto, no predicción.",
+      "texto": "Cada metal cotiza en una calidad de referencia y las demás llevan un diferencial de calidad. Estos metales suelen amplificar los movimientos de la producción industrial: es contexto, no predicción.",
       "ejemplo": "Referencia de 16.000 $ por t y calidad para baterías a 16.800 $: diferencial de calidad de 800 $, un 5 %."
     }
   ],
@@ -153,7 +153,7 @@
         {
           "id": "mp26-1",
           "t": "num",
-          "q": "En los almacenes de la bolsa de metales hay 0,2 millones de t de níquel y el consumo mundial es de 3,2 millones de t al año. ¿Para cuántos días de consumo alcanzan?",
+          "q": "En los almacenes de la bolsa de metales hay 0,2 millones de t de níquel y el consumo mundial es de 3,2 millones de t al año. ¿Para cuántos días de consumo alcanzan? Redondea a un decimal.",
           "unit": "",
           "a": 22.8,
           "why": "0,2 ÷ 3,2 × 365 = 22,8 días de consumo en los almacenes.",
@@ -188,7 +188,7 @@
         {
           "id": "mp26-2",
           "t": "num",
-          "q": "En los almacenes hay 0,3 millones de t de zinc y el consumo mundial es de 14 millones de t al año. ¿Para cuántos días de consumo alcanzan?",
+          "q": "En los almacenes hay 0,3 millones de t de zinc y el consumo mundial es de 14 millones de t al año. ¿Para cuántos días de consumo alcanzan? Redondea a un decimal.",
           "unit": "",
           "a": 7.8,
           "why": "0,3 ÷ 14 × 365 = 7,8 días de consumo.",

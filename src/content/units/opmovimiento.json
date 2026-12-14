@@ -125,7 +125,7 @@
           "a": 7.5,
           "why": "La call vale 15 $ y la put, nada: 15 − 7,50 = 7,50 $. Hacía falta un movimiento del 15 % para doblar el coste.",
           "tol": 0.006,
-          "guia": "g4"
+          "guia": "g1"
         }
       ],
       "ultimo": 5
@@ -141,7 +141,7 @@
           "opts": [
             "Usa ejercicios distintos fuera del dinero, más barato",
             "Usa dos calls en lugar de una call y una put",
-            "Se vende en lugar de comprarse, siempre",
+            "Se vende en lugar de comprarse, para cobrar más prima",
             "Solo funciona con índices bursátiles"
           ],
           "a": 0,
@@ -182,7 +182,7 @@
             "Si el movimiento es menor que lo pagado",
             "Si la acción sube más de un 20 %",
             "Si la acción cae con mucha fuerza",
-            "Nunca: siempre gana si el activo se mueve mucho"
+            "Si la volatilidad implícita sube tras comprarlo"
           ],
           "a": 0,
           "why": "No basta con que se mueva: tiene que moverse más de lo que costaron las opciones. Antes de resultados, esas primas suelen estar caras.",
@@ -191,7 +191,7 @@
             null,
             "Una subida grande hace ganar al straddle.",
             "Una caída fuerte también le hace ganar.",
-            "Si se mueve poco, pierde lo pagado."
+            "Una implícita más alta encarece las opciones: eso le favorece, no le hace perder."
           ]
         },
         {

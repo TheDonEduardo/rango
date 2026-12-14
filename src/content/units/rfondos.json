@@ -15,7 +15,25 @@
       "id": "g2",
       "titulo": "Subida de tipos",
       "texto": "Pérdida ≈ duración × subida de tipos (aproximación). Con un bono mantenido hasta el vencimiento y sin impago, recuperas el nominal; con un fondo no hay fecha de recuperación.",
-      "ejemplo": "Duración 6 y tipos +1,5 puntos: 6 × 1,5 = 9 %. Duración 5 y +2 puntos: 10 %."
+      "ejemplo": "Duración 6 y tipos +1,5 puntos: 6 × 1,5 = 9 %. Duración 5 y +2 puntos: 10 %.",
+      "figura": {
+        "type": "barras",
+        "h": 220,
+        "unidad": "%",
+        "alt": "Pérdida aproximada por una subida de tipos: duración 6 y 1,5 puntos dan un 9 % y duración 5 y 2 puntos, un 10 %.",
+        "barras": [
+          {
+            "texto": "Dur. 6 · +1,5 pts",
+            "valor": 9,
+            "tono": "dn"
+          },
+          {
+            "texto": "Dur. 5 · +2 pts",
+            "valor": 10,
+            "tono": "dn"
+          }
+        ]
+      }
     },
     {
       "id": "g3",

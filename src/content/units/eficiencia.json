@@ -15,7 +15,63 @@
       "id": "g2",
       "titulo": "El ciclo de caja",
       "texto": "Días de cobro más días de inventario menos días de pago: el tiempo que el dinero pasa atrapado en el negocio. Cuanto más corto, menos dinero necesita para crecer.",
-      "ejemplo": "60,8 + 81,1 − 60,8 = 81,1 días."
+      "ejemplo": "60,8 + 81,1 − 60,8 = 81,1 días.",
+      "figura": {
+        "type": "barras",
+        "h": 230,
+        "unidad": "",
+        "alt": "Cascada del ciclo de caja en días: el cobro de 60,8 días y el inventario de 81,1 se suman hasta 141,9; el pago de 60,8 días resta y baja hasta 81,1, que es el ciclo.",
+        "barras": [
+          {
+            "texto": "Cobro",
+            "rotulo": "60,8 d",
+            "tono": "sel",
+            "segmentos": [
+              {
+                "valor": 60.8
+              }
+            ]
+          },
+          {
+            "texto": "Inventario",
+            "rotulo": "+81,1 d",
+            "tono": "sel",
+            "segmentos": [
+              {
+                "valor": 60.8,
+                "hueco": true
+              },
+              {
+                "valor": 81.1
+              }
+            ]
+          },
+          {
+            "texto": "Pago",
+            "rotulo": "−60,8 d (resta)",
+            "tono": "dn",
+            "segmentos": [
+              {
+                "valor": 81.1,
+                "hueco": true
+              },
+              {
+                "valor": 60.8
+              }
+            ]
+          },
+          {
+            "texto": "Ciclo",
+            "rotulo": "81,1 d",
+            "tono": "acc",
+            "segmentos": [
+              {
+                "valor": 81.1
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "g3",

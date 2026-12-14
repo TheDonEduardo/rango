@@ -231,7 +231,7 @@
         {
           "id": "mp30-5",
           "t": "choice",
-          "q": "El vehículo eléctrico no lleva catalizador. ¿Qué efecto tiene sobre la demanda de estos metales a largo plazo?",
+          "q": "El vehículo eléctrico no lleva catalizador. ¿Qué efecto tiene sobre la demanda de platino y paladio a largo plazo?",
           "opts": [
             "Ninguno, porque los eléctricos usan la misma cantidad que los de combustión",
             "Solo la sube, porque los eléctricos necesitan más catalizadores",

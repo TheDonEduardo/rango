@@ -154,18 +154,18 @@
           "t": "choice",
           "q": "Quieres protegerte solo ante unos resultados que se publican dentro de tres semanas y luego dejar las acciones sin protección. ¿Qué plazo encaja mejor?",
           "opts": [
-            "Una put a 12 meses, porque siempre sale más barata en euros",
+            "Una put a 12 meses, porque sale más barata por cada mes protegido",
             "Doce puts de 1 mes seguidas, para tener la protección más cara posible",
-            "Ninguna: una put solo se puede comprar a 12 meses",
+            "Una put a 3 meses, para cubrir también el siguiente trimestre",
             "Una put a 1 mes, que cubre el evento y se paga una sola vez"
           ],
           "a": 3,
           "why": "La put a 1 mes cubre los resultados por 0,60 € por acción. La de 12 meses cuesta 4,00 €, mucho más en euros.",
           "guia": "g4",
           "porque": [
-            "La put a 12 meses cuesta 4,00 €, mucho más que los 0,60 € de la de 1 mes, aunque salga más barata por año.",
+            "Sale más barata por mes, pero pagas 4,00 € en vez de 0,60 € para cubrir un evento que llega en tres semanas.",
             "Doce puts de 1 mes suman 7,20 € y protegen todo el año, no solo el evento.",
-            "Las puts se pueden comprar a muchos vencimientos, como 1 mes, y no solo a 12.",
+            "Pagarías tres meses de protección cuando solo necesitas unas semanas: cuesta más de lo necesario.",
             null
           ]
         }

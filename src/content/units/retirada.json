@@ -9,7 +9,24 @@
       "id": "g1",
       "titulo": "La regla del 4 %",
       "texto": "Una referencia para jubilarse: retirar el primer año un 4 % de la cartera y después la misma cantidad ajustada por inflación. Para ello necesitas unas 25 veces tu gasto anual.",
-      "ejemplo": "Para retirar 20.000 € al año, unos 500.000 €. Con 300.000 €, 12.000 € el primer año."
+      "ejemplo": "Para retirar 20.000 € al año, unos 500.000 €. Con 300.000 €, 12.000 € el primer año.",
+      "figura": {
+        "type": "barras",
+        "h": 220,
+        "alt": "Con una retirada del 4 %, una cartera de 300.000 euros permite retirar 12.000 euros el primer año y una de 500.000 euros, 20.000, que son 25 veces el gasto anual.",
+        "barras": [
+          {
+            "texto": "Retira 12.000 €",
+            "valor": 300000,
+            "tono": "sel"
+          },
+          {
+            "texto": "Retira 20.000 €",
+            "valor": 500000,
+            "tono": "up"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

@@ -8,7 +8,7 @@
     {
       "id": "g1",
       "titulo": "Dentro y fuera del dinero",
-      "texto": "Una call está dentro del dinero cuando la acción cotiza por encima del ejercicio; una put, cuando cotiza por debajo. Fuera del dinero, ejercerla hoy no daría nada.",
+      "texto": "Una call está dentro del dinero cuando la acción cotiza por encima del ejercicio; una put, cuando cotiza por debajo. Fuera del dinero, ejercerla hoy no daría nada. Con la acción justo en el ejercicio, está en el dinero.",
       "ejemplo": "Call de 100 $ con la acción a 110 $: dentro del dinero."
     },
     {

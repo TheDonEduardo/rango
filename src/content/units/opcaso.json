@@ -155,7 +155,7 @@
           "q": "Resultado por acción: las acciones pierden 10 $, la put gana 1,80 $ y la call deja 1,95 $ (cobró 2,00 $ y la recompró a 0,05 $). ¿Cuánto pierde por acción en total?",
           "unit": "$",
           "a": 6.25,
-          "why": "10 − 1,80 − 1,95 = 6,25 $. Algo menos que el máximo de 6,40 $, porque vendió la put con valor temporal y recompró la call barata.",
+          "why": "10 − 1,80 − 1,95 = 6,25 $. Algo menos que el máximo de 6,40 $: la put tenía 0,20 $ de valor temporal y recomprar la call solo le costó 0,05 $.",
           "tol": 0.006,
           "guia": "g3"
         },
@@ -184,14 +184,13 @@
           "t": "order",
           "q": "Ordena el proceso que ha seguido Marta.",
           "items": [
-            "Medir el peso y el riesgo de la posición",
-            "Ver qué movimiento descuenta el mercado",
+            "Medir el peso de la posición y el movimiento descontado",
             "Elegir una estrategia con pérdida máxima conocida",
             "Calcular el coste y la pérdida máxima",
             "Cerrar las opciones después del dato",
             "Anotar el resultado y los impuestos"
           ],
-          "why": "Primero el riesgo, después lo que espera el mercado, luego la estrategia y sus números, y al final la gestión y la revisión. Las opciones van al servicio del plan, no al revés.",
+          "why": "Primero el peso de la posición y lo que espera el mercado, luego la estrategia y sus números, y al final la gestión y la revisión. Las opciones van al servicio del plan, no al revés.",
           "guia": "g4"
         }
       ],

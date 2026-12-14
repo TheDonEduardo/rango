@@ -9,10 +9,10 @@
 //   {type:'curvas', series:[{data:[...],texto,tono?,dy?}], alt, h?, lineas, marcas:[{i,y,texto,lado?}], llaves, zonas}
 //     x?: [...] posiciones x (misma longitud que cada serie, no decreciente; repetidas = escalón vertical); sin x, reparto por índice. marcas, llaves y zonas siguen usando el índice del array
 //     dy: desplaza en vertical el nombre de la serie (si dos acaban en el mismo punto)
-//   {type:'barras', barras:[{texto, valor?, tono?, segmentos?:[{valor,texto,tono?}]}], alt, h?, unidad?, lineas?, margen?, ancho?}
-//     barras verticales con escala desde 0 y el nombre (texto) debajo de cada una; el valor va encima (valor:false lo oculta)
+//   {type:'barras', barras:[{texto, valor?, rotulo?, tono?, segmentos?:[{valor,texto?,hueco?,tono?}]}], alt, h?, unidad?, lineas?, margen?, ancho?}
+//     barras verticales con escala desde 0 y el nombre (texto) debajo de cada una; el valor va encima (valor:false lo oculta; rotulo:'60,8 d' lo sustituye por ese texto, p. ej. con decimales)
 //     segmentos: barra apilada (el primero abajo); su valor total es la suma y cada segmento lleva su texto dentro (con la cifra ya escrita)
-//     unidad: sufijo del valor ('€' por defecto; '' = sin unidad). lineas:[{y,texto?,tono?}]: referencia horizontal (objetivo); su texto va
+//     segmento {valor, hueco:true}: espacio sin dibujar (cascada: la barra flota). unidad: sufijo del valor ('€' por defecto; '' = sin unidad). lineas:[{y,texto?,tono?}]: referencia horizontal (objetivo); su texto va
 //     arriba de la línea, a la derecha; con margen (px a la derecha de las barras, p. ej. 150) cabe sin pisarlas. ancho: ancho máximo de barra
 // lado: 'd' (derecha, por defecto) o 'i' (izquierda). tono: 'up', 'dn', 'sel', 'acc' o 'ink'.
 import {esc} from './util.js';
@@ -116,12 +116,12 @@ function barras(f) {
       let acc = 0;
       b.segmentos.forEach(g => {
         const a = y(acc + g.valor), c = y(acc);
-        s += `<rect class="fb t-${g.tono || b.tono || 'sel'}" x="${x.toFixed(1)}" y="${a.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, c - a).toFixed(1)}"/>`;
-        if (g.texto && c - a >= 15) s += txt(cx, (a + c) / 2 + 4, g.texto, '', 'middle');
+        if (!g.hueco) s += `<rect class="fb t-${g.tono || b.tono || 'sel'}" x="${x.toFixed(1)}" y="${a.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, c - a).toFixed(1)}"/>`;
+        if (!g.hueco && g.texto && c - a >= 15) s += txt(cx, (a + c) / 2 + 4, g.texto, '', 'middle');
         acc += g.valor;
       });
     } else s += `<rect class="fb llena t-${b.tono || 'sel'}" x="${x.toFixed(1)}" y="${y(b.valor).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y(0) - y(b.valor)).toFixed(1)}"/>`;
-    if (b.valor !== false) s += txt(cx, y(tot(b)) - 7, miles(tot(b)) + u, '', 'middle');
+    if (b.valor !== false) s += txt(cx, y(tot(b)) - 7, b.rotulo || miles(tot(b)) + u, '', 'middle');
     s += txt(cx, H - 10, b.texto, 'fkt', 'middle');
   });
   (f.lineas || []).forEach(l => {

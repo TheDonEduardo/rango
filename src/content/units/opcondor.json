@@ -154,7 +154,7 @@
         {
           "id": "op26-1",
           "t": "num",
-          "q": "Put vendida a 90 $ y 2 $ de crédito total. ¿Cuál es el punto de equilibrio inferior?",
+          "q": "En un iron condor, put vendida a 90 $ y 2 $ de crédito total. ¿Cuál es el punto de equilibrio inferior?",
           "unit": "$",
           "a": 88,
           "why": "90 − 2 = 88 $. Por debajo, el condor pierde al vencimiento.",
@@ -163,7 +163,7 @@
         {
           "id": "op26-2",
           "t": "num",
-          "q": "Call vendida a 110 $ y 2 $ de crédito total. ¿Cuál es el punto de equilibrio superior?",
+          "q": "En un iron condor, call vendida a 110 $ y 2 $ de crédito total. ¿Cuál es el punto de equilibrio superior?",
           "unit": "$",
           "a": 112,
           "why": "110 + 2 = 112 $. Entre 88 y 112 $, el condor gana al vencimiento.",
@@ -210,7 +210,7 @@
           "t": "choice",
           "q": "La empresa presenta resultados antes del vencimiento. ¿Abres el condor?",
           "opts": [
-            "Sí: la volatilidad alta siempre te favorece",
+            "Sí: con la prima alta cobras más por el mismo riesgo",
             "Sí: los resultados no mueven las opciones",
             "No: un hueco puede saltarse todo el rango",
             "Sí, pero con el doble de contratos"
@@ -219,7 +219,7 @@
           "why": "La prima alta antes de resultados descuenta un movimiento grande. Si el hueco supera los ejercicios vendidos, puedes acabar cerca de la pérdida máxima.",
           "guia": "g4",
           "porque": [
-            "La volatilidad alta encarece las primas porque se espera un movimiento grande.",
+            "La prima es alta porque se espera un movimiento grande: el riesgo de hueco también lo es.",
             "Los resultados mueven la acción y, con ella, las opciones.",
             null,
             "Doblar los contratos dobla la pérdida máxima ante un hueco."

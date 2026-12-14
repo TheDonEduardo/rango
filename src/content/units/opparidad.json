@@ -20,7 +20,7 @@
     {
       "id": "g3",
       "titulo": "Posiciones sintéticas",
-      "texto": "Despejando la paridad, una posición se replica con otras: acción más put es una call, y call comprada más put vendida es la acción a precio de ejercicio.",
+      "texto": "Despejando la paridad, una posición se replica con otras: acción más put es una call, acción vendida más call es una put, y call comprada más put vendida es la acción a precio de ejercicio.",
       "ejemplo": "Acción a 54 $ más put 50 por 2,50 $: pierdes como máximo 6,50 $, lo que cuesta la call."
     },
     {

@@ -20,8 +20,8 @@
     {
       "id": "g3",
       "titulo": "Rendimiento total",
-      "texto": "El rendimiento total de un fondo de futuros es el cambio del precio al contado + el roll + el interés de la garantía. Con contango, el roll resta.",
-      "ejemplo": "Contado +6 %, roll −4 % e interés +3 %: 6 − 4 + 3 = 5 %."
+      "texto": "El rendimiento total de un fondo de futuros es el cambio del precio al contado + el roll + el interés del efectivo. Con contango, el roll resta. El fondo solo deposita la garantía; el resto del dinero va a letras y cobra interés.",
+      "ejemplo": "Contado +6 %, roll −4 % e interés del efectivo +3 %: 6 − 4 + 3 = 5 %."
     },
     {
       "id": "g4",
@@ -38,16 +38,16 @@
         {
           "id": "mp21-1",
           "t": "num",
-          "q": "Un fondo de materias primas tiene en el año un rendimiento del precio al contado del +6 %, un roll del −4 % y un interés de la garantía del +3 %. ¿Cuál es su rendimiento total, en %?",
+          "q": "Un fondo de materias primas tiene en el año un rendimiento del precio al contado del +6 %, un roll del −4 % y un interés del efectivo del +3 %. ¿Cuál es su rendimiento total, en %?",
           "unit": "%",
           "a": 5,
-          "why": "Rendimiento total = contado + roll + interés = 6 − 4 + 3 = 5 %.",
+          "why": "Rendimiento total = contado + roll + interés del efectivo = 6 − 4 + 3 = 5 %.",
           "guia": "g3"
         },
         {
           "id": "mp21-2",
           "t": "num",
-          "q": "Un fondo de materias primas tiene en el año un rendimiento del precio al contado del +1 %, un roll del −4 % y un interés de la garantía del +2 %. ¿Cuánto pierde en el año, en %?",
+          "q": "Un fondo de materias primas tiene en el año un rendimiento del precio al contado del +1 %, un roll del −4 % y un interés del efectivo del +2 %. ¿Cuánto pierde en el año, en %?",
           "unit": "%",
           "a": 1,
           "why": "Rendimiento total = 1 − 4 + 2 = −1 %: pierde un 1 % aunque el precio al contado suba.",
@@ -61,7 +61,7 @@
             "Porque el fondo suma al contado el roll, negativo en contango, y el interés",
             "Porque el fondo solo cobra comisiones y no tiene relación con el precio de la materia",
             "Porque los fondos de futuros siguen siempre el precio al contado sin ninguna diferencia",
-            "Porque el interés de la garantía siempre es negativo y resta cada año al fondo"
+            "Porque el interés del efectivo siempre es negativo y resta cada año al fondo"
           ],
           "a": 0,
           "why": "El rendimiento total incluye roll e interés además del precio contado: en contango, el roll puede restar casi todo el avance.",
@@ -70,7 +70,7 @@
             null,
             "El fondo sigue el precio, pero con roll e intereses.",
             "Los fondos de futuros no calcan el precio al contado.",
-            "El interés de la garantía suele ser positivo."
+            "El interés del efectivo suele ser positivo."
           ]
         },
         {

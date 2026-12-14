@@ -98,22 +98,18 @@
           "pairs": [
             [
               "Brent",
-              "Crudo del mar del Norte, referencia del comercio internacional"
+              "Crudo del mar del Norte, referencia de gran parte del comercio internacional"
             ],
             [
               "WTI",
-              "Crudo de EE. UU. con precio propio"
+              "Crudo de EE. UU. que cotiza aparte"
             ],
             [
-              "OPEP+",
-              "Grupo de productores que pacta cuotas de producción"
-            ],
-            [
-              "Existencias",
-              "Barriles guardados que dan colchón ante sorpresas"
+              "Diferencial Brent-WTI",
+              "Diferencia de precio entre los dos crudos de referencia, que cambia con el transporte y la oferta"
             ]
           ],
-          "why": "Brent y WTI son crudos de referencia; la OPEP+ actúa sobre la oferta y las existencias miden el colchón.",
+          "why": "Brent y WTI son los dos crudos de referencia y su diferencial mide cuánto más cuesta uno que el otro.",
           "guia": "g1"
         },
         {

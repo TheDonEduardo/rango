@@ -9,7 +9,44 @@
       "id": "g1",
       "titulo": "Empezar pronto",
       "texto": "Con 18 años por delante, el interés compuesto hace gran parte del trabajo. Empezar tarde obliga a aportar mucho más cada mes.",
-      "ejemplo": "100 € al mes al 5 % desde que nacen: unos 34.500 €, de los que 12.900 € son rendimientos."
+      "ejemplo": "100 € al mes al 5 % desde que nacen: unos 34.500 €, de los que 12.900 € son rendimientos.",
+      "figura": {
+        "type": "curvas",
+        "h": 220,
+        "x": [
+          0,
+          3,
+          6,
+          9,
+          12,
+          15,
+          18
+        ],
+        "alt": "Hucha de 100 euros al mes durante 18 años al 5 %: unos 34.500 euros, de los que 21.600 son aportaciones y 12.900 rendimientos.",
+        "series": [
+          {
+            "data": [0,3869,8348,13532,19534,26482,34526],
+            "tono": "up"
+          },
+          {
+            "data": [0,3600,7200,10800,14400,18000,21600],
+            "tono": "sel"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 6,
+            "y": 34526,
+            "texto": "Valor ≈ 34.500 €"
+          },
+          {
+            "i": 6,
+            "y": 21600,
+            "texto": "Aportado 21.600 €"
+          }
+        ],
+        "margen": 140
+      }
     },
     {
       "id": "g2",

@@ -134,7 +134,7 @@
             "Para el que parezca más barato, aunque no lo conozcas",
             "Para uno muy volátil, porque cobra más prima y el riesgo es el mismo",
             "Para uno que aceptarías tener en cartera al precio de ejercicio",
-            "Para cualquiera, porque la prima cubre siempre la caída"
+            "Para uno que haya caído mucho, porque tarde o temprano rebota"
           ],
           "a": 2,
           "why": "Si te asignan, te quedas con 100 acciones por contrato: solo tiene sentido con valores que ya querrías tener a ese precio.",
@@ -143,7 +143,7 @@
             "No conocerlo es el riesgo: si te asignan, te quedas con 100 acciones de algo que no querías.",
             "Más prima viene de más riesgo de caída: no es el mismo riesgo.",
             null,
-            "La prima es pequeña frente al precio: solo cubre una caída pequeña, no una fuerte."
+            "Que haya caído no garantiza un rebote: si sigue bajando, te asignan a un precio superior al de mercado."
           ]
         }
       ],

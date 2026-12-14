@@ -114,7 +114,7 @@
           "why": "La delta aproxima la probabilidad de acabar dentro del dinero; para ganar hay que superar además el equilibrio, así que la probabilidad real de ganar es menor.",
           "guia": "g3",
           "porque": [
-            "Comprar muchas veces no garantiza ganar: la delta apenas indica la probabilidad de acabar dentro del dinero.",
+            "Con delta 0,12, el 88 % no es ganar: es la probabilidad aproximada de acabar fuera del dinero y perder la prima.",
             "La delta mide cuánto cambia la prima por dólar de la acción, no un beneficio fijo de 12 $.",
             "Es solo una aproximación, y de acabar dentro del dinero, no de ganar con exactitud.",
             null
@@ -184,7 +184,7 @@
             "Que la prima cobrada baje antes del cierre y pierdas dinero"
           ],
           "a": 0,
-          "why": "Ganas poco casi siempre y pierdes mucho de golpe: 50 $ al día durante meses pueden desaparecer con un hueco a la baja: sin protección, la pérdida puede ser muchas veces lo cobrado (hasta el ejercicio × 100 menos la prima).",
+          "why": "Ganas poco casi siempre y pierdes mucho de golpe: 50 $ al día durante meses pueden desaparecer con un hueco a la baja. Sin protección, la pérdida puede ser muchas veces lo cobrado (hasta el ejercicio × 100 menos la prima).",
           "guia": "g4",
           "porque": [
             null,

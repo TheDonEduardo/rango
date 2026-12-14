@@ -26,7 +26,7 @@
     {
       "id": "g4",
       "titulo": "Oferta concentrada y lenta",
-      "texto": "Pocas minas producen casi todo y una nueva tarda unos 10 años. Déficit = demanda − producción de las minas; lo cubren existencias hasta que se agotan.",
+      "texto": "La producción se concentra en pocos países y empresas, y una mina nueva tarda unos 10 años. Déficit = demanda − producción de las minas; lo cubren existencias hasta que se agotan.",
       "ejemplo": "Demanda 18 mil t y minas 15,6 mil t: déficit de 2,4 mil t al año."
     },
     {
@@ -180,7 +180,7 @@
         {
           "id": "ur2-4",
           "t": "num",
-          "q": "La misma minera (coste 50 $/kg, 2 millones de kg) ve subir el uranio de 80 a 100 $/kg. ¿Cuánto sube su beneficio, en %?",
+          "q": "La misma minera (coste 50 $/kg, 2 millones de kg) ve subir el uranio de 80 a 100 $/kg. ¿Cuánto sube su beneficio, en %? Redondea a un decimal.",
           "unit": "%",
           "a": 66.7,
           "why": "Antes: 30 × 2 = 60 mill. $. Ahora: 50 × 2 = 100 mill. $. Sube 40 ÷ 60 = 66,7 % con un precio solo un 25 % mayor.",

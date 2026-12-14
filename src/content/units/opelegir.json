@@ -82,8 +82,8 @@
           "opts": [
             "El valor temporal se pierde más deprisa al final",
             "Porque tiene menos volatilidad implícita que las demás",
-            "Porque el bróker la subvenciona",
-            "Porque vence en un día festivo"
+            "Porque a 90 días la delta es más baja",
+            "Porque los vencimientos largos tienen menos volumen"
           ],
           "a": 0,
           "why": "La theta se acelera cerca del vencimiento. Comprar más plazo y venderlo antes de las últimas semanas evita lo más caro del desgaste.",
@@ -91,8 +91,8 @@
           "porque": [
             null,
             "La volatilidad implícita no explica el coste por día.",
-            "Ningún bróker subvenciona opciones.",
-            "Los festivos no cambian el coste del tiempo."
+            "La delta mide la sensibilidad al precio de la acción, no el desgaste por día.",
+            "El volumen afecta a la horquilla, no a lo que cuesta cada día de tiempo."
           ]
         },
         {

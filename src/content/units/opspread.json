@@ -8,7 +8,7 @@
     {
       "id": "g1",
       "titulo": "Qué es un spread vertical",
-      "texto": "Combinas dos opciones del mismo tipo y vencimiento con distinto ejercicio: compras una y vendes otra. Ganancia y pérdida quedan acotadas desde el principio.",
+      "texto": "Combinas dos opciones del mismo tipo y vencimiento con distinto ejercicio: compras una y vendes otra. Ganancia y pérdida quedan acotadas desde el principio. La opción vendida abarata la posición y compensa parte de lo que pierde la comprada con el tiempo, a cambio de un techo.",
       "ejemplo": "Comprar la call de 100 $ y vender la de 110 $."
     },
     {
@@ -175,7 +175,7 @@
         {
           "id": "op14-5",
           "t": "slide",
-          "q": "Tu cuenta es de 20.000 $ y limitas el riesgo al 2 % por operación. Cada spread arriesga 380 $. Elige cuántos abres.",
+          "q": "Tu cuenta es de 20.000 $ y limitas el riesgo al 2 % por operación. Cada spread vertical arriesga 380 $. Elige cuántos abres.",
           "label": "Contratos",
           "min": 0,
           "max": 5,
@@ -183,7 +183,7 @@
           "start": 4,
           "a": 1,
           "unit": "",
-          "why": "20.000 × 2 % = 400 $. Con 380 $ de pérdida máxima por contrato, cabe 1. En un spread, el tamaño se calcula con la pérdida máxima, no con la prima.",
+          "why": "20.000 × 2 % = 400 $. Con 380 $ de pérdida máxima por contrato, cabe 1. En un spread vertical, el tamaño se calcula con la pérdida máxima, no con la prima.",
           "show": [
             {
               "label": "Pérdida máxima total",
@@ -208,7 +208,7 @@
           "guia": "g1",
           "porque": [
             null,
-            "El spread tiene techo: esa ganancia sin límite es de la call sola.",
+            "El spread vertical tiene techo: esa ganancia sin límite es de la call sola.",
             "Puedes perder todo el coste neto si la acción no sube.",
             "Las opciones no cobran dividendos, con spread o sin él."
           ]

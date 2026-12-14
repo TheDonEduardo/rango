@@ -15,8 +15,8 @@
     {
       "id": "g2",
       "titulo": "El coste del fondo",
-      "texto": "El fondo diversificado rola futuros. En contango pierde en cada cambio de contrato, y su rendimiento total suma contado, roll e interés, menos la comisión.",
-      "ejemplo": "Vende a 98 $ y compra a 100 $: roll −2 % en cada cambio; con cuatro al año, −8 %. Contado +10 %, interés +3 % y comisión 0,5 %: 4,5 % neto."
+      "texto": "El fondo diversificado rola futuros. En contango pierde en cada cambio de contrato, y su rendimiento total suma contado, roll e interés del efectivo, menos la comisión.",
+      "ejemplo": "Vende a 98 $ y compra a 100 $: roll −2 % en cada cambio; con cuatro al año, unos −8 % (suma simple). Contado +10 %, interés del efectivo +3 % y comisión 0,5 %: 4,5 % neto."
     },
     {
       "id": "g3",
@@ -39,7 +39,7 @@
         {
           "id": "mp23-1",
           "t": "num",
-          "q": "Un fondo diversificado de materias primas gana en el año un +10 % por el precio al contado, un −8 % por el roll y un +3 % por el interés de la garantía, y cobra un 0,5 % de comisión. ¿Qué rendimiento neto da, en %?",
+          "q": "Un fondo diversificado de materias primas gana en el año un +10 % por el precio al contado, un −8 % por el roll y un +3 % por el interés del efectivo, y cobra un 0,5 % de comisión. ¿Qué rendimiento neto da, en %?",
           "unit": "%",
           "a": 4.5,
           "why": "10 − 8 + 3 = 5 % de rendimiento total; menos 0,5 % de comisión: 4,5 % neto.",
@@ -72,7 +72,7 @@
           "q": "La curva del fondo está en contango: al rolar vende el contrato que vence a 98 $ y compra el siguiente a 100 $. ¿Cuánto pierde en ese cambio, en %?",
           "unit": "%",
           "a": 2,
-          "why": "Roll = (98 − 100) ÷ 100 = −2 %: pierde un 2 %. Cuatro cambios al año suman −8 %.",
+          "why": "Roll = (98 − 100) ÷ 100 = −2 %: pierde un 2 %. Cuatro cambios al año suman unos −8 %.",
           "table": {
             "cols": [
               "Dato del inversor",
@@ -104,7 +104,7 @@
             "Una comisión de gestión, que el ETC de oro respaldado nunca cobra",
             "El roll en contango: compra más caro de lo que vende; el ETC no rola",
             "El riesgo de que el oro caiga, que el fondo diversificado no sufre en absoluto",
-            "El interés de la garantía, que resta cada año al fondo y no al ETC"
+            "El interés del efectivo, que resta cada año al fondo y no al ETC"
           ],
           "a": 1,
           "why": "El fondo rola futuros y en contango pierde en cada cambio. El ETC respaldado guarda el metal y no rola, aunque cobra su comisión.",
@@ -113,7 +113,7 @@
             "El ETC también cobra una comisión.",
             null,
             "Ambos sufren si el oro cae.",
-            "El interés de la garantía suma, no resta."
+            "El interés del efectivo suma, no resta."
           ]
         },
         {
@@ -276,19 +276,15 @@
             ],
             [
               "Rendimiento total",
-              "Contado + roll + interés de la garantía"
+              "Contado + roll + interés del efectivo, menos la comisión"
             ],
             [
-              "Peso",
-              "Parte de la cartera dedicada a materias primas"
-            ],
-            [
-              "Rebalanceo",
-              "Vender o comprar para volver al peso objetivo"
+              "Comisión",
+              "Coste anual del fondo que se resta del rendimiento"
             ]
           ],
-          "why": "El caso une las piezas: el coste del roll, el rendimiento total, el peso que se tolera y el rebalanceo que lo mantiene.",
-          "guia": "g4"
+          "why": "El fondo diversificado rola futuros: el roll resta en contango y el rendimiento total suma contado, roll e interés del efectivo, menos la comisión.",
+          "guia": "g2"
         }
       ],
       "ultimo": 5

@@ -109,16 +109,12 @@
               "Más oferta y presión a la baja"
             ],
             [
-              "Existencias bajas",
-              "Menos colchón ante una mala cosecha"
-            ],
-            [
-              "Dólar fuerte",
-              "Grano más caro para compradores de otras monedas"
+              "Demanda de alimentos",
+              "Cambia poco, por lo que un recorte de oferta puede mover mucho el precio"
             ]
           ],
-          "why": "Clima, existencias y divisa mueven oferta, demanda y precio en el sentido indicado, aunque no siempre con la misma fuerza.",
-          "guia": "g4"
+          "why": "El clima mueve la oferta: una sequía la reduce y una cosecha récord la aumenta. Como la demanda de alimentos cambia poco, esos movimientos de oferta pesan mucho en el precio.",
+          "guia": "g1"
         }
       ],
       "ultimo": 5

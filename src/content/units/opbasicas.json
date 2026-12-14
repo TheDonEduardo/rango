@@ -14,7 +14,7 @@
     {
       "id": "g2",
       "titulo": "El contrato",
-      "texto": "Las opciones sobre acciones se negocian por contratos, normalmente de 100 acciones. La prima se cotiza por acción, así que el coste de un contrato es 100 veces su precio.",
+      "texto": "Las opciones sobre acciones se negocian por contratos, normalmente de 100 acciones. La prima se cotiza por acción, así que el coste de un contrato es 100 veces su precio. La prima es lo que pagas por la opción.",
       "ejemplo": "3 calls a 2,50 $: 3 × 100 × 2,50 = 750 $."
     },
     {
@@ -138,7 +138,7 @@
             ]
           ],
           "why": "Son las cuatro piezas de cualquier opción. Con ellas se calcula todo lo demás: cuánto cuesta, cuándo gana y cuánto puedes perder.",
-          "guia": "g3"
+          "guia": "g2"
         }
       ],
       "ultimo": 4

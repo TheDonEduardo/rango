@@ -191,7 +191,7 @@
           "q": "Un futuro tiene un apalancamiento de 10 veces sobre la garantía depositada. Si el precio cae un 12 %, ¿qué % de la garantía pierdes?",
           "unit": "%",
           "a": 120,
-          "why": "12 % × 10 = 120 %: pierdes más que la garantía y la plataforma te exige reponerlo.",
+          "why": "12 % × 10 = 120 %: pierdes más de lo que depositaste como garantía y tendrías que aportar la diferencia.",
           "guia": "g4"
         },
         {
@@ -226,7 +226,7 @@
           ],
           "a": 3,
           "why": "Un fondo diversificado reparte la exposición entre varias materias primas con una sola compra.",
-          "guia": "g1",
+          "guia": "g3",
           "porque": [
             "Un lingote da exposición a un solo metal.",
             "Un futuro sigue una sola materia prima y con apalancamiento.",

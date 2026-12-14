@@ -19,23 +19,23 @@
       "figura": {
         "type": "curvas",
         "h": 210,
-        "alt": "Implícita mensual de una acción en un año, entre un mínimo del 18 % y un máximo del 42 %. Hoy está en el 30 %, a mitad del rango.",
+        "alt": "Implícita mensual de una acción en un año, entre un mínimo del 20 % y un máximo del 45 %. Hoy está en el 30 %, en el 40 % del rango.",
         "series": [
           {
-            "data": [22,19,18,24,28,33,42,36,31,27,29,30],
+            "data": [24,21,20,26,31,36,45,39,34,31,29,30],
             "tono": "sel"
           }
         ],
         "lineas": [
           {
-            "y": 42,
-            "texto": "Máximo 42 %",
+            "y": 45,
+            "texto": "Máximo 45 %",
             "tono": "dn",
             "lado": "i"
           },
           {
-            "y": 18,
-            "texto": "Mínimo 18 %",
+            "y": 20,
+            "texto": "Mínimo 20 %",
             "tono": "up"
           }
         ],
@@ -43,7 +43,7 @@
           {
             "i": 11,
             "y": 30,
-            "texto": "Hoy 30 %: rank 50",
+            "texto": "Hoy 30 %: rank 40",
             "lado": "i"
           }
         ]
@@ -58,7 +58,7 @@
     {
       "id": "g4",
       "titulo": "Qué hacer con ellos",
-      "texto": "Un rank alto indica primas caras frente a su historial: favorece vender prima con riesgo definido (spread vertical de crédito); uno bajo, pagarla. No predice la dirección. Antes de resultados es alto por un motivo: si la implícita cae, la prima pierde puntos × vega.",
+      "texto": "Un rank alto indica primas caras frente a su historial: favorece vender prima con pérdida máxima limitada; uno bajo, comprarla. No predice la dirección. Antes de resultados es alto por un motivo: si la implícita cae, la prima pierde puntos × vega.",
       "ejemplo": "Cae 20 puntos con vega de 0,08 € por punto y acción: 20 × 0,08 = 1,60 €, 160 € por contrato."
     }
   ],

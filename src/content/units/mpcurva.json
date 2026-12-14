@@ -26,7 +26,7 @@
     {
       "id": "g4",
       "titulo": "Leer la curva",
-      "texto": "Antes de comprar un producto de futuros, mira la curva: contango resta en cada roll; backwardation suma. Un producto con respaldo físico no rola. Ni uno ni otro predicen el precio al contado.",
+      "texto": "Antes de comprar un producto de futuros, mira la curva: contango resta en cada roll; backwardation suma. Un producto con respaldo físico no rola. Ni el contango ni el backwardation predicen el precio al contado.",
       "ejemplo": "Producto A, en contango del 2,8 % por roll. Producto B, con respaldo físico y TER del 0,4 %: no tiene roll."
     }
   ],

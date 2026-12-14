@@ -124,11 +124,11 @@
         {
           "id": "mp34-1",
           "t": "num",
-          "q": "Un índice tiene la energía al 60 % y el resto al 40 %. La energía sube un 50 % y el resto no se mueve. ¿Qué peso tiene ahora la energía, en %?",
+          "q": "Un índice tiene la energía al 60 % y el resto al 40 %. La energía sube un 50 % y el resto no se mueve. ¿Qué peso tiene ahora la energía, en %? Redondea a un decimal.",
           "unit": "%",
-          "a": 69.23,
-          "why": "Energía = 60 × 1,5 = 90; total = 90 + 40 = 130; 90 ÷ 130 = 69,23 %.",
-          "tol": 0.01,
+          "a": 69.2,
+          "why": "Energía = 60 × 1,5 = 90; total = 90 + 40 = 130; 90 ÷ 130 = 69,2 %.",
+          "tol": 0.06,
           "guia": "g3"
         },
         {
@@ -183,11 +183,11 @@
         {
           "id": "mp34-5",
           "t": "num",
-          "q": "Un índice tiene la energía al 70 % y el resto al 30 %. La energía cae un 30 % y el resto no se mueve. ¿Qué peso tiene ahora la energía, en %?",
+          "q": "Un índice tiene la energía al 70 % y el resto al 30 %. La energía cae un 30 % y el resto no se mueve. ¿Qué peso tiene ahora la energía, en %? Redondea a un decimal.",
           "unit": "%",
-          "a": 62.03,
-          "why": "Energía = 70 × 0,7 = 49; total = 49 + 30 = 79; 49 ÷ 79 = 62,03 %.",
-          "tol": 0.01,
+          "a": 62.0,
+          "why": "Energía = 70 × 0,7 = 49; total = 49 + 30 = 79; 49 ÷ 79 = 62,0 %.",
+          "tol": 0.06,
           "guia": "g3"
         }
       ],

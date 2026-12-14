@@ -156,7 +156,7 @@
             "Se resta directamente de tu nómina del año"
           ],
           "a": 0,
-          "why": "El saldo negativo se guarda para compensar ganancias patrimoniales de los cuatro años siguientes. Hay que declararlo aunque no pagues nada, o se pierde el derecho.",
+          "why": "El saldo negativo se guarda para compensar ganancias patrimoniales (y, con límite del 25 %, intereses y dividendos) de los cuatro años siguientes. Hay que declararlo aunque no pagues nada, o se pierde el derecho. Compruébalo con la norma vigente.",
           "guia": "g3",
           "porque": [
             null,

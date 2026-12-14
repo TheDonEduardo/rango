@@ -56,7 +56,10 @@ for (const u of units) {
         if (f.type === 'velas' && !f.data.every(v => v === null || v.length === 4 && v[1] >= Math.max(v[0], v[3]) && v[2] <= Math.min(v[0], v[3]))) errs.push(w + ': vela mal formada en la figura');
         if (f.type === 'barras') {
           const ok = v => typeof v === 'number' && v >= 0;
-          for (const b of f.barras || []) if (!b.texto || !(b.segmentos ? b.segmentos.length && b.segmentos.every(g => ok(g.valor) && g.valor > 0 && g.texto) : ok(b.valor))) errs.push(w + ': barra mal formada en la figura');
+          for (const b of f.barras || []) {
+            if (!b.texto || !(b.segmentos ? b.segmentos.length && b.segmentos.every(g => ok(g.valor) && g.valor > 0 && (g.texto || g.hueco || b.rotulo)) : ok(b.valor))) errs.push(w + ': barra mal formada en la figura');
+            if (b.rotulo !== undefined && (typeof b.rotulo !== 'string' || !b.rotulo.trim())) errs.push(w + ': rótulo de barra mal formado en la figura');
+          }
           for (const l of f.lineas || []) if (!ok(l.y)) errs.push(w + ': línea de referencia mal formada en la figura');
         }
         if (f.x !== undefined) {

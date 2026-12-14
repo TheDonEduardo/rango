@@ -9,7 +9,30 @@
       "id": "g1",
       "titulo": "El calendario de vencimientos",
       "texto": "La memoria anual detalla cuánta deuda vence cada año. Importa menos la deuda total que cuánta vence pronto: es lo que hay que pagar o refinanciar.",
-      "ejemplo": "Ámbar debe 900 M€: vencen 100 M€ en el año 1, 150 M€ en el 2 y 650 M€ después. En 2 años vence el 27,8 % (250 ÷ 900)."
+      "ejemplo": "Ámbar debe 900 M€: vencen 100 M€ en el año 1, 150 M€ en el 2 y 650 M€ después. En 2 años vence el 27,8 % (250 ÷ 900).",
+      "figura": {
+        "type": "barras",
+        "h": 220,
+        "unidad": "M€",
+        "alt": "Calendario de una deuda de 900 millones de euros: 100 vencen en el año 1, 150 en el año 2 y 650 después.",
+        "barras": [
+          {
+            "texto": "Año 1",
+            "valor": 100,
+            "tono": "dn"
+          },
+          {
+            "texto": "Año 2",
+            "valor": 150,
+            "tono": "dn"
+          },
+          {
+            "texto": "Después",
+            "valor": 650,
+            "tono": "sel"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

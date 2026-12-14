@@ -211,7 +211,7 @@
           "unit": "$",
           "a": 468,
           "why": "Ingreso medio: 0,4 × 1.700 + 0,6 × 1.980 = 1.868 $. Margen: 1.868 − 1.400 = 468 $ por onza, frente a 580 sin cobertura.",
-          "guia": "g2"
+          "guia": "g3"
         },
         {
           "id": "mp20-3",
@@ -252,19 +252,15 @@
               "Sigue el precio del metal, sin riesgos de mina"
             ],
             [
-              "AISC",
-              "Coste total sostenido por onza"
-            ],
-            [
-              "Cobertura de producción",
-              "Venta por adelantado a un precio fijo"
-            ],
-            [
               "Riesgo de ejecución",
-              "Retrasos y sobrecostes al construir u operar la mina"
+              "Retrasos, sobrecostes y huelgas en la mina"
+            ],
+            [
+              "Riesgo de gestión",
+              "Fallos de la dirección que reducen el beneficio de la minera"
             ]
           ],
-          "why": "El ETC refleja el metal; la minera añade costes, deuda, coberturas y riesgos propios que pueden restar o sumar al resultado.",
+          "why": "El ETC refleja el metal; la minera suma riesgos propios, de ejecución y de gestión, que pueden hacerla ganar menos aunque el metal suba.",
           "guia": "g4"
         }
       ],

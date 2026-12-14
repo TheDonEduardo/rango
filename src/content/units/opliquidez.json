@@ -78,7 +78,7 @@
           "unit": "€",
           "a": 60,
           "why": "0,15 × 100 acciones × 4 contratos = 60 €: pagas la horquilla entera en la ida y vuelta.",
-          "guia": "g1"
+          "guia": "g4"
         },
         {
           "id": "op49-3",
@@ -162,7 +162,7 @@
             ]
           ],
           "why": "El volumen mide la actividad del día; el interés abierto, los contratos vivos; y una horquilla estrecha suele acompañar a ambos altos.",
-          "guia": "g4"
+          "guia": "g3"
         },
         {
           "id": "op50-2",

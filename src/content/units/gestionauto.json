@@ -21,7 +21,51 @@
       "id": "g3",
       "titulo": "A 25 años",
       "texto": "Los costes se restan de la rentabilidad. Una diferencia pequeña de coste, repetida cada año, se convierte en mucho dinero por el interés compuesto.",
-      "ejemplo": "20.000 € al 6 % bruto durante 25 años: con un 0,20 % de costes quedan unos 81.879 €; con un 0,55 %, unos 75.369 €. Son 6.510 € de diferencia."
+      "ejemplo": "20.000 € al 6 % bruto durante 25 años: con un 0,20 % de costes quedan unos 81.879 €; con un 0,55 %, unos 75.369 €. Son 6.510 € de diferencia.",
+      "figura": {
+        "type": "curvas",
+        "h": 220,
+        "x": [
+          0,
+          5,
+          10,
+          15,
+          20,
+          25
+        ],
+        "alt": "Evolución de 20.000 euros durante 25 años al 6 % bruto: con un 0,20 % de costes llegan a unos 81.879 euros y con un 0,55 %, a unos 75.369.",
+        "series": [
+          {
+            "data": [20000,26513,35147,46592,61765,81879],
+            "texto": "0,20 %",
+            "tono": "up"
+          },
+          {
+            "data": [20000,26077,34001,44333,57805,75369],
+            "texto": "0,55 %",
+            "tono": "dn"
+          }
+        ],
+        "marcas": [
+          {
+            "i": 0,
+            "y": 20000,
+            "texto": "20.000 €"
+          },
+          {
+            "i": 5,
+            "y": 81879,
+            "texto": "81.879 €",
+            "lado": "i"
+          },
+          {
+            "i": 5,
+            "y": 75369,
+            "texto": "75.369 €",
+            "lado": "i"
+          }
+        ]
+      }
     },
     {
       "id": "g4",

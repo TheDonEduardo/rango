@@ -8,7 +8,7 @@
     {
       "id": "g1",
       "titulo": "Relación de intercambio",
-      "texto": "La relación de intercambio compara los precios de lo que un país exporta con los de lo que importa: índice de exportación ÷ índice de importación × 100. En países exportadores de materias primas, su moneda tiende a seguirla.",
+      "texto": "La relación de intercambio compara los precios de exportación con los de importación: índice de exportación ÷ índice de importación × 100. En exportadores de materias primas, su moneda tiende a seguirla: al subir, entran más divisas y crece la demanda de su moneda.",
       "ejemplo": "135 ÷ 90 × 100 = 150. Si los precios de exportación caen un 10 %: 121,5 ÷ 90 × 100 = 135."
     },
     {

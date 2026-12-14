@@ -8,7 +8,7 @@
     {
       "id": "g1",
       "titulo": "Qué es",
-      "texto": "Tienes 100 acciones y vendes una call sobre ellas. Cobras la prima hoy y te comprometes a vender al precio de ejercicio si la acción lo supera al vencimiento.",
+      "texto": "Tienes 100 acciones y vendes una call sobre ellas. Cobras la prima hoy y te comprometes a vender al precio de ejercicio si la acción lo supera al vencimiento. Prima ÷ precio da la rentabilidad del periodo; una prima generosa avisa de movimientos grandes.",
       "ejemplo": "100 acciones y una call vendida a 2 $: cobras 200 $."
     },
     {
@@ -195,7 +195,7 @@
           "unit": "%",
           "a": 4,
           "why": "2 ÷ 50 = 4 % en un mes. Suena muy alto, y por eso mismo indica riesgo: una prima generosa significa que el mercado espera movimientos grandes.",
-          "guia": "g4"
+          "guia": "g1"
         },
         {
           "id": "op10-4",

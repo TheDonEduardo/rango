@@ -180,7 +180,7 @@
         {
           "id": "mp16-4",
           "t": "num",
-          "q": "Un ETC de gas vende el contrato que vence a 3,00 $ y compra el siguiente a 3,15 $. ¿Cuánto pierde en ese cambio, en %?",
+          "q": "Un ETC de gas vende el contrato que vence a 3,00 $ y compra el siguiente a 3,15 $. ¿Cuánto pierde en ese cambio, en %? Redondea a un decimal.",
           "unit": "%",
           "a": 4.8,
           "why": "Roll = (vendido − comprado) ÷ comprado = (3,00 − 3,15) ÷ 3,15 = −4,76 %: pierde un 4,8 %. Es el coste del contango.",
@@ -193,23 +193,19 @@
           "q": "Empareja cada término del gas natural con su descripción.",
           "pairs": [
             [
-              "Estacionalidad",
-              "Demanda que sube en los meses fríos"
-            ],
-            [
-              "GNL",
-              "Gas enfriado y transportado en barcos"
-            ],
-            [
-              "Nivel de llenado",
-              "Gas almacenado ÷ capacidad del almacén"
-            ],
-            [
               "Contango",
-              "Futuros lejanos más caros que los cercanos"
+              "Contrato siguiente más caro que el que vence"
+            ],
+            [
+              "Roll",
+              "Vender el contrato que vence y comprar el siguiente"
+            ],
+            [
+              "Pérdida del roll",
+              "Coste de comprar un contrato más caro que el vendido, aunque el contado no cambie"
             ]
           ],
-          "why": "Cada término describe una pieza del mercado: la demanda de invierno, el transporte por barco, el colchón y el coste de rolar.",
+          "why": "Con contango, el ETC que rola vende el contrato que vence y compra el siguiente más caro: esa diferencia es su pérdida aunque el contado no se mueva.",
           "guia": "g4"
         }
       ],

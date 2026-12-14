@@ -70,7 +70,7 @@
       "id": "g3",
       "titulo": "Dimensionar por la cola",
       "texto": "Dimensiona por la pérdida del peor mes razonable, no por la prima. Contratos = pérdida que aceptas ÷ pérdida extrema por contrato. El margen del bróker no es tu límite de riesgo.",
-      "ejemplo": "Cuenta de 60.000 $ y un 3 % aceptado: 1.800 $. Spread con pérdida máxima de 600 $: 3 contratos. Cuatro contratos de 1.850 $ en 50.000 $ pierden el 14,8 %."
+      "ejemplo": "Cuenta de 60.000 $ y un 3 % aceptado: 1.800 $. Spread vertical con pérdida máxima de 600 $: 3 contratos. Cuatro contratos de 1.850 $ en 50.000 $ pierden el 14,8 %."
     },
     {
       "id": "g4",
@@ -96,7 +96,7 @@
           },
           {
             "data": [-4.0,-4.0,-4.0,1.0,1.0],
-            "texto": "Spread",
+            "texto": "Spread vertical",
             "tono": "sel"
           }
         ],

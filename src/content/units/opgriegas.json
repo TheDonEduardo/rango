@@ -20,7 +20,7 @@
     {
       "id": "g3",
       "titulo": "Theta y vega",
-      "texto": "La theta es lo que pierde la opción cada día. La vega, lo que gana o pierde por cada punto de volatilidad implícita. Tras un dato esperado, la volatilidad cae y la prima con ella.",
+      "texto": "La theta es lo que pierde la opción cada día. La vega, lo que varía por cada punto de volatilidad implícita. Tras un dato esperado, cae la volatilidad y la prima. La volatilidad implícita es el movimiento que descuenta el precio de la opción: cuanto más alta, más cara la prima.",
       "ejemplo": "Vega de 0,12 y la volatilidad del 60 % al 35 %: la call pierde 3,00 $."
     },
     {

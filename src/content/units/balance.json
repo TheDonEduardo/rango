@@ -9,7 +9,35 @@
       "id": "g1",
       "titulo": "Deuda neta / EBITDA",
       "texto": "Mide cuántos años de resultado bruto harían falta para pagar la deuda, restando la caja. Por encima de 3, el endeudamiento empieza a ser alto en la mayoría de sectores.",
-      "ejemplo": "Deuda de 6.000 M$, caja de 1.500 y EBITDA de 1.500: 3 veces."
+      "ejemplo": "Deuda de 6.000 M$, caja de 1.500 y EBITDA de 1.500: 3 veces.",
+      "figura": {
+        "type": "barras",
+        "h": 230,
+        "unidad": "M$",
+        "alt": "Deuda de 6.000 millones de dólares menos caja de 1.500 da una deuda neta de 4.500, que son 3 veces un EBITDA de 1.500.",
+        "barras": [
+          {
+            "texto": "Deuda",
+            "valor": 6000,
+            "tono": "dn"
+          },
+          {
+            "texto": "Caja",
+            "valor": 1500,
+            "tono": "up"
+          },
+          {
+            "texto": "Deuda neta",
+            "valor": 4500,
+            "tono": "acc"
+          },
+          {
+            "texto": "EBITDA",
+            "valor": 1500,
+            "tono": "sel"
+          }
+        ]
+      }
     },
     {
       "id": "g2",

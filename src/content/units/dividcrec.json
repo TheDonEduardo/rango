@@ -15,7 +15,32 @@
       "id": "g2",
       "titulo": "Crecimiento compuesto del dividendo",
       "texto": "Un dividendo que crece un 7 % al año se duplica en unos 10 años. La regla del 72 también sirve aquí.",
-      "ejemplo": "2 € × 1,07¹⁰ = 3,93 €."
+      "ejemplo": "2 € × 1,07¹⁰ = 3,93 €.",
+      "figura": {
+        "type": "curvas",
+        "h": 210,
+        "alt": "Dividendo de 2 euros que crece un 7 % al año durante diez años hasta 3,93 euros, con una línea en 4 euros, el doble del inicial.",
+        "series": [
+          {
+            "data": [2.0,2.14,2.29,2.45,2.62,2.81,3.0,3.21,3.44,3.68,3.93],
+            "tono": "up"
+          }
+        ],
+        "margen": 14,
+        "marcas": [
+          {
+            "i": 0,
+            "y": 2,
+            "texto": "2,00 €"
+          },
+          {
+            "i": 10,
+            "y": 3.93,
+            "texto": "3,93 €: casi el doble",
+            "lado": "i"
+          }
+        ]
+      }
     },
     {
       "id": "g3",

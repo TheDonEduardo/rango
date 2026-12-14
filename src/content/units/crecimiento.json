@@ -50,7 +50,31 @@
       "id": "g3",
       "titulo": "Márgenes",
       "texto": "El margen bruto es lo que queda de cada venta tras el coste de producir. Si las ventas crecen y los costes fijos no, el margen operativo sube: apalancamiento operativo.",
-      "ejemplo": "Ventas de 900 M$ y coste de las ventas de 360 M$: margen bruto del 60 %."
+      "ejemplo": "Ventas de 900 M$ y coste de las ventas de 360 M$: margen bruto del 60 %.",
+      "figura": {
+        "type": "barras",
+        "h": 230,
+        "unidad": "M$",
+        "ancho": 150,
+        "alt": "Ventas de 900 millones de dólares divididas en 360 millones de coste de las ventas y 540 millones de margen bruto, el 60 % de las ventas.",
+        "barras": [
+          {
+            "texto": "Ventas 900 M$",
+            "segmentos": [
+              {
+                "valor": 360,
+                "texto": "Coste 360",
+                "tono": "dn"
+              },
+              {
+                "valor": 540,
+                "texto": "Margen bruto 540 (60 %)",
+                "tono": "up"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "g4",

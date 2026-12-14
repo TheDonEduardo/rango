@@ -60,7 +60,7 @@
       "id": "g3",
       "titulo": "Demanda que casi no cede",
       "texto": "El café y el azúcar son hábitos: el consumo apenas baja aunque suba el precio. Sensibilidad = % de cambio del consumo ÷ % de cambio del precio. Con poca sensibilidad, el precio debe moverse mucho.",
-      "ejemplo": "Precio +50 % y consumo −3 %: sensibilidad 0,06. Si la oferta cae un 6 %, el precio sube unos 6 ÷ 0,06 ≈ 100 %: solo un orden de magnitud."
+      "ejemplo": "Precio +50 % y consumo −3 %: sensibilidad de 0,06 (en valor absoluto). Si la oferta cae un 6 %, el precio sube unos 6 ÷ 0,06 ≈ 100 % (aproximación)."
     },
     {
       "id": "g4",
