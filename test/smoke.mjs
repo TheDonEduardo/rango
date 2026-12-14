@@ -3530,6 +3530,120 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   T.goHome();
 }
 
+// Suscripción de Rango Plus (Stripe): el acceso con plan solo sale de la última respuesta del servidor, en memoria.
+{
+  const imp = f => import(pathToFileURL(path.join(root, f)).href);
+  const P = await imp('src/plus.js'), A = await imp('src/acceso.js'), SU = await imp('src/suscripcion.js'), cfg = await imp('src/config.js');
+  const V = await imp('src/views/plus.js'), LG = await imp('src/views/legal.js'), tx = (await imp('src/textos.js')).t, st = T.getState();
+  if (cfg.PAGOS !== false || cfg.FUNDADORES !== false) errs.push('pagos: PAGOS y FUNDADORES deben ser false por defecto');
+  if (!cfg.pagosVisibles('localhost') || !cfg.pagosVisibles('127.0.0.1') || cfg.pagosVisibles('getrango.app') || cfg.pagosVisibles('thedoneduardo.github.io')) errs.push('pagos: pagosVisibles solo en localhost mientras PAGOS=false');
+  if (SU.pagosActivos()) errs.push('pagos: sin location no debe haber pagos');
+  const ahora = Date.parse('2026-12-14T12:00:00Z'), fut = '2027-01-10T00:00:00.000Z', pas = '2026-12-01T00:00:00.000Z';
+  const F = (estado, fin = fut, extra = {}) => ({precio: 'anual', estado, fin_periodo: fin, cancela_al_final: false, ...extra});
+  if (A.tienePlus() !== false) errs.push('pagos: sin respuesta del servidor tienePlus debe ser false');
+  for (const [f, v, w] of [[F('active'), true, 'active'], [F('trialing'), true, 'trialing'], [F('past_due', fut, {fallo_desde: '2026-12-10T00:00:00.000Z'}), true, 'past_due con fallo reciente'], [F('past_due', fut, {fallo_desde: '2026-12-05T00:00:00.000Z'}), false, 'past_due con fallo de hace más de 7 días'], [F('past_due'), false, 'past_due sin fallo_desde'], [F('past_due', pas, {fallo_desde: '2026-12-10T00:00:00.000Z'}), false, 'past_due vencida'],
+    [F('active', pas), false, 'active vencida'], [F('canceled'), false, 'canceled'], [F('incomplete'), false, 'incomplete'], [F('incomplete_expired'), false, 'incomplete_expired'], [F('unpaid'), false, 'unpaid'], [F('paused'), false, 'paused'],
+    [F('active', null), false, 'sin fin_periodo'], [F('active', 'mañana'), false, 'fin no válido'], [F('<b>x</b>'), false, 'estado raro'], [null, false, 'null'], ['active', false, 'cadena'], [[], false, 'array']])
+    if (A.tienePlus(f, ahora) !== v) errs.push(`pagos: tienePlus(${w}) debería ser ${v}`);
+  const fl = SU.filaLimpia({...F('active'), precio: '<img>', extra: 1, cancela_al_final: 'true'});
+  if (fl.precio !== null || fl.cancela_al_final !== false || 'extra' in fl) errs.push('pagos: filaLimpia debe sanear precio, booleano y propiedades extra');
+  // S.plus (lo que escribe el usuario) no da acceso aunque haya respuesta vacía; solo la fila en memoria lo da.
+  const guarda = st.plus; st.plus = {hasta: '2999-12-31'};
+  if (A.tienePlus()) errs.push('pagos: S.plus no debe dar acceso');
+  const pago = T.FLAT.find(l => l.unit.id === 'hipoteca' && l.kind === 'lesson');
+  P.plusParaTest(true);
+  try {
+    st.plus = null; SU.fijarSuscripcion(null); T.goHome(); T.act('open', {id: pago.id});
+    if (T.getView() !== 'plus') errs.push('pagos: sin suscripción una lección de pago debe abrir plus');
+    SU.fijarSuscripcion(F('canceled')); T.goHome(); T.act('open', {id: pago.id});
+    if (T.getView() !== 'plus') errs.push('pagos: suscripción cancelada no da acceso');
+    SU.fijarSuscripcion(F('active', new Date(Date.now() + 864e5 * 20).toISOString())); T.goHome(); T.act('open', {id: pago.id});
+    if (T.getView() === 'plus') errs.push('pagos: con suscripción activa de la respuesta del servidor la lección de pago debe abrirse');
+    if (!A.tienePlus() || !P.accesoPlus(st)) errs.push('pagos: tienePlus/accesoPlus con suscripción activa');
+    SU.fijarSuscripcion(F('active', pas)); if (P.accesoPlus(st)) errs.push('pagos: suscripción vencida da acceso');
+  } finally { P.plusParaTest(false); SU.fijarSuscripcion(null); st.plus = guarda; T.goHome(); }
+  // Con PLUS=false (producción) nadie ve nada de pago ni se pide nada.
+  { const h = V.plusHTML(false); if (/data-act="(pagar|portal)"/.test(h) || !h.includes('7 días de prueba')) errs.push('pagos: sin pagos activos la vista plus no debe tener botones de pago'); }
+  // Vista de planes con pagos activos
+  {
+    SU.fijarSuscripcion(null);
+    const h = V.plusHTML(true);
+    if (/NaN|undefined|null/.test(h) || !h.includes('data-plan="anual"') || !h.includes('data-plan="mensual"') || !h.includes('49,99 €') || !h.includes('6,99 €') || !h.includes('7 días') || !h.includes('IVA incluido')) errs.push('pagos: vista de planes incompleta');
+    if (h.includes('data-plan="fundadores"')) errs.push('pagos: fundadores solo con FUNDADORES=true');
+    if ((h.match(/btn primary/g) || []).length !== 1 || !/btn primary" data-act="pagar" data-plan="anual"/.test(h)) errs.push('pagos: el plan anual debe ser el único botón principal');
+    SU.fijarSuscripcion(F('active', new Date(Date.now() + 864e5 * 20).toISOString(), {cancela_al_final: true}));
+    const g = V.plusHTML(true);
+    if (!g.includes('data-act="portal"') || g.includes('data-act="pagar"') || !g.includes('no se renovará') || /NaN|undefined|null/.test(g)) errs.push('pagos: con plan activo la vista debe ofrecer gestionar la suscripción');
+    SU.fijarSuscripcion(null);
+  }
+  // Textos
+  for (const [e, c] of [['trialing', false], ['trialing', true], ['active', false], ['active', true], ['past_due', false], ['canceled', false]]) {
+    const x = tx.suscEstado('anual', e, '10 de enero de 2027', c);
+    if (!x || /undefined|NaN/.test(x)) errs.push('pagos: texto de estado ' + e);
+  }
+  if (V.suscResumen(null, true) !== tx.suscSin || !V.suscResumen(F('active'), true).includes('anual')) errs.push('pagos: suscResumen');
+  if (V.suscResumen(null, false) !== tx.suscOffline) errs.push('pagos: sin haber leído el servidor debe decir que no se pudo comprobar el plan');
+  if (V.suscResumen(F('past_due', pas), true) !== tx.suscProblemaPago || /undefined|NaN/.test(tx.suscEstado('anual', 'past_due', '', false)) || /\d{4}/.test(tx.suscEstado('anual', 'past_due', '10 de enero de 2027', false))) errs.push('pagos: past_due debe hablar del problema de pago sin fecha de fin');
+  // Estados de la interfaz con pagos activos: botones según el estado, espera, sin conexión y texto de la prueba gratis.
+  {
+    const CU = await imp('src/views/cuenta.js'), ses = (await imp('src/ui.js')).ses;
+    const btn = h => (h.match(/data-act="(pagar|portal|plus)"/g) || []).join();
+    const vivaFut = new Date(Date.now() + 864e5 * 20).toISOString();
+    const casos = [
+      ['sin fila (leída)', null, true, 'plus'], ['incomplete', F('incomplete', null, {tuvo: false}), true, 'plus'], ['canceled', F('canceled'), true, 'plus'], ['incomplete_expired', F('incomplete_expired'), true, 'plus'],
+      ['active', F('active', vivaFut), true, 'portal'], ['trialing', F('trialing', vivaFut), true, 'portal'], ['past_due', F('past_due', pas), true, 'portal'], ['unpaid', F('unpaid'), true, 'portal'],
+    ];
+    for (const [w, f, leyo, esperado] of casos) {
+      f ? SU.fijarSuscripcion({...f, stripe_subscription: f.tuvo === false ? '' : 'sub_1'}) : (leyo ? SU.fijarSuscripcion(null) : SU.olvidarSuscripcion());
+      const c = CU.planHTML(true);
+      if (btn(c) !== `data-act="${esperado}"`) errs.push(`pagos: botón de la cuenta con ${w}: ${btn(c)} (esperado ${esperado})`);
+    }
+    // Sin leer el servidor (sin conexión): no se ofrece pagar y se dice por qué
+    SU.olvidarSuscripcion();
+    { const c = CU.planHTML(true), p = V.plusHTML(true);
+      if (btn(c) !== '' || !c.includes(tx.suscOffline) || c.includes(tx.suscSin)) errs.push('pagos: sin conexión la cuenta no debe ofrecer pagar ni decir «sin suscripción»');
+      if (/data-act="pagar"/.test(p) || !p.includes(tx.suscOffline)) errs.push('pagos: sin conexión la vista de planes no debe ofrecer pagar'); }
+    // Prueba gratis: solo sin fila o con fila incomplete sin suscripción
+    SU.fijarSuscripcion(null);
+    if (!V.plusHTML(true).includes(tx.suscElegirAnual) || V.plusHTML(true).includes(tx.suscElegirAnualSin)) errs.push('pagos: sin fila debe ofrecer los 7 días gratis');
+    SU.fijarSuscripcion({...F('incomplete', null), stripe_subscription: ''});
+    if (!V.plusHTML(true).includes(tx.suscElegirAnual)) errs.push('pagos: incomplete sin suscripción debe seguir ofreciendo la prueba');
+    for (const e of ['incomplete', 'canceled', 'incomplete_expired']) {
+      SU.fijarSuscripcion({...F(e, null), stripe_subscription: 'sub_1'});
+      const h = V.plusHTML(true);
+      if (h.includes(tx.suscElegirAnual) || !h.includes(tx.suscElegirAnualSin) || h.includes('7 días')) errs.push('pagos: con una suscripción previa (' + e + ') no hay prueba gratis');
+    }
+    if (!SU.puedePrueba(null) || SU.puedePrueba(SU.filaLimpia({...F('canceled'), stripe_subscription: 'sub_1'}))) errs.push('pagos: puedePrueba');
+    // Mientras se confirma: botones desactivados y mensaje; al agotarse, sin planes
+    SU.fijarSuscripcion(null);
+    ses.pagoConfirmando = true;
+    { const h = V.plusHTML(true), c = CU.planHTML(true);
+      if (!/data-act="pagar" data-plan="(anual|mensual)" disabled/.test(h) || /data-act="pagar"(?![^>]*disabled)/.test(h) || !h.includes(tx.suscConfirmando)) errs.push('pagos: confirmando: los planes deben estar desactivados con el aviso');
+      if (/data-act="plus"(?![^>]*disabled)/.test(c) || !c.includes(tx.suscConfirmando)) errs.push('pagos: confirmando: «Ver planes» debe estar desactivado'); }
+    ses.pagoConfirmando = false; ses.pagoSinConfirmar = true;
+    { const h = V.plusHTML(true); if (/data-act="pagar"/.test(h) || !h.includes(tx.suscSinConfirmar)) errs.push('pagos: sin confirmar: no se ofrecen planes y se explica'); }
+    ses.pagoSinConfirmar = false;
+    // Espera con la fila que llega tarde (leerSuscripcion inyectada)
+    {
+      const e = {}, vistos = []; let n = 0;
+      const leer = async () => { n++; if (n === 4) SU.fijarSuscripcion(F('active', vivaFut)); else SU.fijarSuscripcion(null); };
+      const dormir = async () => { vistos.push(e.pagoConfirmando); };
+      const ok = await SU.confirmarSuscripcion({leer, tienePlus: () => A.tienePlus(), estado: e, dormir});
+      if (!ok || n !== 4 || vistos.length !== 3 || vistos.some(v => v !== true) || e.pagoConfirmando !== false || e.pagoSinConfirmar !== false) errs.push(`pagos: espera con fila tardía: ok=${ok} n=${n} vistos=${vistos}`);
+      const e2 = {}, esp = []; let m = 0;
+      const ok2 = await SU.confirmarSuscripcion({leer: async () => { m++; throw new Error('sin red'); }, tienePlus: () => false, estado: e2, dormir: async ms => { esp.push(ms); }});
+      const suma = esp.reduce((a, b) => a + b, 0);
+      if (ok2 || e2.pagoConfirmando !== false || e2.pagoSinConfirmar !== true || m !== esp.length + 1 || suma < 50000 || suma > 70000 || esp.some((x, i) => i && x < esp[i - 1])) errs.push(`pagos: espera agotada: ok=${ok2} lecturas=${m} suma=${suma}`);
+      const e3 = {}; await SU.confirmarSuscripcion({leer: async () => {}, tienePlus: () => false, estado: e3, dormir: async () => {}, sigue: () => false});
+      if (e3.pagoConfirmando !== false) errs.push('pagos: sin sesión la espera debe terminar');
+    }
+    SU.olvidarSuscripcion();
+  }
+  // Política de privacidad: Stripe solo cuando los pagos están activos
+  if (/Stripe/.test(LG.privacidadHTML(true, true, false))) errs.push('pagos: la política no debe mencionar Stripe con los pagos apagados');
+  { const p = LG.privacidadHTML(true, true, true); if (!p.includes('Stripe Payments Europe') || !p.includes('Managed Payments') || !p.includes('RGPD')) errs.push('pagos: la política debe describir Stripe con los pagos activos'); }
+}
+
 // Diario de operaciones: cálculo, saneado, estadísticas, fusión, copia y vista.
 {
   const D = await import(pathToFileURL(path.join(root, 'src/diario.js')).href), sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);

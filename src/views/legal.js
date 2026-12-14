@@ -1,6 +1,7 @@
 // Aviso legal y política de privacidad (en dos capas). Los datos del titular salen de config.js (TITULAR).
 import {t} from '../textos.js';
-import {CONTACTO,TITULAR,LISTA_PROVEEDOR,LISTA_ESPERA} from '../config.js';
+import {CONTACTO,TITULAR,LISTA_PROVEEDOR,LISTA_ESPERA,PLUS} from '../config.js';
+import {pagosActivos} from '../suscripcion.js';
 import {esc} from '../util.js';
 import {cuentaActiva} from '../sync.js';
 // Sube LEGAL_V si cambia el texto del aviso: se vuelve a pedir la aceptación.
@@ -28,10 +29,12 @@ export function legalHTML(first){
 }
 // Política de privacidad: primera capa (lo esencial) y segunda (por tratamiento). «Volver» regresa a la pantalla desde la que se abrió.
 // `formulario`: modo de la lista de espera (por defecto, el de config.js: con LISTA_ESPERA, formulario; si no, correo).
-export function privacidadHTML(formulario=!!LISTA_ESPERA,cuentas=cuentaActiva()){
+export function privacidadHTML(formulario=!!LISTA_ESPERA,cuentas=cuentaActiva(),pagos=PLUS||pagosActivos()){
   // Sin cuentas (github.io) no hay demo ni cuenta obligatoria: valen los textos de antes.
   const sinC=([h,ps])=>{const a=cuentas?null:t.privSinCuentas[h];return a?[a[0]||h,ps.map((p,i)=>i===a[1]?a[2]:p)]:[h,ps]};
   const secs=t.privSecciones.map(s=>s[0]==='Lista de espera'&&!formulario?t.privEsperaCorreo:sinC(s));
+  // La parte de pagos (Stripe) solo aparece cuando los pagos están activos (PLUS o PAGOS, o localhost para pruebas).
+  if(pagos&&cuentas){const i=secs.findIndex(s=>s[0]==='Proveedores y transferencias');secs.splice(i<0?secs.length:i,0,t.privPagos)}
   return `<div class="res legal"><div class="res-main"><h1>${t.privTitulo}</h1>
   <h2>${t.privCapa1}</h2>
   ${t.privResumen(titular(),dato(correoTitular()),formulario?proveedor():'',cuentas).map(p=>`<p>${p}</p>`).join('\n  ')}

@@ -35,3 +35,10 @@ export const PLUS=false;
 // ABIERTO: modo pruebas: todo desbloqueado (cualquier lección de cualquier ruta, sin tocar el progreso guardado);
 // poner false al lanzar.
 export const ABIERTO=true;
+// PAGOS: muestra los pagos de Rango Plus (planes, «Gestionar suscripción», pantalla de vuelta de Stripe). Stripe está en MODO PRUEBA
+// (docs/pagos.md): false en producción, así que en getrango.app no se ve nada de pago. Con `pagosVisibles` también salen en
+// localhost/127.0.0.1 para poder probarlos. El acceso real no depende de esto, sino de la fila `suscripciones` del servidor.
+export const PAGOS=false;
+// FUNDADORES: ofrece el plan de fundadores (39,99 €/año) en la vista de planes. El servidor lo exige además con FUNDADORES_ACTIVO=true.
+export const FUNDADORES=false;
+export const pagosVisibles=h=>PAGOS||h==='localhost'||h==='127.0.0.1';

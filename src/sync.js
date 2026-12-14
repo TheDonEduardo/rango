@@ -3,7 +3,8 @@
 // Acceso con código de un solo uso por correo. El estado se guarda en la tabla «progreso» (docs/supabase.sql), una fila
 // por usuario, protegida para que cada uno lea y escriba solo la suya. Sin conexión primero: localStorage manda
 // y se sube unos segundos después de cada cambio; al entrar desde otro dispositivo, los dos estados se fusionan.
-import {SUPABASE_URL,SUPABASE_ANON,hostPermitido} from './config.js';
+import {SUPABASE_URL,SUPABASE_ANON,hostPermitido,PLUS} from './config.js';
+import {fijarSuscripcion,olvidarSuscripcion,suscripcion,pagosActivos} from './suscripcion.js';
 import {S,STATE_V,DEF,completar,confLimpia,diasLimpios,tarjetasLimpias,reemplazar,soloLectura,alGuardar} from './state.js';
 import {KEY} from './util.js';
 import {t} from './textos.js';
@@ -159,14 +160,17 @@ export function fusionar(a,b){
 // Solo hay una a la vez: si llega otra petición mientras tanto, se repite al terminar (para no perder cambios).
 let enCurso=null, repetir=false, fusionado=false, version=0;
 // Al cerrar sesión, borrar la cuenta o cambiar de usuario: nada pendiente de la sesión anterior debe subirse a la nueva.
-function limpiarSync(){clearTimeout(temporizador);temporizador=null;fusionado=false;repetir=false;version++;marcar(false)}
+function limpiarSync(){olvidarSuscripcion();clearTimeout(temporizador);temporizador=null;fusionado=false;repetir=false;version++;marcar(false)}
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)):v);
 export function sincronizar(){
   if(enCurso){repetir=true;return enCurso}
   enCurso=(async()=>{
     let cambio=false;
-    try{do{repetir=false;cambio=(await sincronizarUna())||cambio}while(repetir)}
-    finally{enCurso=null}
+    try{
+      do{repetir=false;cambio=(await sincronizarUna())||cambio}while(repetir);
+      // La suscripción es aparte del progreso: si falla, no cuenta como error de sincronización (se conserva la última respuesta).
+      if(PLUS||pagosActivos()){const antes=JSON.stringify(suscripcion());try{await leerSuscripcion()}catch(e){}cambio=cambio||JSON.stringify(suscripcion())!==antes}
+    }finally{enCurso=null}
     return cambio;
   })();
   return enCurso;
@@ -197,6 +201,27 @@ async function sincronizarUna(){
     return cambio;
   }catch(e){estadoCuenta.error=true;throw e}
 }
+// Suscripción de Rango Plus (tabla `suscripciones`, solo lectura para el usuario; la escribe el webhook de Stripe). Se guarda en
+// memoria (suscripcion.js), nunca en localStorage. Devuelve la fila saneada o null; sin sesión válida, null; si falla la red, lanza.
+export async function leerSuscripcion(){
+  const s=await token();if(!s)return null;
+  const filas=await pedir('/rest/v1/suscripciones?select=precio,estado,fin_periodo,cancela_al_final,fallo_desde,stripe_subscription&user_id=eq.'+s.user.id,{token:s.access_token});
+  const actual=leerSesion();if(!actual||actual.user.id!==s.user.id)return null;  // se cerró o cambió la sesión mientras bajaba
+  fijarSuscripcion(Array.isArray(filas)&&filas[0]||null);
+  return suscripcion();
+}
+// Funciones de pago (Edge Functions de Supabase, con la sesión del usuario). Devuelven la dirección de Stripe a la que ir
+// (Checkout o portal); cualquier otra dirección se rechaza.
+async function llamarPago(funcion,body){
+  const s=await token();
+  if(!s){const e=new Error('sin sesión válida');e.sinSesion=true;throw e}
+  const r=await pedir('/functions/v1/'+funcion,{method:'POST',token:s.access_token,body});
+  const u=r&&r.url;
+  if(typeof u!=='string'||!/^https:\/\/(checkout|billing)\.stripe\.com\//.test(u))throw new Error('respuesta no válida');
+  return u;
+}
+export const crearPago=plan=>llamarPago('crear-pago',{plan});
+export const abrirPortal=()=>llamarPago('portal',{});
 const pendiente=()=>{try{return localStorage.getItem(SUBIR)==='1'}catch(e){return false}};
 const marcar=b=>{try{b?localStorage.setItem(SUBIR,'1'):localStorage.removeItem(SUBIR)}catch(e){}};
 // Cuerpo de la subida, o null si no toca subir: el estado pesa demasiado (la tabla lo limita a 1 MB) o el progreso
@@ -254,7 +279,8 @@ export async function borrarCuenta(){
   try{
     const s=await token();
     if(!s){const e=new Error('sin sesión válida');e.sinSesion=true;throw e}
-    await pedir('/rest/v1/rpc/borrar_cuenta',{method:'POST',token:s.access_token,body:{}});
+    try{await pedir('/rest/v1/rpc/borrar_cuenta',{method:'POST',token:s.access_token,body:{}})}
+    catch(e){if(e&&e.mensaje==='suscripcion_activa'){e.suscripcion=true;leerSuscripcion().catch(()=>{})}throw e}  // con suscripción viva el servidor se niega (docs/supabase.sql)
     borrarAparcado(s.user.id);if(leerDueno()===s.user.id)fijarDueno(null);
   }catch(e){if(habia&&sesion())marcar(true);throw e}
   guardarSesion(null);estadoCuenta.ultima=null;limpiarSync();

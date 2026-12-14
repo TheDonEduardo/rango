@@ -4,10 +4,11 @@
 // de ruta, Mercado, Operación de la semana, casos ramificados, diario, itinerarios) pide cuenta.
 // El candado solo existe donde las cuentas están activas (`cuentaActiva()`: getrango.app y localhost); en
 // thedoneduardo.github.io no hay demo y todo va como siempre. Con sesión (también sin conexión: cuenta la guardada) todo
-// funciona como antes. No depende de S.plus ni de ABIERTO: el plan de pago se añadirá aquí, a `acceso`, como una capa más.
+// funciona como antes. No depende de S.plus ni de ABIERTO. El plan de pago es otra capa: `tienePlus()` (abajo).
 // Todos los puntos de entrada de app.js (lecciones, guías, repasos, vistas, rutas) preguntan a `acceso(cosa)`.
 import {UNITS,FLAT,trackOf} from './content.js';
 import {cuentaActiva,sesion} from './sync.js';
+import {suscripcion,accesoDe} from './suscripcion.js';
 
 export const DEMO_UNIDADES=2;
 // Vistas y claves que nunca se bloquean en la demo (la cuenta, el aviso legal, la privacidad, el progreso propio y la bienvenida).
@@ -43,6 +44,11 @@ export function permitidoEnDemo(cosa){
   if(x.unit)return (x.kind==='lesson'||x.kind==='review')&&unidadDeLaDemo(x.unit);
   return unidadDeLaDemo(x);
 }
+
+// ¿Tiene Rango Plus? Solo si la ÚLTIMA respuesta del servidor en esta sesión (tabla `suscripciones`, ver suscripcion.js) dice
+// trialing, active o past_due con el periodo pagado sin vencer. Es memoria de la sesión: nada de lo guardado (S.plus,
+// localStorage, copias) cuenta, y es independiente de PLUS y ABIERTO. `fila` y `ahora` son para las pruebas.
+export const tienePlus=(fila,ahora)=>!!accesoDe(fila===undefined?suscripcion():fila,ahora);
 
 // Puerta única: true si `cosa` se puede usar ahora. `opc` ({cuentas, sesion}) es para las pruebas.
 export function acceso(cosa,opc){

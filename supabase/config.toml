@@ -1,0 +1,12 @@
+# Configuración de las Edge Functions de Rango (ver docs/pagos.md). Proyecto: awzrpdiksgbzfpxszpso (Irlanda).
+project_id = "awzrpdiksgbzfpxszpso"
+
+[functions.crear-pago]
+verify_jwt = true
+
+[functions.portal]
+verify_jwt = true
+
+# Lo llama Stripe, sin JWT de usuario: se autentica con la firma Stripe-Signature.
+[functions.stripe-webhook]
+verify_jwt = false

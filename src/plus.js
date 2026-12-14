@@ -2,11 +2,12 @@
 // Con PLUS=false (config.js) todo está abierto y la app se comporta como siempre.
 // El acceso NO sale nunca de lo que guarda el usuario: S.plus (localStorage, copias importadas, fila remota de
 // progreso) se descarta siempre (plusLimpio devuelve null). El acceso solo llega por `fijarAcceso`, que en el futuro
-// llamará sync.js tras leer la tabla `suscripciones` del servidor (escrita solo por el webhook de Stripe; ver
-// docs/persistencia.md, «Antes de cobrar»).
+// viene también de `suscripcion.js` (la fila de la tabla `suscripciones` que sync.js lee del servidor y que solo escribe el
+// webhook de Stripe; ver docs/pagos.md).
 import {PLUS} from './config.js';
 import {UNITS,FLAT,trackOf} from './content.js';
 import {today} from './util.js';
+import {suscripcion,accesoDe} from './suscripcion.js';
 
 // Unidades de Finanzas que se quedan gratis (el resto de Finanzas es de pago).
 export const FINANZAS_GRATIS=['nomina','banco','facturas','irregulares','pagardeudas','objetivofecha','sueldoreal','iabase'];
@@ -60,7 +61,7 @@ export const accesoValido=p=>!!p&&typeof p==='object'&&!Array.isArray(p)&&typeof
 export const fijarAcceso=a=>{accesoServidor=accesoValido(a)?{hasta:a.hasta}:null};
 // Suscripción activa: el acceso del servidor (parámetro `acceso`, por defecto el fijado con fijarAcceso) no vencido.
 // `s` (el estado) se ignora a propósito: se conserva en la firma para no tocar a quien la llama. Con PLUS apagado, todo está abierto.
-export function accesoPlus(s,acceso=accesoServidor){
+export function accesoPlus(s,acceso=accesoServidor||accesoDe(suscripcion())){
   if(!activo)return true;
   return accesoValido(acceso)&&acceso.hasta>=today();
 }

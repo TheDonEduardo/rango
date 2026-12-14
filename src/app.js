@@ -9,7 +9,7 @@ import {TIPOS} from './exercises/index.js';
 import {ordenFijo} from './exercises/choice.js';
 import {CONTACTO,OPINION} from './config.js';
 import {captchaActivo,captchaEspera,montarCaptcha,quitarCaptcha,reiniciarCaptcha,hayWidget} from './captcha.js';
-import {cuentaActiva,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir} from './sync.js';
+import {cuentaActiva,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir,leerSuscripcion,crearPago,abrirPortal} from './sync.js';
 import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
@@ -43,7 +43,8 @@ import {ascensoHTML} from './views/ascenso.js';
 import {introHTML,INTRO_N} from './views/intro.js';
 import {textoIA} from './ia.js';
 import {leerReto,enlaceReto} from './reto.js';
-import {acceso,enDemo,claveBloqueo,demoParaTest} from './acceso.js';
+import {acceso,enDemo,claveBloqueo,demoParaTest,tienePlus} from './acceso.js';
+import {pagosActivos,situacionPlan,confirmarSuscripcion} from './suscripcion.js';
 import {t} from './textos.js';
 
 const SRS_L={id:'srs',title:t.repasoDia,kind:'srs'};
@@ -125,6 +126,17 @@ function pintar(){
 function renderAqui(act){
   const y=window.scrollY;render();window.scrollTo(0,y);
   const b=$app.querySelector(`[data-act=${act}]${act==='meta'?`[data-m="${S.meta}"]`:''}`);if(b&&b.focus)b.focus({preventScroll:true});
+}
+// Pide a una función de pago la dirección de Stripe y navega a ella (ya validada en sync.js). En error, avisa sin salir.
+function irAStripe(pedir){
+  ses.pagoEnCurso=true;ses.pagoErr='';render();
+  pedir().then(u=>{location.assign(u)},()=>{ses.pagoEnCurso=false;ses.pagoErr=t.suscError;render()});
+}
+// Vuelta de Stripe (?pago=ok): el webhook puede tardar, así que se consulta con espera creciente (~60 s). Mientras tanto
+// ses.pagoConfirmando desactiva los pagos (evita una segunda suscripción); si se agota, ses.pagoSinConfirmar y sin ofrecer planes.
+function esperarSuscripcion(){
+  toast(t.suscConfirmando);
+  return confirmarSuscripcion({leer:leerSuscripcion,tienePlus,estado:ses,sigue:()=>!!sesion(),alCambiar:ok=>{if(ok)toast(t.suscOk);redibujar(true)}});
 }
 // Cuenta con código: mensaje de error en su región aria-live (sin redibujar, para no perder lo escrito) y envío del código.
 // El error se guarda (en ses.cuenta o, antes de enviar el código, en ses.cuentaErr) para que sobreviva a un redibujo.
@@ -224,7 +236,7 @@ const irHerr=v=>{if(bloqueado(v))return;if(plusActivo()&&!puede(v,S)){abrirPlus(
 // Demo (sin cuenta, src/acceso.js): `bloqueado(cosa)` es la puerta de todos los puntos de entrada. Si `cosa` no está en la demo, abre la cuenta con el
 // motivo y con foco en el correo, recuerda de dónde se vino (el «volver» de la cuenta regresa ahí, sin perder la lección, la guía o el resultado) y
 // devuelve true (quien llama no hace nada más). Con sesión, o fuera de getrango.app y localhost, siempre devuelve false.
-const VUELVE_A=['home','stats','lesson','guia','result','unidadfin'];
+const VUELVE_A=['home','stats','lesson','guia','result','unidadfin','plus'];
 const VISTA_CLAVE={sim:'sim',calc:'calc',tamano:'tamano',pago:'pago',dcf:'dcf',glosario:'glosario',herramientas:'herramientas',rapida:'calcrapida',itinerarios:'itinerarios',diario:'diario',diarioform:'diario',rama:'rama'};
 function bloquear(cosa){
   ses.cuentaMotivo=t.demoMotivo(t.demoAcciones[claveBloqueo(cosa)]||t.demoAcciones.otro);
@@ -699,8 +711,19 @@ const ACCIONES={
   cuentacerrar(){cerrarSesion().then(()=>{ses.cuentaEmail='';toast(t.cuentaCerrada);render()})},
   cuentaborrar(){
     if(!ses.borrarArm){ses.borrarArm=true;render();setTimeout(()=>{if(ses.borrarArm){ses.borrarArm=false;if(ses.view==='cuenta')render()}},4000);return}
-    ses.borrarArm=false;borrarCuenta().then(()=>{toast(t.cuentaBorrada);render()},e=>{toast(e&&e.sinSesion?t.cuentaBorrarSinSesion:t.cuentaBorrarError);render()});
+    ses.borrarArm=false;borrarCuenta().then(()=>{toast(t.cuentaBorrada);render()},e=>{toast(e&&e.suscripcion?t.cuentaBorrarSusc:e&&e.sinSesion?t.cuentaBorrarSinSesion:t.cuentaBorrarError);render()});
   },
+  // Pagos (solo con pagosActivos): los planes y el portal abren una página de Stripe; el acceso lo da después el servidor (sync.js).
+  pagar(b){
+    if(!pagosActivos()||ses.pagoEnCurso)return;
+    if(ses.pagoConfirmando||ses.pagoSinConfirmar)return;
+    if(!sesion()){ses.cuentaDesde=VUELVE_A.includes(ses.view)?ses.view:'home';ses.cuentaMotivo=t.suscNecesitaCuenta;ses.cuentaFoco=true;ir('cuenta');return}
+    if(situacionPlan()!=='sin')return;  // con plan vivo o sin haber podido leer el servidor, nada de pagar
+    const plan=b.dataset.plan;if(!['mensual','anual','fundadores'].includes(plan))return;
+    irAStripe(()=>crearPago(plan));
+  },
+  plus(){ses.plusDesde=ses.view==='cuenta'?'cuenta':'home';ir('plus')},
+  portal(){if(!pagosActivos()||!sesion()||ses.pagoEnCurso||ses.pagoConfirmando)return;irAStripe(abrirPortal)},
   conf(b){
     const run=ses.run;if(!run||run.checked)return;
     run.conf=run.conf===b.dataset.c?null:b.dataset.c;
@@ -862,6 +885,16 @@ if(typeof location!=='undefined'&&/[?&]legal\b/.test(location.search||'')){
   const q=new URLSearchParams(location.search);q.delete('legal');const r=q.toString();
   history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
 }
+// Vuelta del pago de Stripe («./?pago=ok» o «?pago=cancelado»): se quita de la dirección y, con los pagos activos, se avisa
+// (con ok se consulta la suscripción en el servidor al sincronizar, más abajo). Sin pagos activos se ignora.
+if(typeof location!=='undefined'&&/[?&]pago=/.test(location.search||'')){
+  const q=new URLSearchParams(location.search),v=q.get('pago');q.delete('pago');const r=q.toString();
+  history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
+  if(pagosActivos()&&(v==='ok'||v==='cancelado'))ses.pagoVuelta=v;
+  // La vuelta se trata ANTES del primer render() (sin parpadeo del inicio): con cuenta y sesión, la pantalla del plan con la
+  // confirmación en curso. Sin aceptar aún el aviso legal no se salta esa pantalla (la confirmación sigue en segundo plano).
+  if(ses.pagoVuelta==='ok'&&cuentaActiva()&&sesion()){ses.pagoConfirmando=true;if(S.legal>=LEGAL_V){ses.view='plus';ses.plusDesde='home'}}
+}
 // Enlace de un amigo («./?reto=2026-W50.180.5»): se valida con rigor (forma, semana actual o anterior, XP y racha en rango), se guarda
 // como S.retoAmigo y se quita de la dirección. Un código no válido se ignora sin avisar. Un reto de una semana anterior al guardado no lo pisa.
 if(typeof location!=='undefined'&&/[?&]reto=/.test(location.search||'')){
@@ -899,12 +932,16 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 // Cuenta: el acceso es con un código de un solo uso (ver «Tu cuenta»); con sesión, se fusiona con lo guardado en el servidor.
 // Solo se vuelve a dibujar si cambió algo y no hay una lección en curso.
-const redibujar=c=>{if(c&&['home','stats','cuenta'].includes(ses.view)){if(ses.view==='home')ses.homeY=window.scrollY;render()}};
+const redibujar=c=>{if(c&&['home','stats','cuenta','plus'].includes(ses.view)){if(ses.view==='home')ses.homeY=window.scrollY;render()}};
 if(cuentaActiva()&&typeof location!=='undefined'){
   // Restos del enlace mágico anterior: si la dirección trae una sesión, se quita sin usarla (no se aceptan tokens por la URL).
   if(/access_token|refresh_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
   (sesion()?sincronizar():Promise.resolve(false))
     .then(c=>redibujar(c||ses.view==='cuenta'),()=>{if(ses.view==='cuenta')render()});
+  if(ses.pagoVuelta==='ok'&&sesion())esperarSuscripcion();
+  else if(ses.pagoVuelta==='cancelado')toast(t.suscCancelado);
+  // Al volver con «Atrás» desde Stripe (página en caché) no debe quedar el botón de pago bloqueado.
+  if(typeof window.addEventListener==='function')window.addEventListener('pageshow',e=>{if(e.persisted&&ses.pagoEnCurso){ses.pagoEnCurso=false;if(['plus','cuenta'].includes(ses.view))render()}});
   // Al volver a la app se baja, fusiona y sube (otro dispositivo pudo cambiar el progreso); al ocultarla o cerrarla, se intenta subir lo pendiente.
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'){if(sesion())sincronizar().then(redibujar,()=>{})}

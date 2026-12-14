@@ -6,8 +6,24 @@ import {esc} from '../util.js';
 import {icoX} from '../icons.js';
 import {ses} from '../ui.js';
 import {cuentaActiva,sesion,estadoCuenta} from '../sync.js';
+import {situacionPlan,pagosActivos} from '../suscripcion.js';
+import {suscResumen} from './plus.js';
 import {t} from '../textos.js';
 
+// El botón del plan según el ESTADO (no la existencia de la fila): con suscripción viva, gestionar; si no, ver planes;
+// sin haber podido leer el servidor, nada que pulsar (no se ofrece pagar a ciegas).
+function botonPlan(){
+  const sit=situacionPlan(),off=ses.pagoEnCurso||ses.pagoConfirmando?' disabled':'';
+  if(sit==='viva')return `<button class="btn line" data-act="portal"${off}>${t.suscGestionar}</button>`;
+  if(sit==='desconocido')return '';
+  return `<button class="btn line" data-act="plus"${off}>${t.suscVerPlanes}</button>`;
+}
+export function planHTML(pagos=pagosActivos()){
+  if(!pagos)return '';
+  return `<h2 class="sub">${t.suscTitulo}</h2><p class="note">${esc(suscResumen())}</p>
+  <div class="row cuenta">${botonPlan()}</div>
+  <p class="note" role="status" aria-live="polite">${ses.pagoConfirmando?t.suscConfirmando:ses.pagoEnCurso?t.suscRedirigiendo:esc(ses.pagoErr||'')}</p>`;
+}
 export function cuentaHTML(){
   if(!cuentaActiva())return '';
   const s=sesion();
@@ -26,7 +42,9 @@ export function cuentaHTML(){
   <div class="row cuenta"><label class="cuenta-etq" for="cuenta-email">${t.cuentaEmail}</label><input type="email" id="cuenta-email" autocomplete="email" inputmode="email" placeholder="${t.cuentaEmail}" value="${esc(ses.cuentaEmail||'')}" aria-describedby="cuenta-msg cuenta-spam"><button class="btn primary" data-act="cuentaenviar"${sinTk?' aria-disabled="true" aria-describedby="cuenta-captcha-nota"':''}>${t.cuentaEnviar}</button></div>
   <p class="note cuenta-msg" id="cuenta-msg" role="status" aria-live="polite">${esc(ses.cuentaErr||'')}</p><p class="note" id="cuenta-spam">${t.cuentaSpam}</p>${cap}${priv}`;
   const h=estadoCuenta.ultima?estadoCuenta.ultima.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):null;
-  return `<h1 class="q">${t.cuentaTitulo}</h1><p class="note">${t.cuentaConectado(esc(s.user.email))} ${estadoCuenta.error?t.cuentaError:h?t.cuentaSincronizado(h):t.cuentaPendiente}</p>
+  // Plan de Rango Plus (solo con los pagos activos): estado según el servidor y la entrada a gestionarlo o a elegir plan.
+  const plan=planHTML();
+  return `<h1 class="q">${t.cuentaTitulo}</h1><p class="note">${t.cuentaConectado(esc(s.user.email))} ${estadoCuenta.error?t.cuentaError:h?t.cuentaSincronizado(h):t.cuentaPendiente}</p>${plan}
   <div class="row cuenta"><button class="btn line" data-act="cuentacerrar">${t.cuentaCerrar}</button><button class="btn ghost" data-act="cuentaborrar">${ses.borrarArm?t.cuentaBorrarConfirma:t.cuentaBorrar}</button></div>${priv}`;
 }
 export function cuentaVistaHTML(){

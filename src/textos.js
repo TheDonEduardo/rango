@@ -468,10 +468,40 @@ export const t={
   plusGratisTit:'Qué sigue gratis',
   plusGratis:['Básico entero','Ocho unidades de Finanzas: nómina, cuenta bancaria, facturas, gastos irregulares, deudas, ahorro para una meta, sueldo real e inteligencia artificial','La primera lección de cada ruta avanzada, con su guía','Reto del día, repaso espaciado, glosario y calculadoras rápidas','Mercado de la semana'],
   plusPrecioTit:'Precio',
-  plusAnual:'Plan anual', plusAnualPrecio:'49,99 € al año', plusAnualNota:'IVA incluido · 7 días de prueba con el plan anual',
+  plusAnual:'Plan anual', plusAnualPrecio:'49,99 € al año', plusAnualNota:'IVA incluido · 7 días de prueba con el plan anual', plusAnualNotaSin:'IVA incluido',
   plusMensual:'Plan mensual', plusMensualPrecio:'6,99 € al mes', plusMensualNota:'IVA incluido',
   plusBoton:'Unirme a la lista de espera', plusPronto:'Muy pronto',
   plusNota:'Todavía no se cobra nada: lo que ya usas sigue funcionando igual.',
+  // Pagos de Rango Plus con Stripe (solo visibles con PAGOS=true o en localhost; ver docs/pagos.md).
+  suscPlanesTit:'Elige tu plan',
+  suscFundadores:'Plan fundadores', suscFundadoresPrecio:'39,99 € al año', suscFundadoresNota:'IVA incluido · oferta de lanzamiento',
+  suscElegirAnual:'Empezar 7 días gratis', suscElegirAnualSin:'Suscribirme al plan anual', suscElegirMensual:'Suscribirme al plan mensual', suscElegirFundadores:'Suscribirme como fundador',
+  suscRedirigiendo:'Abriendo el pago seguro de Stripe…', suscError:'No se ha podido abrir el pago. Inténtalo de nuevo en unos minutos.',
+  suscNecesitaCuenta:'Para suscribirte necesitas una cuenta: así tu plan te acompaña en todos tus dispositivos.',
+  suscCobro:'El cobro lo gestiona Stripe. Puedes cancelar cuando quieras desde «Gestionar suscripción».',
+  suscTitulo:'Tu plan', suscSin:'No tienes ninguna suscripción activa.', suscGestionar:'Gestionar suscripción', suscVerPlanes:'Ver planes',
+  suscNombre:{mensual:'mensual',anual:'anual',fundadores:'de fundadores'},
+  suscEstado:(plan,estado,fin,cancela)=>{
+    const p=plan?`Plan ${plan}`:'Rango Plus';
+    if(estado==='trialing')return cancela?`${p}: prueba gratuita hasta el ${fin}; no se renovará.`:`${p}: prueba gratuita hasta el ${fin}; después se cobra la primera cuota.`;
+    if(estado==='active')return cancela?`${p}: activo hasta el ${fin}; no se renovará.`:`${p}: activo; se renueva el ${fin}.`;
+    if(estado==='past_due')return `${p}: hay un problema con tu pago. Actualiza tu método de pago en «Gestionar suscripción».`;
+    return 'No tienes ninguna suscripción activa.';
+  },
+  suscOk:'Suscripción confirmada. Gracias por suscribirte a Rango Plus.',
+  suscConfirmando:'Estamos confirmando tu suscripción con Stripe…',
+  suscSinConfirmar:'Aún no la hemos confirmado; vuelve a abrir esta pantalla en unos minutos.',
+  suscOffline:'No hemos podido comprobar tu plan sin conexión.',
+  suscProblemaPago:'Hay un problema con tu pago: actualiza tu método de pago en «Gestionar suscripción».',
+  suscCancelado:'No se ha hecho ningún cobro. Puedes suscribirte cuando quieras.',
+  cuentaBorrarSusc:'No se ha borrado la cuenta: tienes una suscripción activa. Cancélala antes en «Gestionar suscripción» y vuelve a intentarlo.',
+  // Sección de la política de privacidad que solo se muestra cuando los pagos están activos (borrador: revísalo con un profesional).
+  privPagos:['Pagos de la suscripción (Rango Plus)',[
+    '<b>Datos:</b> si te suscribes, tu correo y el plan elegido pasan a Stripe, que recoge además tus datos de pago y facturación: la tarjeta no pasa por Rango y nunca la vemos. En tu cuenta guardamos solo el estado de la suscripción: plan, estado, fecha de fin del periodo y los identificadores de tu cliente y tu suscripción en Stripe.',
+    '<b>Quién lo gestiona:</b> Stripe Payments Europe Ltd. (Irlanda), como encargado de los pagos. Con Managed Payments, Stripe actúa como comerciante registrado de la venta y gestiona el IVA y la facturación, y trata tus datos de pago según su propia política de privacidad (stripe.com/es/privacy).',
+    '<b>Base jurídica:</b> la ejecución del contrato de suscripción que solicitas (art. 6.1.b del RGPD) y las obligaciones legales de facturación (art. 6.1.c).',
+    '<b>Conservación:</b> la fila de tu suscripción, mientras tengas la cuenta; los datos de facturación, durante los plazos legales. Para borrar la cuenta con una suscripción activa hay que cancelarla antes en «Gestionar suscripción».',
+  ]],
   // Diario de operaciones (diario.js, views/diario.js): las operaciones las anota el usuario; Rango solo calcula.
   diario:'Diario de operaciones', herrRegistros:'Tus registros', herrAyuda:'Ayuda',
   diarioExplica:'Anota tus operaciones, reales o simuladas, y mide tus resultados en R. Sin precios ni recomendaciones: solo cálculo.',

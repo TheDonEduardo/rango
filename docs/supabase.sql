@@ -40,14 +40,58 @@ create policy "progreso propio" on public.progreso
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
--- Borrado de cuenta desde la app (RGPD): elimina el usuario y, en cascada, su progreso.
+-- ============================================================================================================
+-- Suscripciones de Rango Plus (Stripe; ver docs/pagos.md). La escribe SOLO el webhook (Edge Function «stripe-webhook», con
+-- la clave service_role). El usuario solo puede LEER su fila: nunca insertar, modificar ni borrar.
+-- ============================================================================================================
+create table if not exists public.suscripciones (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  stripe_customer text unique,
+  stripe_subscription text,
+  precio text check (precio is null or precio in ('mensual', 'anual', 'fundadores')),
+  estado text not null,           -- estado de Stripe: trialing, active, past_due, canceled, incomplete, incomplete_expired, unpaid, paused
+  fin_periodo timestamptz,
+  cancela_al_final boolean not null default false,
+  actualizado timestamptz not null default now(),
+  fallo_desde timestamptz         -- primer cobro fallido (past_due); lo pone el webhook y lo limpia al salir de ese estado
+);
+alter table public.suscripciones add column if not exists fallo_desde timestamptz;
+create index if not exists suscripciones_subscription on public.suscripciones (stripe_subscription);
+
+revoke all on public.suscripciones from anon, authenticated;
+grant select on public.suscripciones to authenticated;
+grant all on public.suscripciones to service_role;
+
+alter table public.suscripciones enable row level security;
+drop policy if exists "suscripcion propia" on public.suscripciones;
+create policy "suscripcion propia" on public.suscripciones
+  for select to authenticated
+  using (auth.uid() = user_id);
+-- Sin políticas de insert/update/delete y sin esos privilegios: solo service_role (que se salta RLS) escribe.
+
+-- Borrado de cuenta desde la app (RGPD): elimina el usuario y, en cascada, su progreso y su fila de suscripciones.
+-- Con una suscripción de pago viva que NO esté ya marcada para cancelarse (o un pago `incomplete` de hace menos de 1 h), se niega («suscripcion_activa»): hay que cancelarla
+-- antes desde «Gestionar suscripción» (portal de Stripe); si no, Stripe seguiría cobrando a una cuenta que ya no existe.
 create or replace function public.borrar_cuenta()
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $$
+begin
+  if exists (
+    select 1 from public.suscripciones
+    where user_id = auth.uid()
+      and (
+        (estado in ('trialing', 'active', 'past_due', 'unpaid', 'paused') and not cancela_al_final)
+        -- un pago recién iniciado (Checkout abierto o webhook por llegar) tampoco deja borrar durante una hora
+        or (estado = 'incomplete' and actualizado > now() - interval '1 hour')
+      )
+  ) then
+    raise exception 'suscripcion_activa';
+  end if;
   delete from auth.users where id = auth.uid();
+end;
 $$;
 revoke all on function public.borrar_cuenta() from public, anon;
 grant execute on function public.borrar_cuenta() to authenticated;
