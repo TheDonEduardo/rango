@@ -8,6 +8,7 @@ import {S,statuses} from '../state.js';
 import {ses,movimiento} from '../ui.js';
 import {velasSuben} from './lesson.js';
 import {t} from '../textos.js';
+import {acceso} from '../acceso.js';
 
 const completa=u=>FLAT.filter(l=>l.unit===u).every(l=>S.done[l.id]);
 // Tres líneas de lo aprendido: títulos de la guía (repartidos si hay más de tres), completados con los de las lecciones si hacen falta.
@@ -30,9 +31,11 @@ export function unidadFinHTML(){
   const r=ses.lastRes,D=r&&unidadFinDatos(r.unidad);
   if(!D)return `<div class="res"><div class="res-main"><h1>${t.unidadFinTitulo}</h1></div><div class="stack"><button class="btn primary" data-act="home">${t.volverInicio}</button></div></div>`;
   const {u,acc,hechas,total,sigU,sigL}=D,mov=movimiento(),p=Math.round(hechas/total*100),de=Math.round(Math.max(0,hechas-1)/total*100);
+  // Demo (sin cuenta): si la unidad siguiente no está en la demo, la acción principal es crear la cuenta.
+  const cierraDemo=!!sigU&&!acceso(sigL);
   const lineas=aprendidoDe(u).map(x=>`<li>${tx(x)}</li>`).join('');
   return `<div class="res unidadfin"><div class="res-main"><div class="res-top">${velasSuben()}${glyph('done',acc,96,124)}<div><h1>${t.unidadFinTitulo}</h1><p>${esc(u.title)}</p><p class="ufin-acc">${t.unidadFinVela(Math.round(acc*100))}</p></div></div>
   <div class="ufin-lo"><h2 class="sub">${t.unidadFinAprendido}</h2><ul class="dom">${lineas}</ul></div>
   <div class="ufin-ruta"><div class="ufin-h"><span>${esc(t.rutas[trackOf(u)])}</span><b>${t.unidadProgreso(hechas,total)}</b></div><div class="bar ufin-bar" role="progressbar" aria-label="${t.unidadProgresoAria(hechas,total)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${hechas}"><i style="width:${p}%${mov?`;--de:${de}%`:''}"></i></div></div></div>
-  <div class="stack">${sigU?`<button class="btn primary" data-act="unidadsig" data-id="${esc(sigL.id)}">${t.unidadSig(esc(sigU.title))}</button>`:`<button class="btn primary" data-act="home">${t.volverInicio}</button>`}<button class="btn line" data-act="compartir">${t.compartir}</button>${sigU?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:''}</div></div>`;
+  ${cierraDemo?`<p class="note ufin-demo">${t.demoFinNota(esc(sigU.title))}</p>`:''}<div class="stack">${cierraDemo?`<button class="btn primary" data-act="cuenta">${t.demoCrear}</button>`:sigU?`<button class="btn primary" data-act="unidadsig" data-id="${esc(sigL.id)}">${t.unidadSig(esc(sigU.title))}</button>`:`<button class="btn primary" data-act="home">${t.volverInicio}</button>`}<button class="btn line" data-act="compartir">${t.compartir}</button>${sigU||cierraDemo?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:''}</div></div>`;
 }

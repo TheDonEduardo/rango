@@ -535,6 +535,16 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
 .row.cuenta input:focus-visible{outline:none;border-color:var(--sel)}
 .cuenta-vista .qwrap{display:flex;flex-direction:column;gap:14px}.cuenta-vista .row.cuenta{margin:0}.cuenta-vista .row.cuenta .btn.primary{flex:1 1 100%}.cuenta-priv{font-size:14px}.cuenta-priv .link{padding:0;margin:0;min-height:44px;display:inline-flex;align-items:center}
 .obj-cuenta{margin:0;font-size:14px;color:var(--ink-2)}.obj-cuenta .link{margin:0;padding:0;min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font-weight:600}
+/* Modo demo (sin cuenta): aviso del inicio, cuenta con motivo/aviso de spam, candados en la ruta y el selector */
+.demo{margin:12px 0 0;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);display:grid;gap:10px}
+.demo>b{font:700 18px/1.25 var(--font-display)}.demo p{margin:0;font-size:15px;line-height:1.4}
+.demo .btn{width:100%}.demo .obj-cuenta{font-size:14px;color:var(--ink)}
+.cuenta-aviso{margin:0;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:15px;line-height:1.4}
+#cuenta-spam-aviso{border:2px solid var(--accent)}  /* el recuadro del spam en el paso del código: bien visible, con el ámbar de acción */
+.cuenta-ben{margin:0;padding:0 0 0 20px;display:grid;gap:4px;line-height:1.4}
+.tracks button .ico{width:12px;height:12px;margin-left:4px;vertical-align:-1px}
+.unit .ban .cnt .ico{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
+.ufin-demo{margin:0;font-size:15px;line-height:1.4}
 
 /* Aviso sin JavaScript */
 .noscript{max-width:520px;margin:40px auto;padding:16px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}

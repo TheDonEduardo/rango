@@ -18,6 +18,7 @@ const PRECACHE = [
   'src/medicion.js',
   'src/sonido.js',
   'src/plus.js',
+  'src/acceso.js',
   'src/icons.js',
   'src/util.js',
   'src/styles.css',

@@ -5,6 +5,7 @@
 //   node test/e2e.cjs --lecciones r2,bb2   esas lecciones en 4 modos
 //   --capturas DIR                         guarda capturas de cada ejercicio (móvil)
 //   --herramientas                         solo las herramientas (tamaño de posición, curva de pago y DCF)
+//   --demo                                 modo demo sin cuenta: unidades 1-2, candados, cuenta, aviso de spam y fin de la unidad 2
 //   --juego                                misiones, unidad completada, rangos y reto de un amigo, práctica rápida y cabecera estrecha
 //   --tarjetas                             teoría intercalada en la lección y «Sin vidas» (repetir lo que falta)
 //   --calculadora                          la calculadora de los ejercicios num
@@ -25,6 +26,8 @@ const units = unidades(ROOT), CASOS = casos(ROOT);
 const exs = units.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).concat(Object.values(CASOS.ex || {}).flat());
 // Tarjetas de guía de todas las unidades ya vistas: las lecciones de los escenarios no intercalan teoría (salvo donde se prueba).
 const todasTarj = Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, u.guia.map(c => c.id)]));
+// Modo demo: las dos primeras unidades de Básico (lecciones y repasos) y la primera lección de la unidad 3, que ya pide cuenta.
+const DEMO = (() => { const ub = units.filter(u => (u.track || 'tecnico') === 'basico'), ids = [ub[0], ub[1]].flatMap(u => u.lessons.map(l => l.id).concat(u.id + '-rev')); return {ids, l1: ub[0].lessons[0].id, l3: ub[2].lessons[0].id, rev2: ub[1].id + '-rev', u1: ub[0], u2: ub[1], u3: ub[2]}; })();
 const lecciones = units.flatMap(u => (u.lessons || []).map(l => ({id: l.id, track: u.track || 'tecnico', tipos: new Set(l.ex.map(e => e.t))})));
 
 // Estadísticas con datos simulados: ids reales de cada tipo de ejercicio (fijos, con id) y puntos débiles en cálculo.
@@ -434,15 +437,29 @@ async function auditar(b, url) {
     ['diario formulario con errores', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=dianueva]'); await p.click('[data-act=diaguardar]'); await p.waitForSelector('#dErr'); }],
     ['diario cerrar con plan no', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=diaeditar][data-cerrar]'); await p.fill('#d-salida', '22'); await p.click('[data-act=diaplan][data-v=no]'); }],
     ['glosario', {...base, track: 'basico'}, async p => { await p.click('[data-act=glosario]'); }],
-    ['cuenta sin sesión', {...base, track: 'tecnico'}, async p => { await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); }],
-    ['cuenta con sesión', {...base, track: 'tecnico'}, async p => { await p.evaluate(() => localStorage.setItem('rango.sesion', JSON.stringify({access_token: 'a', refresh_token: 'r', expires_at: Date.now() + 3600000, user: {id: '11111111-2222-3333-4444-555555555555', email: 'ana@ejemplo.es'}}))); await p.reload(); await p.waitForSelector('#menu-b'); await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('[data-act=cuentacerrar]'); }],
+    ['cuenta sin sesión', {...base, track: 'tecnico', __sinSesion: true}, async p => { await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); }],
+    ['cuenta con sesión', {...base, track: 'tecnico'}, async p => { await p.reload(); await p.waitForSelector('#menu-b'); await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('[data-act=cuentacerrar]'); }],
+    // Modo demo (sin sesión): inicio de quien empieza, inicio con progreso (nodos con candado), fin de la demo, cuenta desde un nodo bloqueado, paso del código y fin de la unidad 2.
+    ['demo: inicio nuevo', {legal: 99, intro: '2026-01-01', __sinSesion: true}, async p => { await p.waitForSelector('.demo'); }],
+    ['demo: inicio con progreso y candados', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 40, tarjetas: todasTarj, done: {[DEMO.l1]: {acc: 1}}, __sinSesion: true}, async p => { await p.waitForSelector('.node.locked [class*=ico], .node.locked .ico'); }],
+    ['demo: inicio con candados en las rutas (plegadas desplegadas)', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 40, tarjetas: todasTarj, done: {[DEMO.l1]: {acc: 1}}, __sinSesion: true}, async p => { await p.locator('.unit.lejos [data-act=unfold]').first().click(); }],
+    ['demo: terminada', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 600, tarjetas: todasTarj, done: Object.fromEntries(DEMO.ids.map(i => [i, {acc: 1}])), __sinSesion: true}, async p => { await p.waitForSelector('.demo'); }],
+    ['demo: menú abierto', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 40, __sinSesion: true}, async p => { await p.click('#menu-b'); await p.waitForSelector('#menu-p'); }],
+    ['demo: cuenta desde un nodo bloqueado', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 40, tarjetas: todasTarj, done: {[DEMO.l1]: {acc: 1}}, __sinSesion: true}, async p => { await p.click(`[data-act=open][data-id=${DEMO.l3}]`, {force: true}); await p.waitForSelector('#cuenta-email'); await p.waitForSelector('.cuenta-aviso'); }],
+    ['demo: cuenta, paso del código con aviso de spam', {legal: 99, intro: '2026-01-01', __sinSesion: true}, async p => { await p.click('.demo [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo'); }],
+    ['demo: fin de la unidad 2', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 500, tarjetas: todasTarj, done: Object.fromEntries(DEMO.ids.filter(i => i !== DEMO.rev2).map(i => [i, {acc: 1}])), __sinSesion: true}, async p => {
+      await p.click(`[data-act=open][data-id=${DEMO.rev2}]`);
+      for (let k = 0; k < 14 && !(await p.locator('.res').count()); k++) { await responder(p); await p.click('[data-act=next]'); }
+      for (let k = 0; k < 3 && !(await p.locator('.unidadfin').count()); k++) await p.click('.res .btn.primary');
+      await p.waitForSelector('.unidadfin [data-act=cuenta]');
+    }],
     ['privacidad', {...base, track: 'basico'}, async p => { await p.click('[data-act=privacidad]'); }],
     ['aviso legal en lectura', {...base, track: 'basico'}, async p => { await p.click('[data-act=legal]'); }],
     ['guía con figura', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=guia][data-id=velas]'); }],
     ['inicio con teoría pendiente en Hoy', {...base, track: 'basico', xp: 50, guias: {}}, null],
     ['inicio con teoría leída', {...base, track: 'basico', xp: 50, leidas: Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, '2026-01-01']))}, null],
     ['guía última tarjeta con XP', {...base, tarjetas: {}, xp: 50, track: 'basico'}, async p => { await p.click('[data-act=guia][data-id=acciones]'); while (!(await p.locator('.gleida').count())) await p.click('.guia [data-act=guianext]'); }],
-    ['inicio con aviso de copia', {...base, track: 'basico', objetivo: 'basico', xp: 60, done: {zz0: {acc: 1}, zz1: {acc: 1}, zz2: {acc: 1}}, leidas: Object.fromEntries(units.map(u => [u.id, '2026-01-01']))}, async p => {  // sin reto ni teoría: «Hoy» de menos de 3 filas, que es cuando sale el aviso
+    ['inicio con aviso de copia', {__sinCuentas: true, ...base, track: 'basico', objetivo: 'basico', xp: 60, done: {zz0: {acc: 1}, zz1: {acc: 1}, zz2: {acc: 1}}, leidas: Object.fromEntries(units.map(u => [u.id, '2026-01-01']))}, async p => {  // sin reto ni teoría: «Hoy» de menos de 3 filas, que es cuando sale el aviso
       if (!(await p.locator('.respaldo-fila').count())) throw new Error('no sale el aviso de copia');
       if (!(await p.locator('.hoy-row.cont .btn.primary').count())) throw new Error('«Continuar» no es el botón principal del inicio');
       const n = await p.locator('.btn.primary:visible').count();
@@ -460,9 +477,12 @@ async function auditar(b, url) {
   const resumen = {};
   for (const scheme of ['light', 'dark']) for (const [nom, st, ir] of pantallas) {
     // Sin animaciones: axe mediría el contraste a mitad de un fundido, no el estado final.
-    const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: scheme, reducedMotion: 'reduce', bypassCSP: true});
+    // __sinSesion: sin sesión (modo demo o cuenta sin conectar). __sinCuentas: como en github.io, donde las cuentas están desactivadas (sin demo ni candados).
+    const {__sinSesion, __sinCuentas, ...estado} = st;
+    const p = await b.newPage({viewport: {width: 390, height: 844}, colorScheme: scheme, reducedMotion: 'reduce', bypassCSP: true, sinSesion: !!(__sinSesion || __sinCuentas)});
+    if (__sinCuentas) await p.route('**/src/config.js', async r => { const resp = await r.fetch(); await r.fulfill({response: resp, body: (await resp.text()).replace(/export const SUPABASE_URL='[^']*';/, "export const SUPABASE_URL='';")}); });
     await p.goto(url);
-    await p.evaluate(s => { localStorage.clear(); if (Object.keys(s).length) localStorage.setItem('rango.v1', JSON.stringify(s)); }, st);
+    await p.evaluate(s => { localStorage.clear(); if (Object.keys(s).length) localStorage.setItem('rango.v1', JSON.stringify(s)); }, estado);
     // Esperar al h1 de la pantalla y no a cualquier nodo: la pantalla de carga estática ya ocupa #app y axe la auditaría a ella.
     await p.reload(); await p.waitForSelector('#app h1'); await p.waitForSelector('html[data-extras]', {state: 'attached'});  // lo diferido (semana, mercado, ramas, casos) llega tras el primer pintado
     if (ir) { await ir(p); await p.waitForSelector('#app h1'); }
@@ -684,7 +704,7 @@ async function cuenta(b, url, dir) {
   const errs = [], UID = '11111111-2222-3333-4444-555555555555';
   if (dir) fs.mkdirSync(dir, {recursive: true});
   for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
-    const p = await b.newPage({viewport: vp, colorScheme: esq});
+    const p = await b.newPage({viewport: vp, colorScheme: esq, sinSesion: true});
     const otp = [];
     await p.route('https://*.supabase.co/**', r => {
       const u = r.request().url(), m = r.request().method();
@@ -695,7 +715,7 @@ async function cuenta(b, url, dir) {
       return r.fulfill({status: 204, body: ''});
     });
     await p.goto(url);
-    // 1. Quien empieza: «¿Ya tienes cuenta? Entrar» bajo la tarjeta de objetivo, sin competir con el botón principal.
+    // 1. Quien empieza (modo demo): «¿Ya tienes cuenta? Entrar» en el aviso de demo, sin competir con el botón principal.
     await p.evaluate(() => localStorage.clear());
     await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01'})));
     await p.reload(); await p.waitForSelector('.objetivo'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
@@ -712,7 +732,7 @@ async function cuenta(b, url, dir) {
     if (!(await p.locator('#menu-p [data-act=cuenta]').innerText()).includes('Entrar o crear cuenta')) errs.push(nom + ': falta «Entrar o crear cuenta» en el menú');
     if (dir) { await p.waitForTimeout(300); await p.screenshot({path: `${dir}/menu-${nom}.png`}); }
     await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.waitForTimeout(400);
-    if (await p.locator('#app h1').count() !== 1 || !(await p.locator('#app h1').innerText()).includes('Guarda tu progreso')) errs.push(nom + ': la cuenta no tiene su h1');
+    if (await p.locator('#app h1').count() !== 1 || !(await p.locator('#app h1').innerText()).includes('Crea tu cuenta gratis')) errs.push(nom + ': la cuenta no tiene su h1');
     if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(nom + ': la cuenta debe tener un solo botón principal');
     if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === 'cuenta-email'))) errs.push(nom + ': el correo no queda enfocado');
     if (!(await p.evaluate(() => { const r = document.querySelector('#cuenta-email').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }))) errs.push(nom + ': el correo no queda a la vista');
@@ -736,6 +756,116 @@ async function cuenta(b, url, dir) {
     await p.click('.estad [data-act=cuenta]'); await p.waitForSelector('[data-act=cuentacerrar]');
     await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.estad');
     await p.click('.estad [data-act=cuenta]'); await p.click('[data-act=cuentacerrar]'); await p.waitForSelector('#cuenta-email');
+    await p.close();
+  }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
+}
+
+// Modo demo (sin cuenta): solo las dos primeras unidades de Básico. Quien empieza puede jugar la unidad 1; abrir la unidad 3, otra ruta, el reto,
+// el glosario o las herramientas lleva a la cuenta (con su motivo y «volver»); el paso del código avisa del spam; al entrar, el progreso de la demo
+// se conserva y todo se abre; al terminar la unidad 2, la pantalla invita a crear la cuenta. Capturas en `dir` (inicio, nodo bloqueado → cuenta, código, fin).
+async function demo(b, url, dir) {
+  const errs = [], NOEXTRAS = {state: 'attached'};
+  if (dir) fs.mkdirSync(dir, {recursive: true});
+  const base = {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', tarjetas: todasTarj};
+  const poner = async (p, st) => { await p.evaluate(s => { localStorage.clear(); localStorage.setItem('rango.v1', JSON.stringify(s)); }, st); await p.reload(); await p.waitForSelector('#app h1'); await p.waitForSelector('html[data-extras]', NOEXTRAS); };
+  for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
+    const p = await b.newPage({viewport: vp, colorScheme: esq, sinSesion: true}), otp = [], err = m => errs.push(nom + ': ' + m);
+    p.on('pageerror', e => err('error de página: ' + e.message));
+    await p.route('https://*.supabase.co/auth/v1/otp', r => { otp.push(r.request().postData()); return r.fulfill({status: 200, contentType: 'application/json', body: '{}'}); });
+    let cf = 0;  // peticiones a Cloudflare (Turnstile): solo con intención del usuario, nunca por abrir la cuenta desde un candado
+    await p.route('https://challenges.cloudflare.com/**', r => { cf++; return r.fulfill({status: 200, contentType: 'application/javascript', body: "window.turnstile={n:0,render(c,o){const id='w'+(++this.n);setTimeout(()=>o.callback&&o.callback('token-falso-'+id),20);return id},reset(id){},remove(id){}};"}); });
+    await p.goto(url);
+    const cap = async n => { if (dir) { await p.waitForTimeout(350); await p.screenshot({path: `${dir}/${n}-${nom}.png`}); } };
+    const principales = () => p.locator('.btn.primary:visible').count();
+    const sinScrollH = async n => { if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) err('scroll horizontal en ' + n); };
+    // 1. Usuario nuevo: aviso de demo claro, un solo botón principal (el de empezar), el aviso de cuenta secundario y de 44 px.
+    await poner(p, {legal: 99, intro: '2026-01-01'});
+    await p.waitForSelector('.objetivo'); await p.waitForSelector('.demo');
+    const dt = await p.locator('.demo').innerText();
+    if (!dt.includes('Estás en el modo demo: 2 unidades') || !dt.includes('Crea tu cuenta gratis para seguir')) err('el aviso de demo no dice lo esperado: ' + dt);
+    if (await principales() !== 1 || await p.locator('.demo .btn.primary').count()) err('el inicio nuevo debe tener un solo botón principal y no ser el de la cuenta (' + await principales() + ')');
+    if (await p.locator('.demo [data-act=cuenta]').first().evaluate(e => e.getBoundingClientRect().height) < 44) err('«Crear cuenta gratis» mide menos de 44 px');
+    if (await p.locator('.objetivo [data-track=basico]').count() !== 1) err('falta «Empezar desde cero»');
+    if (await p.locator('.objetivo [data-act=itinerarios]').count()) err('la tarjeta de objetivo ofrece el itinerario guiado sin cuenta'); if (!(await p.locator('.obj-mas .ico').count())) err('«Ya sé algo» no lleva candado');
+    await p.click('.obj-mas'); if (!(await p.locator('#obj-mas [data-track=tecnico] .ico').count())) err('las otras rutas del objetivo no llevan candado');
+    await p.click('.obj-mas'); await sinScrollH('inicio demo'); await cap('inicio-demo');
+    // 2. Empezar desde cero abre la unidad 1 y se juega entera (con sus tarjetas de teoría).
+    await p.click('.objetivo [data-track=basico]'); await p.waitForSelector('#app h1.q');
+    for (let k = 0, g = 0; g < 14 && !(await p.locator('.res').count()); k++) {
+      if (await p.locator('[data-act=entendido]').count()) { await p.click('[data-act=entendido]'); continue; }
+      g++; await responder(p); await p.click('[data-act=next]');
+    }
+    if (!(await p.locator('text=Lección completada').count())) err('no se puede jugar la primera lección de la unidad 1 sin cuenta');
+    // 3. Con progreso: «Continuar» es el principal; el aviso de cuenta, secundario; las unidades fuera de la demo, con candado.
+    await poner(p, {...base, xp: 40, done: {[DEMO.l1]: {acc: 1}}});
+    if (await principales() !== 1 || !(await p.locator('.hoy-row.cont .btn.primary').count())) err('con progreso, «Continuar» debe ser el único botón principal (' + await principales() + ')');
+    if (await p.locator('.demo [data-act=cuenta]').count() < 1 || await p.locator('.hoy-row.reto, .hoy-row.srs, .hoy-row.merc, .hoy-row.rapida, .rama-fila').count()) err('«Hoy» debe ocultar reto, repaso, Mercado, práctica y casos en la demo');
+    if (!(await p.locator(`.node.locked[data-id=${DEMO.l3}]`).count()) || await p.locator(`.node[data-id=${DEMO.l3}]`).getAttribute('aria-disabled') !== 'true' || !(await p.locator(`.node[data-id=${DEMO.l3}]`).getAttribute('aria-label')).includes('requiere cuenta')) err('el nodo de la unidad 3 debe verse bloqueado y decir que requiere cuenta');
+    if (await p.locator(`.node[data-id=${DEMO.l1}]`).count() !== 1 || await p.locator('.node.current, .node.rebote').count() !== 1) err('en la demo debe quedar una sola lección actual');
+    if (await p.locator('.tracks button .ico').count() !== (await p.locator('.tracks button').count()) - 1) err('todas las rutas salvo Básico deben llevar candado');
+    if (await p.locator('.unit.lejos [data-act=guia], .unit [data-act=guia][data-id=' + DEMO.u3.id + ']').count()) err('una unidad bloqueada ofrece su guía');
+    await cap('inicio-demo-progreso');
+    // 4. Un nodo bloqueado lleva a la cuenta (motivo visible, correo enfocado, h1 único, un principal) y «volver» regresa al inicio.
+    const y0 = await p.evaluate(() => scrollY);
+    await p.locator(`.node[data-id=${DEMO.l3}]`).scrollIntoViewIfNeeded(); await p.click(`.node[data-id=${DEMO.l3}]`, {force: true}); await p.waitForSelector('#cuenta-email');  // aria-disabled: Playwright lo trata como inactivo, pero se puede pulsar
+    if (!(await p.locator('#app h1').innerText()).includes('Crea tu cuenta gratis') || await p.locator('#app h1').count() !== 1) err('la cuenta no tiene su título nuevo');
+    if (!(await p.locator('.cuenta-aviso').innerText()).includes('Necesitas una cuenta gratis para abrir esta unidad')) err('la cuenta no explica el motivo del bloqueo');
+    if (!(await p.locator('.cuenta-ben li').count()) || await principales() !== 1) err('la cuenta debe listar beneficios y tener un solo botón principal');
+    if (!(await p.evaluate(() => document.activeElement && document.activeElement.tagName === 'H1'))) err('al llegar desde un bloqueo, el foco debe ir al título y no al correo');
+    await p.waitForTimeout(500); if (cf) err('tras un candado se ha pedido Turnstile a Cloudflare sin tocar el campo (' + cf + ')');
+    await sinScrollH('cuenta'); await cap('bloqueado-cuenta');
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.home');
+    if (await p.locator('.cuenta-aviso').count()) err('el motivo sigue visible tras volver');
+    // 5. Otra ruta, reto, glosario y herramientas (menú y pie) también llevan a la cuenta y vuelven.
+    const aCuenta = async (n, accion) => { await accion(); await p.waitForSelector('#cuenta-email', {timeout: 4000}).catch(() => err(n + ' no lleva a la cuenta')); if (await p.locator('#cuenta-email').count()) await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.home'); };
+    await aCuenta('otra ruta', () => p.click('.tracks [data-track=tecnico]'));
+    if (await p.locator('.tracks [data-track=tecnico]').getAttribute('aria-pressed') !== 'false') err('al pulsar otra ruta se queda marcada');
+    await aCuenta('el reto del día', () => p.evaluate(async () => (await import('./src/app.js')).api.act('reto')));
+    await p.click('#menu-b'); await aCuenta('el glosario del menú', () => p.click('#menu-p [data-act=glosario]'));
+    await p.click('#menu-b'); await aCuenta('las herramientas del menú', () => p.click('#menu-p [data-act=herramientas]'));
+    await aCuenta('el glosario del pie', () => p.click('.foot-home [data-act=glosario]'));
+    await aCuenta('las herramientas del pie', () => p.click('.foot-home [data-act=herramientas]'));
+    await aCuenta('los itinerarios del pie', () => p.click('.foot-home [data-act=itinerarios]'));
+    // Desde una lección, el glosario lleva a la cuenta y «volver» regresa a la lección en curso.
+    await p.click(`[data-act=open][data-id=${DEMO.l1}]`); await p.waitForSelector('#app h1.q');
+    await p.evaluate(async () => (await import('./src/app.js')).api.act('glosario')); await p.waitForSelector('#cuenta-email');
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('#app h1.q'); if (!(await p.locator('[data-act=quit]').count())) err('«volver» de la cuenta no regresa a la lección');
+    // 6. Cuenta: correo → código con aviso de spam junto al campo → sesión; el progreso de la demo se conserva y todo se abre.
+    await poner(p, {...base, xp: 40, done: {[DEMO.l1]: {acc: 1}}});
+    await p.click('.demo [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.waitForSelector('[data-act=cuentaenviar]:not([aria-disabled])', {timeout: 4000}).catch(() => err('el CAPTCHA no se monta'));
+    await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo');
+    if (otp.length !== 1) err('no se pide el código');
+    const aviso = p.locator('#cuenta-spam-aviso');
+    if (!(await aviso.isVisible()) || !(await aviso.innerText()).includes('Revisa tu bandeja de entrada y también la carpeta de spam')) err('falta el aviso de spam en el paso del código');
+    const [ya, yi] = await p.evaluate(() => [document.querySelector('#cuenta-spam-aviso').getBoundingClientRect().bottom, document.querySelector('#cuenta-codigo').getBoundingClientRect().top]);
+    if (ya > yi + 1) err('el aviso de spam no queda sobre el campo del código');
+    if (await p.locator('#cuenta-spam-aviso').evaluate(e => getComputedStyle(e).fontSize) === '0px') err('el aviso de spam no se ve');
+    await sinScrollH('cuenta (código)'); await cap('cuenta-codigo');
+    await p.fill('#cuenta-codigo', '123456'); await p.click('[data-act=cuentacodigo]'); await p.waitForSelector('[data-act=cuentacerrar]');
+    if (!(await p.evaluate(() => !!localStorage.getItem('rango.sesion') && !!JSON.parse(localStorage.getItem('rango.v1')).done))) err('tras entrar no queda la sesión o el progreso');
+    if (!(await p.evaluate(id => JSON.parse(localStorage.getItem('rango.v1')).done[id], DEMO.l1))) err('el progreso de la demo se pierde al entrar con la cuenta');
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.home');
+    if (await p.locator('.demo').count() || await p.locator('.node.locked').count() || await p.locator('.tracks button .ico').count()) err('con sesión no debe verse el aviso de demo ni candados');
+    await p.evaluate(async id => (await import('./src/app.js')).api.act('open', {id}), DEMO.l3); await p.waitForSelector('#app h1.q'); if (!(await p.locator('[data-act=quit]').count())) err('con sesión no se abre la unidad 3');
+    // Cerrar sesión: vuelve la demo y el progreso sigue.
+    await p.click('[data-act=quit]'); await p.waitForSelector('.home'); await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.click('[data-act=cuentacerrar]'); await p.waitForSelector('#cuenta-email');
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.demo');
+    if (!(await p.evaluate(id => JSON.parse(localStorage.getItem('rango.v1')).done[id], DEMO.l1))) err('cerrar sesión borra el progreso local');
+    // 7. Fin de la unidad 2: la pantalla invita a crear la cuenta como acción principal.
+    await poner(p, {...base, xp: 500, done: Object.fromEntries(DEMO.ids.filter(i => i !== DEMO.rev2).map(i => [i, {acc: 1}]))});
+    await p.click(`[data-act=open][data-id=${DEMO.rev2}]`); await p.waitForSelector('#app h1.q');
+    for (let k = 0; k < 14 && !(await p.locator('.res').count()); k++) { if (await p.locator('[data-act=entendido]').count()) { await p.click('[data-act=entendido]'); continue; } await responder(p); await p.click('[data-act=next]'); }
+    for (let k = 0; k < 3 && !(await p.locator('.unidadfin').count()); k++) await p.click('.res .btn.primary');
+    await p.waitForSelector('.unidadfin');
+    if (await principales() !== 1 || !(await p.locator('.unidadfin .btn.primary[data-act=cuenta]').count()) || await p.locator('.unidadfin [data-act=unidadsig]').count()) err('el fin de la unidad 2 debe invitar a crear la cuenta como único botón principal');
+    if (!(await p.locator('.unidadfin').innerText()).includes('modo demo')) err('el fin de la unidad 2 no menciona la demo');
+    await sinScrollH('fin de unidad'); await cap('fin-unidad2');
+    await p.click('.unidadfin [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.unidadfin');
+    await p.click('.unidadfin [data-act=home]'); await p.waitForSelector('.home');
+    if (!(await p.locator('.demo .btn.primary[data-act=cuenta]').count()) || await principales() !== 1 || await p.locator('.hoy-row.cont').count()) err('con la demo terminada, «Crear cuenta gratis» debe ser el botón principal y no debe haber «Continuar»');
+    await cap('inicio-demo-terminada');
     await p.close();
   }
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
@@ -1392,8 +1522,22 @@ async function diario(b, url, dir) {
   // Los escenarios que preparan un estado a mano prueban «Hoy» completo (misiones, reto, teoría…): salvo que fijen `diasXp`, salen de
   // modo novato con tres días con XP de hace más de un mes. Se inyecta antes de que arranque la app, solo si ya hay un estado guardado.
   const nuevaPagina = b.newPage.bind(b);
+  // Las cuentas están activas en localhost y, sin sesión, la app está en MODO DEMO (solo las dos primeras unidades de Básico; src/acceso.js).
+  // Para que los recorridos sigan probando todo, cada página entra con una sesión simulada (localStorage, solo si no hay) y con Supabase
+  // simulado (sin red). Las pruebas del modo demo y de la cuenta piden `sinSesion: true`.
+  const UID_E2E = '11111111-2222-3333-4444-555555555555';
   b.newPage = async (o) => {
-    const p = await nuevaPagina(o);
+    const {sinSesion, ...opciones} = o || {};
+    const p = await nuevaPagina(opciones);
+    await p.route('https://*.supabase.co/**', r => {
+      const u = r.request().url(), m = r.request().method();
+      if (u.includes('/auth/v1/otp')) return r.fulfill({status: 200, contentType: 'application/json', body: '{}'});
+      if (u.includes('/auth/v1/verify')) return r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({access_token: 'a', refresh_token: 'r', expires_in: 3600, user: {id: UID_E2E, email: 'ana@ejemplo.es'}})});
+      if (u.includes('/auth/v1/logout')) return r.fulfill({status: 204, body: ''});
+      if (m === 'GET') return r.fulfill({status: 200, contentType: 'application/json', body: '[]'});
+      return r.fulfill({status: 204, body: ''});
+    });
+    if (!sinSesion) await p.addInitScript(id => { try { if (!localStorage.getItem('rango.sesion')) localStorage.setItem('rango.sesion', JSON.stringify({access_token: 'a', refresh_token: 'r', expires_at: Date.now() + 36e8, user: {id, email: 'ana@ejemplo.es'}})); } catch (e) {} }, UID_E2E);
     // Turnstile (CAPTCHA de las cuentas) no se pide a Cloudflare: las auditorías no dependen de internet. El api.js falso define
     // window.turnstile; render llama al callback con un token falso (el widget no dibuja nada, como con appearance «interaction-only»).
     await p.route('https://challenges.cloudflare.com/**', r => r.fulfill({status: 200, contentType: 'application/javascript',
@@ -1424,6 +1568,7 @@ async function diario(b, url, dir) {
   }
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--cuenta')) { console.log('Cuenta:'); const f = await cuenta(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--demo')) { console.log('Modo demo (sin cuenta):'); const f = await demo(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--plegadas')) { console.log('Unidades plegadas:'); const f = await plegadas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--tarjetas')) { console.log('Teoría intercalada y «Sin vidas»:'); const f = await tarjetasYVidas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
@@ -1442,6 +1587,7 @@ async function diario(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Menú de la cabecera:'); fallos += await menu(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Cuenta (pantalla propia, entradas y flujo del código):'); fallos += await cuenta(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Unidades plegadas:'); fallos += await plegadas(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Modo demo (sin cuenta):'); fallos += await demo(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) {
     console.log('Caso ramificado (camino del método):'); fallos += await casoRamificado(b, url, dir, 'tecnico-brisal-01', {pref: 'rama', textos: ['4 de 4', '+318,60 €', '+2,2 R']});
     console.log('Caso ramificado sin stop (Pasiva, camino del método):'); fallos += await casoRamificado(b, url, dir, 'pasiva-caida-01', {pref: 'rama-pasiva', textos: ['4 de 4', '+5.032,65 €', '+18,8 %', 'total aportado']});

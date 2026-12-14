@@ -28,13 +28,13 @@ export const t={
   retar:'Retar a un amigo', retarNota:'El enlace solo lleva tus XP de esta semana, tu racha y la semana. No lleva tu nombre ni tu correo.',
   retoTexto:(xp,racha)=>`Te reto en Rango: llevo ${n0(xp)} XP esta semana y una racha de ${racha} ${racha===1?'día':'días'}. ¿Me superas?`, retoCopiado:'Enlace copiado.', retoCopiadoError:'No se pudo copiar el enlace.',
   retoAmigoLinea:(ahora,antes)=>`Reto de un amigo: llevas ${n0(ahora)} de sus ${n0(antes)} XP esta semana`, retoAmigoOk:antes=>`Has superado a tu amigo (${n0(antes)} XP)`,
-  verProgreso:'Tu progreso y puntos débiles', menu:'Menú', menuProgreso:'Tu progreso', menuCuenta:'Entrar o crear cuenta', menuCuentaActiva:'Tu cuenta', cuentaVer:'Ver mi cuenta', cuentaResumenSin:'Guarda tu progreso en una cuenta y recupéralo en cualquier dispositivo.', cuentaVistaTitulo:'Guarda tu progreso', cuentaBeneficio:'Tu progreso queda guardado y lo recuperas en cualquier dispositivo. Sin contraseña: te enviamos un código de 6 dígitos al correo.', cuentaPriv:'Solo guardamos tu correo y tu progreso, en la UE. Puedes borrar la cuenta cuando quieras.', cuentaSpam:'El código puede tardar un minuto; si no llega, mira la carpeta de spam.', cuentaYa:'¿Ya tienes cuenta?', cuentaEntrarEnl:'Entrar',
+  verProgreso:'Tu progreso y puntos débiles', menu:'Menú', menuProgreso:'Tu progreso', menuCuenta:'Entrar o crear cuenta', menuCuentaActiva:'Tu cuenta', cuentaVer:'Ver mi cuenta', cuentaResumenSin:'Crea tu cuenta gratis: todas las rutas y tu progreso en cualquier dispositivo.', cuentaVistaTitulo:'Crea tu cuenta gratis', cuentaBeneficios:['Todas las rutas, de Básico a Cripto','Reto del día, repaso, glosario y calculadoras','Tu progreso en cualquier dispositivo'], cuentaBeneficio:'Sin contraseña: te enviamos un código de 6 dígitos al correo. Si ya tienes cuenta, escribe el mismo correo y entrarás.', cuentaSpamAviso:'Revisa tu bandeja de entrada y también la carpeta de spam: el código puede llegar ahí.', cuentaPriv:'Solo guardamos tu correo y tu progreso, en la UE. Puedes borrar la cuenta cuando quieras.', cuentaSpam:'El código puede tardar un minuto; si no llega, mira la carpeta de spam.', cuentaYa:'¿Ya tienes cuenta?', cuentaEntrarEnl:'Entrar',
   metaDiaria:'Meta diaria', metaHoy:'Meta de hoy', hoy:'Hoy', metaXP:m=>`${m} XP`,
   protectores:(n,max)=>`Protectores: ${n} de ${max}. Ganas uno cada 7 días seguidos. Si un día no practicas, gastas uno y la racha sigue.`,
   protectorUsado:'Usaste un protector: tu racha sigue.', protectorGanado:'¡7 días seguidos! Ganas un protector de racha.',
   objetivoTitulo:'¿Qué quieres aprender?', ahoraNo:'Ahora no', objetivoYaSe:'Ya sé algo: elegir mi ruta',
   sigLeccion:n=>`Siguiente: ${n}`, sigExamen:'Siguiente: Examen de la unidad',
-  respaldoTitulo:'Guarda tu progreso', respaldoExplica:'Vive solo en este navegador y puede borrarse.', respaldoBreve:'Tu progreso vive solo en este navegador.', objetivoRecomendado:'Recomendado si empiezas', crearCuenta:'Crear cuenta',
+  respaldoTitulo:'Guarda tu progreso', respaldoExplica:'Vive solo en este navegador y puede borrarse.', respaldoBreve:'Tu progreso vive solo en este navegador.', objetivoRecomendado:'Recomendado si empiezas',
   pistaDecimal:'Revisa el paso entre porcentaje y decimal: 0,05 es un 5 %.', pistaRedondeo:'Casi: revisa el redondeo o los decimales que pide el enunciado.', pistaDiez:(conPorcentaje)=>conPorcentaje?'Revisa el porcentaje: el 0,1 % es una milésima y el 1 %, una centésima.':'Te has ido un cero: revisa la coma decimal.', pistaSigno:'La pregunta pide la cantidad sin signo.', pistaMiles:'Revisa la escala: ¿la cifra está en miles o en unidades? Recuerda la coma decimal.',
   objetivos:{basico:['Empezar desde cero','Qué es una acción, riesgo, ETF e impuestos'],personal:['Ordenar mis finanzas','Hipoteca, vivienda y decisiones del día a día'],pasiva:['Invertir a largo plazo','Fondos indexados, carteras y jubilación'],materias:['Invertir en materias primas','Oro, plata, cobre y petróleo: cómo se invierte y sus riesgos'],fundamental:['Analizar empresas','Beneficios, valoración y calidad'],tecnico:['Operar con gráficos','Velas, tendencia, riesgo y salidas'],derivados:['Operar con opciones','Call, put, primas y estrategias'],cripto:['Entender las criptomonedas','Blockchain, Bitcoin, Ethereum y Solana']},
   ruta:'Ruta',
@@ -63,7 +63,7 @@ export const t={
   estadoNodo:{done:'completada',locked:'bloqueada',current:'disponible',open:'disponible'},
   fuenteCaso:(f,d)=>`Datos de ${f} a ${d}. ${FORMACION}`,
   fuenteCasos:(f,d)=>`Casos reales con datos de ${f} a ${d}. ${FORMACION}`,
-  pie:'El progreso se guarda solo en este navegador.', avisoLegal:'Aviso legal',
+  pie:'El progreso se guarda solo en este navegador.', pieCuenta:'Tu progreso se guarda en tu cuenta y en este navegador.', pieDemo:'En el modo demo, el progreso se guarda solo en este navegador.', avisoLegal:'Aviso legal',
   instalar:'Instalar Rango en este dispositivo', instalarIos:'En tu iPhone, toca el botón Compartir y elige «Añadir a pantalla de inicio».',
   desbloquear:'Desbloquear todo', rebloquear:'Volver a bloquear', reiniciar:'Reiniciar progreso', reiniciarConfirma:'Pulsa otra vez para borrar todo tu progreso de este dispositivo',
 
@@ -234,14 +234,16 @@ export const t={
   privacidad:'Privacidad', privTitulo:'Política de privacidad', privPendiente:'(pendiente de completar)', privFacilita:c=>`se facilita a quien lo solicite en ${c}`, bienvenidaResp:'el titular de Rango (sus datos están en el aviso legal)', privProveedorVacio:'el proveedor del formulario',
   titularLinea:(n,id,d,c)=>`${n}. NIF: ${id}. Domicilio: ${d}. Correo: ${c}`,
   privCapa1:'Lo esencial',
-  privResumen:(titular,c,prov)=>[
+  privResumen:(titular,c,prov,cuentas=true)=>[
     `<b>Responsable:</b> ${titular}.`,
-    '<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
-    '<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).',
+    cuentas?'<b>Para qué:</b> darte el servicio de Rango; gestionar tu cuenta, necesaria para usar Rango salvo la demo de las dos primeras unidades de Básico, y sincronizar tu progreso; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.'
+      :'<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
+    cuentas?'<b>Base jurídica:</b> la ejecución del contrato del servicio que solicitas, que exige la cuenta (art. 6.1.b del RGPD), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).'
+      :'<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).',
     prov?`<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare, Google (Gmail), que presta el buzón del titular donde llegan los avisos de errores, las opiniones y los correos, y, si te apuntas a la lista de espera, ${prov}, que gestiona ese formulario. No vendemos ni cedemos tus datos.`
       :'<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare y el del correo (Google, con Gmail, que presta el buzón del titular, donde también llegan los correos de la lista de espera). No vendemos ni cedemos tus datos.',
     `<b>Tus derechos:</b> acceder, rectificar, borrar, llevarte tus datos, oponerte y limitar su uso, escribiendo a ${c}. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).`,
-    'Sin cuenta, tus datos no salen de tu dispositivo. Debajo tienes la información completa, tratamiento por tratamiento.',
+    cuentas?'En el modo demo, sin cuenta, tus datos no salen de tu dispositivo. Debajo tienes la información completa, tratamiento por tratamiento.':'Sin cuenta, tus datos no salen de tu dispositivo. Debajo tienes la información completa, tratamiento por tratamiento.',
   ],
   privCapa2:'Información completa',
   // Lista de espera por correo (sin LISTA_ESPERA): sustituye a la sección «Lista de espera» de privSecciones.
@@ -254,15 +256,20 @@ export const t={
   ]],
   bienvenidaPrivForm:(resp,prov)=>`El responsable es ${resp}. El formulario lo gestiona ${prov}, que recibe tu correo. Usaremos tu correo solo para avisarte del lanzamiento; puedes darte de baja y pedir que lo borremos cuando quieras.`,
   bienvenidaPrivCorreo:(resp,c)=>`El responsable es ${resp}. Nos escribes desde tu propio programa de correo y el buzón lo presta Google (Gmail). Guardamos tu dirección solo para avisarte del lanzamiento y la borramos después; para darte de baja, escribe a ${c}.`,
+  // Política en sitios sin cuentas (github.io): por nombre de sección, [nombre nuevo o null, índice del párrafo, texto anterior al modo demo].
+  privSinCuentas:{
+    'Sin cuenta (modo demo)':['Sin cuenta',0,'Tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.'],
+    'Con cuenta':[null,1,'<b>Para qué y base jurídica:</b> sincronizarlo entre tus dispositivos. Es la ejecución del servicio que solicitas (art. 6.1.b del RGPD).'],
+  },
   privSecciones:[
-    ['Sin cuenta',[
-      'Tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
+    ['Sin cuenta (modo demo)',[
+      'La cuenta es necesaria para usar Rango, salvo la demo de las dos primeras unidades de Básico. En la demo, tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
       '<b>Retar a un amigo:</b> el enlace del reto solo lleva tus XP de la semana, tu racha y el número de la semana. No lleva tu nombre, tu correo ni ningún identificador y no se envía a ningún servidor de Rango: lo compartes tú, con quien quieras, y quien lo abre guarda esas tres cifras en su propio navegador.',
       '<b>Pregúntaselo a una IA:</b> el botón solo copia el texto de la pregunta o de la tarjeta al portapapeles de tu dispositivo. Rango no lo envía a ningún sitio; lo que pegues en otro servicio queda sujeto a las condiciones de ese servicio.',
     ]],
     ['Con cuenta',[
       '<b>Datos:</b> tu correo electrónico y todo el estado de la app: progreso, XP y racha, estadísticas, preferencias, lo que has introducido en los simuladores (capital, aportaciones, años…), tus planes de la Operación de la semana y las operaciones que anotes en el Diario de operaciones.',
-      '<b>Para qué y base jurídica:</b> sincronizarlo entre tus dispositivos. Es la ejecución del servicio que solicitas (art. 6.1.b del RGPD).',
+      '<b>Para qué y base jurídica:</b> darte acceso a Rango y sincronizar el progreso entre tus dispositivos. Es la ejecución del contrato del servicio que solicitas (art. 6.1.b del RGPD).',
       '<b>En tu dispositivo:</b> al cerrar sesión, tu progreso se queda en este navegador, asociado a tu cuenta mediante un identificador interno. Si entra otra cuenta, no lo hereda: lo guardado se aparca aparte, en este mismo navegador, hasta que vuelvas a entrar con la tuya. Se borra desde los ajustes del navegador.',
       '<b>Conservación:</b> mientras tengas la cuenta. Al borrarla («Borrar cuenta», en Tu progreso) se elimina del servidor; las copias de seguridad del proveedor se sobrescriben en su ciclo, según el proveedor.',
     ]],
@@ -365,7 +372,14 @@ export const t={
   sinDebiles:'Aquí aparecen los ejercicios que fallas a la primera, y salen cuando los aciertas a la primera. Haz una lección para verlos.',
   medicionTitulo:'Ayudar a mejorar Rango', medicionNota:'Si lo activas, Rango envía datos anónimos de uso: qué lecciones terminas o dejas a medias y qué preguntas fallas. Nunca tu nombre, tu correo ni nada que te identifique.', medicionActivar:'Activar', medicionQuitar:'Desactivar',
   cuentaTitulo:'Tu cuenta',
-  cuentaEmail:'Tu correo electrónico', cuentaEnviar:'Enviar código', cuentaEnviado:e=>`Te hemos enviado un código a ${e}. Si no llega, mira la carpeta de spam.`, cuentaCodigoEtq:'Código de verificación', cuentaEntrar:'Entrar', cuentaReenviar:'Reenviar código', cuentaCambiarCorreo:'Cambiar correo', cuentaReenvioEn:n=>`Podrás pedir otro código en ${n} s.`, cuentaCodigoMal:'Ese código no es correcto o ha caducado. Revísalo o pide uno nuevo.', cuentaCodigoFormato:'Escribe los dígitos del código (6 a 8).', cuentaMuchos:'Demasiados intentos. Espera unos minutos y vuelve a probar.', cuentaEnviarError:'No hemos podido enviar el código. Revisa tu conexión e inténtalo de nuevo.', cuentaMalCorreo:'Escribe un correo válido.',
+  // Modo demo (sin cuenta: las dos primeras unidades de Básico; ver src/acceso.js)
+  demoAria:'Modo demo', demoTitulo:n=>`Estás en el modo demo: ${n} ${pl(n,'unidad','unidades')}`, demoTexto:'Crea tu cuenta gratis para seguir con todas las rutas.',
+  demoFinTitulo:'Has completado el modo demo', demoFinTexto:'Crea tu cuenta gratis para seguir con las demás unidades y todas las rutas.',
+  demoCrear:'Crear cuenta gratis', demoSub:'Con cuenta', demoCandado:'requiere cuenta',
+  demoFinNota:u=>`Has completado el modo demo. Con tu cuenta gratis sigues con «${u}», todas las rutas y tu progreso en cualquier dispositivo.`,
+  demoMotivo:a=>`Necesitas una cuenta gratis para ${a}.`,
+  demoAcciones:{unidad:'abrir esta unidad', ruta:'ver esa ruta', reto:'hacer el reto del día', srs:'hacer el repaso del día', rapida:'practicar', weak:'practicar tus puntos débiles', mercado:'hacer el Mercado de la semana', test:'hacer el test de nivel', nivel:'hacer la prueba de nivel', glosario:'abrir el glosario', herramientas:'usar las herramientas', calcrapida:'usar las calculadoras', sim:'hacer la Operación de la semana', calc:'usar el simulador de aportaciones', tamano:'usar la calculadora de tamaño', pago:'usar la curva de pago', dcf:'usar la calculadora de DCF', itinerarios:'seguir un itinerario', diario:'abrir el diario de operaciones', rama:'jugar los casos ramificados', skipbasics:'saltar los básicos', otro:'seguir'},
+  cuentaEmail:'Tu correo electrónico', cuentaEnviar:'Enviar código', cuentaEnviado:e=>`Te hemos enviado un código a ${e}.`, cuentaCodigoEtq:'Código de verificación', cuentaEntrar:'Entrar', cuentaReenviar:'Reenviar código', cuentaCambiarCorreo:'Cambiar correo', cuentaReenvioEn:n=>`Podrás pedir otro código en ${n} s.`, cuentaCodigoMal:'Ese código no es correcto o ha caducado. Revísalo o pide uno nuevo.', cuentaCodigoFormato:'Escribe los dígitos del código (6 a 8).', cuentaMuchos:'Demasiados intentos. Espera unos minutos y vuelve a probar.', cuentaEnviarError:'No hemos podido enviar el código. Revisa tu conexión e inténtalo de nuevo.', cuentaMalCorreo:'Escribe un correo válido.',
   cuentaCaptchaEspera:'Comprobando que no eres un robot…', cuentaCaptchaError:'No hemos podido comprobar que no eres un robot. Revisa tu conexión; lo reintentamos solos, o recarga la página.', cuentaCaptchaFalta:'Espera un momento: estamos comprobando que no eres un robot.',
   cuentaError:'No hemos podido conectar con el servidor. Revisa tu conexión e inténtalo de nuevo. Tu progreso sigue en este dispositivo.', cuentaBorrarError:'No se ha borrado la cuenta. Revisa tu conexión e inténtalo otra vez.', cuentaBorrarSinSesion:'No se ha borrado la cuenta: tu sesión ha caducado. Vuelve a entrar con tu correo y repite el borrado.',
   cuentaConectado:e=>`Conectado como ${e}.`, cuentaSincronizado:h=>`Sincronizado a las ${h}.`, cuentaPendiente:'Se sincroniza cada vez que avanzas.',

@@ -43,6 +43,7 @@ import {ascensoHTML} from './views/ascenso.js';
 import {introHTML,INTRO_N} from './views/intro.js';
 import {textoIA} from './ia.js';
 import {leerReto,enlaceReto} from './reto.js';
+import {acceso,enDemo,claveBloqueo,demoParaTest} from './acceso.js';
 import {t} from './textos.js';
 
 const SRS_L={id:'srs',title:t.repasoDia,kind:'srs'};
@@ -90,6 +91,8 @@ function dirVista(de,a){
 let vaT=0;
 function pintar(){
   termOrigen=null;
+  // Demo (sin cuenta): una vista que pide cuenta (por un enlace, un estado antiguo o un caso que se escape a los controles) lleva a la cuenta.
+  {const k=VISTA_CLAVE[ses.view];if(k&&!acceso(k))bloquear(k)}
   if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
   // La primera vez, justo después de aceptar el aviso legal y antes del inicio (y de elegir objetivo): la bienvenida.
   if(ses.view==='home'&&!S.intro){ses.view='intro';ses.intro={i:0,modo:'primera'}}
@@ -104,7 +107,7 @@ function pintar(){
     else if(ses.captchaQuiere)montarCaptcha($app.querySelector('#cuenta-captcha'),alCambiarCaptcha);
   }
   // Cuenta: el foco va al correo (o al código) solo si se llegó pulsando una entrada; eso monta el CAPTCHA (focusin). Sin sesión.
-  if(ses.view==='cuenta'&&ses.cuentaFoco){ses.cuentaFoco=false;const i=!sesion()&&$app.querySelector('#cuenta-email,#cuenta-codigo');if(i)i.focus({preventScroll:true})}
+  if(ses.view==='cuenta'&&ses.cuentaFoco){const f=ses.cuentaFoco;ses.cuentaFoco=false;const i=f==='titulo'?$app.querySelector('h1'):!sesion()&&$app.querySelector('#cuenta-email,#cuenta-codigo');if(i)i.focus({preventScroll:true})}  // entrada explícita: al campo (monta el CAPTCHA); tras un candado: al título, sin cargar nada de terceros
   if(ses.view==='home')contarChip($app.querySelector('[data-hasta]'));
   if(ses.view==='home'){
     if(ses.goCur){const n=$app.querySelector('.node.current');if(n)n.scrollIntoView({block:'center'});ses.goCur=false}
@@ -217,7 +220,22 @@ function contarChip(el){
 // herrDesde: la calculadora se abrió desde Herramientas (su «Volver» regresa allí); desde el inicio, vuelve al inicio.
 // Rango Plus (solo con PLUS activado): lo de pago, sin acceso, abre la pantalla «Rango Plus» en vez de su contenido.
 const abrirPlus=()=>{ses.plusDesde=ses.view==='herramientas'?'herramientas':'home';ir('plus')};
-const irHerr=v=>{if(plusActivo()&&!puede(v,S)){abrirPlus();return}ir(v)};
+const irHerr=v=>{if(bloqueado(v))return;if(plusActivo()&&!puede(v,S)){abrirPlus();return}ir(v)};
+// Demo (sin cuenta, src/acceso.js): `bloqueado(cosa)` es la puerta de todos los puntos de entrada. Si `cosa` no está en la demo, abre la cuenta con el
+// motivo y con foco en el correo, recuerda de dónde se vino (el «volver» de la cuenta regresa ahí, sin perder la lección, la guía o el resultado) y
+// devuelve true (quien llama no hace nada más). Con sesión, o fuera de getrango.app y localhost, siempre devuelve false.
+const VUELVE_A=['home','stats','lesson','guia','result','unidadfin'];
+const VISTA_CLAVE={sim:'sim',calc:'calc',tamano:'tamano',pago:'pago',dcf:'dcf',glosario:'glosario',herramientas:'herramientas',rapida:'calcrapida',itinerarios:'itinerarios',diario:'diario',diarioform:'diario',rama:'rama'};
+function bloquear(cosa){
+  ses.cuentaMotivo=t.demoMotivo(t.demoAcciones[claveBloqueo(cosa)]||t.demoAcciones.otro);
+  ses.cuentaDesde=VUELVE_A.includes(ses.view)?ses.view:'home';
+  ses.cuentaFoco='titulo';ses.view='cuenta';
+}
+function bloqueado(cosa){
+  if(acceso(cosa))return false;
+  if(ses.view==='home')ses.homeY=window.scrollY;
+  bloquear(cosa);render();return true;
+}
 const ir=v=>{if(ses.view==='home'){ses.homeY=window.scrollY;ses.herrDesde=false}else if(ses.view==='herramientas')ses.herrDesde=true;ses.view=v;render()};
 
 // Lección: el primer ejercicio fijo sale siempre primero, el resto se baraja y, al final, un caso real al azar (si hay datos).
@@ -255,6 +273,7 @@ function esperar(rutas,f){
 // Rutas de un grupo de ejercicios (el esqueleto ya dice a qué lección y unidad pertenece cada uno).
 const rutasDe=ex=>[...new Set(ex.map(e=>{const l=FLAT.find(x=>x.id===e.lesson);return l?trackOf(l.unit):null}).filter(Boolean))];
 function startRun(L,pre){
+  if(bloqueado(L))return;
   let sel=pre;
   if(!sel)sel=L.kind==='srs'?(d=>shuffle(d.filter(srsPrioritario)).concat(shuffle(d.filter(e=>!srsPrioritario(e)))))(srsDue()).slice(0,SRS_MAX)
     :L.kind==='weak'?shuffle(flojos(SRS_MAX,L.destreza))
@@ -420,6 +439,7 @@ function accionEjercicio(a,b){
 }
 // Abre una lección sin mirar los bloqueos de su ruta (itinerarios: el orden lo da el itinerario).
 function abrirSinBloqueo(L){
+  if(bloqueado(L))return;
   if(plusActivo()&&!puede(L,S)){abrirPlus();return}
   if(esperar([trackOf(L.unit)],()=>abrirSinBloqueo(L)))return;
   ses.homeY=window.scrollY;
@@ -440,6 +460,7 @@ async function copiarTexto(texto){
 const ACCIONES={
   open(b){
     const L=FLAT.find(l=>l.id===b.dataset.id),s=statuses()[L.id];
+    if(bloqueado(L))return;
     if(plusActivo()&&!puede(L,S)){abrirPlus();return}
     if(s==='locked'){toast(!libre(trackOf(L.unit))&&!advancedOpen()?t.bloqueadaBasico:t.bloqueadaAnterior);return}
     if(esperar([trackOf(L.unit)],()=>ACCIONES.open(b)))return;
@@ -447,7 +468,7 @@ const ACCIONES={
     startRun(L);
   },
   // Itinerarios: elegir uno, dejarlo y abrir su siguiente lección (sin los bloqueos de las rutas: el orden lo da el itinerario).
-  itinerarios(){ir('itinerarios')},
+  itinerarios(){if(bloqueado('itinerarios'))return;ir('itinerarios')},
   itinsel(b){if(ITINERARIOS.some(x=>x.id===b.dataset.id)){S.itin=b.dataset.id;if(!S.objetivo)S.objetivo='ninguno';save();ses.view='home';ses.goCur=false;ses.homeY=0;render()}},
   itindejar(){S.itin=null;save();render()},
   itinsig(){const a=itinActual();if(a&&a.sig)abrirSinBloqueo(a.sig)},
@@ -484,9 +505,9 @@ const ACCIONES={
   pago(){irHerr('pago')},
   dcf(){irHerr('dcf')},
   plusvolver(){ses.view=ses.plusDesde||'home';ses.plusDesde=null;render()},
-  herramientas(){ir('herramientas')},
+  herramientas(){if(bloqueado('herramientas'))return;ir('herramientas')},
   // Casos ramificados: jugar, elegir, confirmar, seguir, repetir y salir (vuelve a Herramientas si se abrió desde allí).
-  rama(b){if(plusActivo()&&!puede('rama:'+b.dataset.id,S)){abrirPlus();return}if(ramaIniciar(b.dataset.id))ir('rama')},
+  rama(b){if(bloqueado('rama'))return;if(plusActivo()&&!puede('rama:'+b.dataset.id,S)){abrirPlus();return}if(ramaIniciar(b.dataset.id))ir('rama')},
   ramapick(b){
     const R=ses.rama;if(!R||R.fase!=='decidir')return;
     ramaElegir(+b.dataset.i);
@@ -497,11 +518,11 @@ const ACCIONES={
   ramasig(){if(ramaSiguiente())render()},
   ramarepetir(){if(ses.rama&&ramaIniciar(ses.rama.caso.id))render()},
   ramasalir(){ses.rama=null;ACCIONES.herrvolver()},
-  rapida(b){if(!RAPIDAS_IDS.includes(b.dataset.id))return;ses.rapida=b.dataset.id;ir('rapida')},
+  rapida(b){if(!RAPIDAS_IDS.includes(b.dataset.id)||bloqueado('calcrapida'))return;ses.rapida=b.dataset.id;ir('rapida')},
   // Diario de operaciones: lista, formulario (nueva, editar o cerrar) y borrado con confirmación.
-  diario(){ses.diarioTodas=false;ir('diario')},
+  diario(){if(bloqueado('diario'))return;ses.diarioTodas=false;ir('diario')},
   diamas(){ses.diarioTodas=true;render()},
-  dianueva(){diarioNuevo();ses.view='diarioform';render();const i=$app.querySelector('#d-activo');if(i)i.focus({preventScroll:true})},
+  dianueva(){if(bloqueado('diario'))return;diarioNuevo();ses.view='diarioform';render();const i=$app.querySelector('#d-activo');if(i)i.focus({preventScroll:true})},
   diaeditar(b){if(!diarioAbrir(b.dataset.id))return;ses.view='diarioform';render();const i=$app.querySelector(b.dataset.cerrar?'#d-salida':'#d-activo');if(i)i.focus({preventScroll:true})},
   dialado(b){const D=ses.diario;if(!D||!LADOS_D.includes(b.dataset.v))return;D.d.lado=b.dataset.v;D.err=[];render();const f=$app.querySelector(`[data-act=dialado][data-v=${b.dataset.v}]`);if(f)f.focus({preventScroll:true})},
   diaplan(b){const D=ses.diario;if(!D||!['si','no'].includes(b.dataset.v))return;D.d.siguio=D.d.siguio===b.dataset.v?'':b.dataset.v;if(D.d.siguio!=='no')D.d.motivo='';render();const f=$app.querySelector(`[data-act=diaplan][data-v=${b.dataset.v}]`);if(f)f.focus({preventScroll:true})},
@@ -520,20 +541,21 @@ const ACCIONES={
   ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],estHerr(b.dataset.ns)[c[0]]+(+b.dataset.d)*c[4]);save();if(b.focus)b.focus({preventScroll:true})}},
   stats(){ir('stats')},
   // Pantalla de la cuenta, desde una entrada explícita (menú, aviso de copia, inicio de quien empieza o Estadísticas): `pintar` enfoca el correo.
-  cuenta(){ses.cuentaDesde=ses.view==='stats'?'stats':'home';ses.cuentaFoco=true;ir('cuenta')},
-  cuentavolver(){if(ses.cuentaDesde==='stats')ir('stats');else ACCIONES.home()},
+  // Venga de donde venga (inicio, estadísticas, el aviso del resultado o del fin de unidad…), «volver» regresa a esa vista; sin motivo de bloqueo.
+  cuenta(){ses.cuentaDesde=VUELVE_A.includes(ses.view)?ses.view:'home';ses.cuentaMotivo='';ses.cuentaFoco=true;ir('cuenta')},
+  cuentavolver(){const d=ses.cuentaDesde;ses.cuentaMotivo='';if(d&&d!=='home'&&VUELVE_A.includes(d)){ses.view=d;render()}else ACCIONES.home()},
   logrosver(){ses.logrosTodos=!ses.logrosTodos;const y=window.scrollY;render();window.scrollTo(0,y)},
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
-  guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guia(b)))return;abrirGuia(u,'consulta');ir('guia')},
+  guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(bloqueado(u))return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guia(b)))return;abrirGuia(u,'consulta');ir('guia')},
   // «Teoría de la unidad» en «Hoy»: abre la guía de la lección actual (consulta: al cerrar vuelve al inicio).
-  guiahoy(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!u.guia)return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guiahoy(b)))return;ses.homeY=window.scrollY;abrirGuia(u,'consulta');ses.view='guia';render()},
+  guiahoy(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!u.guia||bloqueado(u))return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guiahoy(b)))return;ses.homeY=window.scrollY;abrirGuia(u,'consulta');ses.view='guia';render()},
   guiarepaso(b){const ex=ses.run.queue[0],u=FLAT.find(l=>l.id===ex.lesson).unit;abrirGuia(u,'repaso',{tarjeta:b.dataset.g});ses.view='guia';render()},
   // Glosario: definición en una hoja inferior sin redibujar la pantalla (no se pierde la respuesta en curso).
   term(b){
     const g=termino(b.dataset.k);if(!g)return;
     cerrarTermino();
     const d=document.createElement('div');d.className='glos';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','glos-t');
-    d.innerHTML=`<b id="glos-t">${esc(g.termino)}</b><p>${esc(g.d)}</p><div class="row"><button class="btn line" data-act="glosario">${t.verGlosario}</button><button class="btn primary" data-act="termcerrar">${t.cerrar}</button></div>`;
+    d.innerHTML=`<b id="glos-t">${esc(g.termino)}</b><p>${esc(g.d)}</p><div class="row">${acceso('glosario')?`<button class="btn line" data-act="glosario">${t.verGlosario}</button>`:''}<button class="btn primary" data-act="termcerrar">${t.cerrar}</button></div>`;
     // Modal: el resto de la pantalla queda inerte (sin foco ni lectores) y un fondo semitransparente cierra al tocar.
     Array.from($app.children).forEach(x=>{x.setAttribute('inert','');x.setAttribute('data-glos-inert','')});
     const fondo=document.createElement('div');fondo.className='glos-fondo';fondo.setAttribute('data-act','termcerrar');fondo.setAttribute('aria-hidden','true');
@@ -544,7 +566,7 @@ const ACCIONES={
   menu(){const abierto=!!$app.querySelector('#menu-b[aria-expanded=true]');if(abierto)cerrarMenu(true);else{const b=$app.querySelector('#menu-b');if(!b)return;b.insertAdjacentHTML('afterend',menuHTML());b.setAttribute('aria-expanded','true');const f=$app.querySelector('#menu-p button');if(f)f.focus({preventScroll:true})}},
   glosvolver(){const v=ses.glosDesde;ses.glosDesde=null;if(v){ses.view=v;render()}else ACCIONES.home()},
   // Desde una lección o una guía, «Volver» regresa allí (la lección sigue en curso).
-  glosario(){cerrarTermino();ses.glosDesde=['lesson','guia'].includes(ses.view)?ses.view:null;ir('glosario');const i=$app.querySelector('#glos-q');if(i)i.focus({preventScroll:true})},
+  glosario(){cerrarTermino();if(bloqueado('glosario'))return;ses.glosDesde=['lesson','guia'].includes(ses.view)?ses.view:null;ir('glosario');const i=$app.querySelector('#glos-q');if(i)i.focus({preventScroll:true})},
   // «¿Ves un error?»: un correo ya rellenado (si hay CONTACTO) o el aviso copiado al portapapeles.
   reportar(){
     let id,q,r='';
@@ -689,6 +711,7 @@ const ACCIONES={
   sonido(){S.sonido=S.sonido===false;save();renderAqui('sonido');if(S.sonido===false)suspenderSonido();else sonAcierto()},
   // «Empezar desde cero» abre ya la primera lección de Básico (sin pasar por la tarjeta del test de nivel, que sigue ofreciéndose a quien elige «Ya sé algo»).
   objetivo(b){
+    if(bloqueado('ruta:'+b.dataset.track))return;
     S.objetivo=b.dataset.track;S.track=b.dataset.track;save();ses.homeY=0;
     const L=S.objetivo==='basico'&&FLAT.find(l=>l.kind==='lesson'&&trackOf(l.unit)==='basico');
     if(L){render();ACCIONES.open({dataset:{id:L.id}});return}
@@ -701,8 +724,8 @@ const ACCIONES={
   nonivel(b){S.pruebas[b.dataset.track]={saltada:true};save();render()},
   notest(){S.placement={skipped:true};save();render()},
   install(){const ev=ses.installEvt;if(!ev)return;ev.prompt();ev.userChoice.finally(()=>{ses.installEvt=null;ses.homeY=window.scrollY;render()})},
-  track(b){S.track=b.dataset.track;save();ses.homeY=0;render()},
-  skipbasics(){S.skipBasics=true;save();ses.homeY=0;render();toast(t.rutasAbiertas)},
+  track(b){if(bloqueado('ruta:'+b.dataset.track))return;S.track=b.dataset.track;save();ses.homeY=0;render()},
+  skipbasics(){if(bloqueado('skipbasics'))return;S.skipBasics=true;save();ses.homeY=0;render();toast(t.rutasAbiertas)},
   // Herramientas de desarrollo: solo aparecen con ?dev en la dirección.
   unlock(){S.all=!S.all;save();ses.homeY=window.scrollY;render()},
   reset(){
@@ -908,7 +931,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
 // API mínima para tests (test/smoke.mjs)
 export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='plus';render()},icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,get CASOS(){return CASOS},get SEMANA(){return SEMANA},get MERCADO(){return MERCADO},PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
-  openStats:()=>{ses.view='stats';render()},openCuenta:()=>{ses.view='cuenta';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
+  openStats:()=>{ses.view='stats';render()},openCuenta:()=>{ses.view='cuenta';render()},demoParaTest,enDemo,acceso,openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
   acceptLegal:(conIntro=false)=>{S.legal=LEGAL_V;if(!conIntro&&!S.intro)S.intro=today()},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,pedirCodigo,verificarCodigo,activarCaptcha,hayWidget,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
   diarioCampo,homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};
