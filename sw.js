@@ -67,6 +67,7 @@ const PRECACHE = [
   'src/views/lesson.js',
   'src/views/sim.js',
   'src/views/stats.js',
+  'src/views/cuenta.js',
   'src/content/units.json',
   'src/content/cuerpos-basico.json',
   'src/content/cuerpos-personal.json',

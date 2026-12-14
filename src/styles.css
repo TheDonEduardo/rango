@@ -533,6 +533,8 @@ body:has(#app>.lesson) .toast{bottom:auto;top:calc(66px + env(safe-area-inset-to
 .cuenta-captcha:empty{display:none}.cuenta-captcha{margin-top:10px}
 .cuenta-msg:empty{display:none}.cuenta-msg{color:var(--down-ink)}
 .row.cuenta input:focus-visible{outline:none;border-color:var(--sel)}
+.cuenta-vista .qwrap{display:flex;flex-direction:column;gap:14px}.cuenta-vista .row.cuenta{margin:0}.cuenta-vista .row.cuenta .btn.primary{flex:1 1 100%}.cuenta-priv{font-size:14px}.cuenta-priv .link{padding:0;margin:0;min-height:44px;display:inline-flex;align-items:center}
+.obj-cuenta{margin:0;font-size:14px;color:var(--ink-2)}.obj-cuenta .link{margin:0;padding:0;min-height:44px;display:inline-flex;align-items:center;color:var(--ink);font-weight:600}
 
 /* Aviso sin JavaScript */
 .noscript{max-width:520px;margin:40px auto;padding:16px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}

@@ -77,7 +77,7 @@ const opinionBtn=(cls='',pre='')=>opinionEnlace(OPINION,CONTACTO,t.opinionAsunto
 // Menú de la cabecera: reutiliza las acciones del pie. Solo está en el DOM mientras está abierto (acción `menu` en app.js), para no duplicar las acciones del pie.
 export function menuHTML(){
   const it=(a,x,cls='')=>`<li><button class="${cls}" data-act="${a}">${x}</button></li>`;
-  return `<nav class="menu-p" id="menu-p" aria-label="${t.menu}"><ul>${it('herramientas',t.herramientas)}${it('itinerarios',t.itinerarios)}${it('glosario',t.glosario)}${it('stats',t.menuProgreso)}</ul><ul class="menu-sec">${it('legal',t.avisoLegal)}${it('privacidad',t.privacidad)}${opinionBtn()?it('opinion',t.opinion):''}</ul></nav>`;
+  return `<nav class="menu-p" id="menu-p" aria-label="${t.menu}"><ul>${cuentaActiva()?it('cuenta',sesion()?t.menuCuentaActiva:t.menuCuenta):''}${it('herramientas',t.herramientas)}${it('itinerarios',t.itinerarios)}${it('glosario',t.glosario)}${it('stats',t.menuProgreso)}</ul><ul class="menu-sec">${it('legal',t.avisoLegal)}${it('privacidad',t.privacidad)}${opinionBtn()?it('opinion',t.opinion):''}</ul></nav>`;
 }
 
 // Decisiones de quien empieza: solo la primera que aplique, para no apilar tarjetas.
@@ -85,7 +85,7 @@ function avisoHTML(TF,hoyPrimary){
   if(!S.objetivo&&!Object.keys(S.done).length){
     // Las demás rutas van plegadas tras «Ya sé algo» (en el DOM, ocultas, como «Más para hoy»): la tarjeta mide poco y deja ver el camino.
     const O=TRACKS.map(r=>r.id),opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}" title="${esc(t.objetivos[r][1])}">${t.objetivos[r][0]}</button>`,ab=!!ses.objMas;
-    return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn ${hoyPrimary?'line':'primary'} rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><button class="btn line obj-mas" data-act="objmas" aria-expanded="${ab}" aria-controls="obj-mas">${t.objetivoYaSe}</button><div class="obj-opc compacto" id="obj-mas"${ab?'':' hidden'}>${O.slice(1).map(opc).join('')}</div><div class="obj-enl"><button class="btn ghost" data-act="itinerarios">${t.itinVer}</button><button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;
+    return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn ${hoyPrimary?'line':'primary'} rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><button class="btn line obj-mas" data-act="objmas" aria-expanded="${ab}" aria-controls="obj-mas">${t.objetivoYaSe}</button><div class="obj-opc compacto" id="obj-mas"${ab?'':' hidden'}>${O.slice(1).map(opc).join('')}</div><div class="obj-enl"><button class="btn ghost" data-act="itinerarios">${t.itinVer}</button><button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div>${cuentaActiva()&&!sesion()?`<p class="obj-cuenta">${t.cuentaYa} <button class="link" data-act="cuenta">${t.cuentaEntrarEnl}</button></p>`:''}</section>`;
   }
   if(!libre(S.track)&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
   if(S.track==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn line" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.ahoraNo}</button></div></section>`;
@@ -102,7 +102,7 @@ function avisoHTML(TF,hoyPrimary){
 // Guardar el progreso (solo si no hay cuenta ni copia reciente): una fila compacta y secundaria bajo «Hoy».
 function respaldoHTML(){
   if(!respaldoPendiente(!!sesion()))return '';
-  return `<section class="respaldo-fila" aria-label="${t.respaldoTitulo}"><span>${t.respaldoBreve}</span><div class="acc"><button class="btn ghost" data-act="exportar">${t.copiaGuardar}</button>${cuentaActiva()?`<button class="btn ghost" data-act="stats">${t.crearCuenta}</button>`:''}<button class="btn ghost" data-act="norespaldo">${t.ahoraNo}</button></div></section>`;
+  return `<section class="respaldo-fila" aria-label="${t.respaldoTitulo}"><span>${t.respaldoBreve}</span><div class="acc"><button class="btn ghost" data-act="exportar">${t.copiaGuardar}</button>${cuentaActiva()?`<button class="btn ghost" data-act="cuenta">${t.crearCuenta}</button>`:''}<button class="btn ghost" data-act="norespaldo">${t.ahoraNo}</button></div></section>`;
 }
 
 // Línea discreta dentro de la tarjeta de la meta: racha viva sin práctica hoy y ya de tarde. Un único pulso suave por sesión.

@@ -1587,10 +1587,18 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
 // dispositivo; y el flujo completo funciona contra un servidor simulado (enlace, retorno, bajada, fusión y subida).
 {
   { const {SUPABASE_URL: su, SUPABASE_ANON: sa} = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
-    T.openStats(); const hay = app.innerHTML.includes('cuenta-email');
+    T.openCuenta(); const hay = app.innerHTML.includes('cuenta-email');
     if (su && sa) { if (!hay) errs.push('no se ofrece la cuenta con Supabase configurado'); }
     else if (hay) errs.push('se ofrece la cuenta sin Supabase configurado');
-    T.goHome(); }
+    T.goHome();
+    // Pantalla de la cuenta y sus entradas: solo con cuentas activas.
+    const {menuHTML} = await import(pathToFileURL(path.join(root, 'src/views/home.js')).href);
+    const {cuentaVistaHTML, cuentaResumenHTML} = await import(pathToFileURL(path.join(root, 'src/views/cuenta.js')).href);
+    const act = !!(su && sa);
+    if (menuHTML().includes('data-act="cuenta"') !== act) errs.push('la entrada «Entrar o crear cuenta» del menú debe salir solo con cuentas activas');
+    if (cuentaResumenHTML().includes('data-act="cuenta"') !== act) errs.push('el resumen de Estadísticas debe enlazar a la cuenta solo con cuentas activas');
+    if (act) { const h = cuentaVistaHTML(); if (!h.includes('<h1') || !h.includes('id="cuenta-email"') || (h.match(/btn primary/g) || []).length !== 1) errs.push('la pantalla de la cuenta debe tener h1, correo y un solo botón principal'); }
+    if (!fs.readFileSync(path.join(root, 'src/app.js'), 'utf8').includes('cuenta:cuentaVistaHTML')) errs.push('la vista cuenta no está registrada en VISTAS'); }
   const a = {xp: 300, mod: 2, done: {x1: {acc: 0.5}, x2: {acc: 1}}, srs: {e1: {step: 1, due: '2026-11-20'}, e2: {step: 0, due: '2026-11-12'}},
     aprendidos: {e3: '2026-10-01'}, stats: {ex: {e1: {n: 3, f: 1, u: 1}}, min: 10}, guias: {g: 1}, leidas: {u1: '2026-11-01'}, dominadas: {}, pruebas: {}, sim: {},
     streak: 4, last: '2026-11-10', meta: 80, track: 'tecnico'};
@@ -1652,8 +1660,8 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     delete store['rango.dueno']; }
   // Vista: sin sesión pide el correo; con el correo pendiente muestra el campo de código accesible.
   const sesionGuardada = store['rango.sesion']; delete store['rango.sesion'];
-  T.openStats(); if (!app.innerHTML.includes('id="cuenta-email"') || !app.innerHTML.includes('for="cuenta-email"') || !app.innerHTML.includes('aria-live="polite"')) errs.push('cuenta: la pantalla no pide el correo con etiqueta y aviso aria-live');
-  UIses.cuenta = {email: 'a@b.es', hasta: Date.now() + 60000, error: ''}; T.openStats();
+  T.openCuenta(); if (!app.innerHTML.includes('id="cuenta-email"') || !app.innerHTML.includes('for="cuenta-email"') || !app.innerHTML.includes('aria-live="polite"')) errs.push('cuenta: la pantalla no pide el correo con etiqueta y aviso aria-live');
+  UIses.cuenta = {email: 'a@b.es', hasta: Date.now() + 60000, error: ''}; T.openCuenta();
   if (!/id="cuenta-codigo"[^>]*inputmode="numeric"[^>]*autocomplete="one-time-code"/.test(app.innerHTML) || !app.innerHTML.includes('data-act="cuentacodigo"') || !/id="cuenta-reenviar" disabled/.test(app.innerHTML) || !app.innerHTML.includes('data-act="cuentacambiar"')) errs.push('cuenta: la pantalla del código no tiene campo numérico, Entrar, Reenviar con espera y Cambiar correo');
   // CAPTCHA (Turnstile) con un window.turnstile simulado: solo se monta con intención del usuario, el envío sin token espera,
   // los botones siguen al token, un fallo de carga reintenta, re-montar vacía el token y el error de CAPTCHA de Supabase se avisa como tal.
@@ -1673,8 +1681,8 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     const otps = () => llamadas.filter(l => l[1] === '/auth/v1/otp'), cb = (k, v) => ts.rend[ts.rend.length - 1].o[k](v);
     const reiniciar = () => { UIses.cuenta = null; UIses.cuentaErr = ''; UIses.captcha = ''; UIses.captchaQuiere = false; UIses.captchaPend = ''; msg.textContent = ''; btn.disabled = false; btn.attrs = {}; };
     reiniciar();
-    // 1. Abrir Estadísticas (y redibujarlas) no pide nada a Cloudflare: ni script ni widget.
-    T.openStats(); T.openStats(); await tick();
+    // 1. Abrir la pantalla de la cuenta (y redibujarla) no pide nada a Cloudflare: ni script ni widget.
+    T.openCuenta(); T.openCuenta(); await tick();
     if (ts.rend.length || cont.dataset.montado) errs.push('captcha: se monta el widget sin intención del usuario');
     if (!app.innerHTML.includes('id="cuenta-captcha"') || /data-act="cuentaenviar" disabled/.test(app.innerHTML)) errs.push('captcha: sin intención el botón «Enviar código» debe estar habilitado');
     // 2. Al enfocar el correo se monta; el botón espera al token y se libera con él.
@@ -1690,16 +1698,16 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     { const o = otps(); if (o.length !== n0 + 1 || JSON.parse(o[o.length - 1][3]).gotrue_meta_security.captcha_token !== 'TK2') errs.push('captcha: el envío pendiente no sale con el token nuevo'); }
     if (msg.textContent === TXc.cuentaCaptchaFalta || UIses.captchaPend) errs.push('captcha: tras llegar el token debe borrarse el aviso de espera');
     if (!ts.resets.length || UIses.captcha) errs.push('captcha: el token es de un solo uso: debe descartarse y reiniciar el widget tras enviar');
-    // 4. Salir de Estadísticas quita el widget y el token; volver no monta nada; pulsar sin token monta y envía.
+    // 4. Salir de la pantalla de la cuenta quita el widget y el token; volver no monta nada; pulsar sin token monta y envía.
     UIses.captcha = 'RESTO'; const rm0 = ts.removes.length; T.goHome();
-    if (ts.removes.length !== rm0 + 1 || UIses.captcha !== '' || UIses.captchaQuiere || T.hayWidget()) errs.push('captcha: al salir de Estadísticas debe quitarse el widget, el token y la intención');
-    reiniciar(); cont = mkCont(); const r0 = ts.rend.length; T.openStats(); await tick();
-    if (ts.rend.length !== r0) errs.push('captcha: al volver a Estadísticas no debe montarse sin intención');
+    if (ts.removes.length !== rm0 + 1 || UIses.captcha !== '' || UIses.captchaQuiere || T.hayWidget()) errs.push('captcha: al salir de la pantalla de la cuenta debe quitarse el widget, el token y la intención');
+    reiniciar(); cont = mkCont(); const r0 = ts.rend.length; T.openCuenta(); await tick();
+    if (ts.rend.length !== r0) errs.push('captcha: al volver a la pantalla de la cuenta no debe montarse sin intención');
     T.act('cuentaenviar'); await tick();
     if (ts.rend.length !== r0 + 1 || otps().length !== n0 + 1 || UIses.captchaPend !== 'a@b.es') errs.push('captcha: pulsar «Enviar código» sin widget debe montarlo y esperar al token');
     cb('callback', 'TK3'); await tick(); if (otps().length !== n0 + 2) errs.push('captcha: pulsar sin widget no acaba enviando el código');
-    // 5. Re-montar (redibujar Estadísticas con intención) descarta el token anterior.
-    UIses.cuenta = null; cont = mkCont(); UIses.captcha = 'VIEJO'; const rm1 = ts.removes.length; T.openStats(); await tick();
+    // 5. Re-montar (redibujar la cuenta con intención) descarta el token anterior.
+    UIses.cuenta = null; cont = mkCont(); UIses.captcha = 'VIEJO'; const rm1 = ts.removes.length; T.openCuenta(); await tick();
     if (UIses.captcha !== '' || ts.removes.length !== rm1 + 1 || !bloq()) errs.push('captcha: re-montar el widget debe vaciar el token, quitar el anterior y bloquear el envío');
     // 6. error-callback: reinicia con espera creciente (3 s, 6 s…) y, agotados los intentos, avisa y libera el botón.
     temp.length = 0; cb('error-callback'); cb('error-callback');
@@ -1711,17 +1719,17 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     // 7. Fallo de carga del script: reintenta el montaje con espera creciente (3, 6, 12, 24 s) y, al agotarlos, para y avisa.
     delete window.turnstile; temp.length = 0;
     document.head = {appendChild(s) { queueMicrotask(() => s.onerror()); }}; document.createElement = () => ({remove() {}, setAttribute() {}});
-    cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); await tick();
+    cont = mkCont(); UIses.captchaQuiere = true; T.openCuenta(); await tick();
     const esperas = [];
     for (let i = 0; i < 6; i++) { const x = pend()[0]; if (!x) break; esperas.push(x.ms); x.activo = false; x.f(); await tick(); }
     if (esperas.join() !== '3000,6000,12000,24000') errs.push('captcha: los reintentos de carga deben esperar 3, 6, 12 y 24 s y parar (' + esperas + ')');
     if (UIses.captchaQuiere || msg.textContent !== TXc.cuentaCaptchaError || cont.dataset.montado) errs.push('captcha: agotada la carga debe avisar y permitir volver a empezar');
     // Un reintento pendiente se descarta si el contenedor ya no está en la página.
-    reiniciar(); temp.length = 0; cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); await tick(); cont.isConnected = false;
+    reiniciar(); temp.length = 0; cont = mkCont(); UIses.captchaQuiere = true; T.openCuenta(); await tick(); cont.isConnected = false;
     { const x = pend()[0]; if (!x) errs.push('captcha: falta el reintento de carga'); else { const antes = temp.length; x.f(); await tick(); if (temp.length !== antes) errs.push('captcha: reintenta el montaje en un contenedor desconectado'); } }
     window.turnstile = ts; document.head = hdAntes; document.createElement = () => ({setAttribute() {}}); reiniciar(); T.goHome();
     // 8. Supabase rechaza el CAPTCHA (400 captcha_failed): se avisa del CAPTCHA, no de un fallo de envío, y se espera otro token.
-    cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); await tick(); cb('callback', 'TK4');
+    cont = mkCont(); UIses.captchaQuiere = true; T.openCuenta(); await tick(); cb('callback', 'TK4');
     otpFallo = {status: 400, cuerpo: {error_code: 'captcha_failed', msg: 'captcha verification process failed'}}; const rs0 = ts.resets.length;
     T.act('cuentaenviar'); await tick();
     if (msg.textContent !== TXc.cuentaCaptchaError || !bloq() || ts.resets.length <= rs0) errs.push('captcha: un error captcha_failed de Supabase debe mostrar el aviso de CAPTCHA, reiniciar el widget y esperar token');
@@ -1730,21 +1738,21 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (msg.textContent !== TXc.cuentaEnviarError) errs.push('captcha: un 400 que no es de CAPTCHA debe seguir mostrando el error de envío');
     otpFallo = null; reiniciar(); T.goHome();
     // 9. «Cambiar correo» descarta el envío pendiente (no sale solo cuando llegue un token).
-    UIses.captchaPend = 'a@b.es'; UIses.cuenta = {email: 'a@b.es', hasta: 0, error: ''}; T.openStats(); T.act('cuentacambiar');
+    UIses.captchaPend = 'a@b.es'; UIses.cuenta = {email: 'a@b.es', hasta: 0, error: ''}; T.openCuenta(); T.act('cuentacambiar');
     if (UIses.captchaPend !== '' || UIses.cuenta) errs.push('captcha: «Cambiar correo» debe vaciar el envío pendiente');
     reiniciar(); T.goHome();
     // 10. Un fallo de carga con el contenedor ya desconectado no avisa ni reintenta ni toca el contenedor nuevo.
     delete window.turnstile; temp.length = 0;
     document.head = {appendChild(s) { queueMicrotask(() => s.onerror()); }}; document.createElement = () => ({remove() {}, setAttribute() {}});
-    cont = mkCont(); UIses.captchaQuiere = true; T.openStats(); cont.isConnected = false; msg.textContent = ''; await tick();
+    cont = mkCont(); UIses.captchaQuiere = true; T.openCuenta(); cont.isConnected = false; msg.textContent = ''; await tick();
     if (msg.textContent || pend().length || !cont.dataset.montado) errs.push('captcha: el rechazo de carga en un contenedor desconectado debe ignorarse (sin aviso ni reintento)');
     window.turnstile = ts; document.head = hdAntes; document.createElement = () => ({setAttribute() {}}); reiniciar(); T.goHome();
     // 11. Con espera de token el botón usa aria-disabled enlazado a la nota (sigue enfocable); sin CAPTCHA no hay nada.
-    UIses.captchaQuiere = true; T.openStats();
+    UIses.captchaQuiere = true; T.openCuenta();
     if (!/data-act="cuentaenviar" aria-disabled="true" aria-describedby="cuenta-captcha-nota"/.test(app.innerHTML) || /data-act="cuentaenviar"[^>]* disabled/.test(app.innerHTML) || !/id="cuenta-captcha-nota" role="status"/.test(app.innerHTML)) errs.push('captcha: esperando el token, «Enviar código» debe llevar aria-disabled y aria-describedby a la nota viva (sin disabled)');
     reiniciar(); T.goHome();
     ponerClave('');
-    { const r0 = ts.rend.length, o0 = otps().length; cont = mkCont(); T.openStats(); T.activarCaptcha(); await tick();
+    { const r0 = ts.rend.length, o0 = otps().length; cont = mkCont(); T.openCuenta(); T.activarCaptcha(); await tick();
       if (app.innerHTML.includes('id="cuenta-captcha"') || /data-act="cuentaenviar"[^>]*(disabled|aria-disabled)/.test(app.innerHTML)) errs.push('captcha: sin sitekey no debe haber contenedor ni botón bloqueado');
       if (ts.rend.length !== r0 || cont.dataset.montado || bloq()) errs.push('captcha: sin sitekey no se monta nada');
       T.act('cuentaenviar'); await tick(); const o = otps();
@@ -1761,7 +1769,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   if (!guardado || guardado.xp !== 99999 || !guardado.done.zz) errs.push('cuenta: no se sube el estado fusionado');
   const sube = llamadas.find(l => l[1] === '/rest/v1/progreso');
   if (!sube || sube[2].Authorization !== 'Bearer T1' || sube[2].Prefer !== 'resolution=merge-duplicates') errs.push('cuenta: la subida no va autenticada o no actualiza la fila');
-  T.openStats(); if (!app.innerHTML.includes('a@b.es') || !app.innerHTML.includes('data-act="cuentacerrar"')) errs.push('cuenta: la pantalla no muestra la sesión'); T.goHome();
+  T.openCuenta(); if (!app.innerHTML.includes('a@b.es') || !app.innerHTML.includes('data-act="cuentacerrar"')) errs.push('cuenta: la pantalla no muestra la sesión'); T.goHome();
   guardado = {v: 999, xp: 1};
   if (await T.sincronizar() || T.getState().xp === 1) errs.push('cuenta: se aplica una copia de una versión más nueva');
   await T.borrarCuenta();

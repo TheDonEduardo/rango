@@ -1,14 +1,14 @@
 // Estadísticas guardadas en el dispositivo: progreso por ruta, acierto a la primera, tiempo de estudio
 // y «puntos débiles» (ejercicios cuyo último primer intento fue un fallo), con un repaso de esos ejercicios.
 // S.stats.ex[id] = {n: veces respondido, f: fallos a la primera, u: 1 si el último primer intento fue correcto}.
-import {captchaActivo,captchaEspera} from '../captcha.js';
 import {fmt,esc,tx} from '../util.js';
 import {icoX} from '../icons.js';
 import {UNITS,FLAT,TRACKS,EXBYID,trackOf} from '../content.js';
 import {S,confVacia,confLimpia,streakNow,SRS_MAX,srsResumen,META_OPC,PROTECTOR_MAX} from '../state.js';
 import {ses} from '../ui.js';
 import {medicionDisponible} from '../medicion.js';
-import {cuentaActiva,sesion,estadoCuenta} from '../sync.js';
+import {sesion} from '../sync.js';
+import {cuentaResumenHTML} from './cuenta.js';
 import {guiasLeidas} from './guia.js';
 import {logrosHTML} from './logros.js';
 import {semanaHTML} from './semana.js';
@@ -84,26 +84,6 @@ export function icsRecordatorio({hora='20:00',laborables=false,url='',hoy=new Da
   return L.map(icsPlegar).join('\r\n')+'\r\n';
 }
 const dom=r=>UNITS.filter(u=>trackOf(u)===r&&S.dominadas[u.id]).length;
-// Cuenta (solo si config.js trae el proyecto de Supabase): acceso por código de un solo uso, estado y baja.
-function cuentaHTML(){
-  if(!cuentaActiva())return '';
-  const s=sesion();
-  // CAPTCHA (solo con TURNSTILE_SITEKEY): el widget solo se monta si el usuario muestra intención (escribe el correo o pide el código; app.js).
-  // Antes de eso no hay nada que esperar; después, los botones de envío esperan al token.
-  const sinTk=captchaEspera();
-  const cap=captchaActivo()?`<div id="cuenta-captcha" class="cuenta-captcha"></div>${sinTk?`<p class="note" id="cuenta-captcha-nota" role="status">${t.cuentaCaptchaEspera}</p>`:''}`:'';
-  if(!s&&ses.cuenta&&ses.cuenta.email)return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaEnviado(esc(ses.cuenta.email))}</p>
-  <div class="row cuenta"><label class="cuenta-etq" for="cuenta-codigo">${t.cuentaCodigoEtq}</label><input type="text" id="cuenta-codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" placeholder="000000" value="${esc(ses.cuenta.codigo||'')}" aria-describedby="cuenta-msg"><button class="btn line" data-act="cuentacodigo">${t.cuentaEntrar}</button></div>
-  <p class="note cuenta-msg" id="cuenta-msg" role="status" aria-live="polite">${esc(ses.cuenta.error||'')}</p>
-  <div class="row cuenta"><button class="btn ghost" data-act="cuentareenviar" id="cuenta-reenviar"${Date.now()<ses.cuenta.hasta?' disabled':sinTk?' aria-disabled="true" aria-describedby="cuenta-captcha-nota"':''}>${t.cuentaReenviar}</button><button class="btn ghost" data-act="cuentacambiar">${t.cuentaCambiarCorreo}</button></div>
-  ${Date.now()<ses.cuenta.hasta?`<p class="note" id="cuenta-espera">${t.cuentaReenvioEn(Math.ceil((ses.cuenta.hasta-Date.now())/1000))}</p>`:''}${cap}`;
-  if(!s)return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaNota} <button class="link" data-act="privacidad">${t.privTitulo}</button></p>
-  <div class="row cuenta"><label class="cuenta-etq" for="cuenta-email">${t.cuentaEmail}</label><input type="email" id="cuenta-email" autocomplete="email" inputmode="email" placeholder="${t.cuentaEmail}" aria-describedby="cuenta-msg"><button class="btn line" data-act="cuentaenviar"${sinTk?' aria-disabled="true" aria-describedby="cuenta-captcha-nota"':''}>${t.cuentaEnviar}</button></div>
-  <p class="note cuenta-msg" id="cuenta-msg" role="status" aria-live="polite">${esc(ses.cuentaErr||'')}</p>${cap}`;
-  const h=estadoCuenta.ultima?estadoCuenta.ultima.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):null;
-  return `<h2 class="sub">${t.cuentaTitulo}</h2><p class="note">${t.cuentaConectado(esc(s.user.email))} ${estadoCuenta.error?t.cuentaError:h?t.cuentaSincronizado(h):t.cuentaPendiente}</p>
-  <div class="row cuenta"><button class="btn line" data-act="cuentacerrar">${t.cuentaCerrar}</button><button class="btn ghost" data-act="cuentaborrar">${ses.borrarArm?t.cuentaBorrarConfirma:t.cuentaBorrar}</button></div>`;
-}
 export function statsHTML(){
   const regs=Object.values(S.stats.ex),n=regs.reduce((a,r)=>a+r.n,0),f=regs.reduce((a,r)=>a+r.f,0);
   const rutas=TRACKS.map(ru=>{
@@ -144,7 +124,7 @@ export function statsHTML(){
   <h2 class="sub">${t.puntosDebiles}</h2>${debiles}
   ${recordatorio}
   ${medicionDisponible()?`<h2 class="sub">${t.medicionTitulo}</h2><p class="note">${t.medicionNota}</p><button class="btn line" data-act="medir" data-v="${S.medir?0:1}" aria-pressed="${S.medir}">${S.medir?t.medicionQuitar:t.medicionActivar}</button>`:''}
-  ${cuentaHTML()}
+  ${cuentaResumenHTML()}
   <h2 class="sub">${t.copiaTitulo}</h2><p class="note">${sesion()?t.copiaNotaCuenta:t.copiaNota}</p>
   <div class="row copia"><button class="btn line" data-act="exportar">${t.copiaGuardar}</button><button class="btn line" data-act="importar">${t.copiaRecuperar}</button><input type="file" id="imp-file" accept="application/json,.json" hidden></div>
   ${ses.copia?`<div class="confirma" role="alert"><p>${t.copiaResumen(esc(ses.copia.resumen.fecha),ses.copia.resumen.xp,ses.copia.resumen.lecciones)}</p><div class="row"><button class="btn primary" data-act="impok">${t.copiaSustituir}</button><button class="btn ghost" data-act="impno">${t.cancelar}</button></div></div>`:''}

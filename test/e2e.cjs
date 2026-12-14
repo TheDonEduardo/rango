@@ -434,6 +434,8 @@ async function auditar(b, url) {
     ['diario formulario con errores', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=dianueva]'); await p.click('[data-act=diaguardar]'); await p.waitForSelector('#dErr'); }],
     ['diario cerrar con plan no', {...base, track: 'tecnico', diario: DIARIO_E2E}, async p => { await p.click('[data-act=herramientas]'); await p.click('[data-act=diario]'); await p.click('[data-act=diaeditar][data-cerrar]'); await p.fill('#d-salida', '22'); await p.click('[data-act=diaplan][data-v=no]'); }],
     ['glosario', {...base, track: 'basico'}, async p => { await p.click('[data-act=glosario]'); }],
+    ['cuenta sin sesión', {...base, track: 'tecnico'}, async p => { await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); }],
+    ['cuenta con sesión', {...base, track: 'tecnico'}, async p => { await p.evaluate(() => localStorage.setItem('rango.sesion', JSON.stringify({access_token: 'a', refresh_token: 'r', expires_at: Date.now() + 3600000, user: {id: '11111111-2222-3333-4444-555555555555', email: 'ana@ejemplo.es'}}))); await p.reload(); await p.waitForSelector('#menu-b'); await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('[data-act=cuentacerrar]'); }],
     ['privacidad', {...base, track: 'basico'}, async p => { await p.click('[data-act=privacidad]'); }],
     ['aviso legal en lectura', {...base, track: 'basico'}, async p => { await p.click('[data-act=legal]'); }],
     ['guía con figura', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=guia][data-id=velas]'); }],
@@ -671,6 +673,69 @@ async function menu(b, url, dir) {
     if (await p.locator('#menu-p').count()) errs.push(nom + ': el clic fuera no cierra el menú');
     await p.click('#menu-b'); await p.click('#menu-p [data-act=herramientas]'); await p.waitForSelector('#app h1');
     if (!(await p.locator('[data-act=rapida]').count())) errs.push(nom + ': el menú no lleva a Herramientas');
+    await p.close();
+  }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
+}
+
+// Cuenta: pantalla propia, con entradas explícitas (menú, inicio de quien empieza, Estadísticas) y el flujo del código contra un Supabase simulado.
+async function cuenta(b, url, dir) {
+  const errs = [], UID = '11111111-2222-3333-4444-555555555555';
+  if (dir) fs.mkdirSync(dir, {recursive: true});
+  for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
+    const p = await b.newPage({viewport: vp, colorScheme: esq});
+    const otp = [];
+    await p.route('https://*.supabase.co/**', r => {
+      const u = r.request().url(), m = r.request().method();
+      if (u.includes('/auth/v1/otp')) { otp.push(r.request().postData()); return r.fulfill({status: 200, contentType: 'application/json', body: '{}'}); }
+      if (u.includes('/auth/v1/verify')) return r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({access_token: 'a', refresh_token: 'r', expires_in: 3600, user: {id: UID, email: 'ana@ejemplo.es'}})});
+      if (u.includes('/auth/v1/logout')) return r.fulfill({status: 204, body: ''});
+      if (m === 'GET') return r.fulfill({status: 200, contentType: 'application/json', body: '[]'});
+      return r.fulfill({status: 204, body: ''});
+    });
+    await p.goto(url);
+    // 1. Quien empieza: «¿Ya tienes cuenta? Entrar» bajo la tarjeta de objetivo, sin competir con el botón principal.
+    await p.evaluate(() => localStorage.clear());
+    await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01'})));
+    await p.reload(); await p.waitForSelector('.objetivo'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    if (!(await p.locator('.obj-cuenta [data-act=cuenta]').count())) errs.push(nom + ': el inicio nuevo no ofrece «Entrar»');
+    if (await p.locator('.obj-cuenta [data-act=cuenta]').evaluate(e => e.getBoundingClientRect().height) < 44) errs.push(nom + ': «Entrar» mide menos de 44 px');
+    if (dir) await p.screenshot({path: `${dir}/inicio-${nom}.png`});
+    await p.click('.obj-cuenta [data-act=cuenta]'); await p.waitForSelector('#cuenta-email');
+    if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === 'cuenta-email'))) errs.push(nom + ': desde el inicio, el correo no queda enfocado');
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.objetivo');
+    // 2. Menú → cuenta: h1, un solo botón principal, correo enfocado y CAPTCHA (stub) montado.
+    await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, skipBasics: true, track: 'tecnico', objetivo: 'tecnico', xp: 50, intro: '2026-01-01'})));
+    await p.reload(); await p.waitForSelector('#menu-b'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    await p.click('#menu-b'); await p.waitForSelector('#menu-p [data-act=cuenta]');
+    if (!(await p.locator('#menu-p [data-act=cuenta]').innerText()).includes('Entrar o crear cuenta')) errs.push(nom + ': falta «Entrar o crear cuenta» en el menú');
+    if (dir) { await p.waitForTimeout(300); await p.screenshot({path: `${dir}/menu-${nom}.png`}); }
+    await p.click('#menu-p [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.waitForTimeout(400);
+    if (await p.locator('#app h1').count() !== 1 || !(await p.locator('#app h1').innerText()).includes('Guarda tu progreso')) errs.push(nom + ': la cuenta no tiene su h1');
+    if (await p.locator('.btn.primary:visible').count() !== 1) errs.push(nom + ': la cuenta debe tener un solo botón principal');
+    if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === 'cuenta-email'))) errs.push(nom + ': el correo no queda enfocado');
+    if (!(await p.evaluate(() => { const r = document.querySelector('#cuenta-email').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }))) errs.push(nom + ': el correo no queda a la vista');
+    if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errs.push(nom + ': scroll horizontal en la cuenta');
+    await p.waitForSelector('[data-act=cuentaenviar]:not([aria-disabled])', {timeout: 3000}).catch(() => errs.push(nom + ': el CAPTCHA no llega a montarse al enfocar el correo'));
+    if (dir) await p.screenshot({path: `${dir}/cuenta-sin-sesion-${nom}.png`});
+    // 3. Flujo: correo → código → sesión.
+    await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo');
+    if (otp.length !== 1 || !otp[0].includes('ana@ejemplo.es') || !otp[0].includes('token-falso')) errs.push(nom + ': el envío del código no lleva correo y token: ' + otp.join('|'));
+    if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === 'cuenta-codigo'))) errs.push(nom + ': el código no queda enfocado');
+    if (dir) await p.screenshot({path: `${dir}/cuenta-codigo-${nom}.png`});
+    await p.fill('#cuenta-codigo', '123456'); await p.click('[data-act=cuentacodigo]'); await p.waitForSelector('[data-act=cuentacerrar]');
+    if (!(await p.locator('.cuenta-vista').innerText()).includes('ana@ejemplo.es')) errs.push(nom + ': con sesión no se ve el correo');
+    if (dir) await p.screenshot({path: `${dir}/cuenta-con-sesion-${nom}.png`});
+    // 4. Con sesión: el menú dice «Tu cuenta», Estadísticas resume y lleva a la pantalla.
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('#menu-b'); await p.click('#menu-b');
+    if ((await p.locator('#menu-p [data-act=cuenta]').innerText()).trim() !== 'Tu cuenta') errs.push(nom + ': con sesión el menú debe decir «Tu cuenta»');
+    await p.click('#menu-p [data-act=stats]'); await p.waitForSelector('.estad');
+    if (!(await p.locator('.estad [data-act=cuenta]').count())) errs.push(nom + ': Estadísticas no enlaza a la cuenta');
+    if (dir) { await p.locator('.estad [data-act=cuenta]').scrollIntoViewIfNeeded(); await p.screenshot({path: `${dir}/stats-resumen-${nom}.png`}); }
+    await p.click('.estad [data-act=cuenta]'); await p.waitForSelector('[data-act=cuentacerrar]');
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.estad');
+    await p.click('.estad [data-act=cuenta]'); await p.click('[data-act=cuentacerrar]'); await p.waitForSelector('#cuenta-email');
     await p.close();
   }
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
@@ -1358,6 +1423,7 @@ async function diario(b, url, dir) {
     ids = [...set];
   }
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--cuenta')) { console.log('Cuenta:'); const f = await cuenta(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--plegadas')) { console.log('Unidades plegadas:'); const f = await plegadas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--tarjetas')) { console.log('Teoría intercalada y «Sin vidas»:'); const f = await tarjetasYVidas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
@@ -1374,6 +1440,7 @@ async function diario(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Estadísticas (destrezas y recordatorio):'); fallos += await estadisticas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición, curva de pago y DCF):'); fallos += await herramientas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Menú de la cabecera:'); fallos += await menu(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Cuenta (pantalla propia, entradas y flujo del código):'); fallos += await cuenta(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Unidades plegadas:'); fallos += await plegadas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) {
     console.log('Caso ramificado (camino del método):'); fallos += await casoRamificado(b, url, dir, 'tecnico-brisal-01', {pref: 'rama', textos: ['4 de 4', '+318,60 €', '+2,2 R']});

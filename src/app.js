@@ -22,6 +22,7 @@ import {dcfHTML,dcfOutHTML,dcfCtrl,dcfResumen} from './views/dcf.js';
 import {tamanoPosicion,pagoEstrategia,pagoCambiar,dcfValor,dcfInverso} from './herramientas.js';
 import {calcHTML,calcOutHTML,calcResumen,histOutHTML,historia,CALC_CTRL,aportaciones} from './views/calc.js';
 import {legalHTML,privacidadHTML,LEGAL_V} from './views/legal.js';
+import {cuentaVistaHTML} from './views/cuenta.js';
 import {statsHTML,statRecord,confRecord,STATS_L,flojos,icsRecordatorio} from './views/stats.js';
 import {guiaHTML,abrirGuia,guiaVista,conTarjetas,marcarTarjeta,premiarGuia} from './views/guia.js';
 import {glosarioHTML,listaGlosario} from './views/glosario.js';
@@ -60,7 +61,7 @@ const TEST_PASS=10;
 const TARJETA={ready:()=>true,focus(){const b=$app.querySelector('[data-act=entendido]');if(b&&b.focus)b.focus({preventScroll:true})}};
 const tipoDe=ex=>ex.t==='tarjeta'?TARJETA:TIPOS[ex.t];
 const LADOS_D=['largo','corto'];
-const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,ascenso:ascensoHTML,intro:introHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
+const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML,tamano:tamanoHTML,pago:pagoHTML,dcf:dcfHTML,lesson:lessonHTML,result:resultHTML,fail:failHTML,stats:statsHTML,cuenta:cuentaVistaHTML,guia:guiaHTML,glosario:glosarioHTML,herramientas:herramientasHTML,rapida:rapidaHTML,itinerarios:itinerariosHTML,privacidad:privacidadHTML,plus:plusHTML,unidadfin:unidadFinHTML,ascenso:ascensoHTML,intro:introHTML,rama:ramaHTML,diario:diarioHTML,diarioform:diarioFormHTML};
 function cerrarMenu(foco){
   const p=$app.querySelector('#menu-p'),b=$app.querySelector('#menu-b');
   if(!p)return false;
@@ -80,7 +81,7 @@ function render(){
 // Transición entre pantallas: solo cuando cambia la vista (no en redibujos de la misma), con entrada CSS en #app (data-va) en
 // vez de startViewTransition: este la ejecuta de forma asíncrona y muchas acciones leen el DOM justo después de render().
 // Profundidad: inicio 0, pantallas de primer nivel 1, el resto 2. Más hondo: entra desde la derecha; más arriba: desde la izquierda.
-const NIVEL_VISTA={home:0,intro:1,herramientas:1,stats:1,itinerarios:1,glosario:1,legal:1,privacidad:1,plus:1};
+const NIVEL_VISTA={home:0,intro:1,herramientas:1,stats:1,cuenta:2,itinerarios:1,glosario:1,legal:1,privacidad:1,plus:1};
 function dirVista(de,a){
   if(a==='result'||a==='unidadfin'||a==='ascenso')return 'escala';
   const x=NIVEL_VISTA[de]??2,y=NIVEL_VISTA[a]??2;
@@ -97,11 +98,13 @@ function pintar(){
   ses.pintada=ses.view;
   if(mov){clearTimeout(vaT);if(dir){$app.dataset.va=dir;vaT=setTimeout(()=>{delete $app.dataset.va},320)}else delete $app.dataset.va}
   $app.innerHTML=VISTAS[ses.view]();
-  // CAPTCHA: solo en Estadísticas y solo con intención del usuario (ses.captchaQuiere); al salir se quita el widget y el token.
+  // CAPTCHA: solo en la pantalla de la cuenta y solo con intención del usuario (ses.captchaQuiere); al salir se quita el widget y el token.
   if(captchaActivo()){
-    if(ses.view!=='stats'){quitarCaptcha();ses.captchaQuiere=false;ses.captchaPend=''}
+    if(ses.view!=='cuenta'){quitarCaptcha();ses.captchaQuiere=false;ses.captchaPend=''}
     else if(ses.captchaQuiere)montarCaptcha($app.querySelector('#cuenta-captcha'),alCambiarCaptcha);
   }
+  // Cuenta: el foco va al correo (o al código) solo si se llegó pulsando una entrada; eso monta el CAPTCHA (focusin). Sin sesión.
+  if(ses.view==='cuenta'&&ses.cuentaFoco){ses.cuentaFoco=false;const i=!sesion()&&$app.querySelector('#cuenta-email,#cuenta-codigo');if(i)i.focus({preventScroll:true})}
   if(ses.view==='home')contarChip($app.querySelector('[data-hasta]'));
   if(ses.view==='home'){
     if(ses.goCur){const n=$app.querySelector('.node.current');if(n)n.scrollIntoView({block:'center'});ses.goCur=false}
@@ -143,7 +146,7 @@ function aplicarBloqueo(b){
   else{b.removeAttribute('aria-disabled');b.removeAttribute('aria-describedby')}
 }
 function activarCaptcha(){
-  if(!captchaActivo()||ses.view!=='stats')return;
+  if(!captchaActivo()||ses.view!=='cuenta')return;
   ses.captchaQuiere=true;
   montarCaptcha($app.querySelector('#cuenta-captcha'),alCambiarCaptcha);
   if(!ses.captcha)alCambiarCaptcha('espera');  // botones bloqueados y aviso hasta que llegue el token
@@ -182,7 +185,7 @@ function enviarCodigo(email){
   pedirCodigo(email,tk).then(()=>{
     ses.cuentaEnviando=false;ses.cuentaErr='';
     ses.cuenta={email,hasta:Date.now()+60000,error:'',codigo:''};
-    if(ses.view==='stats'){render();const i=$app.querySelector('#cuenta-codigo');if(i)i.focus({preventScroll:true})}
+    if(ses.view==='cuenta'){render();const i=$app.querySelector('#cuenta-codigo');if(i)i.focus({preventScroll:true})}
     clearTimeout(relojCodigo);
     relojCodigo=setTimeout(()=>{aplicarBloqueo($app.querySelector('#cuenta-reenviar'));const n=$app.querySelector('#cuenta-espera');if(n)n.remove()},60000);
   },e=>{
@@ -474,7 +477,7 @@ const ACCIONES={
     ses.view='lesson';render();
   },
   quit(){const r=ses.run;if(ses.view==='lesson'&&r){medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total})}ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
-  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.simLogros=null;ses.herrDesde=false;asegurarMisiones();ses.view='home';ses.goCur=!deSim;render()},
+  home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','cuenta','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.simLogros=null;ses.herrDesde=false;asegurarMisiones();ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;irHerr('sim')},
   calc(){irHerr('calc')},
   tamano(){irHerr('tamano')},
@@ -516,6 +519,9 @@ const ACCIONES={
   // − / + de un control de las herramientas (tamaño, curva de pago y DCF).
   ctlstep(b){const H=HERR[b.dataset.ns];if(!H||b.dataset.ns!==ses.view)return;const c=H.ctrl().find(x=>x[0]===b.dataset.k);if(c){herrSet(b.dataset.ns,c[0],estHerr(b.dataset.ns)[c[0]]+(+b.dataset.d)*c[4]);save();if(b.focus)b.focus({preventScroll:true})}},
   stats(){ir('stats')},
+  // Pantalla de la cuenta, desde una entrada explícita (menú, aviso de copia, inicio de quien empieza o Estadísticas): `pintar` enfoca el correo.
+  cuenta(){ses.cuentaDesde=ses.view==='stats'?'stats':'home';ses.cuentaFoco=true;ir('cuenta')},
+  cuentavolver(){if(ses.cuentaDesde==='stats')ir('stats');else ACCIONES.home()},
   logrosver(){ses.logrosTodos=!ses.logrosTodos;const y=window.scrollY;render();window.scrollTo(0,y)},
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
   guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guia(b)))return;abrirGuia(u,'consulta');ir('guia')},
@@ -613,7 +619,7 @@ const ACCIONES={
   simsave(){if(ses.simDraft&&simValid(ses.simDraft)){simSave();ses.simDraft=null;ses.view='sim';render()}},
   unfold(b){const id=b.dataset.id,ab=ses.abiertas;if(ab.has(id))ab.delete(id);else{ab.add(id);ses.unidadNueva=id}ses.homeY=window.scrollY;render();const nb=$app.querySelector(`[data-act=unfold][data-id="${id}"]`);if(nb)nb.focus({preventScroll:true})},
   legal(){ir('legal')},
-  privacidad(){ses.privDesde=ses.view==='stats'?'stats':'home';ir('privacidad')},
+  privacidad(){ses.privDesde=['stats','cuenta'].includes(ses.view)?ses.view:'home';ir('privacidad')},
   privvolver(){ses.view=ses.privDesde||'home';ses.privDesde=null;render()},
   legalok(){S.legal=LEGAL_V;save();ses.homeY=0;render()},
   srs(){ses.homeY=window.scrollY;startRun(SRS_L)},
@@ -651,26 +657,26 @@ const ACCIONES={
     enviarCodigo(email);
   },
   cuentareenviar(){const c=ses.cuenta;if(c&&c.email&&Date.now()>=c.hasta)enviarCodigo(c.email)},
-  cuentacambiar(){ses.cuenta=null;ses.captchaPend='';render();const i=$app.querySelector('#cuenta-email');if(i)i.focus({preventScroll:true})},
+  cuentacambiar(){ses.cuenta=null;ses.cuentaEmail='';ses.captchaPend='';render();const i=$app.querySelector('#cuenta-email');if(i)i.focus({preventScroll:true})},
   cuentacodigo(){
     const c=ses.cuenta,i=$app.querySelector('#cuenta-codigo'),cod=i?i.value.replace(/\s/g,''):'';
     if(!c||!c.email||c.verificando)return;
     if(!/^\d{6,8}$/.test(cod)){msgCuenta(t.cuentaCodigoFormato);if(i)i.focus();return}
     c.verificando=true;
     verificarCodigo(c.email,cod,m=>confirm(m)).then(r=>{
-      ses.cuenta=null;
+      ses.cuenta=null;ses.cuentaEmail='';
       if(r==='rechazado'){toast(t.cuentaAjena);render();return}
       toast(t.cuentaHecha);
-      return (sesion()?sincronizar():Promise.resolve(false)).then(ch=>redibujar(ch||ses.view==='stats'),()=>{if(ses.view==='stats')render()});
+      return (sesion()?sincronizar():Promise.resolve(false)).then(ch=>redibujar(ch||ses.view==='cuenta'),()=>{if(ses.view==='cuenta')render()});
     },e=>{
       c.verificando=false;
       msgCuenta(e&&e.status===429?t.cuentaMuchos:e&&[400,401,403,422].includes(e.status)?t.cuentaCodigoMal:t.cuentaError);
       const j=$app.querySelector('#cuenta-codigo');if(j){j.focus();j.select&&j.select()}
     });
   },
-  cuentacerrar(){cerrarSesion().then(()=>{toast(t.cuentaCerrada);render()})},
+  cuentacerrar(){cerrarSesion().then(()=>{ses.cuentaEmail='';toast(t.cuentaCerrada);render()})},
   cuentaborrar(){
-    if(!ses.borrarArm){ses.borrarArm=true;render();setTimeout(()=>{if(ses.borrarArm){ses.borrarArm=false;if(ses.view==='stats')render()}},4000);return}
+    if(!ses.borrarArm){ses.borrarArm=true;render();setTimeout(()=>{if(ses.borrarArm){ses.borrarArm=false;if(ses.view==='cuenta')render()}},4000);return}
     ses.borrarArm=false;borrarCuenta().then(()=>{toast(t.cuentaBorrada);render()},e=>{toast(e&&e.sinSesion?t.cuentaBorrarSinSesion:t.cuentaBorrarError);render()});
   },
   conf(b){
@@ -742,6 +748,7 @@ $app.addEventListener('change',e=>{
 // Intención del usuario: al enfocar el correo se carga el CAPTCHA (no antes).
 $app.addEventListener('focusin',e=>{if(e.target&&e.target.id==='cuenta-email')activarCaptcha()});
 $app.addEventListener('input',e=>{
+  if(e.target.id==='cuenta-email'){ses.cuentaEmail=e.target.value;return}
   if(e.target.id==='cuenta-codigo'&&ses.cuenta){ses.cuenta.codigo=e.target.value;return}
   if(e.target.id==='glos-q'){$app.querySelector('#glosLista').innerHTML=listaGlosario(e.target.value);return}
   // Deslizadores del simulador de aportaciones: actualizan solo el resultado, sin redibujar (no se pierde el foco).
@@ -869,12 +876,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 // Cuenta: el acceso es con un código de un solo uso (ver «Tu cuenta»); con sesión, se fusiona con lo guardado en el servidor.
 // Solo se vuelve a dibujar si cambió algo y no hay una lección en curso.
-const redibujar=c=>{if(c&&['home','stats'].includes(ses.view)){if(ses.view==='home')ses.homeY=window.scrollY;render()}};
+const redibujar=c=>{if(c&&['home','stats','cuenta'].includes(ses.view)){if(ses.view==='home')ses.homeY=window.scrollY;render()}};
 if(cuentaActiva()&&typeof location!=='undefined'){
   // Restos del enlace mágico anterior: si la dirección trae una sesión, se quita sin usarla (no se aceptan tokens por la URL).
   if(/access_token|refresh_token/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
   (sesion()?sincronizar():Promise.resolve(false))
-    .then(c=>redibujar(c||ses.view==='stats'),()=>{if(ses.view==='stats')render()});
+    .then(c=>redibujar(c||ses.view==='cuenta'),()=>{if(ses.view==='cuenta')render()});
   // Al volver a la app se baja, fusiona y sube (otro dispositivo pudo cambiar el progreso); al ocultarla o cerrarla, se intenta subir lo pendiente.
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'){if(sesion())sincronizar().then(redibujar,()=>{})}
@@ -901,7 +908,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location
 // API mínima para tests (test/smoke.mjs)
 export const api={plusParaTest,abiertoParaTest,statuses,openPlus:()=>{ses.view='plus';render()},icsRecordatorio,sumarRacha,glos,openGlosario:()=>{ses.view='glosario';render()},migrar,exportar,leerCopia,importar,siguientePaso,FLAT,get CASOS(){return CASOS},get SEMANA(){return SEMANA},get MERCADO(){return MERCADO},PLACEMENT,simulate,simHist,aportaciones,historia,ITINERARIOS,itinActual,
   openCalc:()=>{ses.view='calc';render()},openTamano:()=>{ses.view='tamano';render()},openPago:()=>{ses.view='pago';render()},openDcf:()=>{ses.view='dcf';render()},openHerramientas:()=>{ses.view='herramientas';render()},openRapida:id=>{ses.rapida=id;ses.view='rapida';render()},dcfValor,dcfInverso,tamanoPosicion,pagoEstrategia,herrSet,openSim:()=>{ses.simDraft=null;ses.view='sim';render()},
-  openStats:()=>{ses.view='stats';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
+  openStats:()=>{ses.view='stats';render()},openCuenta:()=>{ses.view='cuenta';render()},openRama:id=>{if(ramaIniciar(id)){ses.view='rama';render()}},act:(a,ds={})=>ACCIONES[a]({dataset:ds}),getView:()=>ses.view,startWeak:()=>startRun(STATS_L),
   simDraftSet:p=>{ses.simDraft=p},simSave,goHome:()=>{ses.view='home';render()},startTest:()=>startRun(TEST_L),startNivel:tr=>startRun({id:'nivel-'+tr,title:t.pruebaNivel,kind:'nivel',track:tr}),srsDue,
   acceptLegal:(conIntro=false)=>{S.legal=LEGAL_V;if(!conIntro&&!S.intro)S.intro=today()},startSrs:()=>startRun(SRS_L),startReto:()=>startRun(RETO_L),startRapida:()=>startRun(RAPIDA_L),retoHoy,ordenFijo,fusionar,configurar,pedirCodigo,verificarCodigo,activarCaptcha,hayWidget,sincronizar,cerrarSesion,borrarCuenta,sesion,setTrack:id=>{S.track=id},skipBasics:()=>{S.skipBasics=true},
   diarioCampo,homeHTML,menuHTML,privacidadHTML,legalHTML,startRun,lessonHTML,check,next,resultHTML,failHTML,render,getRun:()=>ses.run,setSel:v=>{ses.run.sel=v},setVal:v=>{ses.run.val=v},getState:()=>S};
