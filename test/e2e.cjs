@@ -311,7 +311,7 @@ async function juego(b, url, dir) {
     }
     // 3) Última pieza de una unidad: resultado → «Unidad completada» → siguiente unidad.
     const done = {}; for (const id of lec.slice(0, -1)) done[id] = {acc: .8}; done[rev] = {acc: 1};
-    p = await nuevaPagina(scheme, vp, {...base, done, xp: 100});
+    p = await nuevaPagina(scheme, vp, {...base, done, xp: 300, rango: 1});  // lejos de los umbrales de rango (200 y 600): si la lección o las misiones del día cruzaran uno, saldría primero «Ascenso»
     await p.click(`[data-act=open][data-id="${lec[lec.length - 1]}"]`); await p.waitForSelector('#app h1.q');
     for (let g = 0; g < 14 && !(await p.locator('.res').count()); g++) { await responder(p); await p.click('[data-act=next]'); }
     if (!(await p.locator('.res [data-act=unidadfin].primary').count()) || await p.locator('.res .btn.primary').count() !== 1) errs.push(scheme + ': el resultado de la última pieza no lleva a «Unidad completada» con un solo botón principal');
