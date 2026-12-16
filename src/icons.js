@@ -11,7 +11,7 @@ export const ico=(k,cls='')=>`<svg class="ico ${cls}" viewBox="0 0 24 24" aria-h
 export const icoMenu=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 export const icoX=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" ${SP}/></svg>`;
 export const icoOk=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" ${SP}/></svg>`;
-export const LOGO=`<svg viewBox="0 0 18 26" aria-hidden="true"><line class="w" x1="9" x2="9" y1="1" y2="25"/><rect class="b" x="2" y="7" width="14" height="12" rx="3"/></svg>`;
+export const LOGO=`<svg viewBox="0 0 44 32" aria-hidden="true"><polyline class="w" points="8,22 22,15 36,8" fill="none"/><line class="wv" x1="8" x2="8" y1="15" y2="29"/><rect class="b" x="2.5" y="17" width="11" height="10" rx="2.5"/><line class="wa" x1="22" x2="22" y1="6" y2="24"/><rect class="a" x="16.5" y="9" width="11" height="12" rx="2.5"/><line class="wg" x1="36" x2="36" y1="2" y2="14"/><rect class="g" x="30.5" y="4" width="11" height="8" rx="2.5"/></svg>`;
 export const icoLock=`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 
 // Iconos discretos de las filas de Herramientas (trazo, 24×24).
