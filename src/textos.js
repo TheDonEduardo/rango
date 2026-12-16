@@ -63,7 +63,7 @@ export const t={
   estadoNodo:{done:'completada',locked:'bloqueada',current:'disponible',open:'disponible'},
   fuenteCaso:(f,d)=>`Datos de ${f} a ${d}. ${FORMACION}`,
   fuenteCasos:(f,d)=>`Casos reales con datos de ${f} a ${d}. ${FORMACION}`,
-  pie:'El progreso se guarda solo en este navegador.', pieCuenta:'Tu progreso se guarda en tu cuenta y en este navegador.', pieDemo:'En el modo demo, el progreso se guarda solo en este navegador.', avisoLegal:'Aviso legal',
+  pie:'El progreso se guarda solo en este navegador.', pieCuenta:'Tu progreso se guarda en tu cuenta y en este navegador.', pieDemo:'En el modo demo, el progreso se guarda solo en este navegador.', avisoLegal:'Aviso legal', queEsRango:'Qué es Rango',
   instalar:'Instalar Rango en este dispositivo', instalarIos:'En tu iPhone, toca el botón Compartir y elige «Añadir a pantalla de inicio».',
   desbloquear:'Desbloquear todo', rebloquear:'Volver a bloquear', reiniciar:'Reiniciar progreso', reiniciarConfirma:'Pulsa otra vez para borrar todo tu progreso de este dispositivo',
 
@@ -86,7 +86,7 @@ export const t={
   teoriaXP:n=>`+${n} XP por leer la guía`, avisoUnir:(a,b)=>`${a}. ${b}`, teoriaLeida:n=>`Guía leída: +${n} XP.`, teoriaFila:(u,n)=>`Guía de ${u}: +${n} XP`, teoriaFilaNota:'Lee la guía entera, solo unos minutos.', leerTeoria:'Leer',
   teoriaMarca:'Guía leída', guiasLeidasT:(a,b)=>`Guías leídas: ${a} de ${b}`,
   glosario:'Glosario', glosarioTitulo:'Glosario', glosarioBuscar:'Buscar un término', glosarioNada:q=>`Ningún término coincide con «${q}». Prueba otra palabra o borra la búsqueda.`, cerrarDef:'Cerrar la definición', verGlosario:'Ver todo el glosario',
-  compartir:'Compartir', compartirProgreso:'Compartir mi progreso', compartirTexto:'Aprendo a invertir con Rango.',
+  compartir:'Compartir', compartirProgreso:'Compartir mi progreso', compartirTexto:'Aprendo a invertir con Rango. https://getrango.app/?utm_source=compartir&utm_medium=social&utm_campaign=logro', compartirDominio:'getrango.app',
   compartirPie:(xp,d)=>`${n0(xp)} XP · ${d} ${d===1?'unidad dominada':'unidades dominadas'}`, compartirDescargado:'Imagen descargada.', compartirError:'No se pudo crear la imagen. Inténtalo de nuevo.',
   logroLeccion:'Lección completada', logroRacha:'Mi racha en Rango', logroDominada:'Unidad dominada',
   porQueNo:o=>`«${o}» no es correcta:`,

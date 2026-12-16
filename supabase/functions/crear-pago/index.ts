@@ -1,5 +1,5 @@
 // Crea una sesión de Stripe Checkout (suscripción) para el usuario autenticado. Devuelve {url} (o el portal si ya está suscrito).
-import { cabecerasCors, json, clienteStripe, usuarioDe, tabla, LOOKUP, PRODUCCION, decidirPago } from '../_shared/comun.ts';
+import { cabecerasCors, json, clienteStripe, usuarioDe, tabla, LOOKUP, PRODUCCION, decidirPago, esPlan, claveCheckout } from '../_shared/comun.ts';
 
 Deno.serve(async (req: Request) => {
   const origen = req.headers.get('Origin');
@@ -15,7 +15,7 @@ Deno.serve(async (req: Request) => {
   let cuerpo: any = {};
   try { cuerpo = await req.json(); } catch { /* cuerpo vacío */ }
   const plan = String(cuerpo && cuerpo.plan);
-  if (!(plan in LOOKUP)) return json({ error: 'plan' }, 400, cors);
+  if (!esPlan(plan)) return json({ error: 'plan' }, 400, cors);
   // El plan de fundadores solo se vende si el propietario lo activa en el servidor (FUNDADORES_ACTIVO=true).
   if (plan === 'fundadores' && Deno.env.get('FUNDADORES_ACTIVO') !== 'true') return json({ error: 'plan' }, 400, cors);
   const base = origen === 'http://localhost:5173' ? origen : PRODUCCION;
@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
       allow_promotion_codes: true,
       customer_update: { address: 'auto', name: 'auto' },
       subscription_data: { metadata: { user_id: u.id, plan }, ...(dec.prueba ? { trial_period_days: 7 } : {}) },
-    });
+    }, claveCheckout(u.id, plan, !!dec.prueba, Date.now()));
     return json({ url: s.url }, 200, cors);
   } catch (e) {
     console.error('crear-pago error', e instanceof Error ? e.message : 'desconocido');

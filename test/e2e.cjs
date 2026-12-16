@@ -291,7 +291,7 @@ async function juego(b, url, dir) {
       if (!sec.includes('Tu rango') || !sec.includes('Analista') || !sec.includes('Faltan 360 XP para Analista sénior') || await q.locator('.estad .rg-bar[role=progressbar]').count() !== 1) errs.push(scheme + ': Estadísticas sin la sección «Tu rango» completa');
       if (sd) await q.screenshot({path: `${sd}/stats-rango-${scheme}.png`});
       await q.click('[data-act=retar]'); await q.waitForFunction(() => window.__sh);
-      const sh = await q.evaluate(() => window.__sh), mr = /^(.*)\?reto=(\d{4}-W\d{2}\.60\.5)$/.exec(sh.url);
+      const sh = await q.evaluate(() => window.__sh), mr = /^(.*)\?reto=(\d{4}-W\d{2}\.60\.5)&utm_source=compartir&utm_medium=social&utm_campaign=reto$/.exec(sh.url);
       if (!mr || /rango\.v1|@/.test(sh.url) || sh.url.includes('#')) errs.push(scheme + ': enlace de reto inesperado: ' + sh.url);
       await quieta(q); await axeEn(q, scheme + ' estadísticas con rango');
       if (mr) {
@@ -662,6 +662,19 @@ async function introEIA(b, url, dir) {
     const c = await leer(p); if (!c.includes('Explícamelo con otras palabras')) errs.push('texto de la guía incorrecto: ' + c.slice(0, 120));
     if (!(await p.locator('.guia h1').count())) errs.push('copiar en la guía cambia la pantalla');
     const d = await sinDesborde(p); if (d.length) errs.push('la guía a 360 px se sale: ' + d.join(', '));
+    await p.close(); }
+  // Tras comprobar, el foco va a «Continuar»; un Enter mantenido (repetición) no salta la explicación; los utm_* se quitan de la dirección.
+  { const p = await b.newPage({viewport: {width: 390, height: 844}, bypassCSP: true}); await p.goto(url);
+    await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), {...base, track: 'basico'}); await p.reload(); await p.waitForSelector('.home');
+    await p.click('[data-act=open][data-id=ba1]'); await p.waitForSelector('[data-act=entendido], .lesson [data-act=check]');
+    for (let g = 0; g < 6 && await p.locator('[data-act=entendido]').count(); g++) { await p.click('[data-act=entendido]'); await p.waitForTimeout(50); }
+    await p.waitForSelector('#app h1.q'); await responder(p);
+    if (!(await p.evaluate(() => document.activeElement && document.activeElement.matches('.fb [data-act=next]')))) errs.push('tras comprobar, el foco no está en «Continuar» de la explicación');
+    await p.evaluate(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', repeat: true, bubbles: true, cancelable: true})));
+    await p.waitForTimeout(100);
+    if (!(await p.locator('.fb').count())) errs.push('un Enter mantenido (repeat) salta la explicación');
+    await p.goto(url + '?utm_source=x&utm_medium=y'); await p.waitForSelector('#app h1');
+    if (await p.evaluate(() => /utm_/.test(location.search))) errs.push('la app deja los utm_* en la dirección');
     await p.close(); }
   // No se ofrece antes de responder en el reto del día ni en el test de nivel (sí tras responder).
   { const p = await b.newPage({viewport: {width: 390, height: 844}, bypassCSP: true}); await p.goto(url);

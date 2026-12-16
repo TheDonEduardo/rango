@@ -6,6 +6,13 @@ export const ACTIVOS = ['trialing', 'active', 'past_due', 'unpaid', 'paused'];
 export const VIVAS = ['trialing', 'active', 'past_due', 'unpaid', 'paused'];
 export const INCOMPLETE_SEGUNDOS = 3600;
 export const LOOKUP: Record<string, string> = { mensual: 'rango_mensual', anual: 'rango_anual', fundadores: 'rango_fundadores' };
+// `plan in LOOKUP` aceptaría «toString» o «constructor» (heredados de Object); solo valen las claves propias.
+export const esPlan = (plan: string): boolean => Object.hasOwn(LOOKUP, plan);
+// Idempotency-Key de la sesión de Checkout: mismo usuario, plan y modalidad dentro de la misma ventana de 2 minutos = la misma sesión
+// (dos pulsaciones o dos pestañas no crean dos Checkout a la vez). Con otra ventana, plan o prueba cambia la clave (Stripe rechaza una clave reutilizada con otros parámetros).
+export const VENTANA_CHECKOUT_MS = 2 * 60 * 1000;
+export const claveCheckout = (userId: string, plan: string, prueba: boolean, ahoraMs: number): string =>
+  `rango-checkout-${userId}-${plan}-${prueba ? 'p' : 'n'}-${Math.floor(ahoraMs / VENTANA_CHECKOUT_MS)}`;
 export const PLAN_DE_LOOKUP: Record<string, string> = { rango_mensual: 'mensual', rango_anual: 'anual', rango_fundadores: 'fundadores' };
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

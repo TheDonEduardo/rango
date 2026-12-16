@@ -10,7 +10,7 @@ export const retoLimpio=v=>{
 };
 // Código para el enlace (sin codificar): semana.xp.racha, con los números acotados.
 export const codigoReto=(semana,xp,racha)=>`${semana}.${Math.min(RETO_XP_MAX,Math.max(0,Math.round(xp)||0))}.${Math.min(RETO_RACHA_MAX,Math.max(0,Math.round(racha)||0))}`;
-export const enlaceReto=(base,semana,xp,racha)=>base+'?reto='+encodeURIComponent(codigoReto(semana,xp,racha));
+export const enlaceReto=(base,semana,xp,racha)=>base+'?reto='+encodeURIComponent(codigoReto(semana,xp,racha))+'&utm_source=compartir&utm_medium=social&utm_campaign=reto';  // los utm_* solo sirven para medir de dónde llegan; la app los quita de la dirección
 // Valida el código recibido: forma exacta, semana ISO igual a la actual o a la anterior, XP y racha en rango. Devuelve {semana,xp,racha} o null.
 export function leerReto(texto,base=new Date()){
   if(typeof texto!=='string'||texto.length>40)return null;

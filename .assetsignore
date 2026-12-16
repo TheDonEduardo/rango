@@ -1,0 +1,20 @@
+# Lo que NO se publica en la web (Cloudflare Workers Builds con assets estáticos en «.»; sintaxis de .gitignore:
+# https://developers.cloudflare.com/workers/static-assets/binding/#ignoring-assets). Solo se sirve la app: index.html,
+# bienvenida.html, src/, icons/, fonts/, manifest.webmanifest, sw.js, _headers, robots.txt y sitemap.xml.
+/docs/
+/tools/
+/test/
+/supabase/
+/.claude/
+/.github/
+/graphify-out/
+/node_modules/
+/CLAUDE.md
+/README.md
+/package.json
+/package-lock.json
+/.mcp.json
+/.assetsignore
+/.nojekyll
+/.git*
+/wrangler.*

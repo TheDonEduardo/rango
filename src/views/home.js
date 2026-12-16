@@ -1,6 +1,6 @@
 // Inicio: cabecera, selector de ruta, un aviso como mucho, «Hoy» (meta, siguiente lección y repaso), la herramienta de la ruta y el camino.
 import {RH,OFFS,esc,fmt,opinionEnlace,reloj} from '../util.js';
-import {CONTACTO,OPINION} from '../config.js';
+import {CONTACTO,OPINION,esLocal} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
@@ -19,7 +19,8 @@ import {misionesHTML} from './misiones.js';
 import {enDemo,permitidoEnDemo,DEMO_UNIDADES} from '../acceso.js';
 
 // Herramientas de desarrollo (desbloquear todo, reiniciar): solo con ?dev en la dirección.
-const DEV=typeof location!=='undefined'&&/[?&]dev\b/.test(location.search||'');
+// Solo en localhost/127.0.0.1: en producción `?dev` no hace nada (las acciones `unlock` y `reset` de app.js también lo comprueban con `DEV`).
+export const DEV=typeof location!=='undefined'&&esLocal(location.hostname)&&/[?&]dev\b/.test(location.search||'');
 
 // Ruta que se ve: en demo, Básico (la única abierta) sin tocar S.track, que es de la persona y se sube a su cuenta.
 const rutaVista=()=>enDemo()?'basico':S.track;
@@ -30,7 +31,7 @@ export function homeHTML(){
   // Las velas entran escalonadas solo la primera vez que se pinta el inicio en la sesión. Sin movimiento (o con «reducir»), nada de esto.
   const A=ses.anim,mov=movimiento(),anima=mov&&A&&A.xpDe<S.xp,entra=mov&&!ses.inicioVisto,nueva=mov?ses.unidadNueva:null;
   ses.anim=null;ses.unidadNueva=null;ses.inicioVisto=true;
-  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" aria-label="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}" title="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${fmt(anima?A.xpDe:S.xp,0)}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-controls="menu-p" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
+  let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" role="img" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" role="img" aria-label="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}" title="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${fmt(anima?A.xpDe:S.xp,0)}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
   const TF=FLAT.filter(l=>trackOf(l.unit)===rutaVista()),eligiendo=!S.objetivo&&!Object.keys(S.done).length;
   // Quien aún no ha elegido objetivo ni tiene progreso ve solo la tarjeta de objetivo: el selector de ruta aparece después.
   if(!eligiendo)h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${rutaVista()===r.id}">${r.title}${demo&&r.id!=='basico'?`${icoLock}<span class="sr-only">, ${t.demoCandado}</span>`:''}</button>`).join('')}</nav>`;
@@ -50,14 +51,14 @@ export function homeHTML(){
   const primeraBloq=demo?UTR.find(u=>!permitidoEnDemo(u)):null;
   UNITS.filter(u=>trackOf(u)===rutaVista()).forEach(u=>{
     if(!u.lessons){
-      h+=`<section class="unit soon"><div class="ban"><div><div class="u">${t.unidadN(u.n)}</div><h2>${u.title}</h2><p>${u.blurb}</p></div><span class="cnt">${t.proximamente}</span></div></section>`;
+      h+=`<section class="unit soon"><div class="ban"><div><div class="u">${t.unidadN(u.n)}</div><h2>${esc(u.title)}</h2><p>${esc(u.blurb)}</p></div><span class="cnt">${t.proximamente}</span></div></section>`;
       return;
     }
     const items=FLAT.filter(l=>l.unit===u),doneN=items.filter(l=>S.done[l.id]).length,completa=doneN===items.length,abierta=ses.abiertas.has(u.id);
     const bloqU=demo&&!permitidoEnDemo(u),lejana=bloqU?!completa&&u!==primeraBloq:!completa&&curI>=0&&!S.all&&UTR.indexOf(u)>curI+1&&!doneN&&!(itiSig&&items.includes(itiSig));  // demo: la primera unidad con candado se ve abierta; las demás, plegadas
     const pliegue=completa||lejana?`<button class="btn ghost unfold" data-act="unfold" data-id="${u.id}" aria-expanded="${abierta}"${abierta?` aria-controls="camino-${u.id}"`:''}>${abierta?t.plegar:t.verLecciones}</button>`:'';
     const lig=lejana&&!abierta;  // lejana y plegada: fila ligera (sin descripción ni «Guía»), no otra cabecera navy
-    h+=`<section class="unit${completa?' hecha':''}${u.caso?' final':''}${lig?' lejos':''}" aria-label="${t.unidadN(u.n)}: ${u.title}"><div class="ban"><div><div class="u">${u.caso?`<span class="fin">${t.casoFinal}</span> · `:''}${t.unidadN(u.n)}</div><h2>${u.title}</h2>${lig?'':`<p>${u.blurb}</p>`}${u.guia&&!lig&&!bloqU?`<button class="btn ghost unfold" data-act="guia" data-id="${u.id}" aria-label="${t.verGuia(esc(u.title))}">${t.guia}</button>${guiaLeida(u)?`<span class="leida">${icoOk}${t.teoriaMarca}</span>`:''}`:''}${pliegue}</div><span class="cnt">${S.dominadas[u.id]?`<span class="dom">${ico('star')} ${t.dominada}</span>`:completa?t.completada:bloqU?`${icoLock}${t.demoSub}`:`${doneN} / ${items.length}`}</span>${completa||bloqU?'':`<i class="uprog" aria-hidden="true" style="--p:${Math.round(doneN/items.length*100)}%"></i>`}</div>`;
+    h+=`<section class="unit${completa?' hecha':''}${u.caso?' final':''}${lig?' lejos':''}" aria-label="${esc(t.unidadN(u.n)+': '+u.title)}"><div class="ban"><div><div class="u">${u.caso?`<span class="fin">${t.casoFinal}</span> · `:''}${t.unidadN(u.n)}</div><h2>${esc(u.title)}</h2>${lig?'':`<p>${esc(u.blurb)}</p>`}${u.guia&&!lig&&!bloqU?`<button class="btn ghost unfold" data-act="guia" data-id="${u.id}" aria-label="${esc(t.verGuia(u.title))}">${t.guia}</button>${guiaLeida(u)?`<span class="leida">${icoOk}${t.teoriaMarca}</span>`:''}`:''}${pliegue}</div><span class="cnt">${S.dominadas[u.id]?`<span class="dom">${ico('star')} ${t.dominada}</span>`:completa?t.completada:bloqU?`${icoLock}${t.demoSub}`:`${doneN} / ${items.length}`}</span>${completa||bloqU?'':`<i class="uprog" aria-hidden="true" style="--p:${Math.round(doneN/items.length*100)}%"></i>`}</div>`;
     if((completa||lejana)&&!abierta){h+='</section>';return}
     h+=`<div id="camino-${u.id}" class="path${nueva===u.id?' abre':''}" style="--n:${items.length}"><svg class="route" viewBox="0 0 100 ${items.length*RH}" preserveAspectRatio="none" aria-hidden="true">`;
     for(let k=0;k<items.length-1;k++){
@@ -79,7 +80,7 @@ export function homeHTML(){
   });
   if(rutaVista()==='fundamental'&&CASOS)h+=`<p class="src">${t.fuenteCasos(esc(CASOS.fuente),esc(CASOS.fecha))}</p>`;
   const bq=demo?`${icoLock}<span class="sr-only">, ${t.demoCandado}</span>`:'';
-  h+=`</div></div><footer class="foot-home"><p>${cuentaActiva()?sesion()?t.pieCuenta:t.pieDemo:t.pie} <button class="link" data-act="legal">${t.avisoLegal}</button> · <button class="link" data-act="privacidad">${t.privacidad}</button> · <button class="link" data-act="glosario">${t.glosario}${bq}</button> · <button class="link" data-act="itinerarios">${t.itinerarios}${bq}</button> · <button class="link" data-act="herramientas">${t.herramientas}${bq}</button>${opinionBtn('link',' · ')}</p>${installHTML()}${DEV?`<div class="row"><button class="btn ghost" data-act="unlock">${S.all?t.rebloquear:t.desbloquear}</button><button class="btn ghost" data-act="reset">${ses.resetArm?t.reiniciarConfirma:t.reiniciar}</button></div>`:''}</footer>`;
+  h+=`</div></div><footer class="foot-home"><p>${cuentaActiva()?sesion()?t.pieCuenta:t.pieDemo:t.pie} <button class="link" data-act="legal">${t.avisoLegal}</button> · <button class="link" data-act="privacidad">${t.privacidad}</button> · <button class="link" data-act="glosario">${t.glosario}${bq}</button> · <button class="link" data-act="itinerarios">${t.itinerarios}${bq}</button> · <button class="link" data-act="herramientas">${t.herramientas}${bq}</button>${opinionBtn('link',' · ')} · <a class="link" href="bienvenida.html">${t.queEsRango}</a></p>${installHTML()}${DEV?`<div class="row"><button class="btn ghost" data-act="unlock">${S.all?t.rebloquear:t.desbloquear}</button><button class="btn ghost" data-act="reset">${ses.resetArm?t.reiniciarConfirma:t.reiniciar}</button></div>`:''}</footer>`;
   return h;
 }
 

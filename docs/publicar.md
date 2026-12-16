@@ -8,15 +8,17 @@ Hecho: Rango vive en https://github.com/TheDonEduardo/rango (historial separado 
 
 ## 1 ter. Web en GitHub Pages (histórico, en transición)
 
-Sigue publicando en paralelo mientras dura la mudanza a Cloudflare Pages (sección siguiente, la actual). Settings → Pages → Deploy from a branch → `main` y carpeta `/ (root)`. La web queda en `https://thedoneduardo.github.io/rango/`. `.nojekyll` desactiva Jekyll. Un repositorio privado necesita un plan de GitHub que admita Pages privado; si no, hay que hacerlo público (comprueba antes que no hay datos que no quieras publicar).
+Sigue publicando en paralelo mientras dura la mudanza a Cloudflare (sección siguiente, la actual). Settings → Pages → Deploy from a branch → `main` y carpeta `/ (root)`. La web queda en `https://thedoneduardo.github.io/rango/`. `.nojekyll` desactiva Jekyll. Un repositorio privado necesita un plan de GitHub que admita Pages privado; si no, hay que hacerlo público (comprueba antes que no hay datos que no quieras publicar).
 
-## 1 bis. Web en Cloudflare Pages (actual: https://getrango.app/)
+## 1 bis. Web en Cloudflare (Worker con assets estáticos; actual: https://getrango.app/)
 
-1. En dash.cloudflare.com → Workers y Pages → Crear → Pages → Conectar con Git, elige este repositorio y la rama `main`.
-2. Configuración de compilación: sin framework, **sin comando de compilación** y directorio de salida `/` (la app ya es estática).
-3. Cada push a `main` publica la web; cada rama o pull request tiene su propia dirección de vista previa.
-4. Las cabeceras de seguridad y de caché están en `_headers`. Si cambias la política de seguridad de index.html o bienvenida.html, cámbiala también allí.
-5. Dominio propio: en el proyecto de Pages → Dominios personalizados → añade el dominio (y `www`). Si el dominio está en Cloudflare, los registros DNS se crean solos; si no, añade el registro CNAME que te indique Cloudflare en tu registrador.
+La web NO está en Cloudflare Pages: es un Worker con static assets (directorio `.`), construido por Workers Builds.
+
+1. En dash.cloudflare.com → Workers y Pages → Crear → Importar un repositorio, elige este repositorio y la rama `main`.
+2. Configuración: **sin comando de compilación** y directorio de assets `.` (la app ya es estática). `.assetsignore` (sintaxis de `.gitignore`) excluye lo que no se publica: `docs/`, `tools/`, `test/`, `supabase/`, `.claude/`, `.github/`, `CLAUDE.md`, `package*.json`…
+3. Cada push a `main` lanza Workers Builds y publica; las ramas tienen su propia vista previa.
+4. Las cabeceras de seguridad y de caché están en `_headers` (incluido `X-Robots-Tag: noindex` en `/docs/*`, `/tools/*`, `/test/*`, `/.claude/*` y `/supabase/*`). Si cambias la política de seguridad de index.html o bienvenida.html, cámbiala también allí.
+5. Dominio propio: en el Worker → Configuración → Dominios y rutas → añade el dominio (y `www`). Si el dominio está en Cloudflare, los registros DNS se crean solos; si no, añade el registro CNAME que te indique Cloudflare en tu registrador.
 6. Cloudflare quita el `.html` (`/index.html` responde 308 a `/`): el service worker precarga `./` y no `index.html`. `og:image`, `og:url` y `canonical` ya son absolutos (`https://getrango.app/...`).
 7. Con la dirección definitiva, ponla en Supabase (Authentication → URL Configuration: Site URL y Redirect URLs).
 

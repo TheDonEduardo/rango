@@ -158,18 +158,60 @@ self.addEventListener('fetch', e => {
 
   // Página, código y contenido: red primero (siempre la misma versión de todo); sin conexión, la copia guardada.
   // no-cache: revalida con el servidor (ETag) en vez de usar la caché HTTP, que podría mezclar versiones.
-  e.respondWith(fetch(req, {cache: 'no-cache'})
-    .then(res => {
-      // Caída del servidor (5xx): fetch no rechaza, así que se sirve la copia si la hay.
-      if (res.status >= 500) {
-        return caches.match(req, {ignoreSearch: true})
-          .then(m => m || (req.mode === 'navigate' ? caches.match('./') : null))
-          .then(m => m || res);
-      }
-      // Solo se guarda un 200 completo (put lanza con 206) y se espera a que termine de escribirse.
-      if (res.status === 200) { const copia = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copia)).catch(() => {})); }
-      return res;
-    })
-    .catch(() => caches.match(req, {ignoreSearch: true})
-      .then(m => m || (req.mode === 'navigate' ? caches.match('./') : Response.error()))));
+  // Solo la navegación tiene límite (LIMITE_RED): si la red tarda más y hay copia, se sirve la copia y durante VENTANA_COPIA
+  // se sirve TODO desde la copia (misma versión de página, módulos y contenido). La red nunca se cancela: termina y actualiza la caché.
+  // Fuera de ese modo, módulos y contenido van red primero sin límite.
+  e.respondWith(respuesta(e, req));
 });
+
+const LIMITE_RED = 4000;
+const VENTANA_COPIA = 30000;
+let copiaDesde = 0; // marca de tiempo (ms) en que una navegación lenta cayó a la copia; 0 = no
+// Lógica de decisión pura (la prueba de test/smoke.mjs la extrae de aquí): 'copia' = servir la copia si existe (y la red actualiza la caché),
+// 'limite' = red con límite y copia como alternativa (solo navegación), 'red' = red sin límite.
+function planDe(esNavegacion, desde, ahora) {
+  if (desde && ahora - desde < VENTANA_COPIA) return 'copia';
+  return esNavegacion ? 'limite' : 'red';
+}
+const copiaDe = req => caches.match(req, {ignoreSearch: true})
+  .then(m => m || (req.mode === 'navigate' ? caches.match('./') : null));
+const guardarCopia = (e, req, res) => {
+  if (res && res.status === 200) { const copia = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copia)).catch(() => {})); }
+};
+
+async function respuesta(e, req) {
+  const plan = planDe(req.mode === 'navigate', copiaDesde, Date.now());
+  const red = fetch(req, {cache: 'no-cache'});
+  if (plan === 'copia') {
+    const m = await copiaDe(req);
+    if (m) {
+      // La red sigue y actualiza la caché para la próxima vez; no se cancela.
+      e.waitUntil(red.then(r => { if (r.status === 200) return caches.open(CACHE).then(c => c.put(req, r)); }).catch(() => {}));
+      return m;
+    }
+  }
+  let res;
+  if (plan === 'limite') {
+    let reloj;
+    const limite = new Promise(r => { reloj = setTimeout(() => r(null), LIMITE_RED); });
+    try { res = await Promise.race([red, limite]); }
+    catch (err) { clearTimeout(reloj); return (await copiaDe(req)) || Response.error(); }
+    clearTimeout(reloj);
+    if (!res) {
+      const m = await copiaDe(req);
+      if (m) {
+        copiaDesde = Date.now();
+        e.waitUntil(red.then(r => { if (r.status === 200) return caches.open(CACHE).then(c => c.put(req, r)); }).catch(() => {}));
+        return m;
+      }
+      try { res = await red; } catch (err) { return Response.error(); }
+    }
+  } else {
+    try { res = await red; } catch (err) { return (await copiaDe(req)) || Response.error(); }
+  }
+  // Caída del servidor (5xx): fetch no rechaza, así que se sirve la copia si la hay.
+  if (res.status >= 500) return (await copiaDe(req)) || res;
+  // Solo se guarda un 200 completo (put lanza con 206) y se espera a que termine de escribirse.
+  guardarCopia(e, req, res);
+  return res;
+}

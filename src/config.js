@@ -24,7 +24,8 @@ export const TURNSTILE_SITEKEY='0x4AAAAAAGvFN49UvVtGliwq';
 // CUENTAS_HOST: las cuentas solo se ofrecen en este hostname (y en localhost/127.0.0.1 para desarrollo y pruebas): el origen
 // de github.io se comparte entre páginas del mismo usuario y no es seguro para sesiones. Ver hostPermitido().
 export const CUENTAS_HOST='getrango.app';
-export const hostPermitido=h=>h===CUENTAS_HOST||h==='localhost'||h==='127.0.0.1';
+export const esLocal=h=>h==='localhost'||h==='127.0.0.1';
+export const hostPermitido=h=>h===CUENTAS_HOST||esLocal(h);
 // TITULAR: datos del responsable del tratamiento (aviso legal y política de privacidad). Rellenar antes de publicar.
 // Solo el nombre es público (aviso legal y privacidad). nif y domicilio vacíos: se muestra «se facilita a quien lo solicite en <correo>» (t.privFacilita) y `npm test` avisa.
 // Nunca pongas aquí el NIF ni el domicilio sin decidirlo antes. Si falta el nombre, «(pendiente de completar)». Si `correo` está vacío se usa CONTACTO.

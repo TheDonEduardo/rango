@@ -132,11 +132,11 @@ Sistema de tokens en `src/styles.css` (`:root`, con variante oscura por `prefers
 - Movimiento: solo con `prefers-reduced-motion: no-preference` y, en JS, solo si `movimiento()` (ui.js) es verdadero; interacciones por debajo de 300 ms, celebraciones por debajo de 1,2 s, nada en bucle salvo el anillo de la vela actual; sin confeti genérico ni emojis. Prioridad del propietario: que la app se sienta como un juego, con el gráfico y la vela como protagonistas. Todos los objetivos táctiles miden al menos 44 px. Detalle de cada animación, el plegado del inicio y «Hoy»: docs/estado.md.
 - Accesibilidad (auditoría con axe-core sin incidencias en 15 pantallas, claro y oscuro): `#app` es la región principal (`<main>`); cada pantalla tiene un `h1` (el nombre en el inicio, el enunciado en lecciones y simuladores); barras de progreso con nombre; un gráfico con controles dentro es `role="group"`, no `img`. Texto de color sobre el fondo o con etiqueta: usa las variantes `--up-ink`/`--down-ink` (contraste ≥ 4,5), no `--up`/`--down`.
 
-## Publicación en Cloudflare Pages
+## Publicación en Cloudflare (Worker con assets estáticos)
 
-- La web se sirve con Cloudflare Pages desde `main`, raíz y sin compilación, en `https://getrango.app/` (GitHub Pages, en `thedoneduardo.github.io/rango`, sigue en paralelo durante la mudanza). Todas las rutas son relativas: nada que empiece por `/`.
+- La web se publica como un Worker de Cloudflare con assets estáticos (directorio `.`), no como Cloudflare Pages: el build lo hace Workers Builds desde `main`, sin compilación, y `.assetsignore` deja fuera lo que no es la app (docs, tools, test, supabase, .claude…). Se sirve en `https://getrango.app/` (GitHub Pages, en `thedoneduardo.github.io/rango`, sigue en paralelo durante la mudanza). Todas las rutas son relativas: nada que empiece por `/`.
 - Cloudflare quita el `.html` (`/index.html` responde 308 a `/`) y `guardar()` rechaza redirecciones: `sw.js` precarga `./` y no `index.html`; `bienvenida.html` no se precarga.
-- `_headers` lleva la CSP (con `frame-ancestors 'none'`, solo válido como cabecera) y las demás cabeceras: mantenla igual que las metas de index.html y bienvenida.html (en `/bienvenida` la sustituye con `!`). `.nojekyll` evita Jekyll en GitHub Pages.
+- `_headers` lleva la CSP (con `frame-ancestors 'none'`, solo válido como cabecera) y las demás cabeceras: mantenla igual que las metas de index.html y bienvenida.html (en `/bienvenida` la sustituye con `!`). `.nojekyll` evita Jekyll en GitHub Pages. `_headers` marca además `X-Robots-Tag: noindex` en `/docs/*`, `/tools/*`, `/test/*`, `/.claude/*` y `/supabase/*` (defensa en profundidad junto a `.assetsignore`).
 - Cada push a `main` publica. Revisa la URL de retorno de Supabase al activar las cuentas.
 
 ## Decisiones del propietario

@@ -5,7 +5,13 @@ import {t} from './textos.js';
 //  - cuerpos-<ruta>.json, los ejercicios y las guías completos de cada ruta: se descargan en segundo plano (primero la
 //    ruta guardada) y se funden EN SU SITIO en los mismos objetos (así FLAT, EXBYID y UNITS no cambian de identidad).
 // Quien necesite el texto de un ejercicio o de una guía (jugar, abrir una guía) pide antes `cuerpos(rutas)`.
-const get=async f=>{const r=await fetch(new URL('./content/'+f,import.meta.url));if(!r.ok)throw Object.assign(new Error(f+': '+r.status),{http:r.status});return r.json()};
+// Límite de 15 s por archivo: sin él, una red colgada deja «Cargando el contenido…» para siempre; al vencer, el fallo es el de cualquier error de red.
+const LIMITE_GET=15000;
+const get=async f=>{
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null,reloj=ctl?setTimeout(()=>ctl.abort(),LIMITE_GET):0;
+  try{const r=await fetch(new URL('./content/'+f,import.meta.url),ctl?{signal:ctl.signal}:undefined);if(!r.ok)throw Object.assign(new Error(f+': '+r.status),{http:r.status});return await r.json()}
+  finally{clearTimeout(reloj)}
+};
 // Archivo opcional: si no existe (404) se usa `def` y la app sigue; un fallo de red o de servidor se propaga para poder reintentar.
 const opc=(f,def)=>get(f).catch(e=>{if(e&&e.http===404)return def;throw e});
 // Lo único que espera el primer pintado es units.json. El resto llega después, en segundo plano (`cargarEnSegundoPlano`), y todo es opcional:

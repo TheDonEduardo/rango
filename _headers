@@ -24,15 +24,7 @@
 /manifest.webmanifest
   Cache-Control: no-cache
 
-# La bienvenida lleva enlaces de formulario externos (form-action https:): sustituye la política de /* por la de su meta, más frame-ancestors.
-/bienvenida
-  ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://awzrpdiksgbzfpxszpso.supabase.co; form-action 'self' https:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
-/bienvenida.html
-  ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://awzrpdiksgbzfpxszpso.supabase.co; form-action 'self' https:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
-
-# Material interno: fuera de los buscadores.
+# Material interno: fuera de los buscadores (defensa en profundidad: .assetsignore ya no lo publica).
 /docs/*
   X-Robots-Tag: noindex
 /tools/*
@@ -41,3 +33,13 @@
   X-Robots-Tag: noindex
 /.claude/*
   X-Robots-Tag: noindex
+/supabase/*
+  X-Robots-Tag: noindex
+
+# La bienvenida lleva enlaces de formulario externos (form-action https:): sustituye la política de /* por la de su meta, más frame-ancestors.
+/bienvenida
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self' https:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+/bienvenida.html
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'self' https:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'

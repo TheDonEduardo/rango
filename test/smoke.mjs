@@ -174,6 +174,20 @@ if (casos) {
 
 // PWA: todo lo que precarga el service worker y los iconos del manifiesto deben existir.
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+// Service worker: decisión red/copia (función pura planDe extraída del propio sw.js).
+{
+  const f = sw.match(/const VENTANA_COPIA = (\d+);[\s\S]*?\nfunction planDe\([\s\S]*?\n\}\n/);
+  if (!f) errs.push('sw.js: no se encuentra planDe()');
+  else {
+    const planDe = new Function(f[0] + '; return planDe;')();
+    const ahora = 1e6;
+    if (planDe(true, 0, ahora) !== 'limite') errs.push('sw: una navegación sin modo copia debe ir a la red con límite');
+    if (planDe(false, 0, ahora) !== 'red') errs.push('sw: un recurso con la red bien debe ir a la red sin límite');
+    if (planDe(false, ahora - 5000, ahora) !== 'copia' || planDe(true, ahora - 5000, ahora) !== 'copia') errs.push('sw: tras una navegación lenta, todo debe servirse de la copia durante la ventana');
+    if (planDe(false, ahora - 31000, ahora) !== 'red') errs.push('sw: pasada la ventana (30 s), el recurso vuelve a la red');
+    if (/ctl\.abort/.test(sw)) errs.push('sw: nunca se debe cancelar la descarga de red al servir la copia');
+  }
+}
 const pre = JSON.parse(sw.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
 const preOpc = JSON.parse(sw.match(/const OPCIONALES = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
 for (const f of pre) if (f !== './' && !fs.existsSync(path.join(root, f))) errs.push('sw.js precarga un archivo obligatorio que no existe: ' + f);
@@ -220,6 +234,33 @@ for (const f of ['index.html', 'bienvenida.html']) {
 for (const f of ['index.html', 'bienvenida.html', 'sw.js', 'src/styles.css']) if (/fonts\.(googleapis|gstatic)\.com/.test(fs.readFileSync(path.join(root, f), 'utf8'))) errs.push(f + ' sigue pidiendo fuentes a Google');
 for (const f of fs.readdirSync(path.join(root, 'fonts')).filter(f => /\.(woff2|css)$/.test(f))) if (!pre.includes('fonts/' + f)) errs.push('sw.js no precarga fonts/' + f);
 for (const m of fs.readFileSync(path.join(root, 'fonts/fuentes.css'), 'utf8').matchAll(/url\(([^)]+)\)/g)) if (!fs.existsSync(path.join(root, 'fonts', m[1]))) errs.push('fuente inexistente: ' + m[1]);
+
+// Publicación (Cloudflare Workers Builds, assets en «.»): .assetsignore deja fuera todo lo que no es la app y no excluye nada de lo que la app necesita.
+{
+  const ai = fs.readFileSync(path.join(root, '.assetsignore'), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  // Réplica mínima de la sintaxis de .gitignore para estas reglas: «/x/» (carpeta en la raíz), «/x» (archivo en la raíz), «/x*» (prefijo).
+  const ignorado = rel => ai.some(r => { const a = r.replace(/^\//, ''); if (a.endsWith('/')) return rel.startsWith(a); if (a.endsWith('*')) return rel.split('/')[0].startsWith(a.slice(0, -1)); return rel === a || rel.startsWith(a + '/'); });
+  for (const x of ['docs/estado.md', 'tools/casos.py', 'test/smoke.mjs', '.claude/settings.json', 'supabase/config.toml', 'CLAUDE.md', 'README.md', 'package.json', '.mcp.json', 'graphify-out/graph.json', '.github/workflows/rango_test.yml', '.assetsignore', '.gitignore'])
+    if (!ignorado(x)) errs.push('.assetsignore no cubre ' + x + ' (se publicaría en la web)');
+  const necesarios = ['index.html', 'bienvenida.html', 'sw.js', '_headers', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'src/main.js', 'src/app.js', 'src/styles.css', 'src/content/units.json', 'icons/og.png', 'fonts/fuentes.css'];
+  for (const x of necesarios.concat(pre.map(u => u.replace(/^\.\//, '')).filter(u => u && !u.endsWith('/'))))
+    if (ignorado(x)) errs.push('.assetsignore excluye ' + x + ', que la app necesita');
+  // robots.txt y sitemap.xml: dirección canónica y las dos páginas públicas.
+  const rb = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8'), sm = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  if (!/^Sitemap: https:\/\/getrango\.app\/sitemap\.xml$/m.test(rb) || /^Disallow:\s*\/\s*$/m.test(rb)) errs.push('robots.txt: falta el Sitemap o bloquea todo el sitio');
+  for (const u of ['https://getrango.app/', 'https://getrango.app/bienvenida']) if (!sm.includes('<loc>' + u + '</loc>')) errs.push('sitemap.xml no lista ' + u);
+  // bienvenida.js no hace peticiones: su política no admite Supabase (ni en la meta ni en _headers).
+  const bv = fs.readFileSync(path.join(root, 'bienvenida.html'), 'utf8'), hd = fs.readFileSync(path.join(root, '_headers'), 'utf8');
+  if (/supabase/.test(bv)) errs.push('bienvenida.html: su política de seguridad no debe admitir Supabase');
+  if (/fetch\(|XMLHttpRequest|sendBeacon/.test(fs.readFileSync(path.join(root, 'src/bienvenida.js'), 'utf8'))) errs.push('src/bienvenida.js hace peticiones: revisa connect-src de bienvenida.html');
+  const secBv = hd.slice(hd.indexOf('/bienvenida\n')); if (/supabase/.test(secBv)) errs.push('_headers: las reglas de /bienvenida no deben admitir Supabase');
+  // `?dev` solo existe en localhost: la comprobación vive en config.js (esLocal).
+  const {esLocal} = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
+  if (!esLocal('localhost') || !esLocal('127.0.0.1') || esLocal('getrango.app') || esLocal('thedoneduardo.github.io') || esLocal('localhost.evil.com')) errs.push('esLocal: solo localhost y 127.0.0.1');
+  if (!/export const DEV=[^;]*esLocal\(location\.hostname\)/.test(fs.readFileSync(path.join(root, 'src/views/home.js'), 'utf8'))) errs.push('home.js: DEV debe exigir esLocal(location.hostname)');
+}
+// esc/tx escapan también la comilla simple (atributos con comillas simples).
+{ const U = await import(pathToFileURL(path.join(root, 'src/util.js')).href); if (U.esc(`a'b"c<d>&`) !== 'a&#39;b&quot;c&lt;d&gt;&amp;' || !U.tx(`l'a`).includes('&#39;')) errs.push('esc/tx deben escapar & < > " \''); }
 
 // Textos de la interfaz: toda clave t.xxx usada en src/ existe en textos.js (evita «undefined» en pantalla).
 {
@@ -783,6 +824,14 @@ if (fs.existsSync(semPath)) {
     if (run.lives !== lives || Object.keys(st.stats.ex).length !== ex0 || Object.keys(st.srs).length !== srs0 || run.done + run.tDone !== hecho0 + 1 || !st.tarjetas[u.id].includes(c.id)) errs.push('tarjeta en la lección: «Entendido» no debe quitar vidas ni tocar estadísticas o repaso, y debe guardar la tarjeta como vista');
     if (run.firstWrong !== 0 || run.seen.size > run.done) errs.push('tarjeta en la lección: no cuenta como ejercicio');
     T.goHome(); }
+  // Robustez: un segundo «Comprobar» (doble toque) no vuelve a corregir (ni quita otra vida); abrir una lección que no existe no lanza.
+  { const L = lecs[0]; T.startRun0(L); const run = T.getRun(); let g = 0; while (run.queue[0].t === 'tarjeta' && g++ < 9) T.act('entendido');
+    const ex = run.queue[0]; give(ex, wrong(ex)); T.check(); const vidas = run.lives, msg = run.msg; T.check(); T.act('check');
+    if (!run.checked || run.lives !== vidas || run.msg !== msg || vidas !== 2) errs.push('check: un segundo «Comprobar» no debe repetir la corrección (vidas ' + vidas + ' → ' + run.lives + ')');
+    if (!/<button[^>]*class="btn primary"[^>]*data-act="next"/.test(app.innerHTML)) errs.push('check: falta el botón «Continuar» tras comprobar');
+    T.goHome();
+    let lanzo = false; try { T.act('open', {id: 'no-existe'}); } catch { lanzo = true; }
+    if (lanzo || T.getView() !== 'home') errs.push('open: una lección inexistente no debe lanzar ni cambiar de pantalla'); }
   // Premio único: tarjetas repartidas entre dos lecciones; el XP de la guía llega en el resultado de la segunda, sin aviso en la lección.
   { const U = lecs.map(l => l.unit).find((u, i, a) => a.indexOf(u) === i && u.lessons.length >= 2 && (() => { const enl = enlazadas(u), vistas = new Set([...u.guia.filter(c => !enl.has(c.id)).map(c => c.id), ...u.lessons[0].ex.map(e => e.guia).filter(Boolean)]); return vistas.size > 0 && vistas.size < u.guia.length; })());
     if (!U) errs.push('tarjetas: no hay una unidad con tarjetas repartidas en dos lecciones para probar el premio');
@@ -1354,7 +1403,7 @@ if (!app.innerHTML.includes('class="cv-b"') || !app.innerHTML.includes('menos qu
   if (!T.homeHTML().includes('<button class="link" data-act="herramientas">Herramientas</button>')) errs.push('el pie del inicio no enlaza a Herramientas');
   // Menú de la cabecera: botón con aria-expanded y panel con las acciones del pie (el panel solo existe abierto).
   { const hm = T.homeHTML(), mn = T.menuHTML();
-    if (!/<button[^>]*id="menu-b"[^>]*aria-expanded="false"[^>]*aria-controls="menu-p"[^>]*aria-label="Menú"/.test(hm)) errs.push('el inicio no tiene el botón de menú accesible');
+    if (!/<button[^>]*id="menu-b"[^>]*aria-expanded="false"[^>]*aria-label="Menú"/.test(hm)) errs.push('el inicio no tiene el botón de menú accesible (sin aria-controls hasta abrir el panel)');
     for (const a of ['herramientas', 'itinerarios', 'glosario', 'stats', 'legal', 'privacidad']) if (!mn.includes('data-act="' + a + '"')) errs.push('el menú no ofrece ' + a);
     if (hm.includes('id="menu-p"')) errs.push('el panel del menú no debe estar en el DOM cerrado'); }
   T.goHome();
@@ -3541,7 +3590,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const ahora = Date.parse('2026-12-14T12:00:00Z'), fut = '2027-01-10T00:00:00.000Z', pas = '2026-12-01T00:00:00.000Z';
   const F = (estado, fin = fut, extra = {}) => ({precio: 'anual', estado, fin_periodo: fin, cancela_al_final: false, ...extra});
   if (A.tienePlus() !== false) errs.push('pagos: sin respuesta del servidor tienePlus debe ser false');
-  for (const [f, v, w] of [[F('active'), true, 'active'], [F('trialing'), true, 'trialing'], [F('past_due', fut, {fallo_desde: '2026-12-10T00:00:00.000Z'}), true, 'past_due con fallo reciente'], [F('past_due', fut, {fallo_desde: '2026-12-05T00:00:00.000Z'}), false, 'past_due con fallo de hace más de 7 días'], [F('past_due'), false, 'past_due sin fallo_desde'], [F('past_due', pas, {fallo_desde: '2026-12-10T00:00:00.000Z'}), false, 'past_due vencida'],
+  for (const [f, v, w] of [[F('active'), true, 'active'], [F('trialing'), true, 'trialing'], [F('past_due', fut, {fallo_desde: '2026-12-10T00:00:00.000Z'}), true, 'past_due con fallo reciente'], [F('past_due', fut, {fallo_desde: '2026-12-05T00:00:00.000Z'}), false, 'past_due con fallo de hace más de 7 días'], [F('past_due'), false, 'past_due sin fallo_desde'], [F('past_due', fut, {fallo_desde: '2026-12-20T00:00:00.000Z'}), false, 'past_due con fallo_desde en el futuro'], [F('past_due', pas, {fallo_desde: '2026-12-10T00:00:00.000Z'}), false, 'past_due vencida'],
     [F('active', pas), false, 'active vencida'], [F('canceled'), false, 'canceled'], [F('incomplete'), false, 'incomplete'], [F('incomplete_expired'), false, 'incomplete_expired'], [F('unpaid'), false, 'unpaid'], [F('paused'), false, 'paused'],
     [F('active', null), false, 'sin fin_periodo'], [F('active', 'mañana'), false, 'fin no válido'], [F('<b>x</b>'), false, 'estado raro'], [null, false, 'null'], ['active', false, 'cadena'], [[], false, 'array']])
     if (A.tienePlus(f, ahora) !== v) errs.push(`pagos: tienePlus(${w}) debería ser ${v}`);
@@ -4143,7 +4192,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
         for (const c of I) if (ok(c) !== null) errs.push('reto: no debe valer ' + JSON.stringify(c).slice(0, 60));
         if (RT.leerReto('2026-W53.5.1', new Date(2027, 0, 4)) === null || RT.leerReto('2026-W52.5.1', new Date(2027, 0, 4)) !== null || RT.leerReto('2027-W01.5.1', new Date(2027, 0, 4)) === null) errs.push('reto: cambio de año (semana 53 de 2026 y 01 de 2027)');
         const un = RT.enlaceReto('https://x.test/rango/', '2026-W51', 180, 5), pq = new URLSearchParams(un.split('?')[1]).get('reto');
-        if (un !== 'https://x.test/rango/?reto=2026-W51.180.5' || !ok(pq) || RT.codigoReto('2026-W51', 99999, 99999) !== '2026-W51.20000.3650' || RT.codigoReto('2026-W51', -4, NaN) !== '2026-W51.0.0' || /[<>&"' ]/.test(un.split('?')[1])) errs.push('reto: enlace: ' + un);
+        if (un !== 'https://x.test/rango/?reto=2026-W51.180.5&utm_source=compartir&utm_medium=social&utm_campaign=reto' || new URLSearchParams(un.split('?')[1]).get('utm_campaign') !== 'reto' || !ok(pq) || RT.codigoReto('2026-W51', 99999, 99999) !== '2026-W51.20000.3650' || RT.codigoReto('2026-W51', -4, NaN) !== '2026-W51.0.0' || /[<>"' ]/.test(un.split('?')[1])) errs.push('reto: enlace: ' + un);
         if (RT.retoLimpio({semana: '2026-W51', xp: 1.5, racha: 1}) || RT.retoLimpio({semana: '2026-W51', xp: 1, racha: '2'}) || RT.retoLimpio([]) || RT.retoLimpio('x') || Object.keys(RT.retoLimpio({semana: '2026-W51', xp: 1, racha: 2, x: 'y', __proto__: {z: 1}})).join() !== 'semana,xp,racha') errs.push('reto: retoLimpio');
         if (E.completar({retoAmigo: {semana: '<b>', xp: 5, racha: 1}, xp: 1}).retoAmigo !== null || E.completar({retoAmigo: 7, xp: 1}).retoAmigo !== null || E.completar({xp: 1}).retoAmigo !== null || E.completar({retoAmigo: {semana: '2026-W50', xp: 5, racha: 1}, xp: 1}).retoAmigo.xp !== 5) errs.push('reto: saneado de S.retoAmigo');
         // «Hoy»: línea del reto de un amigo (semana actual o anterior), superado, sin XP del amigo, semana vieja y novato; cabecera con el rango

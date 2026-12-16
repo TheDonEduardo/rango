@@ -35,6 +35,7 @@ export function lienzoLogro(titulo){
   });
   g.fillStyle=C.ink2;g.font=fuente(500,32);
   g.fillText(t.compartirPie(S.xp,UNITS.filter(u=>S.dominadas[u.id]).length),96,1036);
+  g.textAlign='right';g.fillStyle=C.acc;g.font=fuente(700,32);g.fillText(t.compartirDominio,984,1036);g.textAlign='left';  // el pie lleva la dirección de la app
   return cv;
 }
 

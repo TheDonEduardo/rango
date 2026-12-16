@@ -43,6 +43,15 @@ const cuerpo = JSON.stringify({id: 'evt_1', type: 'customer.subscription.updated
   for (const o of ['https://evil.example', 'http://localhost:5174', 'https://getrango.app.evil.com', null, '*']) ok(C.cabecerasCors(o) === null, 'cors debe rechazar ' + o);
 }
 
+// crear-pago: solo valen los planes propios de LOOKUP (no «toString» ni «constructor») y la clave de idempotencia agrupa por usuario, plan y ventana de 2 minutos
+{
+  ok(C.esPlan('mensual') && C.esPlan('anual') && C.esPlan('fundadores'), 'esPlan: los planes de LOOKUP deben valer');
+  for (const x of ['toString', 'constructor', '__proto__', 'hasOwnProperty', 'undefined', '']) ok(!C.esPlan(x), 'esPlan no debe aceptar ' + x);
+  const T0 = 1800000000000, k = (u, p, pr, t) => C.claveCheckout(u, p, pr, t);
+  ok(k(U1, 'anual', true, T0) === k(U1, 'anual', true, T0 + 1000), 'misma ventana: misma clave');
+  ok(k(U1, 'anual', true, T0) !== k(U1, 'anual', true, T0 + 3 * 60 * 1000), 'otra ventana: otra clave');
+  ok(k(U1, 'anual', true, T0) !== k(U2, 'anual', true, T0) && k(U1, 'anual', true, T0) !== k(U1, 'mensual', true, T0) && k(U1, 'anual', true, T0) !== k(U1, 'anual', false, T0), 'usuario, plan y prueba cambian la clave');
+}
 // Decisión de crear-pago: portal o Checkout, y prueba de 7 días
 {
   const AH = 1800000000, st = (status, created = AH - 10) => ({status, created});
@@ -132,6 +141,10 @@ const ev = (type, o) => ({id: 'evt_x', type, data: {object: o}});
   const e2 = doble({sub_1: sub()}); e2.db.guardar = async () => { const e = new Error('db upsert 500'); e.codigo = ''; throw e; };
   lanzo = false; try { await W.procesarEvento(ev('customer.subscription.updated', {id: 'sub_1'}), e2); } catch { lanzo = true; }
   ok(lanzo, 'un fallo de la base distinto debe lanzar para que Stripe reintente');
+  // Conflicto de stripe_customer único (23505): se registra y se responde 2xx (no 500, que Stripe reintentaría sin fin)
+  const c5 = doble({sub_1: sub()}); c5.db.guardar = async () => { const e = new Error('db upsert 409 23505'); e.codigo = '23505'; throw e; };
+  lanzo = false; r = null; try { r = await W.procesarEvento(ev('customer.subscription.updated', {id: 'sub_1'}), c5); } catch { lanzo = true; }
+  ok(!lanzo && r === 'conflicto stripe_customer', 'conflicto 23505: debe responder sin lanzar: ' + r + lanzo);
   // tabla(): un 409 con code 23503 de PostgREST llega con .codigo
   const f = async () => new Response(JSON.stringify({code: '23503', message: 'x'}), {status: 409});
   let cod = ''; try { await C.tabla({url: 'https://x.supabase.co', servicio: 'svc'}, f).guardar({user_id: U1}); } catch (e) { cod = e.codigo + ' ' + e.message; }

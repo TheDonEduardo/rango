@@ -31,9 +31,13 @@ const leerSesion=()=>{try{return JSON.parse(localStorage.getItem(CLAVE))}catch(e
 const guardarSesion=s=>{try{s?localStorage.setItem(CLAVE,JSON.stringify(s)):localStorage.removeItem(CLAVE)}catch(e){}};
 export const sesion=()=>cuentaActiva()?leerSesion():null;
 
+const LIMITE_PEDIR=15000;
 async function pedir(ruta,{method='GET',body,token,headers={}}={}){
   if(!cuentaActiva())throw new Error('cuentas desactivadas en este host');
-  const r=await fetch(cfg.url+ruta,{method,headers:Object.assign({apikey:cfg.anon,'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{},headers),body:body==null?undefined:JSON.stringify(body)});
+  // Límite de 15 s: una petición colgada lanza un error (como cualquier fallo de red) y deja libres los botones (ses.cuentaEnviando).
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null,reloj=ctl?setTimeout(()=>ctl.abort(),LIMITE_PEDIR):0;
+  try{
+  const r=await fetch(cfg.url+ruta,{method,headers:Object.assign({apikey:cfg.anon,'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{},headers),body:body==null?undefined:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
   if(!r.ok){
     const e=new Error(ruta+': '+r.status);e.status=r.status;
     // Código y mensaje del error de Supabase (p. ej. error_code «captcha_failed»), solo para que la app distinga el fallo del CAPTCHA.
@@ -41,6 +45,7 @@ async function pedir(ruta,{method='GET',body,token,headers={}}={}){
     throw e;
   }
   const txt=await r.text();return txt?JSON.parse(txt):null;
+  }finally{clearTimeout(reloj)}  // el límite cubre también la lectura del cuerpo
 }
 
 // Acceso con código de un solo uso: pedirCodigo() hace que Supabase envíe por correo un código de 6 dígitos y

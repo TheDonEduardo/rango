@@ -58,6 +58,9 @@ export function accesoDe(f,ahora=Date.now()){
   f=filaLimpia(f);
   if(!f||!ESTADOS_CON_ACCESO.includes(f.estado)||!f.fin_periodo||Date.parse(f.fin_periodo)<=ahora)return null;
   // Cobro fallido: margen corto desde el primer fallo; sin fecha del fallo, no hay acceso.
-  if(f.estado==='past_due'&&!(f.fallo_desde&&ahora-Date.parse(f.fallo_desde)<=GRACIA_PAGO_DIAS*864e5))return null;
+  if(f.estado==='past_due'){
+    const desde=f.fallo_desde?ahora-Date.parse(f.fallo_desde):NaN;  // fallo_desde en el futuro (reloj o dato raro): cota inferior, sin acceso
+    if(!(desde>=0&&desde<=GRACIA_PAGO_DIAS*864e5))return null;
+  }
   return {hasta:f.fin_periodo.slice(0,10)};
 }

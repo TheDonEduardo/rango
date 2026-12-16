@@ -86,6 +86,9 @@ export async function procesarEvento(ev: any, deps: { stripe: (m: string, r: str
   } catch (e: any) {
     // Usuario borrado entre tanto (clave ajena): no hay nada que guardar y reintentar no sirve; se responde 2xx.
     if (e && e.codigo === '23503') return 'usuario borrado';
+    // stripe_customer es único: otra fila ya lo tiene (cliente de Stripe compartido por dos usuarios). Reintentar no lo arregla: se registra
+    // (sin datos personales) para revisarlo a mano y se responde 2xx en vez de 500.
+    if (e && e.codigo === '23505') { console.error('webhook: conflicto de stripe_customer único (revisar a mano)', sub.id); return 'conflicto stripe_customer'; }
     throw e;
   }
   return 'ok ' + sub.status;

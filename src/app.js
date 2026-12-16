@@ -13,7 +13,7 @@ import {cuentaActiva,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrar
 import {compartirLogro} from './compartir.js';
 import {medir} from './medicion.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
-import {homeHTML,menuHTML} from './views/home.js';
+import {homeHTML,menuHTML,DEV} from './views/home.js';
 import {lessonHTML,resultHTML,failHTML,veredictoTxt,confActiva,sinSig} from './views/lesson.js';
 import {simHTML,simInfo,simValid,simSave,simHist,simulate,SIM_PLACE} from './views/sim.js';
 import {tamanoHTML,tamanoOutHTML,tamanoCtrl,tamanoResumen} from './views/tamano.js';
@@ -67,7 +67,7 @@ const VISTAS={home:homeHTML,legal:()=>legalHTML(false),sim:simHTML,calc:calcHTML
 function cerrarMenu(foco){
   const p=$app.querySelector('#menu-p'),b=$app.querySelector('#menu-b');
   if(!p)return false;
-  p.remove();b.setAttribute('aria-expanded','false');if(foco)b.focus({preventScroll:true});
+  p.remove();b.setAttribute('aria-expanded','false');b.removeAttribute('aria-controls');if(foco)b.focus({preventScroll:true});
   return true;
 }
 // Si una pantalla falla al dibujarse (p. ej. un estado guardado con datos raros), en vez de dejar la app en blanco se
@@ -117,6 +117,8 @@ function pintar(){
   const run=ses.run;
   if(ses.view==='result')contar($app.querySelector('[data-cuenta]'));
   if(ses.view==='lesson'&&!run.checked){const T=tipoDe(run.queue[0]);if(T.focus)T.focus()}
+  // Tras «Comprobar», el foco va a «Continuar»: el teclado y los lectores de pantalla siguen la explicación (Enter sigue funcionando: el global lo trata como un botón).
+  else if(ses.view==='lesson'&&run.checked){const b=$app.querySelector('.fb [data-act=next]');if(b&&b.focus)b.focus({preventScroll:true})}
   // Guía: el foco va al botón principal, así el teclado y los lectores de pantalla siguen la tarjeta nueva.
   if(ses.view==='guia'||ses.view==='intro'){const b=$app.querySelector('.gnav .btn.primary');if(b&&b.focus)b.focus({preventScroll:true})}
   // Caso ramificado: el foco va al título de cada paso (lector de pantalla) o, tras decidir, al botón de continuar.
@@ -308,7 +310,7 @@ function startRun(L,pre){
   ses.view='lesson';render();
 }
 function check(){
-  const run=ses.run,ex=run.queue[0];if(ex.t==='tarjeta')return;
+  const run=ses.run,ex=run.queue[0];if(ex.t==='tarjeta'||run.checked)return;  // un segundo «Comprobar» (doble toque) no vuelve a corregir ni salta la explicación
   const ok=TIPOS[ex.t].correct(ex,run);
   const conf=confActiva(run,ex)?run.conf:null;  // solo si el usuario eligió y la pantalla lo ofrecía (primer intento)
   run.ok=ok;run.checked=true;run.confNota=null;
@@ -471,7 +473,9 @@ async function copiarTexto(texto){
 }
 const ACCIONES={
   open(b){
-    const L=FLAT.find(l=>l.id===b.dataset.id),s=statuses()[L.id];
+    const L=FLAT.find(l=>l.id===b.dataset.id);
+    if(!L){toast(t.contenidoError);return}  // lección que ya no existe (botón viejo, id retirado)
+    const s=statuses()[L.id];
     if(bloqueado(L))return;
     if(plusActivo()&&!puede(L,S)){abrirPlus();return}
     if(s==='locked'){toast(!libre(trackOf(L.unit))&&!advancedOpen()?t.bloqueadaBasico:t.bloqueadaAnterior);return}
@@ -575,7 +579,7 @@ const ACCIONES={
   },
   termcerrar(){cerrarTermino(true)},
   // Menú de la cabecera: se abre y cierra sin redibujar; al abrir, el foco va a la primera opción.
-  menu(){const abierto=!!$app.querySelector('#menu-b[aria-expanded=true]');if(abierto)cerrarMenu(true);else{const b=$app.querySelector('#menu-b');if(!b)return;b.insertAdjacentHTML('afterend',menuHTML());b.setAttribute('aria-expanded','true');const f=$app.querySelector('#menu-p button');if(f)f.focus({preventScroll:true})}},
+  menu(){const abierto=!!$app.querySelector('#menu-b[aria-expanded=true]');if(abierto)cerrarMenu(true);else{const b=$app.querySelector('#menu-b');if(!b)return;b.insertAdjacentHTML('afterend',menuHTML());b.setAttribute('aria-expanded','true');b.setAttribute('aria-controls','menu-p');const f=$app.querySelector('#menu-p button');if(f)f.focus({preventScroll:true})}},
   glosvolver(){const v=ses.glosDesde;ses.glosDesde=null;if(v){ses.view=v;render()}else ACCIONES.home()},
   // Desde una lección o una guía, «Volver» regresa allí (la lección sigue en curso).
   glosario(){cerrarTermino();if(bloqueado('glosario'))return;ses.glosDesde=['lesson','guia'].includes(ses.view)?ses.view:null;ir('glosario');const i=$app.querySelector('#glos-q');if(i)i.focus({preventScroll:true})},
@@ -750,8 +754,9 @@ const ACCIONES={
   track(b){if(bloqueado('ruta:'+b.dataset.track))return;S.track=b.dataset.track;save();ses.homeY=0;render()},
   skipbasics(){if(bloqueado('skipbasics'))return;S.skipBasics=true;save();ses.homeY=0;render();toast(t.rutasAbiertas)},
   // Herramientas de desarrollo: solo aparecen con ?dev en la dirección.
-  unlock(){S.all=!S.all;save();ses.homeY=window.scrollY;render()},
+  unlock(){if(!DEV)return;S.all=!S.all;save();ses.homeY=window.scrollY;render()},
   reset(){
+    if(!DEV)return;
     if(!ses.resetArm){ses.resetArm=true;ses.homeY=window.scrollY;render();setTimeout(()=>{if(ses.resetArm){ses.resetArm=false;if(ses.view==='home'){ses.homeY=window.scrollY;render()}}},4000)}
     else{resetState();ses.resetArm=false;ses.homeY=0;render()}
   },
@@ -850,6 +855,7 @@ document.addEventListener('keydown',e=>{
   }
   if((e.key==='Enter'||e.key===' ')&&el.closest&&el.closest('.cd[tabindex],.lv')&&!run.checked){e.preventDefault();if(T.svg)T.svg(el.closest('.cd,.lv'),run);return}
   // Enter mantenido (auto-repetición) no debe comprobar y saltar la explicación de un golpe.
+  if(e.key==='Enter'&&e.repeat&&el.closest&&el.closest('[data-act=next]')){e.preventDefault();return}  // el foco ya está en «Continuar»: mantener Enter no debe saltar la explicación
   if(e.key!=='Enter'||e.repeat)return;
   // Paso «tarjeta»: Enter equivale a «Entendido» (si el foco está en otro botón, ese botón hace lo suyo).
   if(run.queue[0].t==='tarjeta'){if(!(el.closest&&el.closest('button'))){e.preventDefault();ACCIONES.entendido()}return}
@@ -903,6 +909,11 @@ if(typeof location!=='undefined'&&/[?&]reto=/.test(location.search||'')){
   q.delete('reto');const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+(location.hash||''));
 }
+// Parámetros de campaña (utm_*, de los enlaces compartidos): la app los ignora y los quita de la dirección.
+if(typeof location!=='undefined'&&/[?&]utm_/.test(location.search||'')){
+  const q=new URLSearchParams(location.search);[...q.keys()].filter(k=>k.startsWith('utm_')).forEach(k=>q.delete(k));const r=q.toString();
+  history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
+}
 render();
 // Tras el primer pintado, el resto del contenido en segundo plano (primero la ruta guardada). Al llegar una ruta, las
 // estadísticas (que listan preguntas) se redibujan para que aparezca su texto.
@@ -920,13 +931,23 @@ alCargar(k=>{
   }
   // Estadísticas: al llegar una ruta se redibujan los puntos débiles, pero no si el usuario está en un campo (hora del recordatorio,
   // correo, selector…): redibujar borraría lo que escribe y le quitaría el foco.
-  if(ses.view==='stats'&&(!document.activeElement||document.activeElement===document.body||!$app.contains(document.activeElement)||!document.activeElement.matches('input,select,textarea,[role=switch],[data-act=meta]')))render();
+  // Con el foco en un campo no se redibuja (se perdería lo escrito); con el foco en un botón o enlace se redibuja y se devuelve el foco
+  // al mismo elemento (por id o data-act), para que «Puntos débiles» no se quede en «Cargando el contenido…».
+  if(ses.view==='stats'){
+    const a=document.activeElement,dentro=a&&a!==document.body&&$app.contains(a);
+    if(!dentro)render();
+    else if(!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){
+      const sel=a.id?'#'+CSS.escape(a.id):a.dataset&&a.dataset.act?`[data-act="${CSS.escape(a.dataset.act)}"]`+(a.dataset.m?`[data-m="${CSS.escape(a.dataset.m)}"]`:''):'';
+      const y=window.scrollY;render();window.scrollTo(0,y);
+      const b=sel&&$app.querySelector(sel);if(b&&b.focus)b.focus({preventScroll:true});
+    }
+  }
 });
 // <html data-extras> avisa de que ya llegó todo lo diferido (los tests de navegador esperan a esa marca antes de mirar el inicio).
 asegurarNoNovato();  // quien ya dejó de ser novato no vuelve a serlo (la poda de días no lo devuelve)
 asegurarMisiones();  // las misiones de hoy se fijan al arrancar (pintar no toca S)
 const marcaExtras=()=>{try{document.documentElement.dataset.extras='1'}catch(e){}};
-setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(marcaExtras)},0);
+setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(ok=>{if(ok)marcaExtras()},()=>{})},0);
 // Lo diferido que falló (sin red) se reintenta al volver a la app; lo ya cargado no se vuelve a pedir.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargarExtras().then(ok=>{if(ok)marcaExtras()})});
 
