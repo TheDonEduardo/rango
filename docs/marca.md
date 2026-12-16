@@ -9,12 +9,15 @@ actual y gris la siguiente bloqueada. Fondo azul marino `#12202F`, verde
 
 - `icon.svg`: icono de la app y favicon (fondo redondeado).
 - `marca.svg`: solo la marca, sin fondo (para cabeceras y vídeos).
-- `logo-horizontal.svg`: marca + RANGO + lema, para cabeceras y redes.
+- `logo-horizontal.svg`: marca + «Rango» + lema (texto convertido a trazados con Bricolage Grotesque e IBM Plex Sans de `fonts/`, sin depender de fuentes instaladas), para cabeceras y redes.
 - `logo-vertical.svg`: versión apilada, para avatar con texto y carteles.
 - `icon-192.png`, `icon-512.png`, `maskable-512.png`, `apple-touch-icon.png`:
   iconos de la PWA, generados desde la misma marca con
-  `node tools/iconos.cjs` (requiere Playwright con Chromium). Al cambiar la
-  marca hay que regenerarlos y subir el resultado.
+  `node tools/iconos.cjs` (requiere Playwright con Chromium; fuera del repo,
+  `NODE_PATH=/opt/node-tools/node_modules node tools/iconos.cjs`). Al cambiar
+  la marca hay que regenerarlos y subir el resultado.
+- `og.png` (1200×630, imagen al compartir el enlace): la genera el mismo
+  comando, con las fuentes de `fonts/` incrustadas.
 
 En la app, el logo de la cabecera es SVG en línea (`LOGO` en `src/icons.js`,
 estilos `.brand` en `src/styles.css`) y en `bienvenida.html` va incrustado

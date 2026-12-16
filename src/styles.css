@@ -57,11 +57,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .brand svg{width:34px;height:25px}
 .brand .w{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
 .brand .wv{stroke:var(--up);stroke-width:2.4;stroke-linecap:round}
-.brand .wa{stroke:#F5B041;stroke-width:2.4;stroke-linecap:round}
-.brand .wg{stroke:#64748B;stroke-width:2.4;stroke-linecap:round}
+.brand .wa{stroke:var(--accent);stroke-width:2.4;stroke-linecap:round}
+.brand .wg{stroke:var(--ink-2);stroke-width:2.4;stroke-linecap:round}
 .brand .b{fill:var(--up)}
-.brand .a{fill:#F5B041}
-.brand .g{fill:#64748B}
+.brand .a{fill:var(--accent)}
+.brand .g{fill:var(--ink-2)}
 .stats{display:flex;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
 .chip.fire .ico{color:#E8731A}
@@ -928,11 +928,12 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 @media (max-width:420px){
   .top{gap:8px}
   .brand{font-size:20px;gap:6px}
-  .brand svg{width:27px;height:20px}
+  .brand svg{width:24px;height:18px}
   .stats{gap:4px;min-width:0}
   .chip{padding:6px 8px;gap:4px;font-size:14px}
   .chip .ico{width:14px;height:14px}
   .chip.vstat .ico{width:18px;height:18px}
   .chip.vstat{padding:6px 8px}
 }
+@media (max-width:370px){.brand{font-size:18px;gap:5px}}
 .plus-plan .btn{margin-top:8px}
