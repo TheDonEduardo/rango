@@ -55,7 +55,7 @@ Comprueba requisitos, cuotas y comisiones en las páginas oficiales antes de emp
 
 - `CONTACTO`: correo que recibe los avisos de «¿Ves un error?» (y la lista de espera si no hay formulario).
 - `LISTA_ESPERA`: dirección de un formulario que acepte POST con un campo `email` (Formspree, Tally, Google Forms…) para `bienvenida.html`.
-- `MEDICION_URL`: servicio que recibe los eventos anónimos de `src/medicion.js` (por ejemplo, una función propia o Plausible/Umami con eventos personalizados). Es opcional para el usuario y debe figurar en la política de privacidad.
+- `MEDICION_URL`: Edge Function `medir` de Supabase (`supabase/functions/medir`; desplegar con `--no-verify-jwt` o con `verify_jwt = false` de `supabase/config.toml`, y aplicar antes la parte «Medición» de `docs/supabase.sql`). El usuario puede desactivarla y figura en la política de privacidad.
 
 `bienvenida.html` es la página de presentación: publícala en la raíz del dominio (o como `/`) y deja la app en una ruta propia si quieres separarlas; ahora la enlaza con `./`.
 

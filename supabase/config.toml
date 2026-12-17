@@ -10,3 +10,7 @@ verify_jwt = true
 # Lo llama Stripe, sin JWT de usuario: se autentica con la firma Stripe-Signature.
 [functions.stripe-webhook]
 verify_jwt = false
+
+# Medición de uso anónima: la llama el navegador sin sesión (sendBeacon). Comprueba el Origin y solo suma recuentos.
+[functions.medir]
+verify_jwt = false

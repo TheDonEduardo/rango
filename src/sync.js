@@ -7,6 +7,7 @@ import {SUPABASE_URL,SUPABASE_ANON,hostPermitido,PLUS} from './config.js';
 import {fijarSuscripcion,olvidarSuscripcion,suscripcion,pagosActivos} from './suscripcion.js';
 import {S,STATE_V,DEF,completar,confLimpia,diasLimpios,tarjetasLimpias,reemplazar,soloLectura,alGuardar} from './state.js';
 import {KEY} from './util.js';
+import {medir} from './medicion.js';
 import {t} from './textos.js';
 import {fusionarDiario} from './diario.js';
 import {fusionarLogros} from './logros.js';
@@ -201,7 +202,8 @@ async function sincronizarUna(){
     fijarDueno(s.user.id);if(otra)borrarAparcado(s.user.id);
     fusionado=true;
     // Solo se sube si hace falta: sin remoto, con cambios locales pendientes o si lo fusionado difiere de lo guardado.
-    if(!remoto||pendiente()||canon(S)!==canon(remoto))await subir(s);
+    // Alta nueva: la cuenta aún no tenía progreso en el servidor y la primera subida ha ido bien (señal del servidor, sin guardar nada en el dispositivo).
+    if(!remoto||pendiente()||canon(S)!==canon(remoto)){const subido=await subir(s);if(subido&&!remoto)medir('cuenta_creada')}
     else{estadoCuenta.ultima=new Date();estadoCuenta.error=false}
     return cambio;
   }catch(e){estadoCuenta.error=true;throw e}
@@ -237,14 +239,16 @@ function cuerpoSubida(s){
   if(texto.length>MAX_SUBIDA){console.warn('Rango: el progreso pesa '+Math.round(texto.length/1024)+' KB y no se sube (máximo '+Math.round(MAX_SUBIDA/1024)+' KB).');return null}
   return texto;
 }
+// Devuelve true solo si ha subido de verdad (lanza si la subida falla).
 async function subir(s){
-  s=s||await token();if(!s||soloLectura())return;
+  s=s||await token();if(!s||soloLectura())return false;
   const v=version;
-  if(cuerpoSubida(s)===null){estadoCuenta.error=true;return}
+  if(cuerpoSubida(s)===null){estadoCuenta.error=true;return false}
   await pedir('/rest/v1/progreso',{method:'POST',token:s.access_token,headers:{Prefer:'resolution=merge-duplicates'},
     body:{user_id:s.user.id,estado:S,actualizado:new Date().toISOString()}});
   if(v===version)marcar(false);  // si se guardó algo mientras subía, sigue pendiente
   estadoCuenta.ultima=new Date();estadoCuenta.error=false;
+  return true;
 }
 // Al cerrar o ocultar la página: sube lo pendiente con keepalive. Solo si en esta sesión ya se fusionó con el
 // servidor (si no, se podría pisar lo de otro dispositivo) y con el token aún válido (no se puede renovar aquí).

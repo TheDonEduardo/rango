@@ -12,10 +12,12 @@ import {retoLimpio} from './reto.js';
 
 // Versión del formato guardado. Cada cambio de formato añade un paso a MIGRAR (de la versión n a la n+1),
 // así el progreso de quien ya usa la app se convierte en vez de perderse.
-export const STATE_V=3;
+export const STATE_V=4;
 // Calibración: aciertos y fallos a la primera según lo marcado antes de comprobar (S: seguro, D: con dudas).
 export const confVacia=()=>({sOk:0,sFallo:0,dOk:0,dFallo:0});
-export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',intro:'',rango:0,retoAmigo:null,done:{},all:false,track:'basico',skipBasics:false,avisoBase:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:false,sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
+// Medición anónima (medicion.js): activa por defecto salvo que el navegador pida privacidad (Global Privacy Control o No Rastrear).
+export const medirPorDefecto=()=>typeof navigator==='undefined'||!(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1');
+export const DEF=()=>({v:STATE_V,xp:0,streak:0,last:null,day:null,dayXp:0,diasXp:{},novedades:{},semanaSuperada:'',intro:'',rango:0,retoAmigo:null,done:{},all:false,track:'basico',skipBasics:false,avisoBase:false,legal:0,srs:{},sim:{},calc:null,recordatorio:{hora:'20:00',laborables:false},tamano:tamanoLimpio(null),pago:pagoLimpio(null),dcf:dcfLimpio(null),rapidas:rapidasLimpias(null),itin:null,mercado:null,stats:{ex:{},min:0,conf:confVacia(),perfectas:0,repasos:0,rachaMax:0,misionesDias:0},logros:{},misiones:misionesVacias(),guias:{},leidas:{},tarjetas:{},aprendidos:{},dominadas:{},pruebas:{},meta:40,protector:0,objetivo:null,medir:medirPorDefecto(),sonido:true,confianza:true,reto:null,ramas:{},diario:[],respaldo:{fecha:null,n:0,oculto:null},mod:0,plus:null});
 // Meta diaria elegible y máximo de protectores (antes de load(), que sanea el estado al leerlo).
 export const META_OPC=[20,40,80], PROTECTOR_MAX=2;
 export const DIAS_XP=60, DIA_XP_MAX=10000;  // XP por día: cuántos días se guardan y tope por día (antes de load())
@@ -26,6 +28,9 @@ const MIGRAR={
   // 2 → 3: la Operación de la semana pasa a ser retrospectiva y se resuelve al comprobar (el plan lleva siempre `res`).
   // Los planes pendientes de la versión anterior (sin resultado) se descartan: ya no hay datos para resolverlos.
   2:j=>{const sim={};if(j.sim&&typeof j.sim==='object'&&!Array.isArray(j.sim))for(const k in j.sim){const g=j.sim[k];if(g&&typeof g==='object'&&g.res)sim[k]=g}j.sim=sim;return j},
+  // 3 → 4: la medición anónima pasa a estar activa por defecto (con opción de desactivarla). Hasta ahora `medir` valía false sin que nadie
+  // lo eligiera (el interruptor no se mostraba): se vuelve al valor por defecto, que respeta Global Privacy Control y No Rastrear.
+  3:j=>{j.medir=medirPorDefecto();return j},
 };
 export function migrar(j){
   let v=Number.isInteger(j.v)&&j.v>=1?j.v:1;  // un v corrupto (1.5, -1, "abc") se trata como la versión 1
@@ -131,12 +136,13 @@ export function limpiarEscalares(s){
   for(const k of ['last','day'])if(s[k]!==null&&!fechaValida(s[k]))s[k]=d[k];
   if(!TRACKS.some(r=>r.id===s.track))s.track=d.track;
   if(!META_OPC.includes(s.meta))s.meta=d.meta;
-  for(const k of ['all','skipBasics','avisoBase','medir'])if(s[k]!==true)s[k]=d[k];  // booleanos estrictos: solo `true` cuenta
+  for(const k of ['all','skipBasics','avisoBase'])if(s[k]!==true)s[k]=d[k];  // booleanos estrictos: solo `true` cuenta
   if(typeof s.itin!=='string'||!ID.test(s.itin))s.itin=d.itin;  // id de itinerario (la vista ignora los que no existen)
   const mc=s.mercado;
   s.mercado=obj(mc)&&typeof mc.semana==='string'&&/^\d{4}-W\d{2}$/.test(mc.semana)&&ent(mc.ok,999)&&ent(mc.total,999)&&mc.ok<=mc.total?{semana:mc.semana,ok:mc.ok,total:mc.total}:d.mercado;
   s.reto=obj(s.reto)&&fechaValida(s.reto.fecha)&&typeof s.reto.ok==='boolean'?{fecha:s.reto.fecha,ok:s.reto.ok}:d.reto;
   if(s.intro!==''&&!fechaValida(s.intro))s.intro=d.intro;  // fecha en que se vio la bienvenida ('' = aún no)
+  if(typeof s.medir!=='boolean')s.medir=d.medir;  // la elección del usuario (true o false); otra cosa, el valor por defecto
   if(typeof s.sonido!=='boolean')s.sonido=d.sonido;
   if(typeof s.confianza!=='boolean')s.confianza=d.confianza;
   s.diario=diarioLimpio(s.diario);  // diario de operaciones: solo operaciones válidas (cifras finitas, stop del lado correcto), como mucho 500

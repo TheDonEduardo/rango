@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "npx --yes serve . -l 5173",
-    "test": "node test/smoke.mjs && node test/pagos.mjs",
+    "test": "node test/smoke.mjs && node test/pagos.mjs && node test/medir.mjs",
     "e2e": "node test/e2e.cjs",
     "empaquetar": "node tools/empaquetar.mjs"
   },

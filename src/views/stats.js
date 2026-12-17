@@ -123,7 +123,7 @@ export function statsHTML(){
   ${destrezas}
   <h2 class="sub">${t.puntosDebiles}</h2>${debiles}
   ${recordatorio}
-  ${medicionDisponible()?`<h2 class="sub">${t.medicionTitulo}</h2><p class="note">${t.medicionNota}</p><button class="btn line" data-act="medir" data-v="${S.medir?0:1}" aria-pressed="${S.medir}">${S.medir?t.medicionQuitar:t.medicionActivar}</button>`:''}
+  ${medicionDisponible()?`<h2 class="sub">${t.medicionTitulo}</h2><p class="note">${t.medicionNota}</p><button type="button" class="switch" role="switch" data-act="medir" aria-checked="${S.medir}"><span>${t.medicionEtiqueta}</span><span class="switch-track" aria-hidden="true"></span></button>`:''}
   ${cuentaResumenHTML()}
   <h2 class="sub">${t.copiaTitulo}</h2><p class="note">${sesion()?t.copiaNotaCuenta:t.copiaNota}</p>
   <div class="row copia"><button class="btn line" data-act="exportar">${t.copiaGuardar}</button><button class="btn line" data-act="importar">${t.copiaRecuperar}</button><input type="file" id="imp-file" accept="application/json,.json" hidden></div>

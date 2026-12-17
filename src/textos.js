@@ -238,10 +238,10 @@ export const t={
   privCapa1:'Lo esencial',
   privResumen:(titular,c,prov,cuentas=true)=>[
     `<b>Responsable:</b> ${titular}.`,
-    cuentas?'<b>Para qué:</b> darte el servicio de Rango; gestionar tu cuenta, necesaria para usar Rango salvo la demo (las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día), y sincronizar tu progreso; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.'
-      :'<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
-    cuentas?'<b>Base jurídica:</b> la ejecución del contrato del servicio que solicitas, que exige la cuenta (art. 6.1.b del RGPD), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).'
-      :'<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).',
+    cuentas?'<b>Para qué:</b> darte el servicio de Rango; gestionar tu cuenta, necesaria para usar Rango salvo la demo (las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día), y sincronizar tu progreso; contar el uso de forma anónima (recuentos diarios, sin identificarte; puedes desactivarlo); atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.'
+      :'<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; contar el uso de forma anónima (recuentos diarios, sin identificarte; puedes desactivarlo); atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
+    cuentas?'<b>Base jurídica:</b> la ejecución del contrato del servicio que solicitas, que exige la cuenta (art. 6.1.b del RGPD), tu consentimiento (lista de espera) y el interés legítimo en contar el uso de forma anónima y en corregir el contenido (avisos de errores).'
+      :'<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (lista de espera) y el interés legítimo en contar el uso de forma anónima y en corregir el contenido (avisos de errores).',
     prov?`<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare, Google (Gmail), que presta el buzón del titular donde llegan los avisos de errores, las opiniones y los correos, y, si te apuntas a la lista de espera, ${prov}, que gestiona ese formulario. No vendemos ni cedemos tus datos.`
       :'<b>Destinatarios:</b> solo los proveedores que nos prestan el servicio: Supabase, Cloudflare y el del correo (Google, con Gmail, que presta el buzón del titular, donde también llegan los correos de la lista de espera). No vendemos ni cedemos tus datos.',
     `<b>Tus derechos:</b> acceder, rectificar, borrar, llevarte tus datos, oponerte y limitar su uso, escribiendo a ${c}. Puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).`,
@@ -265,7 +265,7 @@ export const t={
   },
   privSecciones:[
     ['Sin cuenta (modo demo)',[
-      'La cuenta es necesaria para usar Rango, salvo la demo: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día. En la demo, tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
+      'La cuenta es necesaria para usar Rango, salvo la demo: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día. En la demo, tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies ni rastreadores, y la app solo contacta con un servidor propio para el recuento anónimo de uso (ver «Medición anónima»): hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
       '<b>Retar a un amigo:</b> el enlace del reto solo lleva tus XP de la semana, tu racha y el número de la semana. No lleva tu nombre, tu correo ni ningún identificador y no se envía a ningún servidor de Rango: lo compartes tú, con quien quieras, y quien lo abre guarda esas tres cifras en su propio navegador.',
       '<b>Pregúntaselo a una IA:</b> el botón solo copia el texto de la pregunta o de la tarjeta al portapapeles de tu dispositivo. Rango no lo envía a ningún sitio; lo que pegues en otro servicio queda sujeto a las condiciones de ese servicio.',
     ]],
@@ -276,9 +276,10 @@ export const t={
       '<b>Conservación:</b> mientras tengas la cuenta. Al borrarla («Borrar cuenta», en Tu progreso) se elimina del servidor; las copias de seguridad del proveedor se sobrescriben en su ciclo, según el proveedor.',
     ]],
     ['Medición anónima',[
-      '<b>Datos:</b> qué lecciones terminas o dejas a medias y qué preguntas fallas, sin tu nombre, tu correo ni ningún identificador.',
-      '<b>Base jurídica:</b> tu consentimiento. Está desactivada por defecto: la activas tú en Tu progreso y puedes desactivarla cuando quieras.',
-      '<b>Conservación:</b> 24 meses, en agregado.',
+      '<b>Datos:</b> solo recuentos diarios agregados, nunca un registro por persona: visitas (con el canal de origen, de una lista cerrada: TikTok, Instagram, YouTube, X, Facebook, Threads, WhatsApp, Telegram, Reddit, LinkedIn, Google, Bing, DuckDuckGo, correo u otro), veces que se termina la primera lección de Básico (puede contar repeticiones), cuentas creadas y lecciones terminadas por ruta. Sin cookies ni identificadores, y para medir no se lee ni se guarda nada en tu dispositivo. Rango no guarda tu IP ni tu navegador con los recuentos; como en cualquier petición web, el proveedor (Supabase, UE) registra la IP en sus registros técnicos de seguridad durante unos días y luego los borra. Solo se mide en getrango.app.',
+      '<b>Dónde:</b> en Supabase, en la Unión Europea (Irlanda).',
+      '<b>Base jurídica:</b> el interés legítimo en saber cuánta gente usa Rango y qué rutas funcionan (art. 6.1.f del RGPD), con un impacto mínimo al no identificarte. Si tu navegador envía Global Privacy Control o «No rastrear», viene desactivada. Puedes desactivarla cuando quieras con «Enviar estadísticas anónimas de uso», en Tu progreso.',
+      '<b>Conservación:</b> los recuentos diarios, sin límite, al no ser datos personales.',
     ]],
     ['Avisos de errores',[
       '<b>Datos:</b> si nos escribes desde «¿Ves un error?», recibimos tu correo, lo que pongas en el mensaje y el código del ejercicio.',
@@ -374,7 +375,7 @@ export const t={
   recBoton:'Descargar recordatorio', recAviso:'Se descarga un archivo que abres para añadirlo a tu calendario. Rango no envía nada.', recDescargado:'Recordatorio descargado: ábrelo para añadirlo a tu calendario.',
   recTitulo:'Rango: 5 minutos de práctica', recDescripcion:u=>u?`Abre Rango: ${u}`:'Abre Rango',
   sinDebiles:'Aquí aparecen los ejercicios que fallas a la primera, y salen cuando los aciertas a la primera. Haz una lección para verlos.',
-  medicionTitulo:'Ayudar a mejorar Rango', medicionNota:'Si lo activas, Rango envía datos anónimos de uso: qué lecciones terminas o dejas a medias y qué preguntas fallas. Nunca tu nombre, tu correo ni nada que te identifique.', medicionActivar:'Activar', medicionQuitar:'Desactivar',
+  medicionTitulo:'Estadísticas de uso', medicionEtiqueta:'Enviar estadísticas anónimas de uso', medicionNota:'Rango suma recuentos diarios (visitas, primeras lecciones, cuentas creadas y lecciones por ruta). Sin cookies, sin identificadores y sin tu dirección IP: nada que te identifique.',
   cuentaTitulo:'Tu cuenta',
   // Modo demo (sin cuenta: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día; ver src/acceso.js)
   demoAria:'Modo demo', demoTitulo:n=>`Estás en el modo demo: ${n} ${pl(n,'unidad','unidades')} y la primera lección de cada ruta`, demoTexto:'Crea tu cuenta gratis para seguir con todas las rutas.',

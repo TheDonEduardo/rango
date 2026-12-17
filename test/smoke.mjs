@@ -552,10 +552,31 @@ for (const L of T.FLAT) {
   if (sinUso.length) console.warn('AVISO: términos del glosario que no aparecen en el contenido: ' + sinUso.map(g => g.termino).join(', '));
 }
 
-// Medición anónima: sin MEDICION_URL no se envía nada ni se ofrece en estadísticas.
-{ const {medir} = await import(pathToFileURL(path.join(root, 'src/medicion.js'))); T.getState().medir = true;
-  if (medir('prueba', {id: 'x'})) errs.push('la medición envía datos sin MEDICION_URL configurada');
-  T.getState().medir = false; T.openStats(); if (app.innerHTML.includes('data-act="medir"')) errs.push('se ofrece la medición sin servicio configurado'); T.goHome(); }
+// Medición anónima: solo en CUENTAS_HOST (en Node no hay location: no envía nada ni se ofrece en estadísticas).
+{ const {medir, origenVisita} = await import(pathToFileURL(path.join(root, 'src/medicion.js'))); T.getState().medir = true;
+  if (medir('visita', {o: 'tiktok'})) errs.push('la medición envía datos fuera de getrango.app y localhost');
+  T.openStats(); if (app.innerHTML.includes('data-act="medir"')) errs.push('se ofrece la medición donde no se mide'); T.goHome();
+  // Origen de la visita: canal de una lista cerrada (utm_source o dominio del referrer externo), con alias; lo demás, «otro».
+  const SV = await import(pathToFileURL(path.join(root, 'supabase/functions/medir/logica.ts')).href), {canal, CANALES} = await import(pathToFileURL(path.join(root, 'src/medicion.js')));
+  for (const v of ['TikTok', 'ig', 'l.instagram.com', 'youtu.be', 'twitter', 't.co', 'www.bing.com', 'ana.garcia', 'otro', 'constructor', 'a'.repeat(80), '', null]) if (canal(v) !== SV.canal(v)) errs.push('medición: el canal «' + v + '» se normaliza distinto en cliente y servidor');
+  if (CANALES.join() !== SV.CANALES.join()) errs.push('medición: las listas de canales de cliente y servidor difieren');
+  const ov = origenVisita;
+  if (ov('?utm_source=TikTok', '', 'getrango.app') !== 'tiktok' || ov('?utm_source=ig', '', 'getrango.app') !== 'instagram' || ov('?utm_source=ana.garcia.42', '', 'getrango.app') !== 'otro' || ov('?utm_source=' + 'a'.repeat(50), '', 'getrango.app') !== 'otro') errs.push('medición: origen por utm_source mal normalizado');
+  if (ov('', 'https://l.instagram.com/?u=1', 'getrango.app') !== 'instagram' || ov('', 'https://www.google.com/search?q=x', 'getrango.app') !== 'google' || ov('', 'https://t.co/abc', 'getrango.app') !== 'x' || ov('', 'https://youtu.be/x', 'getrango.app') !== 'youtube' || ov('', 'https://blog.ejemplo.es/', 'getrango.app') !== 'otro' || ov('', 'https://getrango.app/otra', 'getrango.app') !== '' || ov('', 'basura', 'getrango.app') !== '' || ov('', '', 'getrango.app') !== '') errs.push('medición: origen por referrer mal reducido');
+  if (ov('?utm_source=tiktok', 'https://www.google.com/', 'getrango.app') !== 'tiktok') errs.push('medición: utm_source debe ganar al referrer');
+  // Estado: activa por defecto; desactivada con Global Privacy Control o No Rastrear; booleano estricto; migración 3 → 4; fusión restrictiva.
+  const sm0 = await import(pathToFileURL(path.join(root, 'src/state.js')));
+  if (sm0.DEF().medir !== true) errs.push('medición: debe estar activa por defecto');
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  try {
+    Object.defineProperty(globalThis, 'navigator', {value: {globalPrivacyControl: true}, configurable: true}); if (sm0.DEF().medir !== false) errs.push('medición: Global Privacy Control debe desactivarla');
+    Object.defineProperty(globalThis, 'navigator', {value: {doNotTrack: '1'}, configurable: true}); if (sm0.DEF().medir !== false) errs.push('medición: No Rastrear debe desactivarla');
+  } finally { if (nav) Object.defineProperty(globalThis, 'navigator', nav); else delete globalThis.navigator; }
+  const Zm = o => sm0.limpiarEscalares({...sm0.DEF(), ...o});
+  if (Zm({medir: false}).medir !== false || Zm({medir: true}).medir !== true || Zm({medir: 'false'}).medir !== sm0.DEF().medir) errs.push('medición: medir debe ser booleano y respetar la elección');
+  if (sm0.migrar({v: 3, medir: false}).medir !== sm0.DEF().medir) errs.push('medición: la migración 3 → 4 debe volver al valor por defecto');
+  const fm = (x, y) => T.fusionar({...sm0.DEF(), medir: x, mod: 1}, {...sm0.DEF(), medir: y, mod: 2}).medir;
+  if (fm(true, false) !== false || fm(false, true) !== true || fm(true, true) !== true) errs.push('medición: en la fusión gana el lado más reciente'); }
 
 // Textos con números: plurales y tiempo de estudio redondeado.
 { const {t} = await import(pathToFileURL(path.join(root, 'src/textos.js')));
@@ -651,11 +672,11 @@ if (T.getState().done.srs) errs.push('el repaso del día se guarda como lección
 // Migración del estado guardado: la versión 1 (repaso por posición) pasa a ids estables.
 {
   const m = T.migrar({xp: 50, srs: {'ba1#0': {step: 1, due: '2026-01-01'}, 'r2#4': {step: 0, due: '2026-01-02'}}});
-  if (m.v !== 3 || !m.srs['ba1-1'] || m.srs['ba1-1'].step !== 1 || !m.srs['r2-5'] || m.srs['ba1#0'] || m.xp !== 50) errs.push('la migración del estado 1 → 2 falla: ' + JSON.stringify(m));
+  if (m.v !== 4 || !m.srs['ba1-1'] || m.srs['ba1-1'].step !== 1 || !m.srs['r2-5'] || m.srs['ba1#0'] || m.xp !== 50) errs.push('la migración del estado 1 → 2 falla: ' + JSON.stringify(m));
   if (Object.keys(m.srs).some(k => !exIds.has(k))) errs.push('la migración deja ids de repaso inexistentes');
   // 2 → 3: los planes de la Operación de la semana sin resultado (versión anterior) se descartan; los resueltos se conservan.
   const m3 = T.migrar({v: 2, sim: {'2026-W40': {ticker: 'A', plan: {}, res: {estado: 'stop', r: -1, nombre: 'A'}}, '2026-W45': {ticker: 'B', plan: {entry: 1, stop: 0.5, target: 2}}}});
-  if (m3.v !== 3 || !m3.sim['2026-W40'] || m3.sim['2026-W45']) errs.push('la migración 2 → 3 no descarta los planes pendientes: ' + JSON.stringify(m3.sim));
+  if (m3.v !== 4 || !m3.sim['2026-W40'] || m3.sim['2026-W45']) errs.push('la migración 2 → 3 no descarta los planes pendientes: ' + JSON.stringify(m3.sim));
   if (T.migrar({v: 1, sim: []}).sim === undefined || Array.isArray(T.migrar({v: 1, sim: []}).sim)) errs.push('la migración deja un sim no válido');
   if (T.migrar({v: 2, srs: {'ba1-1': {}}}).srs['ba1-1'] === undefined) errs.push('la migración toca un estado ya actualizado');
 }
@@ -986,7 +1007,7 @@ if (fs.existsSync(semPath)) {
     U2.ponerReloj(); Object.assign(st, salvo); }
   // migrar con v corrupto: no lanza y deja la versión actual.
   for (const v of [1.5, -1, true, 'abc', NaN, null]) {
-    try { const m = T.migrar({v, xp: 3}); if (m.v !== 3 || m.xp !== 3) errs.push('migrar: v corrupto ' + String(v) + ' no se normaliza'); }
+    try { const m = T.migrar({v, xp: 3}); if (m.v !== (await import(pathToFileURL(path.join(root, 'src/state.js')))).STATE_V || m.xp !== 3) errs.push('migrar: v corrupto ' + String(v) + ' no se normaliza'); }
     catch (e) { errs.push('migrar lanza con v = ' + String(v) + ': ' + e.message); } }
   st.meta = 80; if (!T.homeHTML().includes('/ 80 XP')) errs.push('la meta diaria elegida no se usa en el inicio');
   T.openStats(); if (!app.innerHTML.includes('data-act="meta"') || !app.innerHTML.includes('Protectores:')) errs.push('las estadísticas no permiten elegir la meta ni muestran los protectores'); T.goHome();
@@ -1523,7 +1544,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   T.goHome();
   // Dos capas: lo esencial arriba y el detalle por tratamiento debajo; la cuenta dice que incluye los simuladores.
   T.goHome(); T.act('privacidad');
-  for (const x of ['Lo esencial', 'Información completa', 'Responsable', 'art. 6.1.b', 'simuladores', 'Operación de la semana', '24 meses', '12 meses', 'mayores de 14', 'Marco de Privacidad de Datos'])
+  for (const x of ['Lo esencial', 'Información completa', 'Responsable', 'art. 6.1.b', 'simuladores', 'Operación de la semana', 'recuentos diarios', 'Global Privacy Control', 'art. 6.1.f', '12 meses', 'mayores de 14', 'Marco de Privacidad de Datos'])
     if (!app.innerHTML.includes(x)) errs.push('la política de privacidad no menciona: ' + x);
   T.act('privvolver'); T.goHome();
   // Datos del titular (config.js): si faltan, la política lo dice y el test avisa sin fallar.
@@ -3551,7 +3572,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Saneado de escalares y colecciones (copias y estado remoto).
   {
     const Z = o => sm.limpiarEscalares({...sm.DEF(), ...o});
-    if (Z({all: 'false'}).all !== false || Z({skipBasics: 1}).skipBasics !== false || Z({medir: 'true'}).medir !== false) errs.push('estado: all/skipBasics/medir deben ser booleanos estrictos');
+    if (Z({all: 'false'}).all !== false || Z({skipBasics: 1}).skipBasics !== false || Z({medir: 'true'}).medir !== sm.DEF().medir) errs.push('estado: all/skipBasics/medir deben ser booleanos estrictos');
     if (Z({all: true}).all !== true) errs.push('estado: all:true debe conservarse');
     if (Z({mercado: {semana: '2026-W48', ok: '<b>x</b>', total: 6}}).mercado !== null) errs.push('estado: mercado con ok no numérico debe descartarse');
     if (Z({mercado: {semana: '2026-W48', ok: 7, total: 6}}).mercado !== null) errs.push('estado: mercado con ok > total debe descartarse');

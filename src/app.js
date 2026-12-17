@@ -11,7 +11,7 @@ import {CONTACTO,OPINION} from './config.js';
 import {captchaActivo,captchaEspera,montarCaptcha,quitarCaptcha,reiniciarCaptcha,hayWidget} from './captcha.js';
 import {cuentaActiva,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir,leerSuscripcion,crearPago,abrirPortal} from './sync.js';
 import {compartirLogro} from './compartir.js';
-import {medir} from './medicion.js';
+import {medir,origenVisita} from './medicion.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
 import {homeHTML,menuHTML,DEV} from './views/home.js';
 import {lessonHTML,resultHTML,failHTML,veredictoTxt,confActiva,sinSig} from './views/lesson.js';
@@ -323,7 +323,6 @@ function check(){
       const nuevo=srsRecord(ex,ok,run.L.kind==='srs',conf);statRecord(ex,ok);
       if(conf){confRecord(conf,ok);run.confNota=!ok&&conf==='s'?t.confSeguroFallo:nuevo?t.confDudaOk:null}
     }
-    if(!ok&&ex.id)medir('fallo',{id:ex.id});
   }
   if(!ok&&!esPrueba(run.L))run.lives--;
   // Refuerzo: sonido y mensaje de ánimo (en una racha de 3 o más aciertos a la primera, la cuenta).
@@ -383,7 +382,9 @@ function finish(){
   if(run.L.kind==='test'){finishTest();return}
   if(run.L.kind==='nivel'){finishNivel();return}
   const right=run.total-run.firstWrong,acc=right/run.total,xp=right*10+(run.firstWrong===0?10:0),hoy=today();
-  medir('leccion',{id:run.L.id,tipo:run.L.kind,acc:Math.round(acc*100)});
+  // Medición anónima (solo recuentos, sin leer el progreso guardado): cada lección terminada, con su ruta, y `leccion1` al terminar la primera lección
+  // de Básico (puede contar repeticiones: quien la repite vuelve a sumar).
+  if(run.L.kind==='lesson'&&run.L.unit){const ruta=trackOf(run.L.unit);if(ruta==='basico'&&esPrimeraDeRuta(run.L))medir('leccion1');medir('leccion',{r:ruta})}
   const racha=run.guia?run.guia.racha:sumarRacha();  // con el premio de la guía dentro de la lección, el día ya se contó allí
   if(racha.usado)toast(t.protectorUsado);else if(racha.ganado)toast(t.protectorGanado);
   const gu=run.guia,xpAntes=gu?gu.xpAntes:S.xp,dayAntes=gu?gu.dayAntes:dayXpNow();  // gu: guía completada con las tarjetas de esta lección (ya sumada)
@@ -522,7 +523,7 @@ const ACCIONES={
     run.lives=3;run.sel=null;run.conf=null;run.val='';run.checked=false;run.ok=null;
     ses.view='lesson';render();
   },
-  quit(){const r=ses.run;if(ses.view==='lesson'&&r){medir('abandono',{id:r.L.id,tipo:r.L.kind,hecho:r.done,total:r.total})}ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
+  quit(){ses.simDraft=null;ses.view='home';ses.goCur=false;render()},
   home(){const deSim=['sim','rama','calc','tamano','pago','dcf','stats','cuenta','guia','glosario','itinerarios','herramientas','rapida','diario','diarioform'].includes(ses.view);ses.simDraft=null;ses.simLogros=null;ses.herrDesde=false;asegurarMisiones();ses.view='home';ses.goCur=!deSim;render()},
   sim(){ses.simDraft=null;irHerr('sim')},
   calc(){irHerr('calc')},
@@ -654,7 +655,7 @@ const ACCIONES={
   guianext(){ses.guia.i++;ses.guiaDir='sig';guiaVista();render()},
   guiaprev(){ses.guia.i--;ses.guiaDir='ant';guiaVista();render()},
   guiainicio(){ses.guia.i=0;ses.guiaDir='ant';guiaVista();render();const b=$app.querySelector('.gnav .btn.primary');if(b)b.focus({preventScroll:true})},
-  guiafin(){const g=ses.guia;if(g.ganado)medir('guia',{unidad:g.unit.id,tarjeta:g.i+1,de:g.unit.guia.length,completa:g.vistas.size===g.unit.guia.length});ses.guia=null;if(g.modo==='repaso'){ses.view='lesson';render();const b=$app.querySelector('[data-act=next],[data-act=guiarepaso]');if(b&&b.focus)b.focus({preventScroll:true})}else{ses.view='home';render()}},
+  guiafin(){const g=ses.guia;ses.guia=null;if(g.modo==='repaso'){ses.view='lesson';render();const b=$app.querySelector('[data-act=next],[data-act=guiarepaso]');if(b&&b.focus)b.focus({preventScroll:true})}else{ses.view='home';render()}},
   weak(){ses.homeY=0;startRun(STATS_L)},
   weakd(b){ses.homeY=0;startRun(Object.assign({},STATS_L,{destreza:b.dataset.d}))},
   // Recordatorio: archivo .ics con un evento recurrente; se descarga en el dispositivo y no se envía nada.
@@ -706,7 +707,7 @@ const ACCIONES={
   mercado(){ses.homeY=window.scrollY;startRun(MERCADO_L)},
   test(){ses.homeY=0;startRun(TEST_L)},
   nivel(b){ses.homeY=0;startRun({id:'nivel-'+b.dataset.track,title:t.pruebaNivel,kind:'nivel',track:b.dataset.track})},
-  medir(b){S.medir=b.dataset.v==='1';save();render()},
+  medir(){S.medir=!S.medir;save();renderAqui('medir')},
   cuentaenviar(){
     const i=$app.querySelector('#cuenta-email'),email=i?i.value.trim():'';
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msgCuenta(t.cuentaMalCorreo);if(i)i.focus();return}
@@ -900,6 +901,8 @@ $app.addEventListener('pointerup',e=>{
 
 // Enlace directo a la política de privacidad (desde bienvenida.html): «./?privacidad» la abre sin pedir antes el aviso legal.
 // «Volver» lleva al inicio, que sí pide aceptar el aviso. Va en la query (la cuenta entra con un código, no con la dirección).
+// Medición anónima: una visita por carga de la app, con su origen (utm_source o dominio del referrer externo), leído antes de limpiar la dirección.
+if(typeof location!=='undefined')medir('visita',{o:origenVisita(location.search,typeof document!=='undefined'?document.referrer:'',location.hostname)});
 if(typeof location!=='undefined'&&/[?&]privacidad\b/.test(location.search||'')){
   ses.view='privacidad';ses.privDesde='home';
   const q=new URLSearchParams(location.search);q.delete('privacidad');const r=q.toString();

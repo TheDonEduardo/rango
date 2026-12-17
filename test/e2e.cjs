@@ -12,6 +12,8 @@
 //   --base                                 aviso de base al entrar en una ruta avanzada sin Básico (axe, capturas en DIR/ux/base)
 //   --entrada                              primera pantalla, ?ruta=, mudanza desde github.io y recuperar copia
 //   --intro                                bienvenida (4 tarjetas, axe, capturas) y «Pregúntaselo a una IA»
+//   --medicion                             medición anónima de uso (visita con origen, primera lección, interruptor apagado, GPC)
+//   --accesibilidad                        solo la auditoría de accesibilidad (axe-core)
 //   --diario                               solo el diario de operaciones
 //   --sin-axe                              omite la auditoría de accesibilidad
 // Requiere playwright (y axe-core para la auditoría). En CI se instalan sin tocar package.json.
@@ -1716,6 +1718,150 @@ async function diario(b, url, dir) {
   return errs.length;
 }
 
+// Medición anónima propia: solo recuentos (visita con canal de origen, leccion1, leccion con ruta), nada con el interruptor apagado.
+async function medicion(b, url, dir) {
+  const errs = [];
+  if (dir) fs.mkdirSync(dir, {recursive: true});
+  const L0 = lecciones.find(l => l.track === 'basico').id;
+  const URL_MED = '**/functions/v1/medir';
+  // Solo se mide en producción (CUENTAS_HOST): el servidor de pruebas está en 127.0.0.1, así que se parchea config.js al servirlo (como BETA_HOST).
+  // `prod: false` deja la configuración real (la medición no debe enviar nada). La petición se intercepta siempre: nunca sale a la red.
+  const nuevo = async (vp, esq, {prod = true, sinSesion = true} = {}) => {
+    const p = await b.newPage({viewport: vp, colorScheme: esq, reducedMotion: 'reduce', sinSesion, serviceWorkers: 'block'}), env = [];  // sin service worker: serviría config.js desde su caché y se saltaría el parche
+    if (prod) await p.route('**/src/config.js', async r => { const resp = await r.fetch(); await r.fulfill({response: resp, headers: {...resp.headers(), 'cache-control': 'no-store'}, body: (await resp.text()).replace(/export const CUENTAS_HOST='[^']*';/, "export const CUENTAS_HOST='127.0.0.1';")}); });
+    await p.route(URL_MED, r => { const q = r.request(); env.push({m: q.method(), cab: q.headers(), cuerpo: q.postData()}); return r.fulfill({status: 204, body: ''}); });
+    p.on('pageerror', e => errs.push('error de página: ' + e.message));
+    return {p, env};
+  };
+  const jugar = async p => { for (let g = 0; g < 14 && !(await p.locator('.res').count());) { if (await p.locator('[data-act=entendido]').count()) { await p.click('[data-act=entendido]'); continue; } g++; await responder(p); await p.click('[data-act=next]'); } };
+  const evs = env => env.map(x => { try { return JSON.parse(x.cuerpo); } catch (e) { return {malo: x.cuerpo}; } });
+  const ESTADO = {legal: 99, track: 'basico', all: true, skipBasics: true, xp: 50, done: {}, srs: {}, placement: {skipped: true}};
+  // 1. Usuario nuevo con ?utm_source=TikTok: visita con origen; la primera lección de Básico envía leccion1 y leccion con su ruta.
+  {
+    const {p, env} = await nuevo({width: 390, height: 844}, 'light');
+    await p.goto(url + '?utm_source=TikTok&utm_medium=video'); await p.waitForSelector('[data-act=empezar]');
+    await p.waitForTimeout(300);
+    let e = evs(env);
+    if (e.length !== 1 || e[0].e !== 'visita' || e[0].o !== 'tiktok' || Object.keys(e[0]).sort().join() !== 'e,o') errs.push('la visita con utm_source debe enviar {e:visita,o:tiktok}: ' + JSON.stringify(e));
+    if (env[0] && (env[0].m !== 'POST' || !/^text\/plain/.test(env[0].cab['content-type'] || '') || env[0].cab.authorization || env[0].cab.apikey || env[0].cab.cookie)) errs.push('la petición debe ser POST text/plain sin cabeceras de autenticación ni cookies: ' + JSON.stringify(env[0] && env[0].cab));
+    if (/utm_/.test(p.url())) errs.push('la dirección debe quedar sin utm_*');
+    const antes = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+    await p.click('[data-act=empezar]'); await p.waitForSelector('#app h1.q');
+    await jugar(p);
+    if (!(await p.locator('text=Lección completada').count())) errs.push('no se completa la primera lección');
+    await p.waitForTimeout(200);
+    e = evs(env);
+    const des = e.slice(1).map(x => JSON.stringify(x)).sort().join('|');
+    if (e.length !== 3 || des !== JSON.stringify({e: 'leccion', r: 'basico'}) + '|' + JSON.stringify({e: 'leccion1'})) errs.push('la primera lección debe enviar leccion1 y leccion con su ruta: ' + JSON.stringify(e));
+    const st = await p.evaluate(() => localStorage.getItem('rango.v1'));
+    if (/tiktok|leccion1|visita/.test(st) || /tiktok/.test(await p.evaluate(() => JSON.stringify({...localStorage})))) errs.push('la medición no debe guardar nada en el dispositivo');
+    const claves = await p.evaluate(() => JSON.stringify(Object.keys(localStorage).sort()));
+    if (JSON.parse(claves).some(k => !JSON.parse(antes).includes(k) && !/^rango\.v1$/.test(k))) errs.push('claves nuevas en localStorage: ' + claves);
+    // La segunda lección ya no es la primera: solo leccion.
+    const n0 = env.length;
+    await p.click('.res [data-act=siguiente]').catch(() => {});
+    if (await p.locator('#app h1.q').count() || await p.waitForSelector('#app h1.q', {timeout: 3000}).catch(() => null)) { await jugar(p); await p.waitForTimeout(200); const e2 = evs(env).slice(n0); if (e2.some(x => x.e === 'leccion1') || !e2.some(x => x.e === 'leccion')) errs.push('la segunda lección debe enviar solo leccion: ' + JSON.stringify(e2)); }
+    await p.close();
+  }
+  // 2. Visita sin origen (sin utm ni referrer externo): sin «o». El navegador de pruebas con GPC arranca con la medición apagada.
+  {
+    const {p, env} = await nuevo({width: 390, height: 844}, 'light');
+    await p.goto(url); await p.waitForSelector('[data-act=empezar]'); await p.waitForTimeout(200);
+    const e = evs(env); if (e.length !== 1 || JSON.stringify(e[0]) !== '{"e":"visita"}') errs.push('una visita sin origen debe enviar solo {e:visita}: ' + JSON.stringify(e));
+    await p.close();
+  }
+  // 3. Interruptor en «Tu progreso» (390 px, claro y oscuro): apagado, no se envía nada (visita ni lecciones); encendido, vuelve a enviar.
+  for (const esq of ['light', 'dark']) {
+    const {p, env} = await nuevo({width: 390, height: 844}, esq);
+    await p.goto(url); await p.evaluate(e => localStorage.setItem('rango.v1', JSON.stringify(e)), ESTADO); await p.reload(); await p.waitForSelector('#app h1');
+    await p.waitForTimeout(200);
+    if (evs(env).length < 1) errs.push(esq + ': con la medición activa debe enviarse la visita');
+    await p.click('[data-act=stats]'); await p.waitForSelector('[data-act=medir]');
+    const sw = p.locator('[data-act=medir]');
+    if (await sw.getAttribute('role') !== 'switch' || await sw.getAttribute('aria-checked') !== 'true' || !(await sw.innerText()).includes('Enviar estadísticas anónimas de uso')) errs.push(esq + ': el interruptor debe ser un switch activo con su etiqueta');
+    if ((await sw.evaluate(e => e.getBoundingClientRect().height)) < 44) errs.push(esq + ': el interruptor mide menos de 44 px');
+    await sw.scrollIntoViewIfNeeded();
+    if (dir) await p.screenshot({path: `${dir}/medicion-interruptor-${esq}-390-activo.png`});
+    await sw.click(); await p.waitForTimeout(100);
+    if (await p.locator('[data-act=medir]').getAttribute('aria-checked') !== 'false' || (await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).medir)) !== false) errs.push(esq + ': apagar el interruptor no se guarda');
+    if (await p.evaluate(() => document.activeElement && document.activeElement.dataset.act) !== 'medir') errs.push(esq + ': el interruptor pierde el foco al pulsarlo');
+    if (dir) await p.screenshot({path: `${dir}/medicion-interruptor-${esq}-390.png`});
+    const n0 = env.length;
+    await p.goto(url + '?utm_source=tiktok'); await p.waitForSelector('#app h1'); await p.waitForTimeout(200);
+    await p.click(`[data-act=open][data-id="${L0}"]`); await p.waitForSelector('#app h1.q'); await jugar(p);
+    if (!(await p.locator('text=Lección completada').count())) errs.push(esq + ': no se completa la lección con la medición apagada');
+    await p.waitForTimeout(300);
+    if (env.length !== n0) errs.push(esq + ': con el interruptor apagado no debe enviarse nada: ' + JSON.stringify(evs(env).slice(n0)));
+    if (esq === 'light') {  // volver a encender: se envía de nuevo
+      await p.click('[data-act=home]'); await p.waitForSelector('[data-act=stats]'); await p.click('[data-act=stats]'); await p.waitForSelector('[data-act=medir]');
+      await p.click('[data-act=medir]'); await p.waitForTimeout(100);
+      if (await p.locator('[data-act=medir]').getAttribute('aria-checked') !== 'true') errs.push('volver a encender el interruptor no funciona');
+      const n1 = env.length; await p.goto(url); await p.waitForSelector('#app h1'); await p.waitForTimeout(200);
+      if (env.length !== n1 + 1) errs.push('encendida otra vez debe enviar la visita');
+    }
+    await p.close();
+  }
+  // 4. Global Privacy Control: un estado nuevo nace con la medición apagada y no envía nada.
+  {
+    const {p, env} = await nuevo({width: 390, height: 844}, 'light');
+    await p.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get: () => true, configurable: true}));
+    await p.goto(url + '?utm_source=tiktok'); await p.waitForSelector('[data-act=empezar]'); await p.waitForTimeout(300);
+    const st = await p.evaluate(() => localStorage.getItem('rango.v1'));
+    if (env.length) errs.push('con Global Privacy Control no debe enviarse nada: ' + JSON.stringify(evs(env)));
+    await p.click('[data-act=empezar]'); await p.waitForSelector('#app h1.q');
+    if ((await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).medir)) !== false) errs.push('con Global Privacy Control el estado nuevo debe nacer con medir:false');
+    await p.close();
+  }
+  // 4b. Fuera de producción (127.0.0.1 de las pruebas, sin parchear): no se envía nada aunque la medición esté activa.
+  {
+    const {p, env} = await nuevo({width: 390, height: 844}, 'light', {prod: false});
+    await p.goto(url + '?utm_source=tiktok'); await p.waitForSelector('[data-act=empezar]'); await p.waitForTimeout(300);
+    await p.click('[data-act=empezar]'); await p.waitForSelector('#app h1.q'); await jugar(p); await p.waitForTimeout(200);
+    if (env.length) errs.push('fuera de producción no debe enviarse nada: ' + JSON.stringify(evs(env)));
+    await p.close();
+  }
+  // 4c. Sincronizar la elección (sesión simulada, servidor que guarda lo subido): apagar, sincronizar, encender y que siga encendido.
+  {
+    const {p} = await nuevo({width: 390, height: 844}, 'light', {sinSesion: false});
+    let remoto = null; const subidas = [];
+    await p.route('**/rest/v1/progreso**', r => {
+      const q = r.request();
+      if (q.method() === 'GET') return r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(remoto ? [{estado: remoto}] : [])});
+      remoto = JSON.parse(q.postData()).estado; subidas.push(remoto.medir); return r.fulfill({status: 204, body: ''});
+    });
+    const hasta = async v => { for (let k = 0; k < 60 && !(remoto && remoto.medir === v); k++) await p.waitForTimeout(250); };
+    await p.goto(url); await p.evaluate(e => localStorage.setItem('rango.v1', JSON.stringify(e)), ESTADO); await p.reload(); await p.waitForSelector('#app h1');
+    await p.click('[data-act=stats]'); await p.waitForSelector('[data-act=medir]');
+    await p.waitForTimeout(1500);
+    await p.click('[data-act=medir]'); await hasta(false);
+    if (!remoto || remoto.medir !== false) errs.push('sync: apagar debe subirse como medir:false: ' + JSON.stringify(subidas));
+    await p.reload(); await p.waitForSelector('#app h1'); await p.waitForTimeout(500);
+    if ((await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).medir)) !== false) errs.push('sync: tras sincronizar sigue apagado');
+    await p.click('[data-act=stats]'); await p.waitForSelector('[data-act=medir]');
+    await p.click('[data-act=medir]'); await hasta(true);
+    if (!remoto || remoto.medir !== true) errs.push('sync: encender debe subirse como medir:true: ' + JSON.stringify(subidas));
+    await p.reload(); await p.waitForSelector('#app h1'); await p.waitForTimeout(800);
+    if ((await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).medir)) !== true) errs.push('sync: tras apagar, sincronizar y encender, debe seguir encendido');
+    await p.click('[data-act=stats]'); await p.waitForSelector('[data-act=medir]');
+    if (await p.locator('[data-act=medir]').getAttribute('aria-checked') !== 'true') errs.push('sync: el interruptor debe verse encendido');
+    // Otro dispositivo con una copia más antigua y la medición apagada: gana lo más reciente (encendida), no la elección más restrictiva.
+    await p.evaluate(m => { const e = JSON.parse(localStorage.getItem('rango.v1')); e.medir = false; e.mod = m; localStorage.setItem('rango.v1', JSON.stringify(e)); }, (remoto.mod || 1) - 1);
+    await p.reload(); await p.waitForSelector('#app h1'); await p.waitForTimeout(800);
+    if ((await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).medir)) !== true) errs.push('sync: una copia más antigua con medir:false no debe apagar la elección más reciente');
+    await p.close();
+  }
+  // 5. La política de privacidad describe la medición.
+  {
+    const {p} = await nuevo({width: 390, height: 844}, 'light');
+    await p.goto(url + '?privacidad'); await p.waitForSelector('.legal');
+    const tx = await p.locator('.legal').innerText();
+    for (const x of ['Medición anónima', 'recuentos diarios', 'Irlanda', 'interés legítimo', 'lista cerrada', 'registros técnicos']) if (!tx.includes(x)) errs.push('la política de privacidad no menciona «' + x + '»');
+    await p.close();
+  }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
+}
+
 (async () => {
   const s = await servidor(), url = `http://127.0.0.1:${s.address().port}/`;
   const b = await chromium.launch();
@@ -1768,6 +1914,8 @@ async function diario(b, url, dir) {
   }
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--cuenta')) { console.log('Cuenta:'); const f = await cuenta(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--medicion')) { console.log('Medición anónima:'); const f = await medicion(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--accesibilidad')) { console.log('Accesibilidad:'); const f = await auditar(b, url); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--demo')) { console.log('Modo demo (sin cuenta):'); const f = await demo(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--plegadas')) { console.log('Unidades plegadas:'); const f = await plegadas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--tarjetas')) { console.log('Teoría intercalada y «Sin vidas»:'); const f = await tarjetasYVidas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
@@ -1807,6 +1955,7 @@ async function diario(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Política de privacidad directa:'); fallos += await privacidadDirecta(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Aviso legal directo:'); fallos += await legalDirecto(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida: privacidad de la lista de espera:'); fallos += await bienvenidaPrivacidad(b, url); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Medición anónima:'); fallos += await medicion(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Danos tu opinión:'); fallos += await opinion(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Carga y fallo de carga:'); fallos += await cargaFallida(b, url); }
   if (!has('--sin-axe') && !has('--lecciones') && !has('--todas')) { console.log('Accesibilidad:'); fallos += await auditar(b, url); }

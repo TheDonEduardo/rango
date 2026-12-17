@@ -11,9 +11,9 @@ export const LISTA_ESPERA='';
 // LISTA_PROVEEDOR: nombre del proveedor que gestiona ese formulario (Formspree, Tally…). Se muestra en la política de privacidad
 // y bajo el formulario; vacío: «el proveedor del formulario». Rellénalo al fijar LISTA_ESPERA.
 export const LISTA_PROVEEDOR='';
-// MEDICION_URL: dirección que recibe los eventos de uso anónimos (ver src/medicion.js). Vacío: no se mide nada.
+// MEDICION_URL: Edge Function «medir» (supabase/functions/medir) que suma recuentos diarios anónimos (ver src/medicion.js). Solo se usa en CUENTAS_HOST y localhost. Vacío: no se mide nada.
 // Si la pones, añade su dominio a «connect-src» de la política de seguridad (meta Content-Security-Policy de index.html).
-export const MEDICION_URL='';
+export const MEDICION_URL='https://awzrpdiksgbzfpxszpso.supabase.co/functions/v1/medir';
 // SUPABASE_URL y SUPABASE_ANON: proyecto de Supabase para las cuentas y la sincronización (ver docs/persistencia.md
 // y docs/supabase.sql). La clave «anon» es pública por diseño; la de servicio no va nunca aquí. Vacías: sin cuentas.
 export const SUPABASE_URL='https://awzrpdiksgbzfpxszpso.supabase.co';

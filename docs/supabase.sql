@@ -95,3 +95,48 @@ end;
 $$;
 revoke all on function public.borrar_cuenta() from public, anon;
 grant execute on function public.borrar_cuenta() to authenticated;
+
+-- ===== Medición de uso propia (recuentos diarios agregados; ver supabase/functions/medir) =====
+-- Medición de uso propia: SOLO recuentos diarios agregados (nunca filas por persona, ni identificadores, ni IP).
+-- La escribe únicamente la Edge Function «medir» con la clave service_role; anon y authenticated no ven ni tocan nada.
+create table if not exists public.metricas (
+  dia date not null,
+  evento text not null,
+  ruta text not null default '',
+  origen text not null default '',
+  n integer not null default 0,
+  primary key (dia, evento, ruta, origen)
+);
+alter table public.metricas enable row level security;
+-- Sin políticas: RLS niega todo a anon/authenticated; además se les quitan los privilegios.
+revoke all on public.metricas from anon, authenticated;
+
+-- Suma 1 al recuento del día actual (Europe/Madrid). Valida otra vez la lista blanca de eventos, rutas y canales de origen (defensa en
+-- profundidad): un origen fuera de la lista cerrada se guarda como «otro», para que ningún valor por persona (un utm propio) quede registrado.
+create or replace function public.sumar_metrica(p_evento text, p_ruta text default '', p_origen text default '')
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_dia date := (now() at time zone 'Europe/Madrid')::date;
+  v_ruta text := coalesce(p_ruta, '');
+  v_origen text := coalesce(p_origen, '');
+begin
+  if p_evento is null or p_evento not in ('visita', 'leccion1', 'cuenta_creada', 'leccion') then
+    raise exception 'evento';
+  end if;
+  if v_ruta not in ('', 'basico', 'pasiva', 'fundamental', 'tecnico', 'derivados', 'personal', 'materias', 'cripto') then
+    raise exception 'ruta';
+  end if;
+  if v_origen not in ('', 'tiktok', 'instagram', 'youtube', 'x', 'facebook', 'threads', 'whatsapp', 'telegram', 'reddit', 'linkedin', 'google', 'bing', 'duckduckgo', 'email', 'otro') then
+    v_origen := 'otro';
+  end if;
+  insert into public.metricas as m (dia, evento, ruta, origen, n)
+  values (v_dia, p_evento, v_ruta, v_origen, 1)
+  on conflict (dia, evento, ruta, origen) do update set n = m.n + 1;
+end;
+$$;
+revoke all on function public.sumar_metrica(text, text, text) from public, anon, authenticated;
+grant execute on function public.sumar_metrica(text, text, text) to service_role;
