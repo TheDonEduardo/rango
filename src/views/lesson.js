@@ -2,7 +2,8 @@
 import {esc,tx,fmt} from '../util.js';
 import {P,icoX,icoOk} from '../icons.js';
 import {candlesSVG,lineSVG,glyph} from '../charts.js';
-import {S,streakNow,srsDue,SRS_MAX,rapidaPool,RAPIDA_N} from '../state.js';
+import {S,streakNow,srsDue,SRS_MAX,rapidaPool,RAPIDA_N,eligeObjetivo} from '../state.js';
+import {enDemo,acceso} from '../acceso.js';
 import {CASOS,MERCADO,FLAT} from '../content.js';
 import {ses,movimiento} from '../ui.js';
 import {TIPOS} from '../exercises/index.js';
@@ -118,20 +119,25 @@ export function resultHTML(){
   const xpTotal=r.xp+(r.xpGuia||0)+(r.xpMis||0);
   return `<div class="res"><div class="res-main"><div class="res-top">${r.perfecta||r.unidadHecha?velasSuben():''}${glyph('done',r.acc,84,108)}<div><h1>${r.kind==='mercado'?t.mercadoCompletado:r.kind==='reto'?t.retoCompletado:r.kind==='rapida'?t.rapidaCompletada:r.srs?t.repasoCompletado:t.leccionCompletada}</h1><p>${esc(r.title)}</p></div></div>
   <div class="metrics"><div><b data-cuenta="${xpTotal}">+${fmt(xpTotal,0)}</b><span>${t.xpGanados}</span></div><div><b>${Math.round(r.acc*100)} %</b><span>${t.precisionM}</span></div><div${r.rachaNueva?' class="late"':''}><b>${sk}</b><span>${t.diasRacha(sk)}</span></div></div>${r.xpMis||r.xpGuia?`<p class="xp-desglose">${t.xpDesglose(r.xp,r.xpGuia||0,r.xpMis||0)}</p>`:''}${hitosHTML(r,sk)}
-  <p class="note">${r.dominada?`<b>${t.dominadaNota}</b> `:r.kind==='review'?`${t.examenNota} `:''}${r.kind==='mercado'?t.notaMercado(esc(MERCADO.fuente),esc(MERCADO.fecha)):r.kind==='reto'?t.notaReto(r.acc===1):r.kind==='weak'?t.notaDebiles(r.fallos,r.total):r.kind==='rapida'?t.notaRapida(r.fallos,r.total):r.srs?t.notaRepaso(r.fallos,r.total):t.notaVela(r.acc)}</p></div>
+  <p class="note">${r.dominada?`<b>${t.dominadaNota}</b> `:r.kind==='review'?`${t.examenNota} `:''}${r.kind==='mercado'?t.notaMercado(esc(MERCADO.fuente),esc(MERCADO.fecha)):r.kind==='reto'?t.notaReto(r.acc===1):r.kind==='weak'?t.notaDebiles(r.fallos,r.total):r.kind==='rapida'?t.notaRapida(r.fallos,r.total):r.srs?t.notaRepaso(r.fallos,r.total):t.notaVela(r.acc)}</p>${invitaCuenta(r)?`<p class="note demo-ruta">${t.demoRutaNota(esc(t.rutas[r.ruta]))}</p>`:''}</div>
   <div class="stack">${sigHTML(r)}${secundarioHTML(r)}<button class="btn line" data-act="compartir">${t.compartir}</button></div></div>`;
 }
 // Tipos de sesión sin «siguiente lección»: un solo principal «Continuar» (al inicio) y, solo si ofrecen algo distinto, un secundario.
 const SIN_SIG=['rapida','srs','reto','mercado','weak'];
 export const sinSig=r=>SIN_SIG.includes(r.kind)||(r.srs&&!r.kind);
+// Demo (sin cuenta): la lección siguiente de la ruta pide cuenta (p. ej. tras la primera lección de una ruta avanzada): crear cuenta es la acción principal.
+const invitaCuenta=r=>!!r.ruta&&r.kind==='lesson'&&enDemo()&&(r.sig?!acceso(r.sig.id):!!r.prueba);  // `prueba`: la primera lección de una ruta avanzada (la siguiente aún está cerrada y no hay `sig`)
+// Primera lección de todas: antes de seguir, a elegir ruta («¿Qué quieres aprender?» en el inicio); la siguiente lección queda como secundaria.
+const eligeRuta=r=>!!r.primera&&!!r.sig&&!sinSig(r)&&!invitaCuenta(r)&&eligeObjetivo();
 function secundarioHTML(r){
   if(r.ascenso&&!r.ascensoVisto)return '';
+  if(eligeRuta(r)&&!r.unidadHecha)return `<button class="btn ghost" data-act="siguiente" data-id="${esc(r.sig.id)}">${r.sig.examen?t.sigExamen:t.sigLeccion(esc((FLAT.find(l=>l.id===r.sig.id)||{}).title||''))}</button>`;
   if(sinSig(r)){
     if(r.kind==='rapida'&&rapidaPool().length>=RAPIDA_N)return `<button class="btn ghost" data-act="practica">${t.rapidaOtra}</button>`;
     if(r.kind==='srs'){const n=Math.min(srsDue().length,SRS_MAX);if(n)return `<button class="btn ghost" data-act="srs">${t.repasoSeguir(n)}</button>`}
     return '';
   }
-  return r.sig&&!r.unidadHecha?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:'';
+  return (r.sig||invitaCuenta(r))&&!r.unidadHecha?`<button class="btn ghost" data-act="home">${t.volverInicio}</button>`:'';
 }
 // Botón principal del resultado: la siguiente lección (o el examen) si la hay y está abierta; si no, «Volver al inicio»
 // (con siguiente, el inicio pasa a «Volver al inicio», secundario).
@@ -141,6 +147,8 @@ function sigHTML(r){
   // Última pieza de una unidad: el botón principal lleva a la pantalla «Unidad completada», que ya ofrece la siguiente unidad.
   if(r.unidadHecha&&r.unidad)return `<button class="btn primary" data-act="unidadfin">${t.unidadFinCont}</button>`;
   if(sinSig(r))return `<button class="btn primary" data-act="home">${t.continuar}</button>`;
+  if(invitaCuenta(r))return `<button class="btn primary" data-act="cuenta">${t.demoRutaSeguir}</button>`;
+  if(eligeRuta(r))return `<button class="btn primary" data-act="rutaelegir">${t.continuar}</button>`;
   if(!r.sig)return `<button class="btn primary" data-act="home">${t.volverInicio}</button>`;
   return `<button class="btn primary" data-act="siguiente" data-id="${esc(r.sig.id)}">${r.sig.examen?t.sigExamen:t.sigLeccion(esc((FLAT.find(l=>l.id===r.sig.id)||{}).title||''))}</button>`;
 }

@@ -26,6 +26,11 @@ export const TURNSTILE_SITEKEY='0x4AAAAAAGvFN49UvVtGliwq';
 export const CUENTAS_HOST='getrango.app';
 export const esLocal=h=>h==='localhost'||h==='127.0.0.1';
 export const hostPermitido=h=>h===CUENTAS_HOST||esLocal(h);
+// Mudanza desde GitHub Pages (la beta): en BETA_HOST el inicio avisa de que Rango ya vive en DESTINO_URL (ver home.js). Los tests de
+// navegador simulan ese host reescribiendo esta constante al servir config.js; en producción no hay ningún interruptor.
+export const BETA_HOST='thedoneduardo.github.io';
+export const DESTINO_URL='https://getrango.app/';
+export const esBeta=h=>h===BETA_HOST;
 // TITULAR: datos del responsable del tratamiento (aviso legal y política de privacidad). Rellenar antes de publicar.
 // Solo el nombre es público (aviso legal y privacidad). nif y domicilio vacíos: se muestra «se facilita a quien lo solicite en <correo>» (t.privFacilita) y `npm test` avisa.
 // Nunca pongas aquí el NIF ni el domicilio sin decidirlo antes. Si falta el nombre, «(pendiente de completar)». Si `correo` está vacío se usa CONTACTO.

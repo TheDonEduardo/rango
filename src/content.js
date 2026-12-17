@@ -48,6 +48,12 @@ UNITS.forEach(u=>{
   });
   FLAT.push({id:u.id+'-rev',title:t.repasoUnidad,unit:u,kind:'review'});
 });
+// Primera lección de cada ruta (la de prueba: abierta aunque la ruta esté cerrada y permitida en la demo sin cuenta) y primera unidad con lecciones.
+const PRIMERAS=new Map();
+FLAT.forEach(l=>{if(l.kind==='lesson'&&!PRIMERAS.has(trackOf(l.unit)))PRIMERAS.set(trackOf(l.unit),l)});
+export const primeraLeccion=r=>PRIMERAS.get(r)||null;
+export const esPrimeraDeRuta=l=>!!l&&l.kind==='lesson'&&!!l.unit&&(PRIMERAS.get(trackOf(l.unit))||{}).id===l.id;
+export const esPrimeraUnidadDeRuta=u=>!!u&&!!u.lessons&&(PRIMERAS.get(trackOf(u))||{}).unit===u;
 // Examen de la unidad: EXAMEN_N ejercicios al azar de sus lecciones (o todos, si hay menos).
 export const EXAMEN_N=8;
 // ¿Se añade un caso real al final de la lección? Lo fija app.js con Plus (los casos son de pago); content.js no importa plus.js (ciclo).

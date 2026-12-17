@@ -937,3 +937,18 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 }
 @media (max-width:370px){.brand{font-size:18px;gap:5px}}
 .plus-plan .btn{margin-top:8px}
+/* Primera pantalla (bienvenida): un solo botón y la línea de aceptación del aviso legal. */
+.bienvenida .res-main{justify-content:center;padding-top:0}
+.bienvenida h1{font-size:38px;line-height:1.05;text-wrap:balance}
+.bienvenida .res-main p{font-size:18px;color:var(--ink-2)}.bienvenida .res-main .note{font-size:15px}
+.bienvenida .acepta{margin:0;text-align:center;font-size:14px;color:var(--ink-2);line-height:28px}
+.bienvenida .acepta .link{display:inline-block;padding:8px 0;margin:-8px 0;color:var(--ink);font-weight:600;line-height:28px}  /* zona táctil de 44 px (28 + 8 + 8) sin inflar el interlineado: los centros de dos líneas quedan a 28 px, fuera de la zona del otro */
+@media (min-width:960px){.bienvenida{max-width:520px;margin-inline:auto}}
+/* Cuenta: casilla de edad mínima (objetivo táctil de 44 px; toda la fila es la etiqueta). */
+.cuenta-edad{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-size:15px;line-height:1.35;cursor:pointer}
+.cuenta-edad input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--ink)}
+/* Aviso de mudanza (github.io): reutiliza la tarjeta del modo demo con sus dos acciones en columna. */
+.demo.mudanza .row{display:grid;gap:10px;margin:0}.demo.mudanza a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.row.cuenta .cuenta-edad{flex:1 0 100%}
+.row.cuenta .cuenta-edad input{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:0;background:none}
+.row.cuenta .cuenta-edad span{flex:1;min-width:0}

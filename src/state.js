@@ -1,6 +1,6 @@
 // Progreso guardado en el dispositivo (localStorage): formato, migraciones, racha, rutas y repaso espaciado.
 import {KEY,today,yest,addDays,dkey,shuffle,semanaIso} from './util.js';
-import {FLAT,EXBYID,TRACKS,trackOf,libre} from './content.js';
+import {FLAT,EXBYID,TRACKS,trackOf,libre,esPrimeraDeRuta} from './content.js';
 import {plusLimpio,puede} from './plus.js';
 import {ABIERTO} from './config.js';
 import {diarioLimpio} from './diario.js';
@@ -284,6 +284,8 @@ export function tomarAscenso(){const a=ascensoPend;ascensoPend=null;return a&&a.
 // estados guardados antes de `diasXp`, que traen {}). Dejar de serlo es definitivo: con `novedades.hoy` (la marca de ese día) ya no se es
 // novato, aunque la poda de `diasXp` deje menos de tres días. «Hoy» queda reducido a la meta y «Continuar», y no hay misiones ni reto.
 export const NOVATO_DIAS=3, NOVATO_LECCIONES=6, NOVATO_XP=400;
+// «¿Qué quieres aprender?»: se ofrece tras completar la primera lección (no antes) a quien aún no ha elegido objetivo y sigue siendo novato.
+export const eligeObjetivo=(s=S)=>!s.objetivo&&Object.keys(s.done).length>0&&esNovato(s);
 export function esNovato(s=S){
   if(obj(s.novedades)&&s.novedades.hoy)return false;
   if(num(s.xp)&&s.xp>=NOVATO_XP)return false;
@@ -354,7 +356,7 @@ export function advancedOpen(){
   // Las unidades básicas con gate:false (complementarias) no cuentan para abrir las otras rutas.
   const basic=FLAT.filter(l=>trackOf(l.unit)==='basico'&&l.unit.gate!==false);
   if(basic.every(l=>S.done[l.id]))return true;
-  return FLAT.some(l=>!libre(trackOf(l.unit))&&S.done[l.id]);
+  return FLAT.some(l=>!libre(trackOf(l.unit))&&!esPrimeraDeRuta(l)&&S.done[l.id]);  // la lección de prueba (la primera de cada ruta) no abre la ruta
 }
 // Aviso de base: quien entra en una ruta avanzada sin haber hecho ninguna lección de Básico (ni de la propia ruta) ve qué unidades básicas conviene repasar.
 // Devuelve las primeras lecciones de esas unidades, o null si no aplica (ya lo cerró, saltó los básicos, tiene progreso o la ruta no es avanzada).
@@ -376,7 +378,7 @@ export function statuses(){
     if(S.done[l.id])st[l.id]='done';
     else if(l.unit.gate===false&&i<(ult[t]??-1)&&(libre(t)||adv)&&(l.kind==='lesson'||!FLAT.filter(x=>x.unit===l.unit&&x.kind==='lesson').every(x=>S.done[x.id])))st[l.id]=l.kind==='lesson'?'open':todoAbierto()?'open':'locked';  // el examen de esa unidad sigue la regla normal: no se abre ni pasa a «actual» por delante de sus lecciones
     // La lección actual es la primera no hecha que se puede abrir: con Plus activo y sin acceso, las de pago se saltan (siguen con candado).
-    else if(!cur[t]&&puede(l,S)){cur[t]=1;st[l.id]=(libre(t)||adv)?'current':'locked'}
+    else if(!cur[t]&&puede(l,S)){cur[t]=1;st[l.id]=(libre(t)||adv||esPrimeraDeRuta(l))?'current':'locked'}  // la primera lección de cada ruta se puede probar sin abrirla
     else st[l.id]=todoAbierto()?'open':'locked';
   });
   return st;

@@ -3,7 +3,8 @@ import {t} from '../textos.js';
 import {CONTACTO,TITULAR,LISTA_PROVEEDOR,LISTA_ESPERA,PLUS} from '../config.js';
 import {pagosActivos} from '../suscripcion.js';
 import {esc} from '../util.js';
-import {cuentaActiva} from '../sync.js';
+import {cuentaActiva,sesion} from '../sync.js';
+import {ses} from '../ui.js';
 // Sube LEGAL_V si cambia el texto del aviso: se vuelve a pedir la aceptación.
 export const LEGAL_V=2;
 // Correo del responsable: el del titular o, si falta, el de contacto.
@@ -17,12 +18,17 @@ const proveedor=()=>LISTA_PROVEEDOR?esc(LISTA_PROVEEDOR):t.privProveedorVacio;
 const titular=()=>t.titularLinea(dato(TITULAR.nombre),datoSolicitud(TITULAR.nif),datoSolicitud(TITULAR.domicilio),dato(correoTitular()));
 export function legalHTML(first){
   const completo=t.legalTexto.map(p=>`<p>${p}</p>`).join('\n  ')+`\n  <p>${t.legalTitular(dato(TITULAR.nombre),datoSolicitud(TITULAR.nif),datoSolicitud(TITULAR.domicilio),dato(correoTitular()))}</p>`;
-  // Primer uso: cuatro viñetas con lo esencial y el aviso completo desplegable; en lectura (pie, ?legal) se ve entero.
-  if(first)return `<div class="res legal"><div class="res-main"><h1>${t.legalPrimero}</h1>
-  <ul class="legal-res">${t.legalResumen.map(p=>`<li>${p}</li>`).join('')}</ul>
-  <details class="legal-det"><summary>${t.legalCompleto}</summary>
-  ${completo}</details></div>
-  <div><button class="btn primary" data-act="legalok">${t.legalEntendido}</button></div></div>`;
+  // Primer uso: bienvenida breve con un solo botón («Empezar» abre la primera lección y cuenta como aceptar el aviso) y, debajo, la línea de
+  // aceptación con el aviso legal y la política (en la app, sin recargar: «Volver» regresa aquí). `ses.rutaEnlace` (de ?ruta=) nombra la ruta.
+  if(first==='reacepta')return `<div class="res legal"><div class="res-main"><h1>${t.legalReacepta}</h1>
+  ${completo}</div>
+  <div><button class="btn primary" data-act="legalok">${t.legalSeguir}</button></div></div>`;
+  if(first){
+    const r=ses.rutaEnlace&&t.rutas[ses.rutaEnlace];
+    return `<div class="res legal bienvenida"><div class="res-main"><h1>${t.bienvenidaTitulo}</h1><p>${t.bienvenidaTexto}</p>${r?`<p class="note">${t.bienvenidaRuta(esc(r))}</p>`:''}</div>
+  <div class="stack"><button class="btn primary" data-act="empezar">${t.bienvenidaEmpezar}</button>
+  <p class="note acepta">${t.bienvenidaAcepta(`<button class="link" data-act="legal">${t.avisoLegal.toLowerCase()}</button>`,`<button class="link" data-act="privacidad">${t.privTitulo.toLowerCase()}</button>`)}</p>${cuentaActiva()&&!sesion()?`<p class="note acepta">${t.bienvenidaCuenta} <button class="link" data-act="cuenta">${t.bienvenidaEntrar}</button></p>`:''}</div></div>`;
+  }
   return `<div class="res legal"><div class="res-main"><h1>${t.avisoLegal}</h1>
   ${completo}</div>
   <div><button class="btn primary" data-act="home">${t.volver}</button></div></div>`;

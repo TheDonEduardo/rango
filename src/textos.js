@@ -108,8 +108,10 @@ export const t={
   iaOrdenar:'Hay que ordenar estos pasos (se dan sin ordenar):', iaEmparejar:'Hay que emparejar cada término con su descripción.',
   iaTerminos:'Términos', iaDescripciones:'Descripciones (sin ordenar)', iaTitulo:'Título', iaTexto:'Texto', iaEjemplo:'Ejemplo',
 
-  // Bienvenida y guía de primer uso (vista «intro»: 4 tarjetas; la primera vez, tras el aviso legal; después, en Herramientas)
+  // Bienvenida y guía de primer uso (vista «intro»: 4 tarjetas; opcional: desde la tarjeta «¿Qué quieres aprender?», tras la primera lección, y en Herramientas)
   introFila:'Cómo funciona Rango', introFilaDesc:'Una guía de cuatro tarjetas para empezar.', introPos:(i,n)=>`${i} de ${n}`, introProgreso:'Progreso de la guía de bienvenida',
+  introOpcion:'¿Cómo funciona Rango?',
+  mudanzaTitulo:'Rango se muda a getrango.app', mudanzaTexto:'Esta dirección dejará de actualizarse. Descarga tu progreso aquí y, en la nueva, recupéralo desde Tu progreso (Recuperar copia).', mudanzaDescargar:'Descargar mi progreso', mudanzaIr:'Ir a getrango.app', mudanzaAria:'Mudanza de Rango',
   introSaltar:'Saltar', introEmpezar:'Empezar', introCerrar:'Volver a Herramientas',
   introTarjetas:[
     {titulo:'Qué es Rango', texto:'Rango te enseña a invertir con lecciones de cinco minutos. Hay ocho rutas, de Básico a Cripto. Si empiezas de cero, empieza por Básico. El camino es una línea de precio y cada lección es una vela: al completarla se vuelve verde.', alt:'Una línea de precio con velas verdes y rojas; la última, en ámbar, es la lección que te toca.'},
@@ -236,7 +238,7 @@ export const t={
   privCapa1:'Lo esencial',
   privResumen:(titular,c,prov,cuentas=true)=>[
     `<b>Responsable:</b> ${titular}.`,
-    cuentas?'<b>Para qué:</b> darte el servicio de Rango; gestionar tu cuenta, necesaria para usar Rango salvo la demo de las dos primeras unidades de Básico, y sincronizar tu progreso; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.'
+    cuentas?'<b>Para qué:</b> darte el servicio de Rango; gestionar tu cuenta, necesaria para usar Rango salvo la demo (las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día), y sincronizar tu progreso; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.'
       :'<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; medir el uso de forma anónima si lo activas; atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
     cuentas?'<b>Base jurídica:</b> la ejecución del contrato del servicio que solicitas, que exige la cuenta (art. 6.1.b del RGPD), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).'
       :'<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (medición y lista de espera) y el interés legítimo en corregir el contenido (avisos de errores).',
@@ -263,7 +265,7 @@ export const t={
   },
   privSecciones:[
     ['Sin cuenta (modo demo)',[
-      'La cuenta es necesaria para usar Rango, salvo la demo de las dos primeras unidades de Básico. En la demo, tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
+      'La cuenta es necesaria para usar Rango, salvo la demo: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día. En la demo, tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies de terceros ni rastreadores, y la app no pide nada a otros servidores: hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
       '<b>Retar a un amigo:</b> el enlace del reto solo lleva tus XP de la semana, tu racha y el número de la semana. No lleva tu nombre, tu correo ni ningún identificador y no se envía a ningún servidor de Rango: lo compartes tú, con quien quieras, y quien lo abre guarda esas tres cifras en su propio navegador.',
       '<b>Pregúntaselo a una IA:</b> el botón solo copia el texto de la pregunta o de la tarjeta al portapapeles de tu dispositivo. Rango no lo envía a ningún sitio; lo que pegues en otro servicio queda sujeto a las condiciones de ese servicio.',
     ]],
@@ -296,7 +298,7 @@ export const t={
       'Son empresas de EE. UU. (Google puede tratar datos fuera del Espacio Económico Europeo): las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.',
     ]],
     ['Edad',[
-      'La cuenta es para mayores de 14 años.',
+      'La cuenta es para mayores de 14 años. Al crearla se te pide confirmar que tienes 14 años o más; esa confirmación no se guarda en el servidor.',
     ]],
     ['Tus derechos',[
       'Puedes acceder a tus datos, rectificarlos, borrarlos, llevártelos (Descargar copia, en Tu progreso), oponerte a su tratamiento y pedir que se limite. Escribe al correo del responsable y te respondemos en un mes como máximo.',
@@ -305,7 +307,11 @@ export const t={
   ],
 
   // Aviso legal
-  legalPrimero:'Antes de empezar', legalEntendido:'Aceptar y empezar',
+  // Primera pantalla de quien llega nuevo (vista «home» sin aviso legal aceptado): pulsar «Empezar» cuenta como aceptar el aviso legal.
+  legalReacepta:'Hemos actualizado el aviso legal', legalSeguir:'Aceptar y seguir',
+  bienvenidaTitulo:'Aprende a invertir jugando', bienvenidaTexto:'Lecciones cortas con gráficos reales de bolsa, análisis técnico y gestión del riesgo. Es formación, no asesoramiento financiero.',
+  bienvenidaRuta:r=>`Empiezas por la ruta ${r}.`, bienvenidaEmpezar:'Empezar',
+  bienvenidaAcepta:(l,p)=>`Al empezar aceptas el ${l} y la ${p}.`, bienvenidaCuenta:'¿Ya tienes cuenta?', bienvenidaEntrar:'Entrar',
   legalTexto:[
     'Rango es una herramienta de formación. Nada de lo que ves es asesoramiento financiero ni una recomendación de comprar o vender ningún valor.',
     'Los casos con empresas reales usan datos públicos de Yahoo Finance, con su fecha. Pueden contener errores o estar desactualizados, y que una empresa aparezca no implica ninguna opinión sobre ella.',
@@ -313,8 +319,6 @@ export const t={
     'La información fiscal es general y simplificada: las normas cambian y dependen de tu situación. Consulta con un profesional antes de decidir.',
     'Las decisiones de inversión son tuyas y bajo tu responsabilidad.',
   ],
-  // Resumen de la primera pantalla (el aviso completo, legalTexto, va debajo desplegable y es el que rige: LEGAL_V no cambia).
-  legalResumen:['Rango es formación: no es asesoramiento financiero ni una recomendación de comprar o vender ningún valor.','Invertir en bolsa conlleva riesgo de perder parte o todo el capital; lo pasado no garantiza lo futuro.','Los casos con empresas reales usan datos públicos con su fecha y pueden tener errores.','La información fiscal es general y simplificada, y las decisiones son tuyas.'], legalCompleto:'Leer el aviso completo',
   legalTitular:(n,id,d,c)=>`<b>Titular:</b> ${n}. NIF: ${id}. Domicilio: ${d}. <b>Contacto:</b> ${c}.`,
 
   // Operación de la semana
@@ -372,14 +376,16 @@ export const t={
   sinDebiles:'Aquí aparecen los ejercicios que fallas a la primera, y salen cuando los aciertas a la primera. Haz una lección para verlos.',
   medicionTitulo:'Ayudar a mejorar Rango', medicionNota:'Si lo activas, Rango envía datos anónimos de uso: qué lecciones terminas o dejas a medias y qué preguntas fallas. Nunca tu nombre, tu correo ni nada que te identifique.', medicionActivar:'Activar', medicionQuitar:'Desactivar',
   cuentaTitulo:'Tu cuenta',
-  // Modo demo (sin cuenta: las dos primeras unidades de Básico; ver src/acceso.js)
-  demoAria:'Modo demo', demoTitulo:n=>`Estás en el modo demo: ${n} ${pl(n,'unidad','unidades')}`, demoTexto:'Crea tu cuenta gratis para seguir con todas las rutas.',
-  demoFinTitulo:'Has completado el modo demo', demoFinTexto:'Crea tu cuenta gratis para seguir con las demás unidades y todas las rutas.',
+  // Modo demo (sin cuenta: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día; ver src/acceso.js)
+  demoAria:'Modo demo', demoTitulo:n=>`Estás en el modo demo: ${n} ${pl(n,'unidad','unidades')} y la primera lección de cada ruta`, demoTexto:'Crea tu cuenta gratis para seguir con todas las rutas.',
+  demoBeta:'¿Venías de la beta?', demoBetaEnlace:'Recupera tu copia',
+  demoRutaNota:r=>`Crea tu cuenta gratis para guardar tu progreso y seguir con ${r}.`, demoRutaSeguir:'Crear cuenta gratis y seguir',
+  demoFinTitulo:'Has completado la demo de esta ruta', demoFinTexto:'Crea tu cuenta gratis para seguir con las demás unidades y todas las rutas.',
   demoCrear:'Crear cuenta gratis', demoSub:'Con cuenta', demoCandado:'requiere cuenta',
   demoFinNota:u=>`Has completado el modo demo. Con tu cuenta gratis sigues con «${u}», todas las rutas y tu progreso en cualquier dispositivo.`,
   demoMotivo:a=>`Necesitas una cuenta gratis para ${a}.`,
   demoAcciones:{unidad:'abrir esta unidad', ruta:'ver esa ruta', reto:'hacer el reto del día', srs:'hacer el repaso del día', rapida:'practicar', weak:'practicar tus puntos débiles', mercado:'hacer el Mercado de la semana', test:'hacer el test de nivel', nivel:'hacer la prueba de nivel', glosario:'abrir el glosario', herramientas:'usar las herramientas', calcrapida:'usar las calculadoras', sim:'hacer la Operación de la semana', calc:'usar el simulador de aportaciones', tamano:'usar la calculadora de tamaño', pago:'usar la curva de pago', dcf:'usar la calculadora de DCF', itinerarios:'seguir un itinerario', diario:'abrir el diario de operaciones', rama:'jugar los casos ramificados', skipbasics:'saltar los básicos', otro:'seguir'},
-  cuentaEmail:'Tu correo electrónico', cuentaEnviar:'Enviar código', cuentaEnviado:e=>`Te hemos enviado un código a ${e}.`, cuentaCodigoEtq:'Código de verificación', cuentaEntrar:'Entrar', cuentaReenviar:'Reenviar código', cuentaCambiarCorreo:'Cambiar correo', cuentaReenvioEn:n=>`Podrás pedir otro código en ${n} s.`, cuentaCodigoMal:'Ese código no es correcto o ha caducado. Revísalo o pide uno nuevo.', cuentaCodigoFormato:'Escribe los dígitos del código (6 a 8).', cuentaMuchos:'Demasiados intentos. Espera unos minutos y vuelve a probar.', cuentaEnviarError:'No hemos podido enviar el código. Revisa tu conexión e inténtalo de nuevo.', cuentaMalCorreo:'Escribe un correo válido.',
+  cuentaEmail:'Tu correo electrónico', cuentaEnviar:'Enviar código', cuentaEnviado:e=>`Te hemos enviado un código a ${e}.`, cuentaCodigoEtq:'Código de verificación', cuentaEntrar:'Entrar', cuentaReenviar:'Reenviar código', cuentaCambiarCorreo:'Cambiar correo', cuentaReenvioEn:n=>`Podrás pedir otro código en ${n} s.`, cuentaCodigoMal:'Ese código no es correcto o ha caducado. Revísalo o pide uno nuevo.', cuentaCodigoFormato:'Escribe los dígitos del código (6 a 8).', cuentaMuchos:'Demasiados intentos. Espera unos minutos y vuelve a probar.', cuentaEnviarError:'No hemos podido enviar el código. Revisa tu conexión e inténtalo de nuevo.', cuentaMalCorreo:'Escribe un correo válido.', cuentaEdad:'Tengo 14 años o más', cuentaEdadFalta:'Confirma que tienes 14 años o más para recibir el código.',
   cuentaCaptchaEspera:'Comprobando que no eres un robot…', cuentaCaptchaError:'No hemos podido comprobar que no eres un robot. Revisa tu conexión; lo reintentamos solos, o recarga la página.', cuentaCaptchaFalta:'Espera un momento: estamos comprobando que no eres un robot.',
   cuentaError:'No hemos podido conectar con el servidor. Revisa tu conexión e inténtalo de nuevo. Tu progreso sigue en este dispositivo.', cuentaBorrarError:'No se ha borrado la cuenta. Revisa tu conexión e inténtalo otra vez.', cuentaBorrarSinSesion:'No se ha borrado la cuenta: tu sesión ha caducado. Vuelve a entrar con tu correo y repite el borrado.',
   cuentaConectado:e=>`Conectado como ${e}.`, cuentaSincronizado:h=>`Sincronizado a las ${h}.`, cuentaPendiente:'Se sincroniza cada vez que avanzas.',

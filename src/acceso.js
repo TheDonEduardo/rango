@@ -6,13 +6,13 @@
 // thedoneduardo.github.io no hay demo y todo va como siempre. Con sesión (también sin conexión: cuenta la guardada) todo
 // funciona como antes. No depende de S.plus ni de ABIERTO. El plan de pago es otra capa: `tienePlus()` (abajo).
 // Todos los puntos de entrada de app.js (lecciones, guías, repasos, vistas, rutas) preguntan a `acceso(cosa)`.
-import {UNITS,FLAT,trackOf} from './content.js';
+import {UNITS,FLAT,TRACKS,trackOf,esPrimeraDeRuta,esPrimeraUnidadDeRuta} from './content.js';
 import {cuentaActiva,sesion} from './sync.js';
 import {suscripcion,accesoDe} from './suscripcion.js';
 
 export const DEMO_UNIDADES=2;
 // Vistas y claves que nunca se bloquean en la demo (la cuenta, el aviso legal, la privacidad, el progreso propio y la bienvenida).
-const LIBRES=new Set(['home','legal','privacidad','cuenta','stats','intro']);
+const LIBRES=new Set(['home','legal','privacidad','cuenta','stats','intro','reto']);
 
 // Interruptor solo para las pruebas (como plusParaTest): true/false fuerza el modo cuando `enDemo()` se llama sin argumentos; null (por defecto) lo decide la cuenta.
 let forzado=null;
@@ -31,18 +31,20 @@ const unidadDeLaDemo=u=>!!u&&typeof u.n==='number'&&trackOf(u)==='basico'&&u.n>=
 const resolver=x=>typeof x==='string'?(FLAT.find(l=>l.id===x)||UNITS.find(u=>u.id===x)||null):x;
 
 // ¿Está en la demo? `cosa`: id o nodo de lección/repaso, unidad, la lección de un reto/repaso/práctica (`{kind}` sin unidad) o una
-// clave de vista o herramienta («glosario», «reto», «calc», «ruta:<id>»…). Solo lo de las dos primeras unidades de Básico y
-// las vistas libres; la ruta Básico es la única permitida.
+// clave de vista o herramienta («glosario», «reto», «calc», «ruta:<id>»…). Permitido: lo de las dos primeras unidades de Básico (lecciones,
+// guía y repaso), la primera lección de cada ruta y la guía de su primera unidad, el reto del día, todas las rutas como vista (cada una abre
+// su primera lección) y las vistas libres.
 export function permitidoEnDemo(cosa){
   if(cosa==null)return false;
   if(typeof cosa==='string'){
     if(LIBRES.has(cosa))return true;
-    if(cosa.startsWith('ruta:'))return cosa==='ruta:basico';
+    if(cosa.startsWith('ruta:'))return TRACKS.some(r=>'ruta:'+r.id===cosa);
   }
   const x=resolver(cosa);
   if(!x)return false;
-  if(x.unit)return (x.kind==='lesson'||x.kind==='review')&&unidadDeLaDemo(x.unit);
-  return unidadDeLaDemo(x);
+  if(x.unit)return x.kind==='lesson'?unidadDeLaDemo(x.unit)||esPrimeraDeRuta(x):x.kind==='review'&&unidadDeLaDemo(x.unit);
+  if(x.kind==='reto')return true;
+  return unidadDeLaDemo(x)||esPrimeraUnidadDeRuta(x);
 }
 
 // ¿Tiene Rango Plus? Solo si la ÚLTIMA respuesta del servidor en esta sesión (tabla `suscripciones`, ver suscripcion.js) dice

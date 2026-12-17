@@ -1,10 +1,10 @@
 // Inicio: cabecera, selector de ruta, un aviso como mucho, «Hoy» (meta, siguiente lección y repaso), la herramienta de la ruta y el camino.
 import {RH,OFFS,esc,fmt,opinionEnlace,reloj} from '../util.js';
-import {CONTACTO,OPINION,esLocal} from '../config.js';
+import {CONTACTO,OPINION,esLocal,esBeta,DESTINO_URL} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
-import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaVisible,esVeterano,RAPIDA_N,rachaEnPeligro,esNovato,novedadHoy,avisoBaseLecciones} from '../state.js';
+import {S,streakNow,dayXpNow,advancedOpen,statuses,srsDue,srsResumen,retoHoy,retoHecho,respaldoPendiente,rapidaVisible,esVeterano,RAPIDA_N,rachaEnPeligro,esNovato,eligeObjetivo,novedadHoy,avisoBaseLecciones} from '../state.js';
 import {cuentaActiva,sesion} from '../sync.js';
 import {ses,movimiento} from '../ui.js';
 import {simCardHTML} from './sim.js';
@@ -22,8 +22,8 @@ import {enDemo,permitidoEnDemo,DEMO_UNIDADES} from '../acceso.js';
 // Solo en localhost/127.0.0.1: en producción `?dev` no hace nada (las acciones `unlock` y `reset` de app.js también lo comprueban con `DEV`).
 export const DEV=typeof location!=='undefined'&&esLocal(location.hostname)&&/[?&]dev\b/.test(location.search||'');
 
-// Ruta que se ve: en demo, Básico (la única abierta) sin tocar S.track, que es de la persona y se sube a su cuenta.
-const rutaVista=()=>enDemo()?'basico':S.track;
+// Ruta que se ve: la guardada (en demo también: todas las rutas abren su primera lección).
+const rutaVista=()=>S.track;
 
 export function homeHTML(){
   const st=statuses(),sk=streakNow(),dx=dayXpNow(),demo=enDemo();  // demo: sin cuenta (src/acceso.js): solo las dos primeras unidades de Básico
@@ -32,18 +32,19 @@ export function homeHTML(){
   const A=ses.anim,mov=movimiento(),anima=mov&&A&&A.xpDe<S.xp,entra=mov&&!ses.inicioVisto,nueva=mov?ses.unidadNueva:null;
   ses.anim=null;ses.unidadNueva=null;ses.inicioVisto=true;
   let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" role="img" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" role="img" aria-label="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}" title="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${fmt(anima?A.xpDe:S.xp,0)}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
-  const TF=FLAT.filter(l=>trackOf(l.unit)===rutaVista()),eligiendo=!S.objetivo&&!Object.keys(S.done).length;
-  // Quien aún no ha elegido objetivo ni tiene progreso ve solo la tarjeta de objetivo: el selector de ruta aparece después.
-  if(!eligiendo)h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${rutaVista()===r.id}">${r.title}${demo&&r.id!=='basico'?`${icoLock}<span class="sr-only">, ${t.demoCandado}</span>`:''}</button>`).join('')}</nav>`;
+  const TF=FLAT.filter(l=>trackOf(l.unit)===rutaVista()),beta=typeof location!=='undefined'&&esBeta(location.hostname),eligiendo=eligeObjetivo()&&!beta;  // en github.io el aviso de mudanza ocupa el hueco: entonces se ve el selector, no la tarjeta
+  // Quien acaba su primera lección y aún no ha elegido objetivo ve solo la tarjeta de objetivo: el selector de ruta aparece después.
+  if(!eligiendo)h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${rutaVista()===r.id}">${r.title}</button>`).join('')}</nav>`;
   // Orden fijo: como mucho un aviso (objetivo, ruta cerrada, test o prueba de nivel), después «Hoy» y la herramienta de la ruta.
   // En escritorio, «lado» queda fijo a la izquierda y «camino» (las unidades) a la derecha; en móvil van seguidos.
   const {html:hoy}=hoyHTML(st,TF,dx,anima);  // se dibuja antes que el aviso: este sabe si «Hoy» ya lleva el botón principal
   const hoyPrim=/class="btn primary"/.test(hoy);
-  // Demo: el aviso de cuenta no compite con la acción de jugar: es secundario mientras quede algo de la demo por jugar (la tarjeta de
-  // objetivo o «Continuar» llevan el botón principal) y pasa a principal cuando ya no queda nada (unidades 1 y 2 hechas). Sin avisos de
-  // empezar (test, ruta cerrada…): no se pueden usar sin cuenta. Quien aún no ha elegido objetivo ve la tarjeta y, debajo, el aviso.
-  const quedaDemo=!demo||TF.some(l=>st[l.id]!=='done'&&permitidoEnDemo(l));
-  const aviso=demo?(eligiendo?avisoHTML(TF,hoyPrim,demo):'')+demoAvisoHTML(!eligiendo&&!hoyPrim&&quedaDemo===false,!quedaDemo):avisoHTML(TF,hoyPrim,demo);
+  // Demo: el aviso de cuenta no compite con la acción de jugar: es secundario mientras quede algo de la demo por jugar en la ruta que se ve (la
+  // tarjeta de objetivo, «Continuar» o la lección actual llevan la acción) y pasa a principal cuando ya no queda nada. Sin avisos de empezar
+  // (test, ruta cerrada…): no se pueden usar sin cuenta. Quien acaba de hacer su primera lección y no ha elegido objetivo ve la tarjeta y, debajo, el aviso.
+  // `quedaRuta`: queda algo que jugar sin cuenta en la ruta que se ve (si no, la demo de esa ruta está completa y crear cuenta pasa a ser lo principal).
+  const quedaRuta=!demo||TF.some(l=>st[l.id]!=='done'&&permitidoEnDemo(l));
+  const aviso=demo?(eligiendo?avisoHTML(TF,hoyPrim,demo):demoAvisoHTML(!hoyPrim&&!quedaRuta,!quedaRuta)):avisoHTML(TF,hoyPrim,demo);
   // El aviso de copia va debajo de «Hoy» (una fila compacta) y solo sale si no hay otro aviso de los de empezar; no depende de cuántas filas tenga «Hoy».
   h+=aviso+hoy+(aviso?'':respaldoHTML())+herramientaHTML()+'</div><div class="camino">';
   // Unidades de más allá de la siguiente a la actual, sin progreso: plegadas (solo cabecera y «Ver lecciones»).
@@ -95,13 +96,15 @@ export function menuHTML(){
 
 // Decisiones de quien empieza: solo la primera que aplique, para no apilar tarjetas.
 function avisoHTML(TF,hoyPrimary,demo){
-  if(!S.objetivo&&!Object.keys(S.done).length){
+  // Mudanza desde GitHub Pages: sustituye a los demás avisos (como mucho uno). Descargar el progreso es la acción principal si «Hoy» no lleva la suya.
+  if(typeof location!=='undefined'&&esBeta(location.hostname))return `<section class="demo mudanza" aria-label="${t.mudanzaAria}"><b>${t.mudanzaTitulo}</b><p>${t.mudanzaTexto}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="exportar">${t.mudanzaDescargar}</button><a class="btn line" href="${DESTINO_URL}" rel="noopener">${t.mudanzaIr}</a></div></section>`;
+  if(eligeObjetivo()){
     // Las demás rutas van plegadas tras «Ya sé algo» (en el DOM, ocultas, como «Más para hoy»): la tarjeta mide poco y deja ver el camino.
-    const O=TRACKS.map(r=>r.id),opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}" title="${esc(t.objetivos[r][1])}">${t.objetivos[r][0]}${demo?`${icoLock}<span class="sr-only">, ${t.demoCandado}</span>`:''}</button>`,ab=!!ses.objMas;
-    return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn ${hoyPrimary?'line':'primary'} rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><button class="btn line obj-mas" data-act="objmas" aria-expanded="${ab}" aria-controls="obj-mas">${t.objetivoYaSe}${demo?`${icoLock}<span class="sr-only">, ${t.demoCandado}</span>`:''}</button><div class="obj-opc compacto" id="obj-mas"${ab?'':' hidden'}>${O.slice(1).map(opc).join('')}</div><div class="obj-enl">${demo?'':`<button class="btn ghost" data-act="itinerarios">${t.itinVer}</button>`}<button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;  // en demo, «¿Ya tienes cuenta?» va en el aviso de demo (demoAvisoHTML)
+    const O=TRACKS.map(r=>r.id),opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}" title="${esc(t.objetivos[r][1])}">${t.objetivos[r][0]}</button>`,ab=!!ses.objMas;
+    return `<section class="objetivo" aria-label="${t.objetivoTitulo}"><b>${t.objetivoTitulo}</b><div class="obj-opc"><button class="btn ${hoyPrimary?'line':'primary'} rec" data-act="objetivo" data-track="basico"><span class="rec-tag">${t.objetivoRecomendado}</span><b>${t.objetivos.basico[0]}</b><span>${t.objetivos.basico[1]}</span></button></div><button class="btn line obj-mas" data-act="objmas" aria-expanded="${ab}" aria-controls="obj-mas">${t.objetivoYaSe}</button><div class="obj-opc compacto" id="obj-mas"${ab?'':' hidden'}>${O.slice(1).map(opc).join('')}</div><div class="obj-enl">${demo?'':`<button class="btn ghost" data-act="itinerarios">${t.itinVer}</button>`}${S.intro?'':`<button class="btn ghost" data-act="intro">${t.introOpcion}</button>`}<button class="btn ghost" data-act="noobjetivo">${t.ahoraNo}</button></div></section>`;  // en demo, «¿Ya tienes cuenta?» va en el aviso de demo (demoAvisoHTML)
   }
   if(!libre(rutaVista())&&!advancedOpen())return `<section class="gate"><p>${t.bloqueoRuta}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="track" data-track="basico">${t.irBasicos}</button>${S.placement?'':`<button class="btn line" data-act="test">${t.hacerTest}</button>`}<button class="btn ghost" data-act="skipbasics">${t.saltarBasicos}</button></div></section>`;
-  if(rutaVista()==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn line" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.ahoraNo}</button></div></section>`;
+  if(S.objetivo&&rutaVista()==='basico'&&!S.placement&&!Object.keys(S.done).length)return `<section class="test" aria-label="${t.testNivel}"><div><b>${t.testPregunta}</b><span>${t.testExplica(PLACEMENT.length)}</span></div><div class="row"><button class="btn line" data-act="test">${t.hacerTest}</button><button class="btn ghost" data-act="notest">${t.ahoraNo}</button></div></section>`;
   // Aviso de base: antes de la prueba de nivel, para quien entra en una ruta avanzada sin haber hecho nada de Básico (cuentas, rentabilidad y la unidad que más le sirve).
   const base=avisoBaseLecciones();
   if(base)return `<section class="test base" aria-label="${t.baseAria}"><div><b>${t.baseTitulo}</b><span>${t.baseExplica}</span></div><div class="row">${base.map(l=>`<button class="btn line" data-act="baseunidad" data-id="${esc(l.id)}">${esc(l.unit.title)}</button>`).join('')}</div><div class="base-no"><button class="btn ghost" data-act="nobase">${t.ahoraNo}</button></div></section>`;
@@ -114,7 +117,7 @@ function avisoHTML(TF,hoyPrimary,demo){
 
 // Aviso de modo demo (sin cuenta): lo que incluye y cómo seguir. `primario`: sin nada más que jugar, «Crear cuenta gratis» pasa a ser el botón principal.
 function demoAvisoHTML(primario,fin){
-  return `<section class="demo" aria-label="${t.demoAria}"><b>${fin?t.demoFinTitulo:t.demoTitulo(DEMO_UNIDADES)}</b><p>${fin?t.demoFinTexto:t.demoTexto}</p><button class="btn ${primario?'primary':'line'}" data-act="cuenta">${t.demoCrear}</button><p class="obj-cuenta">${t.cuentaYa} <button class="link" data-act="cuenta">${t.cuentaEntrarEnl}</button></p></section>`;
+  return `<section class="demo" aria-label="${t.demoAria}"><b>${fin?t.demoFinTitulo:t.demoTitulo(DEMO_UNIDADES)}</b><p>${fin?t.demoFinTexto:t.demoTexto}</p><button class="btn ${primario?'primary':'line'}" data-act="cuenta">${t.demoCrear}</button><p class="obj-cuenta">${t.cuentaYa} <button class="link" data-act="cuenta">${t.cuentaEntrarEnl}</button></p><p class="obj-cuenta">${t.demoBeta} <button class="link" data-act="stats">${t.demoBetaEnlace}</button></p></section>`;
 }
 
 // Guardar el progreso (solo si no hay cuenta ni copia reciente): una fila compacta y secundaria bajo «Hoy».
@@ -140,7 +143,7 @@ function hoyHTML(st,TF,dx,crece){
   const sigue=cur&&advancedOpenFor(rutaVista())&&(S.xp>0||Object.keys(S.done).length>0);
   // Novato (pocos días y lecciones): «Hoy» es solo la meta y «Continuar» (más el repaso y el itinerario, si los hay).
   const novato=esNovato();
-  const reto=novato||demo?null:retoHoy(),hecho=retoHecho();
+  const reto=novato?null:retoHoy(),hecho=retoHecho();
   const iti=demo?null:itinActual();
   if(!S.xp&&!due&&!sigue&&!iti)return {html:'',filas:0};
   // Un solo botón ámbar en «Hoy», por prioridad: Continuar, itinerario con siguiente paso, reto pendiente, repaso.

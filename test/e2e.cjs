@@ -10,6 +10,7 @@
 //   --tarjetas                             teoría intercalada en la lección y «Sin vidas» (repetir lo que falta)
 //   --calculadora                          la calculadora de los ejercicios num
 //   --base                                 aviso de base al entrar en una ruta avanzada sin Básico (axe, capturas en DIR/ux/base)
+//   --entrada                              primera pantalla, ?ruta=, mudanza desde github.io y recuperar copia
 //   --intro                                bienvenida (4 tarjetas, axe, capturas) y «Pregúntaselo a una IA»
 //   --diario                               solo el diario de operaciones
 //   --sin-axe                              omite la auditoría de accesibilidad
@@ -446,7 +447,7 @@ async function auditar(b, url) {
     ['demo: terminada', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 600, tarjetas: todasTarj, done: Object.fromEntries(DEMO.ids.map(i => [i, {acc: 1}])), __sinSesion: true}, async p => { await p.waitForSelector('.demo'); }],
     ['demo: menú abierto', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 40, __sinSesion: true}, async p => { await p.click('#menu-b'); await p.waitForSelector('#menu-p'); }],
     ['demo: cuenta desde un nodo bloqueado', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 40, tarjetas: todasTarj, done: {[DEMO.l1]: {acc: 1}}, __sinSesion: true}, async p => { await p.click(`[data-act=open][data-id=${DEMO.l3}]`, {force: true}); await p.waitForSelector('#cuenta-email'); await p.waitForSelector('.cuenta-aviso'); }],
-    ['demo: cuenta, paso del código con aviso de spam', {legal: 99, intro: '2026-01-01', __sinSesion: true}, async p => { await p.click('.demo [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo'); }],
+    ['demo: cuenta, paso del código con aviso de spam', {legal: 99, intro: '2026-01-01', __sinSesion: true}, async p => { await p.click('.demo [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.check('#cuenta-edad'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo'); }],
     ['demo: fin de la unidad 2', {legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 500, tarjetas: todasTarj, done: Object.fromEntries(DEMO.ids.filter(i => i !== DEMO.rev2).map(i => [i, {acc: 1}])), __sinSesion: true}, async p => {
       await p.click(`[data-act=open][data-id=${DEMO.rev2}]`);
       for (let k = 0; k < 14 && !(await p.locator('.res').count()); k++) { await responder(p); await p.click('[data-act=next]'); }
@@ -513,10 +514,8 @@ async function avisoBase(b, url, dir) {
   for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
     const p = await b.newPage({viewport: vp, colorScheme: esq, reducedMotion: 'reduce', bypassCSP: true});
     p.on('pageerror', e => errs.push(nom + ': error de página: ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(nom + ': ' + m.text()));
-    await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01'}))); await p.reload();
-    await p.waitForSelector('.objetivo'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
-    await p.click('[data-act=objmas]'); await p.click('[data-act=objetivo][data-track=tecnico]');
-    await p.waitForSelector('.test.base');
+    await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'tecnico', track: 'tecnico'}))); await p.reload();
+    await p.waitForSelector('.test.base'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
     const botones = await p.locator('.test.base [data-act=baseunidad]').evaluateAll(l => l.map(e => ({t: e.textContent.trim(), c: e.className, h: e.getBoundingClientRect().height})));
     if (botones.length !== 3 || !botones.every(x => /btn line/.test(x.c) && !/primary/.test(x.c) && x.h >= 44)) errs.push(nom + ': tres enlaces secundarios de 44 px: ' + JSON.stringify(botones));
     if (!botones.some(x => x.t === 'Las cuentas que vas a usar')) errs.push(nom + ': falta «Las cuentas que vas a usar»');
@@ -542,6 +541,155 @@ async function avisoBase(b, url, dir) {
   return errs.length ? (console.log(errs.map(e => '  - ' + e).join('\n')), errs.length) : 0;
 }
 
+// Entrada rápida (visitas de vídeos cortos): primera pantalla con un solo «Empezar» (acepta el aviso legal) que abre ya la primera lección; «¿Qué quieres
+// aprender?» tras la primera lección; enlaces ?ruta=; aviso de mudanza en github.io (host simulado reescribiendo BETA_HOST al servir config.js) y recuperar
+// la copia en la demo y al crear la cuenta. Capturas en dir/… (390 claro y oscuro y escritorio), axe en cada pantalla nueva.
+async function entrada(b, url, dir) {
+  const errs = [];
+  let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); }
+  if (dir) fs.mkdirSync(dir, {recursive: true});
+  const MODOS_E = [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light']];
+  const hoy = new Date().toLocaleDateString('sv');
+  const jugar = async p => { for (let g = 0; g < 14 && !(await p.locator('.res').count());) { if (await p.locator('[data-act=entendido]').count()) { await p.click('[data-act=entendido]'); continue; } g++; await responder(p); await p.click('[data-act=next]'); } };
+  const estado = p => p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1') || 'null'));
+  const nuevo = async (vp, esq, o = {}) => { const p = await b.newPage({viewport: vp, colorScheme: esq, reducedMotion: 'reduce', bypassCSP: true, sinSesion: true, ...o}); return p; };
+  const axe = async (p, tag, donde) => { if (!AXE) return; await p.addScriptTag({content: AXE}); const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => v.id + ': ' + v.nodes[0].target.join(' '))); if (r.length) errs.push(`${tag}: axe en ${donde}: ${r.join('; ')}`); };
+  const sinDesborde = p => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  const alto = (p, sel) => p.locator(sel).first().evaluate(e => e.getBoundingClientRect().height);
+  for (const [tag, vp, esq] of MODOS_E) {
+    const err = m => errs.push(tag + ': ' + m);
+    const p = await nuevo(vp, esq); const pe = [];
+    p.on('pageerror', e => pe.push(e.message)); p.on('console', m => m.type() === 'error' && pe.push(m.text()));
+    const cap = async n => { if (dir) { await p.waitForTimeout(250); await p.screenshot({path: `${dir}/${n}-${tag}.png`, fullPage: false}); } };
+    // 1. Primera pantalla: h1, un solo principal, línea de aceptación con enlaces de 44 px; nada de contenido ni de guía antes.
+    await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('[data-act=empezar]');
+    if (await p.locator('#app h1').count() !== 1 || !(await p.locator('#app h1').innerText()).includes('Aprende a invertir')) err('la primera pantalla debe tener un h1');
+    if (await p.locator('.btn.primary:visible').count() !== 1 || (await p.locator('.btn.primary').innerText()) !== 'Empezar') err('la primera pantalla debe tener «Empezar» como único botón principal');
+    if (await p.locator('.node, .objetivo, .intro, [data-act=legalok]').count()) err('la primera pantalla no debe mostrar el camino, el objetivo ni la guía');
+    if (!(await p.locator('.acepta').first().innerText()).includes('Al empezar aceptas el aviso legal y la política de privacidad')) err('falta la línea de aceptación');
+    await p.waitForTimeout(300);
+    for (const a of ['legal', 'privacidad']) if (await alto(p, `.acepta [data-act=${a}]`) < 44) err('el enlace «' + a + '» mide menos de 44 px');
+    if (await alto(p, '[data-act=empezar]') < 44) err('«Empezar» mide menos de 44 px');
+    if (!(await p.locator('.acepta [data-act=cuenta]').count())) err('falta «¿Ya tienes cuenta? Entrar» para quien vuelve desde otro dispositivo');
+    if (await sinDesborde(p)) err('scroll horizontal en la primera pantalla');
+    if ((await p.evaluate(() => { const r = document.querySelector('[data-act=empezar]').getBoundingClientRect(); return r.bottom <= innerHeight; })) === false) err('«Empezar» no queda a la vista sin desplazarse');
+    if ((await estado(p) || {}).legal) err('no debe contar como aceptado antes de pulsar «Empezar»');
+    await cap('bienvenida'); await axe(p, tag, 'la primera pantalla');
+    // El aviso legal y la privacidad se leen sin aceptar y «Volver» regresa a la primera pantalla.
+    await p.click('.acepta [data-act=legal]'); await p.waitForSelector('.legal h1'); if (!(await p.locator('.legal').innerText()).includes('Titular')) err('el aviso legal no se abre completo');
+    await p.click('.legal [data-act=home]'); await p.waitForSelector('[data-act=empezar]');
+    await p.click('.acepta [data-act=privacidad]'); await p.waitForSelector('[data-act=privvolver]'); await p.click('[data-act=privvolver]'); await p.waitForSelector('[data-act=empezar]');
+    // 2. «Empezar»: acepta el aviso, abre la primera lección de Básico (con su teoría) y no marca objetivo ni guía.
+    await p.click('[data-act=empezar]'); await p.waitForSelector('#app h1.q');
+    { const st = await estado(p); if (!st || st.legal < 2 || st.objetivo || st.intro) err('«Empezar» debe guardar el aviso aceptado, sin objetivo ni guía vista: ' + JSON.stringify({l: st && st.legal, o: st && st.objetivo, i: st && st.intro})); }
+    if (!(await p.locator('[data-act=quit]').count())) err('«Empezar» no abre una lección');
+    await jugar(p);
+    if (!(await p.locator('text=Lección completada').count())) { err('no se completa la primera lección tras «Empezar»'); await p.close(); continue; }
+    // 3. Resultado de la primera lección: un principal que lleva a «¿Qué quieres aprender?» y la siguiente lección como secundaria.
+    if (await p.locator('.res .btn.primary').count() !== 1 || !(await p.locator('.res [data-act=rutaelegir].primary').count()) || !(await p.locator('.res [data-act=siguiente].ghost').count())) err('el resultado de la primera lección debe llevar «Continuar» como único principal y «Siguiente lección» secundario');
+    await cap('resultado-primera'); await axe(p, tag, 'el resultado de la primera lección');
+    await p.click('.res [data-act=rutaelegir]'); await p.waitForSelector('.objetivo');
+    if (await p.evaluate(() => scrollY) > 120) err('al elegir ruta, el inicio no debe saltar a la lección actual');
+    if (!(await p.locator('.objetivo [data-act=intro]').count())) err('la tarjeta de objetivo no ofrece «¿Cómo funciona Rango?»');
+    if (await p.locator('.btn.primary:visible').count() > 1) err('el inicio tras la primera lección tiene más de un botón principal');
+    await cap('objetivo-tras-primera'); await axe(p, tag, 'la tarjeta «¿Qué quieres aprender?»');
+    await p.click('.objetivo [data-track=basico]'); await p.waitForSelector('#app h1.q');
+    { const st = await estado(p); if (!st || st.objetivo !== 'basico') err('«Empezar desde cero» debe guardar el objetivo'); const id0 = lecciones.find(l => l.track === 'basico').id; if (Object.keys(st.done || {}).join() !== id0) err('tras la primera lección solo debe estar hecha la primera'); }
+    if (pe.length) err('errores: ' + pe.join(' | '));
+    await p.close();
+  }
+  // 4. Enlaces ?ruta=: usuario nuevo (bienvenida con la ruta y «Empezar»), usuario con progreso (directo), con utm_*, valor desconocido y ruta sin candado en la demo.
+  { const p = await nuevo({width: 390, height: 844}, 'light'), Lt = lecciones.filter(l => l.track === 'tecnico');
+    await p.goto(url + '?ruta=tecnico&utm_source=tiktok&utm_campaign=lanzamiento'); await p.evaluate(() => localStorage.clear()); await p.goto(url + '?ruta=tecnico&utm_source=tiktok'); await p.waitForSelector('[data-act=empezar]');
+    if (!(await p.locator('#app').innerText()).includes('Empiezas por la ruta Técnico.')) errs.push('?ruta: la primera pantalla no nombra la ruta');
+    if (await p.evaluate(() => location.search) !== '') errs.push('?ruta: la dirección debe quedar limpia de ruta y utm_*: ' + await p.evaluate(() => location.search));
+    if (dir) await p.screenshot({path: `${dir}/ruta-tecnico-bienvenida.png`});
+    await p.click('[data-act=empezar]'); await p.waitForSelector('#app h1.q');
+    { const st = await estado(p); if (!st || st.track !== 'tecnico' || st.objetivo !== 'tecnico' || st.legal < 2) errs.push('?ruta: «Empezar» debe fijar la ruta técnica, el objetivo y el aviso: ' + JSON.stringify(st && {t: st.track, o: st.objetivo, l: st.legal})); }
+    await jugar(p);
+    if (!(await p.locator('text=Lección completada').count())) errs.push('?ruta: no se completa la primera lección de Técnico');
+    else {  // en demo (sin cuenta): la siguiente lección pide cuenta, que pasa a ser el principal
+      if (!(await p.locator('.res [data-act=cuenta].primary').count()) || await p.locator('.res .btn.primary').count() !== 1) errs.push('?ruta (demo): tras la primera lección de Técnico, crear cuenta debe ser el único principal');
+      if (dir) await p.screenshot({path: `${dir}/ruta-tecnico-resultado-demo.png`}); await axe(p, 'ruta-tecnico', 'el resultado en la demo');
+      await p.click('.res [data-act=home]'); await p.waitForSelector('.home'); if (await p.locator('.objetivo').count()) errs.push('?ruta: quien llegó por enlace no debe ver «¿Qué quieres aprender?»'); }
+    await p.close(); }
+  { // Con progreso y sesión: entra directo a la primera lección de la ruta del enlace (valores desconocidos, ignorados).
+    const p = await b.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'reduce'}), L0 = lecciones.filter(l => l.track === 'cripto')[0];
+    await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 60, tarjetas: {}, done: {}}))); await p.goto(url + '?ruta=cripto&utm_medium=video');
+    await p.waitForSelector('#app h1.q'); if (await p.evaluate(() => location.search) !== '' || !(await p.locator('[data-act=quit]').count())) errs.push('?ruta (con progreso): debe abrir la primera lección sin dejar parámetros');
+    { const st = await estado(p); if (st.track !== 'cripto' || st.objetivo !== 'basico') errs.push('?ruta (con progreso): fija la ruta pero no cambia el objetivo ya elegido'); }
+    await p.goto(url + '?ruta=inventada&utm_source=x'); await p.waitForSelector('.home'); if (await p.evaluate(() => location.search) !== '' || await p.locator('[data-act=quit]').count()) errs.push('?ruta desconocida: debe ignorarse, limpiar la dirección y mostrar el inicio');
+    await p.close(); }
+  // 5. Mudanza desde github.io: el host se simula reescribiendo BETA_HOST al servir config.js (sin cuentas, como allí).
+  for (const [tag, vp, esq] of MODOS_E) {
+    const p = await nuevo(vp, esq, {acceptDownloads: true}); const err = m => errs.push(tag + ' (mudanza): ' + m);
+    await p.route('**/src/config.js', async r => { const resp = await r.fetch(); await r.fulfill({response: resp, body: (await resp.text()).replace(/export const BETA_HOST='[^']*';/, "export const BETA_HOST='127.0.0.1';").replace(/export const SUPABASE_URL='[^']*';/, "export const SUPABASE_URL='';")}); });
+    await p.goto(url); await p.evaluate(l1 => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 60, tarjetas: {}, done: {[l1]: {acc: 1}}})), DEMO.l1); await p.reload();
+    await p.waitForSelector('.mudanza'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    const mt = await p.locator('.mudanza').innerText();
+    if (!mt.includes('Rango se muda a getrango.app') || !mt.includes('Descargar mi progreso') || !mt.includes('Ir a getrango.app')) err('texto del aviso: ' + mt);
+    if (await p.locator('.demo, .test, .gate, .objetivo, .respaldo-fila').evaluateAll(l => l.filter(e => !e.classList.contains('mudanza')).length)) err('debe ser el único aviso del inicio');
+    const a = p.locator('.mudanza a[href="https://getrango.app/"]');
+    if (await a.count() !== 1 || !/noopener/.test(await a.getAttribute('rel') || '') || await alto(p, '.mudanza a') < 44 || await alto(p, '.mudanza [data-act=exportar]') < 44) err('el enlace a getrango.app debe llevar rel=noopener y las dos acciones medir 44 px');
+    if (await p.locator('.btn.primary:visible').count() > 1) err('más de un botón principal en el inicio con el aviso');
+    if (await sinDesborde(p)) err('scroll horizontal');
+    const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 4000}).catch(() => null), p.click('.mudanza [data-act=exportar]')]);
+    if (!dl || !/^rango-progreso-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename())) err('«Descargar mi progreso» no descarga la copia');
+    if (dir) { await p.waitForTimeout(250); await p.screenshot({path: `${dir}/mudanza-${tag}.png`}); } await axe(p, tag, 'el aviso de mudanza');
+    await p.close(); }
+  { // En el host normal no hay aviso de mudanza.
+    const p = await b.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'reduce'}); await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 60}))); await p.reload(); await p.waitForSelector('.home');
+    if (await p.locator('.mudanza').count()) errs.push('el aviso de mudanza sale fuera de github.io'); await p.close(); }
+  // 6. Recuperar la copia de la beta en getrango.app: se puede usar sin cuenta (demo, sin candado) y se conserva al crear la cuenta.
+  { const p = await b.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'reduce', acceptDownloads: true, bypassCSP: true, sinSesion: true}), otp = [];
+    await p.route('https://*.supabase.co/**', r => r.request().method() === 'GET' ? r.fulfill({status: 200, contentType: 'application/json', body: '[]'}) : r.fulfill({status: 204, body: ''}));
+    await p.route('https://*.supabase.co/auth/v1/otp', r => { otp.push(1); return r.fulfill({status: 200, contentType: 'application/json', body: '{}'}); });
+    await p.route('https://*.supabase.co/auth/v1/verify', r => r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({access_token: 'a', refresh_token: 'r', expires_in: 3600, user: {id: '11111111-2222-3333-4444-555555555555', email: 'ana@ejemplo.es'}})}));
+    await p.route('https://challenges.cloudflare.com/**', r => r.fulfill({status: 200, contentType: 'application/javascript', body: "window.turnstile={n:0,render(c,o){const id='w'+(++this.n);setTimeout(()=>o.callback&&o.callback('token-falso-'+id),20);return id},reset(id){},remove(id){}};"}));
+    await p.goto(url);
+    // La copia viene de la beta: se genera con la propia app y se vacía el almacenamiento (otro origen).
+    await p.evaluate(l1 => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 123, tarjetas: {}, done: {[l1]: {acc: 1}}})), DEMO.l1); await p.reload(); await p.waitForSelector('.home');
+    const copia = await p.evaluate(async () => (await import('./src/app.js')).api.exportar());
+    await p.evaluate(() => { localStorage.clear(); }); await p.reload(); await p.waitForSelector('[data-act=empezar]'); await p.click('[data-act=empezar]'); await p.waitForSelector('#app h1.q'); await p.click('[data-act=quit]'); await p.waitForSelector('.demo');
+    if (!(await p.locator('.demo [data-act=stats]').count())) errs.push('recuperar copia: el aviso de demo no enlaza a «Recupera tu copia»');
+    await p.click('.demo [data-act=stats]'); await p.waitForSelector('[data-act=importar]');
+    if (!(await p.locator('[data-act=importar]').isVisible())) errs.push('recuperar copia: no hay botón en Tu progreso sin cuenta');
+    await p.setInputFiles('#imp-file', {name: 'rango-progreso.json', mimeType: 'application/json', buffer: Buffer.from(copia)}); await p.waitForSelector('[data-act=impok]'); await p.click('[data-act=impok]');
+    await p.waitForTimeout(200);
+    { const st = await estado(p); if (!st || st.xp !== 123 || !st.done[DEMO.l1]) errs.push('recuperar copia: sin cuenta no se ha recuperado el progreso'); }
+    if (await p.locator('#cuenta-email').count()) errs.push('recuperar copia: no debe pedir cuenta (candado de la demo)');
+    // Al crear la cuenta se conserva (se funde con el servidor, vacío aquí).
+    await p.click('[data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.check('#cuenta-edad'); await p.waitForSelector('[data-act=cuentaenviar]:not([aria-disabled])', {timeout: 4000}).catch(() => {});
+    await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo'); await p.fill('#cuenta-codigo', '123456'); await p.click('[data-act=cuentacodigo]'); await p.waitForSelector('[data-act=cuentacerrar]');
+    { const st = await estado(p); if (!st || st.xp < 123 || !st.done[DEMO.l1]) errs.push('recuperar copia: al crear la cuenta se pierde el progreso recuperado'); }
+    await p.close(); }
+  // 7. Reaceptación legal, inicio tras la primera lección (demo y con cuenta), mudanza tras la primera lección y casilla de edad en la cuenta.
+  for (const [tag, vp, esq] of MODOS_E) {
+    const err = m => errs.push(tag + ' (tras la primera): ' + m), L1 = DEMO.l1, post = {legal: 99, intro: '2026-01-01', diasXp: {}, xp: 20, track: 'basico', tarjetas: todasTarj, done: {[L1]: {acc: 1}}};
+    const cap = async (p, n) => { if (dir) { await p.waitForTimeout(250); await p.screenshot({path: `${dir}/${n}-${tag}.png`}); } };
+    { const p = await nuevo(vp, esq); await p.goto(url); await p.evaluate(l => localStorage.setItem('rango.v1', JSON.stringify({legal: 1, track: 'tecnico', xp: 50, done: {[l]: {acc: 1}}})), L1); await p.reload(); await p.waitForSelector('[data-act=legalok]');
+      if (await p.locator('[data-act=empezar]').count()) err('reaceptación: no debe salir la bienvenida de usuario nuevo');
+      await cap(p, 'reaceptacion-legal'); await axe(p, tag, 'la reaceptación legal'); await p.click('[data-act=legalok]'); await p.waitForSelector('.home');
+      { const st = await estado(p); if (st.track !== 'tecnico' || st.legal < 2) err('reaceptación: no debe cambiar la ruta'); } if (await p.locator('[data-act=quit]').count()) err('reaceptación: no debe abrir lecciones'); await p.close(); }
+    for (const [nom, o] of [['demo', {}], ['cuenta', {sinSesion: false}]]) {
+      const p = await nuevo(vp, esq, o); await p.goto(url); await p.evaluate(st => localStorage.setItem('rango.v1', JSON.stringify(st)), post); await p.reload(); await p.waitForSelector('.objetivo'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+      if (await p.locator('.demo').count() || await p.locator('.test, .gate, .mudanza').count()) err(nom + ': mientras se elige objetivo no debe haber otro aviso de los de empezar');
+      if (!(await p.locator('.hoy-row.cont .btn.primary').count()) && !(await p.locator('.objetivo .btn.primary').count())) err(nom + ': no hay acción principal');
+      if (vp.width < 600) { const r = await p.locator('.hoy-row.cont .btn').evaluate(e => e.getBoundingClientRect().bottom).catch(() => null); if (r !== null && r > vp.height) console.log(`  aviso: ${tag} ${nom}: «Continuar» queda a ${Math.round(r)} px (pantalla de ${vp.height})`); }
+      await cap(p, 'inicio-tras-primera-' + nom); if (nom === 'demo') await axe(p, tag, 'el inicio tras la primera lección'); await p.close(); }
+    { const p = await nuevo(vp, esq); await p.route('**/src/config.js', async r => { const resp = await r.fetch(); await r.fulfill({response: resp, body: (await resp.text()).replace(/export const BETA_HOST='[^']*';/, "export const BETA_HOST='127.0.0.1';").replace(/export const SUPABASE_URL='[^']*';/, "export const SUPABASE_URL='';")}); });
+      await p.goto(url); await p.evaluate(st => localStorage.setItem('rango.v1', JSON.stringify(st)), post); await p.reload(); await p.waitForSelector('.mudanza');
+      if (!(await p.locator('.tracks button').count()) || await p.locator('.objetivo').count()) err('mudanza: con el aviso debe verse el selector de rutas y no la tarjeta de objetivo');
+      await cap(p, 'mudanza-tras-primera'); await axe(p, tag, 'la mudanza tras la primera lección'); await p.close(); }
+    { const p = await nuevo(vp, esq); await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01'}))); await p.reload(); await p.waitForSelector('.demo'); await p.click('.demo [data-act=cuenta]'); await p.waitForSelector('#cuenta-email');
+      const orden = await p.evaluate(() => { const i = [...document.querySelectorAll('#cuenta-email,#cuenta-edad,[data-act=cuentaenviar]')].map(e => e.id || e.dataset.act); return i.join(); });
+      if (orden !== 'cuenta-email,cuenta-edad,cuentaenviar') err('la casilla de edad debe ir tras el correo y antes de «Enviar código»: ' + orden);
+      await cap(p, 'cuenta-casilla'); await axe(p, tag, 'la cuenta con la casilla'); await p.close(); }
+  }
+  console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
+  return errs.length;
+}
+
 // Bienvenida (vista «intro») y «Pregúntaselo a una IA».
 async function introEIA(b, url, dir) {
   let AXE = null;
@@ -552,19 +700,18 @@ async function introEIA(b, url, dir) {
   for (const [tag, vp, scheme] of MODOS_I) {
     const p = await b.newPage({viewport: vp, colorScheme: scheme, reducedMotion: 'no-preference', bypassCSP: true, hasTouch: vp.width < 600}); const pe = [];
     p.on('pageerror', e => pe.push(e.message)); p.on('console', m => m.type() === 'error' && pe.push(m.text()));
-    // Primera vez: aviso legal y, tras aceptarlo, la bienvenida y no el inicio.
-    await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.reload();
-    await p.waitForSelector('[data-act=legalok]');
-    if (await p.locator('.intro').count()) errs.push(tag + ': la bienvenida sale antes del aviso legal');
-    await p.click('[data-act=legalok]'); await p.waitForSelector('.intro h1');
-    if (await p.locator('[data-act=objetivo]').count()) errs.push(tag + ': la bienvenida debe salir antes de elegir objetivo');
+    // La guía ya no se impone: tras la primera lección, la tarjeta «¿Qué quieres aprender?» la ofrece («¿Cómo funciona Rango?», opcional).
+    await p.goto(url); await p.evaluate(l1 => { localStorage.clear(); localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '', diasXp: {}, xp: 20, track: 'basico', done: {[l1]: {acc: 1}}})); }, DEMO.l1); await p.reload();
+    await p.waitForSelector('.objetivo');
+    if (await p.locator('.intro').count()) errs.push(tag + ': la guía de cuatro tarjetas no debe imponerse');
+    await p.click('.objetivo [data-act=intro]'); await p.waitForSelector('.intro h1');
+    if (await p.locator('.intro .x').count() !== 1) errs.push(tag + ': la guía opcional debe poder cerrarse con la X');
     for (let i = 1; i <= 4; i++) {
       const h1 = await p.locator('.intro h1').count(), pos = (await p.locator('.intro .kind').innerText()).trim();
       if (h1 !== 1 || pos !== `${i} de 4`) errs.push(`${tag}: tarjeta ${i}: h1=${h1}, posición «${pos}»`);
       if ((await p.locator('.intro [role=progressbar]').getAttribute('aria-valuenow')) !== String(i)) errs.push(tag + ': el progreso no marca la tarjeta ' + i);
       if (i < 4 && (await p.locator('.intro .btn.primary').count()) !== 1) errs.push(tag + ': debe haber un único botón principal');
       if (i === 4 && (await p.locator('.intro .btn.primary').innerText()) !== 'Empezar') errs.push(tag + ': la última tarjeta no tiene «Empezar»');
-      if (i === 4 && await p.locator('[data-act=introfin]:has-text("Saltar")').count() !== 1) errs.push(tag + ': falta «Saltar»');
       await p.waitForTimeout(350);  // fin de la entrada animada (axe y capturas miden el estado final)
       const d = await sinDesborde(p); if (d.length) errs.push(`${tag}: tarjeta ${i} se sale de la pantalla: ${d.join(', ')}`);
       { const bs = await p.locator('.intro .gnav .btn').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return {w: r.width, l: r.left, r: r.right}; }));
@@ -586,17 +733,17 @@ async function introEIA(b, url, dir) {
       await desliza(-120); if ((await p.locator('.intro .kind').innerText()).trim() !== '4 de 4') errs.push(tag + ': deslizar a la izquierda no avanza');
     }
     await p.click('.intro .btn.primary'); await p.waitForSelector('.home');
-    if (!(await p.locator('[data-act=objetivo]').count())) errs.push(tag + ': tras «Empezar» debe verse el inicio con la elección de objetivo');
+    if (!(await p.locator('[data-act=objetivo]').count()) || await p.locator('.objetivo [data-act=intro]').count()) errs.push(tag + ': tras «Empezar» debe verse el inicio con la elección de objetivo y sin ofrecer la guía otra vez');
     const fecha = await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).intro);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) errs.push(tag + ': «Empezar» no guarda la fecha');
     await p.reload(); await p.waitForSelector('.home'); if (await p.locator('.intro').count()) errs.push(tag + ': la bienvenida vuelve a salir tras verla');
     if (pe.length) errs.push(tag + ': errores: ' + pe.join(' | '));
     await p.close();
   }
-  // «Saltar» guarda la fecha y lleva al inicio.
-  { const p = await b.newPage({viewport: {width: 390, height: 844}}); await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: ''}))); await p.reload();
-    await p.waitForSelector('.intro h1'); await p.click('.intro-saltar'); await p.waitForSelector('.home');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).intro))) errs.push('«Saltar» no guarda la fecha');
+  // Cerrar la guía con la X (saltarla) guarda la fecha y lleva al inicio.
+  { const p = await b.newPage({viewport: {width: 390, height: 844}}); await p.goto(url); await p.evaluate(l1 => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '', diasXp: {}, xp: 20, track: 'basico', done: {[l1]: {acc: 1}}})), DEMO.l1); await p.reload();
+    await p.waitForSelector('.objetivo [data-act=intro]'); await p.click('.objetivo [data-act=intro]'); await p.waitForSelector('.intro h1'); await p.click('.intro .x'); await p.waitForSelector('.home');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(await p.evaluate(() => JSON.parse(localStorage.getItem('rango.v1')).intro))) errs.push('cerrar la guía no guarda la fecha');
     await p.close(); }
   // Un estado con XP o lecciones y sin la clave `intro` no la ve (usuarios que ya usaban la app).
   for (const st of [{legal: 99, xp: 120, track: 'basico', done: {}}, {legal: 99, track: 'basico', done: {ba1: {acc: 1}}}]) {
@@ -731,13 +878,13 @@ async function cuenta(b, url, dir) {
     // 1. Quien empieza (modo demo): «¿Ya tienes cuenta? Entrar» en el aviso de demo, sin competir con el botón principal.
     await p.evaluate(() => localStorage.clear());
     await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01'})));
-    await p.reload(); await p.waitForSelector('.objetivo'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    await p.reload(); await p.waitForSelector('.demo'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
     if (!(await p.locator('.obj-cuenta [data-act=cuenta]').count())) errs.push(nom + ': el inicio nuevo no ofrece «Entrar»');
     if (await p.locator('.obj-cuenta [data-act=cuenta]').evaluate(e => e.getBoundingClientRect().height) < 44) errs.push(nom + ': «Entrar» mide menos de 44 px');
     if (dir) await p.screenshot({path: `${dir}/inicio-${nom}.png`});
     await p.click('.obj-cuenta [data-act=cuenta]'); await p.waitForSelector('#cuenta-email');
     if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === 'cuenta-email'))) errs.push(nom + ': desde el inicio, el correo no queda enfocado');
-    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.objetivo');
+    await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.demo');
     // 2. Menú → cuenta: h1, un solo botón principal, correo enfocado y CAPTCHA (stub) montado.
     await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, skipBasics: true, track: 'tecnico', objetivo: 'tecnico', xp: 50, intro: '2026-01-01'})));
     await p.reload(); await p.waitForSelector('#menu-b'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
@@ -753,7 +900,7 @@ async function cuenta(b, url, dir) {
     await p.waitForSelector('[data-act=cuentaenviar]:not([aria-disabled])', {timeout: 3000}).catch(() => errs.push(nom + ': el CAPTCHA no llega a montarse al enfocar el correo'));
     if (dir) await p.screenshot({path: `${dir}/cuenta-sin-sesion-${nom}.png`});
     // 3. Flujo: correo → código → sesión.
-    await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo');
+    await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.check('#cuenta-edad'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo');
     if (otp.length !== 1 || !otp[0].includes('ana@ejemplo.es') || !otp[0].includes('token-falso')) errs.push(nom + ': el envío del código no lleva correo y token: ' + otp.join('|'));
     if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === 'cuenta-codigo'))) errs.push(nom + ': el código no queda enfocado');
     if (dir) await p.screenshot({path: `${dir}/cuenta-codigo-${nom}.png`});
@@ -794,30 +941,38 @@ async function demo(b, url, dir) {
     const principales = () => p.locator('.btn.primary:visible').count();
     const sinScrollH = async n => { if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) err('scroll horizontal en ' + n); };
     // 1. Usuario nuevo: aviso de demo claro, un solo botón principal (el de empezar), el aviso de cuenta secundario y de 44 px.
-    await poner(p, {legal: 99, intro: '2026-01-01'});
-    await p.waitForSelector('.objetivo'); await p.waitForSelector('.demo');
+    // (Quien llega nuevo pasa antes por la bienvenida; aquí ya aceptó el aviso y aún no ha hecho nada: sin tarjeta de objetivo, con su primera lección como actual.)
+    await poner(p, {legal: 99, intro: '2026-01-01', diasXp: {}});  // diasXp vacío: sigue siendo novato (si no, el e2e lo inyecta con tres días viejos)
+    await p.waitForSelector('.demo');
     const dt = await p.locator('.demo').innerText();
-    if (!dt.includes('Estás en el modo demo: 2 unidades') || !dt.includes('Crea tu cuenta gratis para seguir')) err('el aviso de demo no dice lo esperado: ' + dt);
-    if (await principales() !== 1 || await p.locator('.demo .btn.primary').count()) err('el inicio nuevo debe tener un solo botón principal y no ser el de la cuenta (' + await principales() + ')');
+    if (!dt.includes('Estás en el modo demo: 2 unidades y la primera lección de cada ruta') || !dt.includes('Crea tu cuenta gratis para seguir')) err('el aviso de demo no dice lo esperado: ' + dt);
+    if (await p.locator('.objetivo').count() || await p.locator('.node.current').count() !== 1) err('antes de la primera lección no debe salir «¿Qué quieres aprender?» y debe haber una lección actual');
+    if (await principales() !== 0 || await p.locator('.demo .btn.primary').count()) err('el inicio de quien aún no ha jugado no debe tener botón principal ámbar salvo la lección actual (' + await principales() + ')');
     if (await p.locator('.demo [data-act=cuenta]').first().evaluate(e => e.getBoundingClientRect().height) < 44) err('«Crear cuenta gratis» mide menos de 44 px');
-    if (await p.locator('.objetivo [data-track=basico]').count() !== 1) err('falta «Empezar desde cero»');
-    if (await p.locator('.objetivo [data-act=itinerarios]').count()) err('la tarjeta de objetivo ofrece el itinerario guiado sin cuenta'); if (!(await p.locator('.obj-mas .ico').count())) err('«Ya sé algo» no lleva candado');
-    await p.click('.obj-mas'); if (!(await p.locator('#obj-mas [data-track=tecnico] .ico').count())) err('las otras rutas del objetivo no llevan candado');
-    await p.click('.obj-mas'); await sinScrollH('inicio demo'); await cap('inicio-demo');
-    // 2. Empezar desde cero abre la unidad 1 y se juega entera (con sus tarjetas de teoría).
-    await p.click('.objetivo [data-track=basico]'); await p.waitForSelector('#app h1.q');
+    if (await p.locator('.tracks button .ico').count() || await p.locator('.tracks button').count() !== 8) err('en la demo el selector de rutas no lleva candado y ofrece las ocho rutas');
+    if (!dt.includes('¿Venías de la beta?') || await p.locator('.demo [data-act=stats]').evaluate(e => e.getBoundingClientRect().height) < 44) err('falta «¿Venías de la beta? Recupera tu copia» (o mide menos de 44 px)');
+    await sinScrollH('inicio demo'); await cap('inicio-demo');
+    // 2. La primera lección de la unidad 1 se juega entera (con sus tarjetas de teoría) y su resultado lleva a «¿Qué quieres aprender?».
+    await p.click('.node.current'); await p.waitForSelector('#app h1.q');
     for (let k = 0, g = 0; g < 14 && !(await p.locator('.res').count()); k++) {
       if (await p.locator('[data-act=entendido]').count()) { await p.click('[data-act=entendido]'); continue; }
       g++; await responder(p); await p.click('[data-act=next]');
     }
     if (!(await p.locator('text=Lección completada').count())) err('no se puede jugar la primera lección de la unidad 1 sin cuenta');
+    if (await p.locator('.res .btn.primary').count() !== 1 || !(await p.locator('.res [data-act=rutaelegir].primary').count()) || !(await p.locator('.res [data-act=siguiente].ghost').count())) err('el resultado de la primera lección debe llevar «Continuar» (elegir ruta) como único principal y «Siguiente lección» secundario');
+    await cap('resultado-primera-leccion');
+    await p.click('.res [data-act=rutaelegir]'); await p.waitForSelector('.objetivo');
+    if (await p.locator('.objetivo [data-track=basico]').count() !== 1) err('falta «Empezar desde cero»');
+    if (await p.locator('.objetivo [data-act=itinerarios]').count()) err('la tarjeta de objetivo ofrece el itinerario guiado sin cuenta');
+    if (await p.locator('.objetivo .ico, #obj-mas .ico').count()) err('en la demo las rutas del objetivo ya no llevan candado');
+    await cap('objetivo-tras-primera');
     // 3. Con progreso: «Continuar» es el principal; el aviso de cuenta, secundario; las unidades fuera de la demo, con candado.
     await poner(p, {...base, xp: 40, done: {[DEMO.l1]: {acc: 1}}});
     if (await principales() !== 1 || !(await p.locator('.hoy-row.cont .btn.primary').count())) err('con progreso, «Continuar» debe ser el único botón principal (' + await principales() + ')');
-    if (await p.locator('.demo [data-act=cuenta]').count() < 1 || await p.locator('.hoy-row.reto, .hoy-row.srs, .hoy-row.merc, .hoy-row.rapida, .rama-fila').count()) err('«Hoy» debe ocultar reto, repaso, Mercado, práctica y casos en la demo');
+    if (await p.locator('.demo [data-act=cuenta]').count() < 1 || await p.locator('.hoy-row.srs, .hoy-row.merc, .hoy-row.rapida, .rama-fila').count() || await p.locator('.hoy-row.reto').count() !== 1 || await p.locator('.hoy-row.reto .btn.primary').count()) err('«Hoy» debe ocultar repaso, Mercado, práctica y casos en la demo y mostrar el reto del día (secundario)');
     if (!(await p.locator(`.node.locked[data-id=${DEMO.l3}]`).count()) || await p.locator(`.node[data-id=${DEMO.l3}]`).getAttribute('aria-disabled') !== 'true' || !(await p.locator(`.node[data-id=${DEMO.l3}]`).getAttribute('aria-label')).includes('requiere cuenta')) err('el nodo de la unidad 3 debe verse bloqueado y decir que requiere cuenta');
     if (await p.locator(`.node[data-id=${DEMO.l1}]`).count() !== 1 || await p.locator('.node.current, .node.rebote').count() !== 1) err('en la demo debe quedar una sola lección actual');
-    if (await p.locator('.tracks button .ico').count() !== (await p.locator('.tracks button').count()) - 1) err('todas las rutas salvo Básico deben llevar candado');
+    if (await p.locator('.tracks button .ico').count()) err('ninguna ruta debe llevar candado en la demo');
     if (await p.locator('.unit.lejos [data-act=guia], .unit [data-act=guia][data-id=' + DEMO.u3.id + ']').count()) err('una unidad bloqueada ofrece su guía');
     await cap('inicio-demo-progreso');
     // 4. Un nodo bloqueado lleva a la cuenta (motivo visible, correo enfocado, h1 único, un principal) y «volver» regresa al inicio.
@@ -833,9 +988,16 @@ async function demo(b, url, dir) {
     if (await p.locator('.cuenta-aviso').count()) err('el motivo sigue visible tras volver');
     // 5. Otra ruta, reto, glosario y herramientas (menú y pie) también llevan a la cuenta y vuelven.
     const aCuenta = async (n, accion) => { await accion(); await p.waitForSelector('#cuenta-email', {timeout: 4000}).catch(() => err(n + ' no lleva a la cuenta')); if (await p.locator('#cuenta-email').count()) await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.home'); };
-    await aCuenta('otra ruta', () => p.click('.tracks [data-track=tecnico]'));
-    if (await p.locator('.tracks [data-track=tecnico]').getAttribute('aria-pressed') !== 'false') err('al pulsar otra ruta se queda marcada');
-    await aCuenta('el reto del día', () => p.evaluate(async () => (await import('./src/app.js')).api.act('reto')));
+    // Otra ruta: se abre (sin pedir cuenta) con su primera lección como única actual y el resto con candado.
+    { const Lt = lecciones.filter(l => l.track === 'tecnico');
+      await p.click('.tracks [data-track=tecnico]'); await p.waitForSelector(`.node.current[data-id=${Lt[0].id}]`);
+      if (await p.locator('.tracks [data-track=tecnico]').getAttribute('aria-pressed') !== 'true' || await p.locator('.node.current').count() !== 1) err('la ruta Técnico debe abrirse en la demo con una sola lección actual');
+      if (!(await p.locator(`.node.locked[data-id=${Lt[1].id}]`).count())) err('la segunda lección de Técnico debe verse bloqueada');
+      await cap('inicio-demo-tecnico');
+      await aCuenta('la segunda lección de Técnico', () => p.click(`.node[data-id=${Lt[1].id}]`, {force: true}));
+      await p.click('.tracks [data-track=basico]'); await p.waitForSelector(`.node[data-id=${DEMO.l1}]`); }
+    // El reto del día se juega sin cuenta.
+    await p.click('.hoy-row.reto [data-act=reto]'); await p.waitForSelector('#app h1.q'); await p.click('[data-act=quit]'); await p.waitForSelector('.home');
     await p.click('#menu-b'); await aCuenta('el glosario del menú', () => p.click('#menu-p [data-act=glosario]'));
     await p.click('#menu-b'); await aCuenta('las herramientas del menú', () => p.click('#menu-p [data-act=herramientas]'));
     await aCuenta('el glosario del pie', () => p.click('.foot-home [data-act=glosario]'));
@@ -848,7 +1010,15 @@ async function demo(b, url, dir) {
     // 6. Cuenta: correo → código con aviso de spam junto al campo → sesión; el progreso de la demo se conserva y todo se abre.
     await poner(p, {...base, xp: 40, done: {[DEMO.l1]: {acc: 1}}});
     await p.click('.demo [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.waitForSelector('[data-act=cuentaenviar]:not([aria-disabled])', {timeout: 4000}).catch(() => err('el CAPTCHA no se monta'));
-    await p.fill('#cuenta-email', 'ana@ejemplo.es'); await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo');
+    await p.fill('#cuenta-email', 'ana@ejemplo.es');
+    // Edad mínima: sin la casilla «Tengo 14 años o más» no se envía nada y se avisa; la casilla (etiqueta clicable de 44 px) lo permite.
+    { const lab = p.locator('label.cuenta-edad'); if (!(await lab.count()) || (await lab.evaluate(e => e.getBoundingClientRect().height)) < 44 || !(await lab.innerText()).includes('Tengo 14 años o más')) err('falta la casilla «Tengo 14 años o más» de 44 px');
+      await cap('cuenta-edad');
+      await p.click('[data-act=cuentaenviar]'); await p.waitForTimeout(250);
+      if (otp.length !== 0 || !(await p.locator('#cuenta-msg').innerText()).includes('14 años') || await p.locator('#cuenta-codigo').count()) err('sin marcar la edad no debe enviarse el código y debe avisar');
+      if (!(await p.evaluate(() => document.activeElement && document.activeElement.id === 'cuenta-edad'))) err('sin marcar la edad, el foco debe ir a la casilla');
+      await lab.click(); if (!(await p.locator('#cuenta-edad').isChecked())) err('pulsar la etiqueta debe marcar la casilla'); if ((await p.locator('#cuenta-msg').innerText()).includes('14 años')) err('al marcar la casilla debe desaparecer el aviso'); }
+    await p.click('[data-act=cuentaenviar]'); await p.waitForSelector('#cuenta-codigo');
     if (otp.length !== 1) err('no se pide el código');
     const aviso = p.locator('#cuenta-spam-aviso');
     if (!(await aviso.isVisible()) || !(await aviso.innerText()).includes('Revisa tu bandeja de entrada y también la carpeta de spam')) err('falta el aviso de spam en el paso del código');
@@ -867,7 +1037,7 @@ async function demo(b, url, dir) {
     await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.demo');
     if (!(await p.evaluate(id => JSON.parse(localStorage.getItem('rango.v1')).done[id], DEMO.l1))) err('cerrar sesión borra el progreso local');
     // 7. Fin de la unidad 2: la pantalla invita a crear la cuenta como acción principal.
-    await poner(p, {...base, xp: 500, done: Object.fromEntries(DEMO.ids.filter(i => i !== DEMO.rev2).map(i => [i, {acc: 1}]))});
+    await poner(p, {...base, xp: 500, reto: {fecha: new Date().toLocaleDateString('sv'), ok: true}, done: Object.fromEntries(DEMO.ids.filter(i => i !== DEMO.rev2).map(i => [i, {acc: 1}]))});
     await p.click(`[data-act=open][data-id=${DEMO.rev2}]`); await p.waitForSelector('#app h1.q');
     for (let k = 0; k < 14 && !(await p.locator('.res').count()); k++) { if (await p.locator('[data-act=entendido]').count()) { await p.click('[data-act=entendido]'); continue; } await responder(p); await p.click('[data-act=next]'); }
     for (let k = 0; k < 3 && !(await p.locator('.unidadfin').count()); k++) await p.click('.res .btn.primary');
@@ -879,6 +1049,23 @@ async function demo(b, url, dir) {
     await p.click('.unidadfin [data-act=home]'); await p.waitForSelector('.home');
     if (!(await p.locator('.demo .btn.primary[data-act=cuenta]').count()) || await principales() !== 1 || await p.locator('.hoy-row.cont').count()) err('con la demo terminada, «Crear cuenta gratis» debe ser el botón principal y no debe haber «Continuar»');
     await cap('inicio-demo-terminada');
+    // 8. Primera lección de una ruta avanzada en demo: se juega y el resultado invita a crear cuenta como acción principal.
+    { const Lt = lecciones.filter(l => l.track === 'tecnico');
+      await poner(p, {...base, track: 'tecnico', objetivo: 'tecnico', xp: 40});
+      await p.click(`.node.current[data-id=${Lt[0].id}]`); await p.waitForSelector('#app h1.q');
+      for (let k = 0, g = 0; g < 14 && !(await p.locator('.res').count()); k++) {
+        if (await p.locator('[data-act=entendido]').count()) { await p.click('[data-act=entendido]'); continue; }
+        g++; await responder(p); await p.click('[data-act=next]');
+      }
+      if (!(await p.locator('text=Lección completada').count())) err('no se puede jugar la primera lección de Técnico sin cuenta');
+      else {
+        if (await principales() !== 1 || !(await p.locator('.res .btn.primary[data-act=cuenta]').count()) || !(await p.locator('.res [data-act=home].ghost').count()) || await p.locator('.res [data-act=siguiente]').count()) err('tras la primera lección de Técnico, crear cuenta debe ser el único botón principal y «Volver al inicio» secundario');
+        if (!(await p.locator('.res .demo-ruta').innerText()).includes('seguir con Técnico')) err('el resultado no nombra la ruta a la que invita a seguir');
+        await sinScrollH('resultado demo técnico'); await cap('resultado-demo-tecnico');
+        await p.click('.res [data-act=cuenta]'); await p.waitForSelector('#cuenta-email'); await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.res');
+        await p.click('.res [data-act=home]'); await p.waitForSelector('.home');
+        if (await p.locator(`.node.done[data-id=${Lt[0].id}]`).count() !== 1 || await p.locator('.node.current').count()) err('tras la primera lección de Técnico no debe quedar ninguna lección actual en la demo');
+      } }
     await p.close();
   }
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
@@ -1202,7 +1389,7 @@ async function privacidadDirecta(b, url) {
   await p.waitForSelector('.legal', {timeout: 5000}).catch(() => errs.push('?privacidad no abre nada'));
   if (!(await p.locator('h1').innerText()).includes('Política de privacidad')) errs.push('?privacidad no abre la política de privacidad');
   await p.click('[data-act=privvolver]');
-  if (!(await p.locator('h1').innerText()).includes('Antes de empezar')) errs.push('tras la política, un usuario nuevo no ve el aviso legal');
+  if (!(await p.locator('h1').innerText()).includes('Aprende a invertir')) errs.push('tras la política, un usuario nuevo no ve la primera pantalla');
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
   await p.close(); return errs.length;
 }
@@ -1216,7 +1403,7 @@ async function legalDirecto(b, url) {
   if (await p.locator('[data-act=legalok]').count()) errs.push('?legal pide aceptar en modo lectura');
   if (p.url().includes('legal')) errs.push('?legal no limpia la dirección');
   await p.click('[data-act=home]');
-  if (!(await p.locator('h1').innerText()).includes('Antes de empezar')) errs.push('tras el aviso, un usuario nuevo no ve la pantalla de aceptación');
+  if (!(await p.locator('h1').innerText()).includes('Aprende a invertir')) errs.push('tras el aviso, un usuario nuevo no ve la primera pantalla');
   console.log('  ' + (errs.length ? errs.join('\n  ') : 'bien'));
   await p.close(); return errs.length;
 }
@@ -1586,6 +1773,7 @@ async function diario(b, url, dir) {
   if (has('--tarjetas')) { console.log('Teoría intercalada y «Sin vidas»:'); const f = await tarjetasYVidas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--juego')) { console.log('Juego:'); const f = await juego(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--base')) { console.log('Aviso de base:'); const f = await avisoBase(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--entrada')) { console.log('Entrada rápida (primera pantalla, ?ruta=, mudanza, copia):'); const f = await entrada(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--intro')) { console.log('Bienvenida y «Pregúntaselo a una IA»:'); const f = await introEIA(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--calculadora')) { console.log('Calculadora:'); const f = await calculadora(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--diario')) { console.log('Diario de operaciones:'); const f = await diario(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
@@ -1612,6 +1800,7 @@ async function diario(b, url, dir) {
     console.log('Caso ramificado sin stop de Materias primas (camino del método):'); fallos += await casoRamificado(b, url, dir, 'materias-roll-01', {pref: 'rama-materias', textos: ['4 de 4', '+1.396,98 €', '+4,0 %', 'total aportado']});
   }
   if (!has('--lecciones') && !has('--todas')) { console.log('Aviso de base:'); fallos += await avisoBase(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Entrada rápida (primera pantalla, ?ruta=, mudanza, copia):'); fallos += await entrada(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Bienvenida y «Pregúntaselo a una IA»:'); fallos += await introEIA(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Calculadora de los ejercicios num:'); fallos += await calculadora(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Diario de operaciones:'); fallos += await diario(b, url, dir); }

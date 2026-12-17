@@ -1,7 +1,7 @@
 // Arranque, navegación entre pantallas, flujo de una lección y eventos.
 // Las pantallas están en views/, los tipos de ejercicio en exercises/ y el progreso guardado en state.js.
 import {today,yest,shuffle,esc,fmt,opinionEnlace,semanaIso} from './util.js';
-import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
+import {UNITS,FLAT,CASOS,SEMANA,MERCADO,EXBYID,PLACEMENT,EXAMEN_N,trackOf,libre,TRACKS,primeraLeccion,esPrimeraDeRuta,cuerpos,esencial,alCargar,cargarEnSegundoPlano,cargarExtras,fijarCasosIncluidos} from './content.js';
 import {S,save,resetState,migrar,advancedOpen,abiertoParaTest,statuses,srsDue,srsPrioritario,srsRecord,SRS_MAX,exportar,leerCopia,importar,sumarRacha,retoHoy,sumarXp,dayXpNow,rapidaElegir,esNovato,asegurarNoNovato,notaNovedad,semanaSuperadaHito,tomarAscenso,semanaActualXp,streakNow} from './state.js';
 import {$app,toast,ocultarToast,ses,anunciar,movimiento} from './ui.js';
 import {setPlanCtx} from './drag.js';
@@ -94,9 +94,9 @@ function pintar(){
   termOrigen=null;
   // Demo (sin cuenta): una vista que pide cuenta (por un enlace, un estado antiguo o un caso que se escape a los controles) lleva a la cuenta.
   {const k=VISTA_CLAVE[ses.view];if(k&&!acceso(k))bloquear(k)}
-  if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(true);window.scrollTo(0,0);return}
-  // La primera vez, justo después de aceptar el aviso legal y antes del inicio (y de elegir objetivo): la bienvenida.
-  if(ses.view==='home'&&!S.intro){ses.view='intro';ses.intro={i:0,modo:'primera'}}
+  // Primera pantalla de quien llega nuevo: bienvenida con «Empezar» (acepta el aviso legal y abre la primera lección). La guía de cuatro
+  // tarjetas ya no es obligatoria: se ofrece en la tarjeta «¿Qué quieres aprender?» y está en Herramientas.
+  if(ses.view==='home'&&S.legal<LEGAL_V){$app.innerHTML=legalHTML(S.legal>0||Object.keys(S.done).length?'reacepta':true);window.scrollTo(0,0);return}
   const mov=movimiento(),dir=mov&&ses.pintada&&ses.pintada!==ses.view?dirVista(ses.pintada,ses.view):null;
   if(ses.pintada!==ses.view)ses.reqId++;
   ses.pintada=ses.view;
@@ -424,7 +424,7 @@ function finish(){
   save();
   // El inicio anima al volver: XP desde el valor de antes de la primera lección pendiente de mostrar y la vela recién hecha.
   ses.anim={xpDe:ses.anim?ses.anim.xpDe:xpAntes,hecho:lec&&!prev?run.L.id:null};
-  ses.lastRes={xp,xpGuia:gu?gu.xp:0,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,misiones,semanaSup,logros,ascenso};
+  ses.lastRes={xp,xpGuia:gu?gu.xp:0,xpMis:misiones?misiones.xp:0,acc,title:run.L.title,srs:!lec,kind:run.L.kind,fallos:run.firstWrong,total:run.total,dominada,sig:siguientePaso(run.L),perfecta,meta,rachaNueva,unidadHecha,unidad:unidadHecha?run.L.unit.id:null,ruta:lec&&run.L.unit?trackOf(run.L.unit):null,prueba:lec&&esPrimeraDeRuta(run.L)&&trackOf(run.L.unit)!=='basico',primera:lec&&!prev&&Object.keys(S.done).length===1,misiones,semanaSup,logros,ascenso};
   ses.view='result';render();
   if(logros.length)anunciar(textoLogros(logros));
 }
@@ -458,6 +458,15 @@ function abrirSinBloqueo(L){
   if(esperar([trackOf(L.unit)],()=>abrirSinBloqueo(L)))return;
   ses.homeY=window.scrollY;
   startRun(L);
+}
+// Abre la primera lección de una ruta (botón «Empezar» y enlaces ?ruta=): sin los bloqueos de la ruta, porque es su lección de prueba. `elegida`:
+// la persona ha escogido la ruta (enlace), así que no se le vuelve a preguntar «¿Qué quieres aprender?». Si ya la hizo, solo cambia de ruta.
+function irARuta(r,elegida){
+  if(!TRACKS.some(x=>x.id===r))r='basico';
+  S.track=r;if(elegida&&!S.objetivo)S.objetivo=r;save();
+  const L=primeraLeccion(r);
+  ses.view='home';ses.homeY=0;ses.goCur=true;render();
+  if(L&&!S.done[L.id])abrirSinBloqueo(L);
 }
 // Copia texto al portapapeles: la API moderna y, si falla o no existe, un textarea temporal (sin quitar el foco al botón pulsado).
 async function copiarTexto(texto){
@@ -659,7 +668,16 @@ const ACCIONES={
   legal(){ir('legal')},
   privacidad(){ses.privDesde=['stats','cuenta'].includes(ses.view)?ses.view:'home';ir('privacidad')},
   privvolver(){ses.view=ses.privDesde||'home';ses.privDesde=null;render()},
+  // «Empezar» de la primera pantalla: cuenta como aceptar el aviso legal y abre la primera lección (la de la ruta de ?ruta=, o la de Básico).
+  // Reaceptación (el aviso cambió): vuelve al inicio sin tocar la ruta ni abrir lecciones.
   legalok(){S.legal=LEGAL_V;save();ses.homeY=0;render()},
+  empezar(){
+    if(S.legal<LEGAL_V)S.legal=LEGAL_V;
+    const r=ses.rutaEnlace;ses.rutaEnlace=null;
+    irARuta(r||'basico',!!r);
+  },
+  // Primera lección hecha: del resultado a la tarjeta «¿Qué quieres aprender?» del inicio (arriba, sin saltar a la lección actual).
+  rutaelegir(){ses.view='home';ses.goCur=false;ses.homeY=0;render()},
   srs(){ses.homeY=window.scrollY;startRun(SRS_L)},
   reto(){ses.homeY=window.scrollY;startRun(RETO_L)},
   practica(){ses.homeY=window.scrollY;startRun(RAPIDA_L)},
@@ -692,6 +710,7 @@ const ACCIONES={
   cuentaenviar(){
     const i=$app.querySelector('#cuenta-email'),email=i?i.value.trim():'';
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msgCuenta(t.cuentaMalCorreo);if(i)i.focus();return}
+    if(!ses.cuentaEdad){msgCuenta(t.cuentaEdadFalta);const c=$app.querySelector('#cuenta-edad');if(c)c.focus();return}  // edad mínima: sin la casilla no se envía nada
     enviarCodigo(email);
   },
   cuentareenviar(){const c=ses.cuenta;if(c&&c.email&&Date.now()>=c.hasta)enviarCodigo(c.email)},
@@ -740,7 +759,7 @@ const ACCIONES={
   objetivo(b){
     if(bloqueado('ruta:'+b.dataset.track))return;
     S.objetivo=b.dataset.track;S.track=b.dataset.track;save();ses.homeY=0;
-    const L=S.objetivo==='basico'&&FLAT.find(l=>l.kind==='lesson'&&trackOf(l.unit)==='basico');
+    const L=S.objetivo==='basico'&&FLAT.find(l=>l.kind==='lesson'&&trackOf(l.unit)==='basico'&&!S.done[l.id]);
     if(L){render();ACCIONES.open({dataset:{id:L.id}});return}
     render();
   },
@@ -784,6 +803,7 @@ function herrSet(ns,k,v){
 }
 const COPIA_MAX=5*1024*1024;  // una copia de seguridad real pesa unos KB: más de 5 MB no es de Rango
 $app.addEventListener('change',e=>{
+  if(e.target.id==='cuenta-edad'){ses.cuentaEdad=e.target.checked;if(e.target.checked&&msgActual()===t.cuentaEdadFalta)msgCuenta('');return}
   if(e.target.id==='rec-hora'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(e.target.value)){S.recordatorio.hora=e.target.value;save();return}
   if(e.target.id==='rec-dias'){S.recordatorio.laborables=e.target.value==='1';save();return}
   if(e.target.dataset&&e.target.dataset.ctl){save();return}  // herramientas: se guarda al soltar
@@ -909,12 +929,22 @@ if(typeof location!=='undefined'&&/[?&]reto=/.test(location.search||'')){
   q.delete('reto');const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+(location.hash||''));
 }
+// Enlace directo desde un vídeo («./?ruta=tecnico»): lleva a la primera lección de esa ruta (el valor se valida contra las rutas con contenido;
+// uno desconocido se ignora). Se quita de la dirección y combina con utm_*. Un usuario nuevo pasa antes por la bienvenida («Empezar»).
+if(typeof location!=='undefined'&&/[?&]ruta=/.test(location.search||'')){
+  const q=new URLSearchParams(location.search),v=q.get('ruta');q.delete('ruta');const r=q.toString();
+  history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
+  if(TRACKS.some(x=>x.id===v))ses.rutaEnlace=v;
+}
 // Parámetros de campaña (utm_*, de los enlaces compartidos): la app los ignora y los quita de la dirección.
 if(typeof location!=='undefined'&&/[?&]utm_/.test(location.search||'')){
   const q=new URLSearchParams(location.search);[...q.keys()].filter(k=>k.startsWith('utm_')).forEach(k=>q.delete(k));const r=q.toString();
   history.replaceState(null,'',location.pathname+(r?'?'+r:'')+(location.hash||''));
 }
 render();
+// Quien ya aceptó el aviso legal y llega con ?ruta= entra directo a la primera lección de esa ruta (solo desde el inicio: no pisa el aviso legal, la
+// privacidad ni la vuelta de un pago). Un usuario nuevo la ve tras pulsar «Empezar».
+if(ses.rutaEnlace&&S.legal>=LEGAL_V){const r=ses.rutaEnlace;ses.rutaEnlace=null;if(ses.view==='home')irARuta(r,true)}
 // Tras el primer pintado, el resto del contenido en segundo plano (primero la ruta guardada). Al llegar una ruta, las
 // estadísticas (que listan preguntas) se redibujan para que aparezca su texto.
 // Lo diferido que usa el inicio (semana, mercado, casos ramificados y casos reales: 'hoy'), Herramientas, el simulador con datos reales
@@ -947,7 +977,7 @@ alCargar(k=>{
 asegurarNoNovato();  // quien ya dejó de ser novato no vuelve a serlo (la poda de días no lo devuelve)
 asegurarMisiones();  // las misiones de hoy se fijan al arrancar (pintar no toca S)
 const marcaExtras=()=>{try{document.documentElement.dataset.extras='1'}catch(e){}};
-setTimeout(()=>{cargarEnSegundoPlano(S.track);cargarExtras().then(ok=>{if(ok)marcaExtras()},()=>{})},0);
+setTimeout(()=>{cargarEnSegundoPlano(ses.rutaEnlace||S.track);cargarExtras().then(ok=>{if(ok)marcaExtras()},()=>{})},0);
 // Lo diferido que falló (sin red) se reintenta al volver a la app; lo ya cargado no se vuelve a pedir.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cargarExtras().then(ok=>{if(ok)marcaExtras()})});
 

@@ -323,11 +323,45 @@ const wrong = ex => ex.t === 'num' ? '999' : ex.t === 'tap' ? 0 : ex.t === 'leve
 const right = ex => ex.t === 'num' ? String(ex.a).replace('.', ',') : ex.t === 'order' || ex.t === 'match' ? ident(ex) : ex.t === 'plan' || ex.t === 'zone' ? planOf(ex, 'a') : ex.a;
 const give = (ex, v) => ex.t === 'num' ? T.setVal(v) : T.setSel(v);
 
-// Aviso legal: aparece en el primer uso y desaparece al aceptarlo.
-if (!app.innerHTML.includes('Antes de empezar')) errs.push('no aparece el aviso legal en el primer uso');
-// Bienvenida: tras aceptar el aviso legal sale la guía de primer uso (cuatro tarjetas) antes del inicio; «Saltar» y «Empezar» guardan la fecha.
-T.acceptLegal(true); T.render();
-if (T.getView() !== 'intro' || !app.innerHTML.includes('data-act="intronext"') || !app.innerHTML.includes('1 de 4') || !app.innerHTML.includes('data-act="introfin"')) errs.push('intro: tras aceptar el aviso legal debe salir la bienvenida (tarjeta 1 de 4 con «Siguiente» y «Saltar»)');
+// Primera pantalla (bienvenida): un solo botón «Empezar», la línea de aceptación con el aviso legal y la privacidad, y nada de contenido antes.
+if (!app.innerHTML.includes('Aprende a invertir jugando') || !/<button class="btn primary" data-act="empezar">Empezar</.test(app.innerHTML)) errs.push('no aparece la bienvenida con «Empezar» en el primer uso');
+if ((app.innerHTML.match(/class="btn primary/g) || []).length !== 1 || (app.innerHTML.match(/<h1\b/g) || []).length !== 1) errs.push('bienvenida: un solo botón principal y un h1');
+if (!/Al empezar aceptas el <button class="link" data-act="legal">aviso legal<\/button> y la <button class="link" data-act="privacidad">política de privacidad<\/button>\./.test(app.innerHTML)) errs.push('bienvenida: falta la línea «Al empezar aceptas el aviso legal y la política de privacidad» con sus enlaces');
+if (app.innerHTML.includes('data-act="open"') || app.innerHTML.includes('data-act="objetivo"') || app.innerHTML.includes('data-act="intronext"') || app.innerHTML.includes('legalok')) errs.push('bienvenida: no debe mostrar el camino, el objetivo ni la guía de cuatro tarjetas');
+if (T.getState().legal) errs.push('bienvenida: no debe contar como aceptado antes de pulsar «Empezar»');
+{ const antes = T.getView(); T.act('legal'); const ok1 = T.getView() === 'legal' && app.innerHTML.includes('Titular') && !app.innerHTML.includes('legalok'); T.act('home'); const ok2 = app.innerHTML.includes('data-act="empezar"');
+  T.act('privacidad'); const ok3 = T.getView() === 'privacidad'; T.act('privvolver'); const ok4 = app.innerHTML.includes('data-act="empezar"') && T.getView() === 'home';
+  if (!ok1 || !ok2 || !ok3 || !ok4 || antes !== 'home') errs.push('bienvenida: el aviso legal y la privacidad deben abrirse y volver a la bienvenida sin aceptar'); }
+// «Empezar»: acepta el aviso (LEGAL_V), abre la primera lección de Básico (o su guía) sin la guía de cuatro tarjetas ni la tarjeta de objetivo, y no marca objetivo.
+{ const s0 = T.getState(), g0 = s0.guias; s0.guias = {...g0};
+  T.act('empezar');
+  if (!['lesson', 'guia'].includes(T.getView()) || T.getState().legal < 2 || T.getState().objetivo || T.getState().track !== 'basico') errs.push('«Empezar» debe aceptar el aviso y abrir la primera lección de Básico sin marcar objetivo (vista: ' + T.getView() + ')');
+  if (T.getRun() && T.getRun().L.id !== T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico').id) errs.push('«Empezar» no abre la primera lección de Básico');
+  s0.guias = g0; T.goHome(); }
+if (T.getView() !== 'home' || app.innerHTML.includes('data-act="empezar"') || T.getState().intro) errs.push('tras «Empezar» no debe volver la bienvenida ni marcarse la guía de cuatro tarjetas como vista');
+{ const h1 = T.homeHTML(); if (h1.includes('<section class="objetivo"') || h1.includes('data-act="test"') || !/class="node current"[^>]*data-act="open"/.test(h1)) errs.push('antes de completar la primera lección no debe salir «¿Qué quieres aprender?» ni el test, y la primera lección debe ser la actual'); }
+// Hacer la lección de prueba (la primera) de una ruta avanzada no abre la ruta: la segunda sigue cerrada.
+{ const s0 = T.getState(), d0 = s0.done, sk0 = s0.skipBasics; s0.skipBasics = false;
+  const Lt = T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'tecnico'); s0.done = {[Lt[0].id]: {acc: 1}};
+  if (T.statuses()[Lt[1].id] !== 'locked' || T.statuses()[Lt[0].id] !== 'done') errs.push('la primera lección de Técnico hecha no debe abrir la segunda sin Básico');
+  s0.done = {[Lt[0].id]: {acc: 1}, [Lt[1].id]: {acc: 1}}; if (!T.FLAT.some(l => (l.unit.track || 'tecnico') === 'tecnico' && T.statuses()[l.id] === 'current')) errs.push('con progreso real en Técnico la ruta debe abrirse');
+  s0.done = d0; s0.skipBasics = sk0; }
+// Reaceptación del aviso legal (LEGAL_V sube): con aviso aceptado antes o progreso, no sale la bienvenida de usuario nuevo y aceptar no abre lecciones ni cambia la ruta.
+{ const s0 = T.getState(), l0 = s0.legal, tr0 = s0.track; s0.legal = 1; s0.track = 'tecnico'; T.goHome();
+  if (!app.innerHTML.includes('data-act="legalok"') || app.innerHTML.includes('data-act="empezar"') || !app.innerHTML.includes('Titular')) errs.push('reaceptación: debe mostrarse el aviso actualizado con «Aceptar y seguir» y sin la bienvenida');
+  T.act('legalok'); if (T.getView() !== 'home' || s0.legal < 2 || s0.track !== 'tecnico' || app.innerHTML.includes('data-act="legalok"')) errs.push('reaceptación: aceptar debe volver al inicio sin tocar la ruta');
+  s0.legal = l0; s0.track = tr0; T.goHome(); }
+// Enlace de un vídeo (?ruta=tecnico; app.js lo valida y lo deja en ses.rutaEnlace): la bienvenida nombra la ruta y «Empezar» abre su primera lección
+// aunque la ruta esté cerrada, fija la ruta y el objetivo (ya elegido) y no cambia nada más. Un valor desconocido no llega a ses.rutaEnlace.
+{ const s0 = T.getState(), g0 = s0.guias, l0 = s0.legal; s0.guias = {...g0}; s0.legal = 0; UIses.rutaEnlace = 'tecnico'; T.goHome();
+  if (!app.innerHTML.includes('Empiezas por la ruta Técnico.') || !app.innerHTML.includes('data-act="empezar"')) errs.push('?ruta: la bienvenida debe nombrar la ruta del enlace');
+  T.act('empezar');
+  const Lt0 = T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'tecnico');
+  if (!['lesson', 'guia'].includes(T.getView()) || s0.legal < 2 || s0.track !== 'tecnico' || s0.objetivo !== 'tecnico' || UIses.rutaEnlace || (T.getRun() && T.getRun().L.id !== Lt0.id)) errs.push('?ruta: «Empezar» debe abrir la primera lección de Técnico, fijar ruta y objetivo y consumir el enlace (vista: ' + T.getView() + ')');
+  s0.guias = g0; s0.legal = l0; s0.track = 'basico'; s0.objetivo = null; UIses.rutaEnlace = null; T.goHome(); }
+// La guía de cuatro tarjetas es opcional: se consulta con la acción «intro» (modo consulta, con «X» y sin «Saltar»), nunca se impone.
+T.act('intro');
+if (T.getView() !== 'intro' || !app.innerHTML.includes('data-act="intronext"') || !app.innerHTML.includes('1 de 4') || app.innerHTML.includes('intro-saltar')) errs.push('intro: la consulta debe mostrar la tarjeta 1 de 4 con «Siguiente» y sin «Saltar»');
 if ((app.innerHTML.match(/<h1\b/g) || []).length !== 1 || app.innerHTML.includes('data-act="introprev"')) errs.push('intro: cada tarjeta lleva un solo h1 y la primera no tiene «Anterior»');
 T.act('introprev'); if (!app.innerHTML.includes('1 de 4')) errs.push('intro: «Anterior» en la primera tarjeta no debe mover');
 for (let i = 2; i <= 4; i++) { T.act('intronext'); if (!app.innerHTML.includes(i + ' de 4') || (app.innerHTML.match(/<h1\b/g) || []).length !== 1 || !app.innerHTML.includes('<svg viewBox="0 0 300 120" role="img"')) errs.push('intro: la tarjeta ' + i + ' no se dibuja bien'); }
@@ -337,16 +371,19 @@ if (T.getState().intro) errs.push('intro: no debe guardarse como vista antes de 
 T.act('introfin');
 if (T.getView() !== 'home' || !/^\d{4}-\d{2}-\d{2}$/.test(T.getState().intro)) errs.push('intro: «Empezar» debe guardar la fecha y llevar al inicio');
 T.render(); if (T.getView() !== 'home') errs.push('intro: no debe volver a salir tras verla');
-T.getState().intro = ''; T.render(); if (T.getView() !== 'intro') errs.push('intro: sin fecha guardada debe salir al abrir el inicio'); T.act('introfin'); T.goHome();
-T.acceptLegal(); T.render();
-if (app.innerHTML.includes('Antes de empezar') || !app.innerHTML.includes('Rango')) errs.push('aceptar el aviso legal no lleva al inicio');
+T.getState().intro = ''; T.render(); if (T.getView() !== 'home') errs.push('intro: sin fecha guardada NO debe imponerse al abrir el inicio'); T.goHome();
+if (app.innerHTML.includes('Aprende a invertir jugando') || !app.innerHTML.includes('Rango')) errs.push('aceptar el aviso legal no lleva al inicio');
 if (!T.homeHTML().includes('data-act="legal"')) errs.push('falta el enlace al aviso legal en el inicio');
 if (!T.homeHTML().includes('Rango')) errs.push('home no renderiza');
-// Test de nivel: se ofrece a un usuario nuevo y sus preguntas existen (dos por unidad obligatoria de Básico).
+// Primera lección completada: entonces (y no antes) sale «¿Qué quieres aprender?», con la guía de cuatro tarjetas como enlace opcional.
+const primeraBasico = T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico');
+T.getState().done[primeraBasico.id] = {acc: 1}; T.getState().xp = 10;
 if (!T.homeHTML().includes('data-act="objetivo"') || T.homeHTML().includes('data-act="test"')) errs.push('un usuario nuevo no elige primero su objetivo');
 { const h0 = T.homeHTML();
-  if (!/class="btn primary rec" data-act="objetivo" data-track="basico"/.test(h0) || !h0.includes('Recomendado si empiezas') || h0.indexOf('data-track="basico"') > h0.indexOf('data-track="personal"')) errs.push('«Empezar desde cero» no va primero como opción recomendada');
-  if (h0.includes('class="chip fire"') || h0.includes('class="chip xp"')) errs.push('la cabecera muestra racha y XP a un usuario nuevo con ambas a 0'); }
+  if (!/class="btn (primary|line) rec" data-act="objetivo" data-track="basico"/.test(h0) || (h0.match(/class="btn primary/g) || []).length !== 1 || !h0.includes('Recomendado si empiezas') || h0.indexOf('data-track="basico"') > h0.indexOf('data-track="personal"')) errs.push('«Empezar desde cero» no va primero como opción recomendada');
+  if (!/data-act="intro">¿Cómo funciona Rango\?</.test(h0)) errs.push('la tarjeta de objetivo debe ofrecer «¿Cómo funciona Rango?» mientras no se haya visto');
+  T.getState().intro = '2026-01-01'; if (/data-act="intro">¿Cómo funciona/.test(T.homeHTML())) errs.push('«¿Cómo funciona Rango?» no debe salir si la guía ya se vio'); T.getState().intro = '';
+  T.getState().xp = 0; if (T.homeHTML().includes('class="chip fire"') || T.homeHTML().includes('class="chip xp"')) errs.push('la cabecera muestra racha y XP a un usuario nuevo con ambas a 0'); T.getState().xp = 10; }
 if (/animoFallo:\[[^\]]*después/i.test(fs.readFileSync(path.join(root, 'src/textos.js'), 'utf8'))) errs.push('un ánimo al fallar contradice que se muestre la respuesta');
 { // Con el selector de objetivo, la lección actual no compite con el botón ámbar: sin énfasis «current».
   const hn = T.homeHTML();
@@ -357,11 +394,13 @@ if (/animoFallo:\[[^\]]*después/i.test(fs.readFileSync(path.join(root, 'src/tex
   const hn = T.homeHTML();
   if (!/data-act="objmas" aria-expanded="false" aria-controls="obj-mas">Ya sé algo: elegir mi ruta/.test(hn) || !/id="obj-mas" hidden>/.test(hn)) errs.push('el selector de objetivo no pliega las demás rutas tras «Ya sé algo»');
   if ((hn.match(/<button[^>]*data-act="objetivo"/g) || []).length !== 8) errs.push('el selector de objetivo no ofrece las ocho rutas'); }
-{ // «Empezar desde cero» abre directamente la primera lección de Básico (sin pasar por el test de nivel).
+{ // «Empezar desde cero» (con la primera lección ya hecha) abre la siguiente lección de Básico, no la hecha.
   const s0 = T.getState(), g0 = s0.guias; s0.guias = {...g0};
   T.act('objetivo', {track: 'basico'});
-  if (!['lesson', 'guia'].includes(T.getView())) errs.push('«Empezar desde cero» debe abrir la primera lección de Básico (vista: ' + T.getView() + ')');
+  if (!['lesson', 'guia'].includes(T.getView())) errs.push('«Empezar desde cero» debe abrir la siguiente lección de Básico (vista: ' + T.getView() + ')');
+  if (T.getRun() && T.getRun().L.id === primeraBasico.id) errs.push('«Empezar desde cero» no debe reabrir la lección ya hecha');
   s0.guias = g0; s0.objetivo = null; T.goHome(); }
+delete T.getState().done[primeraBasico.id]; T.getState().xp = 0;
 T.getState().objetivo = 'basico';
 // Los bloques siguientes prueban «Hoy» completo (misiones, reto, casos…): salen de modo novato con tres días con XP de hace más de un mes.
 const diasViejos = () => Object.fromEntries([-45, -44, -43].map(n => { const d = new Date(); d.setDate(d.getDate() + n); return [d.toLocaleDateString('sv'), 10]; }));
@@ -376,7 +415,9 @@ for (const u of units.filter(u => u.track === 'basico' && u.gate !== false && u.
 // Usuario nuevo: empieza en Básico y las otras rutas están bloqueadas hasta completarlo o saltarlo.
 if (!T.homeHTML().includes('Acciones y órdenes')) errs.push('un usuario nuevo no empieza en la ruta básica');
 T.setTrack('tecnico');
-if (!T.homeHTML().includes('data-act="skipbasics"') || T.homeHTML().includes('node current')) errs.push('la ruta técnica no está bloqueada para un usuario nuevo');
+{ const Lt = T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'tecnico'), ss = T.statuses(), hT = T.homeHTML();
+  // Solo la primera lección de la ruta (la de prueba) se puede abrir antes de completar Básico; el resto sigue cerrado.
+  if (!hT.includes('data-act="skipbasics"') || ss[Lt[0].id] !== 'current' || Lt.slice(1).some(l => ss[l.id] !== 'locked') || (hT.match(/class="node current/g) || []).length !== 1) errs.push('la ruta técnica solo debe tener abierta su primera lección para un usuario nuevo'); }
 { const hC = T.homeHTML(), nC = (hC.match(/class="btn primary/g) || []).length;
   if (!hC.includes('class="gate"') || nC !== 1 || !/class="btn primary"[^>]*data-track="basico"/.test(hC)) errs.push(`ruta cerrada sin «Hoy»: ${nC} botones principales y «Ir a básicos» debe ser el único`); }
 // Modo pruebas (ABIERTO=true): todo se puede abrir sin tocar el progreso; con ABIERTO=false, lo anterior.
@@ -949,13 +990,15 @@ if (fs.existsSync(semPath)) {
     catch (e) { errs.push('migrar lanza con v = ' + String(v) + ': ' + e.message); } }
   st.meta = 80; if (!T.homeHTML().includes('/ 80 XP')) errs.push('la meta diaria elegida no se usa en el inicio');
   T.openStats(); if (!app.innerHTML.includes('data-act="meta"') || !app.innerHTML.includes('Protectores:')) errs.push('las estadísticas no permiten elegir la meta ni muestran los protectores'); T.goHome();
-  const done = st.done; st.done = {}; st.objetivo = null;
-  if (!T.homeHTML().includes('data-act="objetivo"')) errs.push('un usuario nuevo no elige objetivo');
+  const done = st.done, nv0 = st.novedades, dx0 = st.diasXp; st.done = {[T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico').id]: {acc: 1}}; st.objetivo = null; st.novedades = {}; st.diasXp = {}; const xpTop = st.xp; st.xp = 10;
+  if (!T.homeHTML().includes('data-act="objetivo"')) errs.push('un usuario nuevo no elige objetivo tras su primera lección');
+  st.done = {}; if (T.homeHTML().includes('data-act="objetivo"')) errs.push('sin ninguna lección hecha no debe salir la elección de objetivo');
+  st.done = {[T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico').id]: {acc: 1}};
   { const xp0 = st.xp, tr0 = st.track; st.xp = Math.max(st.xp, 10); st.track = 'basico';
     const n = (T.homeHTML().match(/class="btn primary/g) || []).length;
     if (n > 1) errs.push('un usuario con XP y sin objetivo ve ' + n + ' botones principales en el inicio');
     st.xp = xp0; st.track = tr0; }
-  st.done = done;
+  st.done = done; st.novedades = nv0; st.diasXp = dx0; st.xp = xpTop;
   Object.assign(st, JSON.parse(copia));
 }
 
@@ -1113,7 +1156,8 @@ T.setTrack('pasiva'); T.skipBasics();
   const st = T.getState(), hechas = st.done; st.done = {}; st.itin = null;
   T.act('itinerarios');
   if (!app.innerHTML.includes('Itinerarios guiados') || /undefined|NaN/.test(app.innerHTML)) errs.push('la pantalla de itinerarios no se dibuja bien');
-  { const o = st.objetivo, x = st.xp; st.objetivo = null; st.xp = 0; if (!T.homeHTML().includes('O sigue un itinerario guiado')) errs.push('la pantalla de objetivo no ofrece los itinerarios'); st.objetivo = o; st.xp = x; }
+  { const o = st.objetivo, x = st.xp, d0 = st.done, nv = st.novedades, dx = st.diasXp; st.objetivo = null; st.xp = 0; st.novedades = {}; st.diasXp = {}; st.done = {[T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico').id]: {acc: 1}};
+    if (!T.homeHTML().includes('O sigue un itinerario guiado')) errs.push('la pantalla de objetivo no ofrece los itinerarios'); st.objetivo = o; st.xp = x; st.done = d0; st.novedades = nv; st.diasXp = dx; }
   T.act('itinsel', {id: 'compra'});
   if (st.itin !== 'compra' || !T.homeHTML().includes('data-act="itinsig"')) errs.push('elegir un itinerario no lo muestra en el inicio');
   st.done.f1a = {acc: 1};
@@ -1726,6 +1770,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     window.turnstile = ts;
     const mkCont = () => ({dataset: {}, isConnected: true, after() {}});
     let cont = mkCont();
+    UIses.cuentaEdad = true;
     const email = {id: 'cuenta-email', value: 'a@b.es', focus() {}}, btn = {disabled: false, id: '', dataset: {act: 'cuentaenviar'}, isConnected: true, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }}, bloq = () => btn.disabled || btn.attrs['aria-disabled'] === 'true', msg = {textContent: ''};
     app.querySelector = sel => sel === '#cuenta-captcha' ? cont : sel === '#cuenta-email' ? email : sel === '#cuenta-msg' ? msg : sel.includes('data-act=cuentaenviar') ? btn : null;
     document.createElement = () => ({setAttribute() {}});
@@ -1742,6 +1787,10 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     T.activarCaptcha(); await tick(); if (ts.rend.length !== 1) errs.push('captcha: enfocar dos veces monta dos widgets');
     cb('callback', 'TK1'); if (UIses.captcha !== 'TK1' || bloq()) errs.push('captcha: con token el botón debe habilitarse');
     cb('expired-callback'); if (UIses.captcha !== '' || !bloq()) errs.push('captcha: al caducar el token el botón debe bloquearse');
+    // 2b. Edad mínima: sin la casilla «Tengo 14 años o más» no se envía nada ni se espera al CAPTCHA, y se avisa; al marcarla (evento change) se envía.
+    { const nE = otps().length, pend0 = UIses.captchaPend; UIses.cuentaEdad = false; T.act('cuentaenviar');
+      if (otps().length !== nE || msg.textContent !== TXc.cuentaEdadFalta || UIses.captchaPend !== pend0) errs.push('edad: sin marcar «Tengo 14 años o más» no debe enviarse el código y debe avisar');
+      UIses.cuentaEdad = true; msg.textContent = ''; }
     // 3. Envío sin token: no se pide el código, se avisa y se envía solo cuando llega el token.
     const n0 = otps().length; T.act('cuentaenviar');
     if (otps().length !== n0 || msg.textContent !== TXc.cuentaCaptchaFalta || UIses.captchaPend !== 'a@b.es') errs.push('captcha: un envío sin token debe bloquearse con aviso y quedar pendiente');
@@ -4223,16 +4272,21 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
   const st = T.getState(), copia = JSON.parse(JSON.stringify(st)), vista0 = T.getView();
   const dem = {cuentas: true, sesion: false}, enDemoU = l => (l.unit.track || 'tecnico') === 'basico' && l.unit.n <= 2;
-  const enDemoList = T.FLAT.filter(enDemoU), fuera = T.FLAT.filter(l => !enDemoU(l));
+  // Además de las unidades 1 y 2 de Básico: la primera lección de cada ruta (y la guía de su primera unidad).
+  const primerasRuta = [...new Set(T.FLAT.map(l => l.unit.track || 'tecnico'))].map(tr => T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === tr));
+  const enDemoList = T.FLAT.filter(enDemoU), fuera = T.FLAT.filter(l => !enDemoU(l) && !primerasRuta.includes(l));
   // Función pura: las unidades 1 y 2 de Básico (lecciones y repaso) sí; todo lo demás no.
   if (A.DEMO_UNIDADES !== 2 || !enDemoList.length || enDemoList.some(l => !A.acceso(l, dem) || !A.acceso(l.id, dem))) errs.push('demo: las lecciones y el repaso de las unidades 1 y 2 de Básico deben estar permitidos');
-  if (fuera.some(l => A.acceso(l, dem) || A.acceso(l.id, dem))) errs.push('demo: alguna lección fuera de las unidades 1 y 2 de Básico está permitida');
+  if (fuera.some(l => A.acceso(l, dem) || A.acceso(l.id, dem))) errs.push('demo: alguna lección fuera de las unidades 1 y 2 de Básico y de las primeras lecciones de cada ruta está permitida');
+  if (primerasRuta.length !== 8 || primerasRuta.some(l => !A.acceso(l, dem) || !A.acceso(l.id, dem) || !A.acceso(l.unit, dem))) errs.push('demo: la primera lección de cada ruta (y su unidad, por la guía) debe estar permitida');
+  if (primerasRuta.filter(l => (l.unit.track || 'tecnico') !== 'basico').some(l => A.acceso(l.unit.id + '-rev', dem) || (l.unit.lessons[1] && A.acceso(l.unit.lessons[1].id, dem)))) errs.push('demo: el repaso y la segunda lección de la primera unidad de una ruta avanzada deben pedir cuenta');
   const ub = T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico').map(l => l.unit).filter((u, i, a) => a.indexOf(u) === i);
   if (!A.acceso(ub[0], dem) || !A.acceso(ub[1], dem) || !A.acceso(ub[1].id, dem) || A.acceso(ub[2], dem) || A.acceso(ub[2].id, dem)) errs.push('demo: la unidad 3 de Básico no debe estar permitida y las 1 y 2, sí');
   if (T.FLAT.some(l => A.acceso(l, {cuentas: false, sesion: false}) !== true || A.acceso(l, {cuentas: true, sesion: true}) !== true) || A.acceso('reto', {cuentas: false}) !== true || A.acceso('glosario', {cuentas: true, sesion: true}) !== true) errs.push('demo: sin cuentas activas o con sesión todo debe estar permitido');
-  for (const k of ['reto', 'srs', 'glosario', 'herramientas', 'calc', 'sim', 'mercado', 'rama', 'diario', 'itinerarios', 'weak', 'ruta:tecnico', 'ruta:personal', 'nada']) if (A.acceso(k, dem)) errs.push('demo: «' + k + '» debe pedir cuenta');
-  for (const k of ['home', 'cuenta', 'stats', 'privacidad', 'legal', 'ruta:basico']) if (!A.acceso(k, dem)) errs.push('demo: «' + k + '» debe estar permitido');
-  for (const o of [{kind: 'srs'}, {kind: 'reto'}, {kind: 'rapida'}, {kind: 'mercado'}, {kind: 'weak'}, {kind: 'test'}, {kind: 'nivel', track: 'basico'}, null, undefined]) if (A.acceso(o, dem)) errs.push('demo: un ' + JSON.stringify(o) + ' no debe estar permitido');
+  for (const k of ['srs', 'glosario', 'herramientas', 'calc', 'sim', 'mercado', 'rama', 'diario', 'itinerarios', 'weak', 'ruta:inexistente', 'nada']) if (A.acceso(k, dem)) errs.push('demo: «' + k + '» debe pedir cuenta');
+  for (const k of ['home', 'cuenta', 'stats', 'privacidad', 'legal', 'ruta:basico', 'ruta:tecnico', 'ruta:personal', 'reto', 'intro']) if (!A.acceso(k, dem)) errs.push('demo: «' + k + '» debe estar permitido');
+  if (!A.acceso({kind: 'reto'}, dem)) errs.push('demo: el reto del día debe estar permitido');
+  for (const o of [{kind: 'srs'}, {kind: 'rapida'}, {kind: 'mercado'}, {kind: 'weak'}, {kind: 'test'}, {kind: 'nivel', track: 'basico'}, null, undefined]) if (A.acceso(o, dem)) errs.push('demo: un ' + JSON.stringify(o) + ' no debe estar permitido');
   // Cada clave de bloqueo tiene su texto, y claveBloqueo devuelve claves conocidas.
   for (const k of A.CLAVES_BLOQUEO) if (typeof t.demoAcciones[k] !== 'string') errs.push('demo: falta t.demoAcciones.' + k);
   for (const c of [fuera[0], fuera[0].id, fuera[0].unit, {kind: 'reto'}, 'ruta:tecnico', 'glosario', 'calc', null]) if (!A.CLAVES_BLOQUEO.includes(A.claveBloqueo(c))) errs.push('demo: claveBloqueo devuelve una clave sin texto: ' + A.claveBloqueo(c));
@@ -4253,19 +4307,22 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   const L1 = enDemoList.find(l => l.kind === 'lesson'), L3 = fuera.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico');
   try {
     // Inicio de quien empieza: aviso de demo (secundario), tarjeta de objetivo con el botón principal y rutas con candado; un solo principal.
-    reset({}); st.objetivo = ''; st.track = 'tecnico';
+    reset({}); st.objetivo = ''; st.track = 'basico';
     const antes = JSON.stringify(st);
     let h = T.homeHTML();
-    if (st.track !== 'tecnico' || JSON.stringify(st) !== antes) errs.push('demo: pintar el inicio no debe modificar el estado guardado (ni S.track)');
-    if (!h.includes('data-act="open"')) errs.push('demo: el inicio debe pintar el camino de Básico aunque la ruta guardada sea otra');
-    if (h.includes('data-act="itinerarios">O sigue') || !/data-act="objmas"[^>]*>[^<]*<svg class="ico"/.test(h)) errs.push('demo: la tarjeta de objetivo no debe ofrecer el itinerario y «Ya sé algo» debe llevar candado');
+    if (JSON.stringify(st) !== antes) errs.push('demo: pintar el inicio no debe modificar el estado guardado');
+    if (!h.includes('data-act="open"') || h.includes('<section class="objetivo"') || !/class="node current"[^>]*data-act="open"/.test(h)) errs.push('demo: el inicio nuevo debe pintar el camino de Básico con su primera lección como actual y sin la tarjeta de objetivo');
+    { // Ruta guardada distinta: se ve esa ruta; solo su primera lección es jugable y el resto lleva candado.
+      st.track = 'tecnico'; const ht = T.homeHTML(), Lt = T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'tecnico');
+      if (!new RegExp('class="node current[^"]*"[^>]*data-id="' + Lt[0].id + '"').test(ht) || !new RegExp('class="node locked[^"]*"[^>]*data-id="' + Lt[1].id + '"[^>]*requiere cuenta"').test(ht)) errs.push('demo: en la ruta Técnico solo la primera lección debe estar abierta y la segunda, con candado');
+      st.track = 'basico'; }
     if (/data-act="crearcuenta"|data-act="cuenta">Crear cuenta</.test(h)) errs.push('demo: sobra un botón muerto de crear cuenta');
     {const pr = T.privacidadHTML(true, false), pc = T.privacidadHTML(true, true);
      if (pr.includes('modo demo') || pr.includes('dos primeras unidades')) errs.push('privacidad: sin cuentas (github.io) no debe hablar del modo demo');
      if (!pc.includes('modo demo') || !pc.includes('dos primeras unidades')) errs.push('privacidad: con cuentas debe explicar el modo demo');}
-    if (!h.includes('class="demo"') || !h.includes('Estás en el modo demo: 2 unidades') || !h.includes('Crear cuenta gratis') || primarios(h) !== 1) errs.push('demo: el inicio nuevo debe llevar el aviso de demo y un solo botón principal (' + primarios(h) + ')');
+    if (!h.includes('class="demo"') || !h.includes('Estás en el modo demo: 2 unidades y la primera lección de cada ruta') || !h.includes('Crear cuenta gratis') || primarios(h) !== 0 || !h.includes('¿Venías de la beta?') || !/data-act="stats">Recupera tu copia</.test(h)) errs.push('demo: el inicio nuevo debe llevar el aviso de demo (con el enlace a recuperar la copia) y ningún botón principal salvo la lección actual (' + primarios(h) + ')');
     if (/class="btn primary"[^>]*data-act="cuenta"/.test(h) || /data-act="cuenta"[^>]*class="btn primary/.test(h)) errs.push('demo: con algo que jugar, «Crear cuenta gratis» no es el principal');
-    if (!h.includes('data-track="tecnico"') || !/data-track="tecnico"[^>]*>[^<]*<svg class="ico"/.test(h)) errs.push('demo: las otras rutas deben llevar candado');
+    if (!h.includes('data-track="tecnico"') || /data-track="tecnico"[^>]*>[^<]*<svg class="ico"/.test(h)) errs.push('demo: las rutas ya no llevan candado (cada una abre su primera lección)');
     // Con progreso: «Continuar» es el principal y el aviso de cuenta, secundario; las unidades 3+ se ven bloqueadas, sin guía ni «Continuar» hacia ellas.
     reset(hechas([])); st.xp = 40; st.diasXp = {[new Date().toLocaleDateString('sv')]: 40}; st.dayXp = 40; st.day = new Date().toLocaleDateString('sv'); st.last = st.day; st.streak = 1;
     h = T.homeHTML();
@@ -4276,7 +4333,10 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     // Las unidades 1 y 2 hechas: ya no hay nada que jugar y «Crear cuenta gratis» pasa a ser el principal (sin «Continuar» a la unidad 3).
     reset(hechas(enDemoList)); st.xp = 600; st.diasXp = {[new Date().toLocaleDateString('sv')]: 60}; st.dayXp = 60; st.day = new Date().toLocaleDateString('sv'); st.last = st.day; st.streak = 3;
     h = T.homeHTML();
-    if (!h.includes('Has completado el modo demo') || primarios(h) !== 1 || !/<button class="btn primary" data-act="cuenta">Crear cuenta gratis/.test(h) || />Continuar</.test(h)) errs.push('demo: tras las unidades 1 y 2, el aviso debe ser el principal y no debe haber «Continuar» (principales: ' + primarios(h) + ')');
+    // Con el reto del día pendiente (permitido en la demo), «Responder» es la acción principal y crear cuenta, secundaria; con el reto hecho, pasa a ser el principal.
+    if (!h.includes('Has completado la demo de esta ruta') || primarios(h) !== 1 || !/class="btn primary" data-act="reto"/.test(h) || !/<button class="btn line" data-act="cuenta">Crear cuenta gratis/.test(h) || />Continuar</.test(h)) errs.push('demo: tras las unidades 1 y 2, con el reto pendiente, «Responder» debe ser el principal y el aviso de cuenta secundario (principales: ' + primarios(h) + ')');
+    st.reto = {fecha: new Date().toLocaleDateString('sv'), ok: true}; h = T.homeHTML();
+    if (primarios(h) !== 1 || !/<button class="btn primary" data-act="cuenta">Crear cuenta gratis/.test(h) || />Continuar</.test(h)) errs.push('demo: tras las unidades 1 y 2 y el reto hecho, el aviso debe ser el principal y no debe haber «Continuar» (principales: ' + primarios(h) + ')');
     if (/class="node (current|abierta|open)/.test(h.replace(/class="node done[^"]*"/g, ''))) errs.push('demo: tras la demo no debe quedar ninguna lección actual ni abierta');
     // El menú lleva candado en lo que pide cuenta.
     const m = T.menuHTML();
@@ -4287,13 +4347,29 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (va('open', {id: L3.id}) !== 'cuenta' || !ses1().includes('abrir esta unidad') || UIses.cuentaDesde !== 'home') errs.push('demo: abrir una lección de la unidad 3 debe llevar a la cuenta con su motivo');
     if (!app.innerHTML.includes('Crea tu cuenta gratis') || !app.innerHTML.includes('Necesitas una cuenta gratis para abrir esta unidad') || !app.innerHTML.includes('id="cuenta-email"')) errs.push('demo: la cuenta debe mostrar el título nuevo y el motivo');
     T.act('cuentavolver'); if (T.getView() !== 'home' || UIses.cuentaMotivo) errs.push('demo: «volver» de la cuenta debe regresar al inicio y limpiar el motivo');
-    for (const [a, ds, k] of [['reto', {}, 'reto'], ['srs', {}, 'srs'], ['practica', {}, 'practica'], ['mercado', {}, 'mercado'], ['weak', {}, 'weak'], ['test', {}, 'test'], ['nivel', {track: 'basico'}, 'nivel'], ['glosario', {}, 'glosario'], ['herramientas', {}, 'herramientas'], ['calc', {}, 'calc'], ['sim', {}, 'sim'], ['tamano', {}, 'tamano'], ['pago', {}, 'pago'], ['dcf', {}, 'dcf'], ['itinerarios', {}, 'itinerarios'], ['diario', {}, 'diario'], ['rama', {id: 'basico-primera-01'}, 'rama'], ['rapida', {id: 'caida'}, 'calcrapida'], ['track', {track: 'tecnico'}, 'ruta'], ['objetivo', {track: 'pasiva'}, 'ruta'], ['skipbasics', {}, 'skipbasics'], ['guia', {id: ub[2].id}, 'unidad'], ['unidadsig', {id: L3.id}, 'unidad']]) {
+    for (const [a, ds, k] of [['srs', {}, 'srs'], ['practica', {}, 'practica'], ['mercado', {}, 'mercado'], ['weak', {}, 'weak'], ['test', {}, 'test'], ['nivel', {track: 'basico'}, 'nivel'], ['glosario', {}, 'glosario'], ['herramientas', {}, 'herramientas'], ['calc', {}, 'calc'], ['sim', {}, 'sim'], ['tamano', {}, 'tamano'], ['pago', {}, 'pago'], ['dcf', {}, 'dcf'], ['itinerarios', {}, 'itinerarios'], ['diario', {}, 'diario'], ['rama', {id: 'basico-primera-01'}, 'rama'], ['rapida', {id: 'caida'}, 'calcrapida'], ['skipbasics', {}, 'skipbasics'], ['guia', {id: ub[2].id}, 'unidad'], ['unidadsig', {id: L3.id}, 'unidad']]) {
       const v = va(a, ds);
       if (v !== 'cuenta' || !ses1()) errs.push('demo: «' + a + '» debe llevar a la cuenta (vista: ' + v + ')');
       if (a === 'track' && st.track !== 'basico') errs.push('demo: cambiar de ruta no debe cambiar la ruta guardada');
       if (a === 'skipbasics' && st.skipBasics) errs.push('demo: «Ya opero» no debe abrir las rutas');
     }
     if (va('guia', {id: ub[0].id}) !== 'guia' || !app.innerHTML) errs.push('demo: la guía de la unidad 1 debe abrirse');
+    { // Rutas sin candado: cada una abre su primera lección (y la guía de su primera unidad); la segunda pide cuenta; el reto del día está permitido.
+      const Lt = T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'tecnico');
+      const g0 = st.guias; if (va('track', {track: 'tecnico'}) !== 'home' || st.track !== 'tecnico') errs.push('demo: elegir la ruta Técnico debe cambiar de ruta sin pedir cuenta');
+      if (va('open', {id: Lt[0].id}) !== 'lesson') errs.push('demo: la primera lección de Técnico debe poder jugarse');
+      if (va('open', {id: Lt[1].id}) !== 'cuenta' || !ses1().includes('abrir esta unidad')) errs.push('demo: la segunda lección de Técnico debe pedir cuenta');
+      if (va('guia', {id: Lt[0].unit.id}) !== 'guia') errs.push('demo: la guía de la primera unidad de Técnico debe abrirse');
+      if (va('objetivo', {track: 'pasiva'}) !== 'home' || st.objetivo !== 'pasiva') errs.push('demo: elegir objetivo una ruta avanzada no debe pedir cuenta');
+      reset(hechas(enDemoList)); st.xp = 600; T.goHome(); T.act('reto'); if (T.getView() !== 'lesson' || T.getRun().L.kind !== 'reto') errs.push('demo: el reto del día debe poder jugarse sin cuenta (vista: ' + T.getView() + ')');
+      st.guias = g0; reset(hechas([])); T.goHome(); }
+    { // Resultado de la primera lección de una ruta avanzada en demo: crear cuenta es la acción principal y se puede volver al inicio.
+      const Lt = T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'tecnico');
+      reset(hechas([Lt[0]])); st.track = 'tecnico'; st.xp = 40;
+      UIses.lastRes = {xp: 40, xpGuia: 0, xpMis: 0, acc: 1, title: Lt[0].title, kind: 'lesson', fallos: 0, total: 5, ruta: 'tecnico', sig: T.siguientePaso(Lt[0]), prueba: true, primera: true}; UIses.view = 'result'; T.render();
+      const hr = app.innerHTML;
+      if (!/<button class="btn primary" data-act="cuenta">Crear cuenta gratis y seguir</.test(hr) || primarios(hr) !== 1 || !hr.includes('data-act="home">Volver al inicio') || !hr.includes('seguir con Técnico') || hr.includes('data-act="siguiente"')) errs.push('demo: tras la primera lección de Técnico, el resultado debe invitar a crear cuenta como acción principal');
+      reset(hechas([])); T.goHome(); }
     if (va('open', {id: L1.id}) !== 'lesson') errs.push('demo: la primera lección de Básico debe poder jugarse');
     // Desde una lección o desde Estadísticas, «volver» regresa a esa vista.
     T.act('glosario'); if (T.getView() !== 'cuenta' || UIses.cuentaDesde !== 'lesson') errs.push('demo: el glosario desde una lección debe llevar a la cuenta recordando la lección');
@@ -4302,6 +4378,11 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     T.act('cuentavolver'); if (T.getView() !== 'stats') errs.push('demo: «volver» de la cuenta debe regresar a Estadísticas');
     // Una vista que pide cuenta, abierta por otro camino, no se dibuja: lleva a la cuenta.
     for (const f of ['openCalc', 'openGlosario', 'openHerramientas', 'openSim']) { T.goHome(); T[f](); if (T.getView() !== 'cuenta') errs.push('demo: ' + f + ' debe terminar en la cuenta'); }
+    // Edad mínima: casilla «Tengo 14 años o más» (label clicable) en el paso del correo, antes del botón de envío; no aparece en el paso del código.
+    UIses.cuenta = null; UIses.cuentaEdad = false; T.goHome(); T.act('cuenta');
+    if (!/<label class="cuenta-edad"><input type="checkbox" id="cuenta-edad"[^>]*><span>Tengo 14 años o más<\/span><\/label>/.test(app.innerHTML) || /id="cuenta-edad"[^>]*checked/.test(app.innerHTML)) errs.push('edad: el paso del correo debe llevar la casilla «Tengo 14 años o más» sin marcar');
+    UIses.cuentaEdad = true; T.render(); if (!/id="cuenta-edad"[^>]*checked/.test(app.innerHTML)) errs.push('edad: la casilla marcada debe conservarse al redibujar');
+    UIses.cuentaEdad = false;
     // Cuenta: beneficios, motivo y, tras pedir el código, el aviso de spam junto al campo.
     UIses.cuenta = null; UIses.cuentaMotivo = ''; T.goHome(); T.act('cuenta');
     if (!app.innerHTML.includes('Todas las rutas') || !app.innerHTML.includes('Sin contraseña') || app.innerHTML.includes('cuenta-motivo')) errs.push('demo: la cuenta debe listar los beneficios y no llevar motivo si se abre a propósito');
