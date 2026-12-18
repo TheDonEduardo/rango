@@ -966,8 +966,13 @@ a.plus-btn{display:block;text-align:center;text-decoration:none;box-sizing:borde
 /* Cuenta: casilla de edad mínima (objetivo táctil de 44 px; toda la fila es la etiqueta). */
 .cuenta-edad{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-size:15px;line-height:1.35;cursor:pointer}
 .cuenta-edad input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--ink)}
-/* Aviso de mudanza (github.io): reutiliza la tarjeta del modo demo con sus dos acciones en columna. */
-.demo.mudanza .row{display:grid;gap:10px;margin:0}.demo.mudanza a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+/* Pantalla de mudanza (github.io): ocupa todo el alto; un solo botón principal. */
+.mudanza-p{box-sizing:border-box;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 20px}
+.mudanza-in{width:100%;max-width:440px;display:grid;gap:16px}
+.mudanza-in h1{margin:0;font:700 32px/1.1 var(--font-display);text-wrap:balance}
+.mudanza-in p{margin:0;font-size:17px;line-height:1.45;color:var(--ink)}.mudanza-in .mudanza-nota{font-size:15px;color:var(--ink-2)}
+.mudanza-acc{display:grid;gap:12px;margin-top:4px}
+.mudanza-acc .btn{min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 .row.cuenta .cuenta-edad{flex:1 0 100%}
 .row.cuenta .cuenta-edad input{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:0;background:none}
 .row.cuenta .cuenta-edad span{flex:1;min-width:0}

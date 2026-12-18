@@ -343,6 +343,22 @@ const startRun0 = T.startRun;
 T.startRun = (L, pre) => { const S0 = T.getState(), u = L && L.unit, marca = !!(u && u.id && u.guia && !S0.leidas[u.id]); if (marca) S0.leidas[u.id] = '2000-01-01'; try { startRun0(L, pre); } finally { if (marca) delete S0.leidas[u.id]; } };
 T.startRun0 = startRun0;
 T.abiertoParaTest(false);  // el resto de pruebas comprueba el comportamiento con bloqueo; el modo ABIERTO tiene su bloque aparte
+// Mudanza de la web antigua (mudanza.js): detecta progreso, la copia descargada la acepta leerCopia y el destino conserva query y fragmento. Estreno: ABIERTO=false.
+{ const M = await import(pathToFileURL(path.join(root, 'src/mudanza.js'))), CF = await import(pathToFileURL(path.join(root, 'src/config.js')));
+  if (CF.ABIERTO !== false) errs.push('ABIERTO debe ser false desde el estreno (modo pruebas fuera)');
+  if (!CF.esBeta(CF.BETA_HOST) || CF.esBeta('getrango.app')) errs.push('esBeta debe ser verdadero solo en BETA_HOST');
+  const k0 = store['rango.v1'];
+  try {
+    delete store['rango.v1']; if (M.progresoGuardado()) errs.push('mudanza: sin estado guardado no hay progreso');
+    store['rango.v1'] = JSON.stringify({v: 1, xp: 0, done: {}}); if (M.progresoGuardado()) errs.push('mudanza: un estado sin nada hecho no cuenta como progreso');
+    store['rango.v1'] = '{roto'; if (M.progresoGuardado()) errs.push('mudanza: un estado ilegible no debe romper');
+    store['rango.v1'] = JSON.stringify({v: 1, xp: 30, done: {a1: {acc: 1}}}); const pg = M.progresoGuardado();
+    if (!pg) errs.push('mudanza: con lecciones hechas hay progreso');
+    else { const c = T.leerCopia(M.copiaDe(pg.estado)); if (!c || c === 'nueva' || c.resumen.xp !== 30 || c.resumen.lecciones !== 1) errs.push('mudanza: leerCopia no acepta la copia que genera la pantalla'); }
+  } finally { if (k0 === undefined) delete store['rango.v1']; else store['rango.v1'] = k0; }
+  if (M.destino({search: '?ruta=cripto&utm_source=x', hash: '#f'}) !== 'https://getrango.app/?ruta=cripto&utm_source=x#f' || M.destino({search: '', hash: ''}) !== 'https://getrango.app/') errs.push('mudanza: el destino debe conservar query y fragmento');
+}
+
 const ident = ex => (ex.items || ex.pairs).map((_, i) => i);
 const planOf = (ex, k) => Object.fromEntries(ex.place.map(p => [p.id, p[k]]));
 const wrong = ex => ex.t === 'num' ? '999' : ex.t === 'tap' ? 0 : ex.t === 'level' ? 'Z' : ex.t === 'order' || ex.t === 'match' ? ident(ex).reverse() : ex.t === 'plan' || ex.t === 'zone' ? planOf(ex, 'start') : ex.t === 'slide' ? ex.start : (ex.a + 1) % ex.opts.length;

@@ -1,6 +1,6 @@
 # Pagos de Rango Plus (Stripe)
 
-Estado: **modo prueba**, de extremo a extremo y sin activar para los usuarios (`PLUS=false`, `PAGOS=false`, `ABIERTO=true` en `src/config.js`). En getrango.app no se ve nada de pago; en `localhost` y `127.0.0.1` sí (`pagosVisibles`), para probar.
+Estado: **modo prueba**, de extremo a extremo y sin activar para los usuarios (`PLUS=false`, `PAGOS=false`, `ABIERTO=false` en `src/config.js`). En getrango.app no se ve nada de pago; en `localhost` y `127.0.0.1` sí (`pagosVisibles`), para probar.
 
 ## Arquitectura
 
@@ -114,5 +114,5 @@ Con la API de gestión (el CLI `supabase` rechaza el token inyectado por formato
 - [ ] Datos con licencia en lugar de Yahoo Finance (`docs/publicar.md`).
 - [ ] Pasada de prueba completa en modo prueba (alta, prueba de 7 días, renovación, fallo de cobro, cancelación, borrado de cuenta).
 - [ ] Claves live y webhook live puestos; endpoint de prueba desactivado.
-- [ ] `PLUS=true` y `ABIERTO=false` (y, si se quiere, `PAGOS=true`) en `src/config.js`.
+- [ ] `PLUS=true` (`ABIERTO=false` ya desde el estreno) (y, si se quiere, `PAGOS=true`) en `src/config.js`.
 - [ ] `TITULAR` completo; correo de soporte en Stripe.

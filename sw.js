@@ -9,6 +9,7 @@ const PRECACHE = [
   'src/app.js',
   'src/bienvenida.js',
   'src/main.js',
+  'src/mudanza.js',
   'src/charts.js',
   'src/compartir.js',
   'src/config.js',

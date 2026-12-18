@@ -1,6 +1,7 @@
 // Entrada de la app: carga app.js y, si falla (sin red y sin copia guardada, contenido que no llega…),
 // muestra un mensaje con «Reintentar» en vez de una pantalla en blanco. La pantalla de carga está en index.html.
 import {t} from './textos.js';
+import {esBeta} from './config.js';
 const $app=document.getElementById('app'),$toast=document.getElementById('toast');
 let arrancada=false,avisado=false;
 function fallo(){
@@ -14,4 +15,6 @@ function aviso(){
 }
 window.addEventListener('error',aviso);
 window.addEventListener('unhandledrejection',aviso);
-import('./app.js').then(()=>{arrancada=true},fallo);
+// En la web antigua (BETA_HOST) la app no arranca: solo la pantalla de mudanza, antes de cargar nada más.
+if(esBeta(location.hostname))import('./mudanza.js').then(m=>m.mudanza($app),fallo);
+else import('./app.js').then(()=>{arrancada=true},fallo);
