@@ -21,6 +21,10 @@ const llamar = async (cuerpo, {origen = 'https://getrango.app', metodo = 'POST',
   ok(r.headers.get('Access-Control-Allow-Origin') === 'https://getrango.app', 'CORS de getrango.app');
   ({r, filas} = await llamar('{"e":"leccion","r":"tecnico"}'));
   ok(r.status === 204 && filas[0].p_ruta === 'tecnico', 'lección con ruta');
+  ({r, filas} = await llamar('{"e":"video","r":"derivados"}'));
+  ok(r.status === 204 && filas[0].p_evento === 'video' && filas[0].p_ruta === 'derivados', 'video con ruta');
+  ({r, filas} = await llamar('{"e":"video","r":"../x","o":"tiktok"}'));
+  ok(r.status === 204 && filas[0].p_ruta === '' && filas[0].p_origen === '', 'video: ruta inválida vacía y sin origen');
   ({r, filas} = await llamar('{"e":"leccion1","r":"tecnico"}'));
   ok(filas[0].p_ruta === '', 'leccion1 no lleva ruta');
   for (const e of ['leccion1', 'cuenta_creada']) ok((await llamar(JSON.stringify({e}))).r.status === 204, e + ' debe valer');

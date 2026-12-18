@@ -79,6 +79,7 @@ export const t={
   rutasAbiertas:'Todas las rutas quedan abiertas.', instalada:'Rango instalado.',
 
   // Guía de la unidad
+  videoBtn:'Vídeo explicativo', verVideo:u=>`Vídeo explicativo de la unidad: ${u}`, videoTitulo:u=>`Vídeo explicativo · ${u}`, videoCerrar:'Cerrar', videoCerrarAria:'Cerrar el vídeo', videoReintentar:'Reintentar', videoError:'No se ha podido cargar el vídeo. Comprueba la conexión e inténtalo de nuevo.', videoAria:u=>`Vídeo explicativo de la unidad ${u}`,
   guia:'Guía', verGuia:u=>`Guía de la unidad: ${u}`, guiaDe:u=>`Guía · ${u}`, progresoGuia:'Progreso de la guía',
   tarjetaIdea:'Idea nueva', entendido:'Entendido', cerrarGuia:'Cerrar la guía', cerrar:'Cerrar', ejemplo:'Ejemplo',
   anterior:'Anterior', siguiente:'Siguiente', volverLeccion:'Volver a la lección',
@@ -276,7 +277,7 @@ export const t={
       '<b>Conservación:</b> mientras tengas la cuenta. Al borrarla («Borrar cuenta», en Tu progreso) se elimina del servidor; las copias de seguridad del proveedor se sobrescriben en su ciclo, según el proveedor.',
     ]],
     ['Medición anónima',[
-      '<b>Datos:</b> solo recuentos diarios agregados, nunca un registro por persona: visitas (con el canal de origen, de una lista cerrada: TikTok, Instagram, YouTube, X, Facebook, Threads, WhatsApp, Telegram, Reddit, LinkedIn, Google, Bing, DuckDuckGo, correo u otro), veces que se termina la primera lección de Básico (puede contar repeticiones), cuentas creadas y lecciones terminadas por ruta. Sin cookies ni identificadores, y para medir no se lee ni se guarda nada en tu dispositivo. Rango no guarda tu IP ni tu navegador con los recuentos; como en cualquier petición web, el proveedor (Supabase, UE) registra la IP en sus registros técnicos de seguridad durante unos días y luego los borra. Solo se mide en getrango.app.',
+      '<b>Datos:</b> solo recuentos diarios agregados, nunca un registro por persona: visitas (con el canal de origen, de una lista cerrada: TikTok, Instagram, YouTube, X, Facebook, Threads, WhatsApp, Telegram, Reddit, LinkedIn, Google, Bing, DuckDuckGo, correo u otro), veces que se termina la primera lección de Básico (puede contar repeticiones), cuentas creadas, lecciones terminadas por ruta y vídeos explicativos abiertos por ruta (solo el recuento, nunca qué unidad ni quién). Sin cookies ni identificadores, y para medir no se lee ni se guarda nada en tu dispositivo. Rango no guarda tu IP ni tu navegador con los recuentos; como en cualquier petición web, el proveedor (Supabase, UE) registra la IP en sus registros técnicos de seguridad durante unos días y luego los borra. Solo se mide en getrango.app.',
       '<b>Dónde:</b> en Supabase, en la Unión Europea (Irlanda).',
       '<b>Base jurídica:</b> el interés legítimo en saber cuánta gente usa Rango y qué rutas funcionan (art. 6.1.f del RGPD), con un impacto mínimo al no identificarte. Si tu navegador envía Global Privacy Control o «No rastrear», viene desactivada. Puedes desactivarla cuando quieras con «Enviar estadísticas anónimas de uso», en Tu progreso.',
       '<b>Conservación:</b> los recuentos diarios, sin límite, al no ser datos personales.',
@@ -294,7 +295,7 @@ export const t={
       '<b>Conservación:</b> hasta el lanzamiento o hasta que pidas la baja.',
     ]],
     ['Proveedores y transferencias',[
-      'Nos prestan servicio, como encargados del tratamiento: Supabase (alojamiento de las cuentas, en la Unión Europea, Irlanda), Cloudflare (alojamiento y red de distribución de la web; guarda registros técnicos con tu dirección IP) y Google (Gmail), con cuyo correo se envían los códigos de acceso y que presta además el buzón del titular, donde llegan los avisos de errores, las opiniones y los correos de la lista de espera.',
+      'Nos prestan servicio, como encargados del tratamiento: Supabase (alojamiento de las cuentas, en la Unión Europea, Irlanda), Cloudflare (alojamiento y red de distribución de la web y de los vídeos explicativos de las unidades, que se piden a videos.getrango.app solo cuando pulsas «Vídeo explicativo»; guarda registros técnicos con tu dirección IP) y Google (Gmail), con cuyo correo se envían los códigos de acceso y que presta además el buzón del titular, donde llegan los avisos de errores, las opiniones y los correos de la lista de espera.',
       '<b>Cloudflare Turnstile:</b> al crear la cuenta o pedir un código, Cloudflare comprueba que no eres un robot y procesa para ello datos técnicos de tu navegador (tu dirección IP y señales del navegador), solo para esa comprobación. No se carga cuando abres la pantalla, sino cuando empiezas a escribir tu correo para crear la cuenta o entrar, o pides un código.',
       'Son empresas de EE. UU. (Google puede tratar datos fuera del Espacio Económico Europeo): las transferencias se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea.',
     ]],
@@ -375,7 +376,7 @@ export const t={
   recBoton:'Descargar recordatorio', recAviso:'Se descarga un archivo que abres para añadirlo a tu calendario. Rango no envía nada.', recDescargado:'Recordatorio descargado: ábrelo para añadirlo a tu calendario.',
   recTitulo:'Rango: 5 minutos de práctica', recDescripcion:u=>u?`Abre Rango: ${u}`:'Abre Rango',
   sinDebiles:'Aquí aparecen los ejercicios que fallas a la primera, y salen cuando los aciertas a la primera. Haz una lección para verlos.',
-  medicionTitulo:'Estadísticas de uso', medicionEtiqueta:'Enviar estadísticas anónimas de uso', medicionNota:'Rango suma recuentos diarios (visitas, primeras lecciones, cuentas creadas y lecciones por ruta). Sin cookies, sin identificadores y sin tu dirección IP: nada que te identifique.',
+  medicionTitulo:'Estadísticas de uso', medicionEtiqueta:'Enviar estadísticas anónimas de uso', medicionNota:'Rango suma recuentos diarios (visitas, primeras lecciones, cuentas creadas, lecciones y vídeos explicativos por ruta). Sin cookies, sin identificadores y sin tu dirección IP: nada que te identifique.',
   cuentaTitulo:'Tu cuenta',
   // Modo demo (sin cuenta: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día; ver src/acceso.js)
   demoAria:'Modo demo', demoTitulo:n=>`Estás en el modo demo: ${n} ${pl(n,'unidad','unidades')} y la primera lección de cada ruta`, demoTexto:'Crea tu cuenta gratis para seguir con todas las rutas.',

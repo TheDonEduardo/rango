@@ -89,8 +89,9 @@ Arranque del 16 de diciembre de 2026:
 
 ## Relación con la app
 
-- Los vídeos explican conceptos que existen como unidades en la app; la
-  idea de reutilizarlos dentro de las lecciones está especificada como
-  propuesta en `docs/videos-en-lecciones.md`.
+- Los vídeos explican conceptos que existen como unidades en la app; en
+  versión limpia (sin llamadas a la acción de redes) la app ofrece un
+  vídeo por unidad, en su cabecera (botón «Vídeo explicativo»), como
+  describe `docs/videos-en-lecciones.md`.
 - Nada de lo social cambia la app: pagos, acceso y contenido se rigen por
   `CLAUDE.md` y el resto de `docs/`.

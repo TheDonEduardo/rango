@@ -69,6 +69,8 @@ const PRECACHE = [
   'src/views/lesson.js',
   'src/views/sim.js',
   'src/views/stats.js',
+  'src/videos.js',
+  'src/videounidad.js',
   'src/views/cuenta.js',
   'src/content/units.json',
   'src/content/cuerpos-basico.json',
@@ -153,7 +155,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  if (url.origin !== location.origin) return;
+  // Vídeos de unidad: otro origen (videos.getrango.app, nunca interceptado ni guardado) y peticiones Range (streaming parcial: un 206 no se puede guardar): se dejan pasar.
+  if (url.origin !== location.origin || req.headers.has('range')) return;
   if (!completado) { completado = true; e.waitUntil(completar().catch(() => {})); }
 
   // Página, código y contenido: red primero (siempre la misma versión de todo); sin conexión, la copia guardada.

@@ -1,6 +1,6 @@
 // Medición de uso anónima (Deno, sin dependencias). Solo lee la cabecera Origin y el cuerpo; no mira ni guarda IP, User-Agent ni nada más.
 // La lógica va aparte de index.ts para probarla sin red (test/medir.mjs).
-export const EVENTOS = ['visita', 'leccion1', 'cuenta_creada', 'leccion'];
+export const EVENTOS = ['visita', 'leccion1', 'cuenta_creada', 'leccion', 'video'];
 export const RUTAS = ['basico', 'pasiva', 'fundamental', 'tecnico', 'derivados', 'personal', 'materias', 'cripto'];
 export const MAX_CUERPO = 512;
 export const ORIGEN = 'https://getrango.app';
@@ -40,12 +40,12 @@ export async function leerCuerpo(req: Request): Promise<string | null> {
   return new TextDecoder().decode(todo);
 }
 
-// {e, r?, o?} → {evento, ruta, origen} saneados, o null si el evento no vale. La ruta solo cuenta en `leccion` y el origen (un canal de la lista) solo en visitas.
+// {e, r?, o?} → {evento, ruta, origen} saneados, o null si el evento no vale. La ruta solo cuenta en `leccion` y `video` y el origen (un canal de la lista) solo en visitas.
 export function sanear(texto: string): { evento: string; ruta: string; origen: string } | null {
   let j: any;
   try { j = JSON.parse(texto); } catch { return null; }
   if (!j || typeof j !== 'object' || Array.isArray(j) || typeof j.e !== 'string' || !EVENTOS.includes(j.e)) return null;
-  const ruta = typeof j.r === 'string' && RUTAS.includes(j.r) && j.e === 'leccion' ? j.r : '';
+  const ruta = typeof j.r === 'string' && RUTAS.includes(j.r) && (j.e === 'leccion' || j.e === 'video') ? j.r : '';
   const origen = j.e === 'visita' && typeof j.o === 'string' ? canal(j.o) : '';
   return { evento: j.e, ruta, origen };
 }

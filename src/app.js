@@ -12,6 +12,7 @@ import {captchaActivo,captchaEspera,montarCaptcha,quitarCaptcha,reiniciarCaptcha
 import {cuentaActiva,pedirCodigo,verificarCodigo,sincronizar,cerrarSesion,borrarCuenta,sesion,fusionar,configurar,subirAlSalir,leerSuscripcion,crearPago,abrirPortal} from './sync.js';
 import {compartirLogro} from './compartir.js';
 import {medir,origenVisita} from './medicion.js';
+import {abrirVideo,tieneVideo} from './videounidad.js';
 import {sonAcierto,sonFallo,sonFin,suspenderSonido} from './sonido.js';
 import {homeHTML,menuHTML,DEV} from './views/home.js';
 import {lessonHTML,resultHTML,failHTML,veredictoTxt,confActiva,sinSig} from './views/lesson.js';
@@ -574,6 +575,8 @@ const ACCIONES={
   // Guía de la unidad: desde el inicio (consulta) o desde una pregunta fallada (repaso, vuelve a la lección).
   guia(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(bloqueado(u))return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guia(b)))return;abrirGuia(u,'consulta');ir('guia')},
   // «Teoría de la unidad» en «Hoy»: abre la guía de la lección actual (consulta: al cerrar vuelve al inicio).
+  // Vídeo explicativo de la unidad: mismo acceso que su guía (demo y Plus); se abre en un modal propio, sin redibujar la vista.
+  video(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!tieneVideo(u)||bloqueado(u))return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(abrirVideo(u,b))medir('video',{r:trackOf(u)})},
   guiahoy(b){const u=UNITS.find(x=>x.id===b.dataset.id);if(!u||!u.guia||bloqueado(u))return;if(plusActivo()&&!puedeGuia(u,S)){abrirPlus();return}if(esperar([trackOf(u)],()=>ACCIONES.guiahoy(b)))return;ses.homeY=window.scrollY;abrirGuia(u,'consulta');ses.view='guia';render()},
   guiarepaso(b){const ex=ses.run.queue[0],u=FLAT.find(l=>l.id===ex.lesson).unit;abrirGuia(u,'repaso',{tarjeta:b.dataset.g});ses.view='guia';render()},
   // Glosario: definición en una hoja inferior sin redibujar la pantalla (no se pierde la respuesta en curso).

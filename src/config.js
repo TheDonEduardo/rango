@@ -14,6 +14,9 @@ export const LISTA_PROVEEDOR='';
 // MEDICION_URL: Edge Function «medir» (supabase/functions/medir) que suma recuentos diarios anónimos (ver src/medicion.js). Solo se usa en CUENTAS_HOST y localhost. Vacío: no se mide nada.
 // Si la pones, añade su dominio a «connect-src» de la política de seguridad (meta Content-Security-Policy de index.html).
 export const MEDICION_URL='https://awzrpdiksgbzfpxszpso.supabase.co/functions/v1/medir';
+// VIDEO_BASE: origen de los vídeos introductorios de unidad (Cloudflare R2, streaming bajo demanda; mapeo en src/videos.js).
+// Debe coincidir con `media-src` de la política de seguridad (index.html y _headers). Los vídeos nunca van en el repositorio ni en la precarga.
+export const VIDEO_BASE='https://videos.getrango.app/';
 // SUPABASE_URL y SUPABASE_ANON: proyecto de Supabase para las cuentas y la sincronización (ver docs/persistencia.md
 // y docs/supabase.sql). La clave «anon» es pública por diseño; la de servicio no va nunca aquí. Vacías: sin cuentas.
 export const SUPABASE_URL='https://awzrpdiksgbzfpxszpso.supabase.co';

@@ -12,6 +12,7 @@
 //   --base                                 aviso de base al entrar en una ruta avanzada sin Básico (axe, capturas en DIR/ux/base)
 //   --entrada                              primera pantalla, ?ruta=, mudanza desde github.io y recuperar copia
 //   --intro                                bienvenida (4 tarjetas, axe, capturas) y «Pregúntaselo a una IA»
+//   --video                                botón «Vídeo explicativo» en la cabecera de la unidad y su modal (foco, Escape, error, axe; peticiones interceptadas)
 //   --medicion                             medición anónima de uso (visita con origen, primera lección, interruptor apagado, GPC)
 //   --accesibilidad                        solo la auditoría de accesibilidad (axe-core)
 //   --diario                               solo el diario de operaciones
@@ -954,6 +955,11 @@ async function demo(b, url, dir) {
     if (await p.locator('.tracks button .ico').count() || await p.locator('.tracks button').count() !== 8) err('en la demo el selector de rutas no lleva candado y ofrece las ocho rutas');
     if (!dt.includes('¿Venías de la beta?') || await p.locator('.demo [data-act=stats]').evaluate(e => e.getBoundingClientRect().height) < 44) err('falta «¿Venías de la beta? Recupera tu copia» (o mide menos de 44 px)');
     await sinScrollH('inicio demo'); await cap('inicio-demo');
+    // 1b. El botón «Vídeo explicativo» sigue el acceso de la guía: en una unidad bloqueada se ve y, al pulsarlo, pide cuenta (no abre el modal).
+    { const u3 = units.filter(u => (u.track || 'tecnico') === 'basico')[2], bt = p.locator(`[data-act=video][data-id="${u3.id}"]`);
+      if (await bt.count() !== 1) err('demo: la unidad bloqueada debe mostrar «Vídeo explicativo»');
+      else { await bt.click(); await p.waitForSelector('#cuenta-email', {timeout: 3000}).catch(() => err('demo: «Vídeo explicativo» de una unidad bloqueada debe abrir la cuenta')); if (await p.locator('[role=dialog]').count()) err('demo: una unidad bloqueada no debe abrir el vídeo'); }
+      await poner(p, {legal: 99, intro: '2026-01-01', diasXp: {}}); await p.waitForSelector('.demo'); }
     // 2. La primera lección de la unidad 1 se juega entera (con sus tarjetas de teoría) y su resultado lleva a «¿Qué quieres aprender?».
     await p.click('.node.current'); await p.waitForSelector('#app h1.q');
     for (let k = 0, g = 0; g < 14 && !(await p.locator('.res').count()); k++) {
@@ -1719,6 +1725,105 @@ async function diario(b, url, dir) {
 }
 
 // Medición anónima propia: solo recuentos (visita con canal de origen, leccion1, leccion con ruta), nada con el interruptor apagado.
+// Vídeo explicativo de la unidad (cabecera con «Guía» y «Vídeo explicativo», modal accesible): las peticiones a videos.getrango.app siempre se
+// interceptan (en la prueba normal quedan retenidas, así `src` se mantiene; en la de fallo se abortan): nunca dependen de la red.
+async function videoUnidad(b, url, dir) {
+  const errs = [];
+  let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); }
+  const sd = dir ? path.join(dir, 'video') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
+  const U = units.find(u => (u.track || 'tecnico') === 'basico' && u.n === 1);
+  const VID = 'https://videos.getrango.app/basico/01-basico-acciones-acciones-y-ordenes.mp4';
+  const estado = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 40, done: {}, srs: {}, tarjetas: {}};
+  const axeEn = async (p, nom) => {
+    if (!AXE) return;
+    await p.addScriptTag({content: AXE});
+    const r = await p.evaluate(async () => (await axe.run(document, {runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']})).violations.map(v => ({id: v.id, help: v.help, ej: v.nodes[0].target.join(' ')})));
+    for (const v of r) errs.push(`${nom}: axe ${v.id} (${v.help}) en ${v.ej}`);
+  };
+  const nueva = async (scheme, vp, modo) => {
+    const p = await b.newPage({viewport: vp, colorScheme: scheme, reducedMotion: 'no-preference', serviceWorkers: 'block', bypassCSP: true}), peticiones = [];
+    p.on('pageerror', e => errs.push(scheme + ': ' + e.message));
+    await p.route('https://videos.getrango.app/**', r => { peticiones.push(r.request().url()); if (modo === 'aborta') return r.abort('failed'); /* retenida: nunca responde */ });
+    await p.goto(url); await p.evaluate(s => localStorage.setItem('rango.v1', JSON.stringify(s)), estado); await p.reload();
+    await p.waitForSelector('#app h1'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
+    return {p, peticiones};
+  };
+  for (const [esq, vp, nom] of [['light', {width: 390, height: 844}, 'm-light'], ['dark', {width: 390, height: 844}, 'm-dark'], ['light', {width: 1280, height: 900}, 'd-light'], ['dark', {width: 1280, height: 900}, 'd-dark']]) {
+    // 1) Cabecera con los dos botones en la misma fila (Guía a la izquierda), 44 px, y modal que abre, reproduce y cierra.
+    {
+      const {p, peticiones} = await nueva(esq, vp, 'retiene');
+      const sec = p.locator(`section.unit:has([data-act=guia][data-id="${U.id}"])`);
+      const g = sec.locator(`[data-act=guia][data-id="${U.id}"]`), v = sec.locator(`[data-act=video][data-id="${U.id}"]`);
+      if (await v.count() !== 1) { errs.push(nom + ': la cabecera de la unidad 1 no tiene «Vídeo explicativo»'); await p.close(); continue; }
+      const bg = await g.boundingBox(), bv = await v.boundingBox();
+      if (!/V[ií]deo explicativo/.test(await v.innerText())) errs.push(nom + ': el botón debe decir «Vídeo explicativo»');
+      if (bg.height < 44 || bv.height < 44) errs.push(`${nom}: los botones miden menos de 44 px (${bg.height}, ${bv.height})`);
+      if (!(bv.x > bg.x + bg.width - 1) || Math.abs(bv.y - bg.y) > 4) errs.push(`${nom}: «Vídeo explicativo» debe ir a la derecha de «Guía» en la misma fila (${JSON.stringify([bg, bv])})`);
+      if (bv.x + bv.width > vp.width) errs.push(nom + ': el botón de vídeo se sale de la pantalla');
+      if (sd) await sec.screenshot({path: `${sd}/cabecera-${nom}.png`});
+      await v.focus(); await v.click();
+      const dlg = p.locator('[role=dialog]');
+      await dlg.waitFor({timeout: 3000});
+      if (await dlg.getAttribute('aria-modal') !== 'true') errs.push(nom + ': el diálogo debe llevar aria-modal');
+      const lab = await dlg.getAttribute('aria-labelledby');
+      if (!lab || !(await p.locator('#' + lab).innerText()).includes(U.title)) errs.push(nom + ': el diálogo debe llevar el nombre de la unidad como título');
+      const vid = dlg.locator('video');
+      if (await vid.getAttribute('src') !== VID) errs.push(nom + ': el vídeo debe apuntar a ' + VID + ' y apunta a ' + await vid.getAttribute('src'));
+      for (const a of ['controls', 'playsinline']) if (!(await vid.evaluate((e, a) => e.hasAttribute(a), a))) errs.push(nom + ': el vídeo debe llevar ' + a);
+      if (await vid.getAttribute('preload') !== 'none') errs.push(nom + ': preload debe ser none');
+      const bx = await dlg.boundingBox(), bvid = await vid.boundingBox();
+      if (bvid.height > (await p.evaluate(() => innerHeight)) || bx.width > 520.5 || Math.abs(bvid.width / bvid.height - 9 / 16) > 0.02) errs.push(`${nom}: el vídeo debe ser 9:16 y caber en pantalla (${JSON.stringify(bvid)})`);
+      const x = dlg.locator('[data-vid=cerrar]'), bxx = await x.boundingBox();
+      if (bxx.height < 44 || bxx.width < 44 || !(await x.isVisible())) errs.push(nom + ': «Cerrar» debe verse y medir 44 px');
+      if (await p.evaluate(() => document.activeElement.dataset.vid) !== 'cerrar') errs.push(nom + ': al abrir, el foco debe ir al botón Cerrar');
+      if (await p.evaluate(() => getComputedStyle(document.documentElement).overflow) !== 'hidden' || !(await p.evaluate(() => document.getElementById('app').inert))) errs.push(nom + ': el fondo debe quedar bloqueado (scroll e inert)');
+      if (!peticiones.some(u => u === VID)) errs.push(nom + ': no se ha pedido el vídeo de la unidad: ' + JSON.stringify(peticiones));
+      // Foco atrapado: Tab y Mayús+Tab dan la vuelta dentro del diálogo.
+      for (let i = 0; i < 6; i++) { await p.keyboard.press('Tab'); if (!(await p.evaluate(() => !!document.activeElement.closest('[role=dialog]')))) { errs.push(nom + ': el foco se sale del diálogo con Tab'); break; } }
+      await p.keyboard.press('Shift+Tab'); if (!(await p.evaluate(() => !!document.activeElement.closest('[role=dialog]')))) errs.push(nom + ': el foco se sale del diálogo con Mayús+Tab');
+      if (sd) { await p.waitForTimeout(350); await p.screenshot({path: `${sd}/modal-${nom}.png`}); }
+      if (esq === 'light' || nom === 'm-dark') { await p.emulateMedia({reducedMotion: 'reduce'}); await axeEn(p, nom + ' modal de vídeo'); }
+      await p.keyboard.press('Escape');
+      if (await p.locator('[role=dialog]').count()) errs.push(nom + ': Escape no cierra el diálogo');
+      if (await p.evaluate(() => document.activeElement && document.activeElement.dataset.act + '/' + document.activeElement.dataset.id) !== 'video/' + U.id) errs.push(nom + ': al cerrar, el foco debe volver al botón «Vídeo explicativo»');
+      if (await p.evaluate(() => getComputedStyle(document.documentElement).overflow) === 'hidden' || (await p.evaluate(() => document.getElementById('app').inert))) errs.push(nom + ': al cerrar se debe liberar el fondo');
+      // Se reabre y se cierra con el botón; el vídeo se corta (sin src) y la unidad sigue jugable.
+      await v.click(); await p.locator('[role=dialog]').waitFor(); await p.click('[data-vid=cerrar]');
+      if (await p.locator('[role=dialog]').count() || await p.locator('video').count()) errs.push(nom + ': «Cerrar» debe quitar el modal y el vídeo');
+      await p.click(`[data-act=open][data-id="${U.lessons[0].id}"]`); await p.waitForSelector('#app h1.q', {timeout: 5000}).catch(() => errs.push(nom + ': la unidad no se puede jugar tras el vídeo'));
+      await p.close();
+    }
+  }
+  // 2) Fallo de red: la petición se aborta; mensaje, «Reintentar» y la unidad sigue jugable.
+  for (const esq of ['light', 'dark']) {
+    const {p, peticiones} = await nueva(esq, {width: 390, height: 844}, 'aborta'), nom = 'fallo-' + esq;
+    await p.click(`[data-act=video][data-id="${U.id}"]`);
+    await p.locator('.vid-err:not([hidden])').waitFor({timeout: 4000}).catch(() => errs.push(nom + ': no aparece el mensaje de error'));
+    const tx = await p.locator('.vid-err').innerText().catch(() => '');
+    if (!tx.includes('No se ha podido cargar el vídeo. Comprueba la conexión e inténtalo de nuevo.') || !tx.includes('Reintentar')) errs.push(nom + ': mensaje o «Reintentar» ausentes: ' + tx);
+    const r = p.locator('[data-vid=reintentar]'); if ((await r.boundingBox()).height < 44) errs.push(nom + ': «Reintentar» mide menos de 44 px');
+    if (await p.evaluate(() => document.activeElement.dataset.vid) !== 'reintentar') errs.push(nom + ': el foco debe ir a «Reintentar»');
+    if (sd) { await p.waitForTimeout(350); await p.screenshot({path: `${sd}/modal-error-${nom}.png`}); }
+    await p.emulateMedia({reducedMotion: 'reduce'}); await axeEn(p, nom + ' error de vídeo');
+    const n0 = peticiones.length; await r.click(); await p.waitForTimeout(400);
+    if (peticiones.length <= n0) errs.push(nom + ': «Reintentar» no vuelve a pedir el vídeo');
+    await p.keyboard.press('Escape');
+    if (await p.locator('[role=dialog]').count()) errs.push(nom + ': Escape no cierra el diálogo de error');
+    await p.click(`[data-act=open][data-id="${U.lessons[0].id}"]`); await p.waitForSelector('#app h1.q', {timeout: 5000}).catch(() => errs.push(nom + ': la unidad no se puede jugar tras fallar el vídeo'));
+    await p.close();
+  }
+  // 3) Sin conexión (navigator.onLine=false): mensaje directo, sin pedir el vídeo.
+  {
+    const {p, peticiones} = await nueva('light', {width: 390, height: 844}, 'retiene');
+    await p.context().setOffline(true);
+    await p.click(`[data-act=video][data-id="${U.id}"]`);
+    await p.locator('.vid-err:not([hidden])').waitFor({timeout: 4000}).catch(() => errs.push('sin conexión: no aparece el mensaje de error'));
+    if (peticiones.length) errs.push('sin conexión no debe pedirse el vídeo: ' + JSON.stringify(peticiones));
+    await p.context().setOffline(false); await p.keyboard.press('Escape'); await p.close();
+  }
+  if (errs.length) console.log(errs.map(e => '  - ' + e).join('\n'));
+  return errs.length;
+}
 async function medicion(b, url, dir) {
   const errs = [];
   if (dir) fs.mkdirSync(dir, {recursive: true});
@@ -1768,6 +1873,24 @@ async function medicion(b, url, dir) {
     const {p, env} = await nuevo({width: 390, height: 844}, 'light');
     await p.goto(url); await p.waitForSelector('[data-act=empezar]'); await p.waitForTimeout(200);
     const e = evs(env); if (e.length !== 1 || JSON.stringify(e[0]) !== '{"e":"visita"}') errs.push('una visita sin origen debe enviar solo {e:visita}: ' + JSON.stringify(e));
+    await p.close();
+  }
+  // 2b. Abrir el vídeo de una unidad envía {e:video, r:ruta} una vez por apertura (la petición del vídeo se intercepta); con el interruptor apagado, nada.
+  {
+    const {p, env} = await nuevo({width: 390, height: 844}, 'light');
+    await p.route('https://videos.getrango.app/**', r => r.abort('failed'));
+    await p.goto(url); await p.evaluate(e => localStorage.setItem('rango.v1', JSON.stringify(e)), ESTADO); await p.reload(); await p.waitForSelector('#app h1'); await p.waitForTimeout(200);
+    const n0 = env.length, bt = p.locator('[data-act=video]').first();
+    await bt.click(); await p.waitForSelector('[role=dialog]'); await p.waitForTimeout(200);
+    let e = evs(env).slice(n0); if (e.length !== 1 || JSON.stringify(e[0]) !== '{"e":"video","r":"basico"}') errs.push('abrir el vídeo debe enviar {e:video,r:basico}: ' + JSON.stringify(e));
+    await p.click('[data-vid=reintentar]').catch(() => {}); await p.waitForTimeout(200);
+    if (evs(env).slice(n0).length !== 1) errs.push('reintentar el vídeo no debe enviar otro evento');
+    await p.keyboard.press('Escape'); await bt.click(); await p.waitForTimeout(200);
+    if (evs(env).slice(n0).length !== 2) errs.push('cada apertura del vídeo envía un evento');
+    await p.keyboard.press('Escape');
+    await p.click('[data-act=stats]'); await p.click('[data-act=medir]'); await p.click('[data-act=home]'); await p.waitForSelector('[data-act=video]');
+    const n1 = env.length; await p.locator('[data-act=video]').first().click(); await p.waitForTimeout(200);
+    if (env.length !== n1) errs.push('con la medición apagada, abrir el vídeo no debe enviar nada');
     await p.close();
   }
   // 3. Interruptor en «Tu progreso» (390 px, claro y oscuro): apagado, no se envía nada (visita ni lecciones); encendido, vuelve a enviar.
@@ -1914,6 +2037,7 @@ async function medicion(b, url, dir) {
   }
   if (has('--herramientas')) { console.log('Herramientas:'); const f = await herramientas(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--cuenta')) { console.log('Cuenta:'); const f = await cuenta(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
+  if (has('--video')) { console.log('Vídeo explicativo de la unidad:'); const f = await videoUnidad(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--medicion')) { console.log('Medición anónima:'); const f = await medicion(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--accesibilidad')) { console.log('Accesibilidad:'); const f = await auditar(b, url); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
   if (has('--demo')) { console.log('Modo demo (sin cuenta):'); const f = await demo(b, url, dir); await b.close(); s.close(); console.log(f ? `FALLOS: ${f}` : 'OK'); process.exit(f ? 1 : 0); }
@@ -1930,6 +2054,7 @@ async function medicion(b, url, dir) {
   if (!has('--lecciones') && !has('--todas')) { console.log('Guía (teclado y dedo):'); fallos += await guiaNavegacion(b, url); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Teoría (XP, «Ver teoría», fila de «Hoy»):'); fallos += await teoria(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Teoría intercalada y «Sin vidas» (repetir lo que falta):'); fallos += await tarjetasYVidas(b, url, dir); }
+  if (!has('--lecciones') && !has('--todas')) { console.log('Vídeo explicativo de la unidad:'); fallos += await videoUnidad(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Juego (misiones, unidad completada, práctica rápida, cabecera estrecha):'); fallos += await juego(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Estadísticas (destrezas y recordatorio):'); fallos += await estadisticas(b, url, dir); }
   if (!has('--lecciones') && !has('--todas')) { console.log('Herramientas (tamaño de posición, curva de pago y DCF):'); fallos += await herramientas(b, url, dir); }
