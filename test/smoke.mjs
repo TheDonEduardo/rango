@@ -355,8 +355,28 @@ T.abiertoParaTest(false);  // el resto de pruebas comprueba el comportamiento co
     store['rango.v1'] = JSON.stringify({v: 1, xp: 30, done: {a1: {acc: 1}}}); const pg = M.progresoGuardado();
     if (!pg) errs.push('mudanza: con lecciones hechas hay progreso');
     else { const c = T.leerCopia(M.copiaDe(pg.estado)); if (!c || c === 'nueva' || c.resumen.xp !== 30 || c.resumen.lecciones !== 1) errs.push('mudanza: leerCopia no acepta la copia que genera la pantalla'); }
+  store['rango.v1'] = JSON.stringify({v: 1, xp: 0, done: {}, diario: [{f: '2026-01-01'}]}); if (!M.progresoGuardado()) errs.push('mudanza: un estado con solo diario cuenta como progreso');
+  store['rango.v1'] = '{roto'; store['rango.v1.respaldo'] = '{"app":"x"}'; { const r = M.progresoGuardado(); if (!r || r.crudo !== '{"app":"x"}' || r.estado) errs.push('mudanza: con el estado ilegible y un respaldo debe ofrecer el respaldo crudo'); }
+  delete store['rango.v1.respaldo'];
   } finally { if (k0 === undefined) delete store['rango.v1']; else store['rango.v1'] = k0; }
   if (M.destino({search: '?ruta=cripto&utm_source=x', hash: '#f'}) !== 'https://getrango.app/?ruta=cripto&utm_source=x#f' || M.destino({search: '', hash: ''}) !== 'https://getrango.app/') errs.push('mudanza: el destino debe conservar query y fragmento');
+}
+// Progresión fuera de orden (ABIERTO=false): la lección cuya anterior de la MISMA unidad está hecha se puede jugar; en orden no cambia nada.
+{ const st = T.getState(), d0 = st.done, sk0 = st.skipBasics, all0 = st.all; T.abiertoParaTest(false);
+  try {
+    const bas = T.FLAT.filter(l => l.unit.track === 'basico' && l.kind === 'lesson'), u = bas.find((l, i) => i > 4 && bas.filter(x => x.unit === l.unit).length >= 2), ls = bas.filter(x => x.unit === u.unit), antes = T.FLAT.filter(l => l.unit.track === 'basico' && T.FLAT.indexOf(l) < T.FLAT.indexOf(ls[0]));  // incluye los repasos de las unidades anteriores
+    st.skipBasics = false; st.all = false;
+    st.done = {[ls[0].id]: {acc: 1}}; let ss = T.statuses();
+    if (ss[ls[1].id] === 'locked' || ss[ls[1].id] === 'done') errs.push('fuera de orden: la lección siguiente a la última hecha de su unidad debe poder jugarse (' + ss[ls[1].id] + ')');
+    const sig = T.FLAT.find(l => l.unit.track === 'basico' && l.unit !== u.unit && T.FLAT.indexOf(l) > T.FLAT.indexOf(ls[ls.length - 1]) && l.kind === 'lesson'); if (ss[sig.id] !== 'locked') errs.push('fuera de orden: no abre otras unidades');
+    if (T.FLAT.some(l => l.kind !== 'lesson' && l.unit === u.unit && ss[l.id] !== 'locked')) errs.push('fuera de orden: el repaso o examen de la unidad no debe abrirse');
+    st.done = Object.fromEntries(antes.concat([ls[0]]).map(l => [l.id, {acc: 1}])); ss = T.statuses();
+    const libres = bas.filter(l => ss[l.id] !== 'done' && ss[l.id] !== 'locked').map(l => l.id);
+    if (libres.length !== 1 || libres[0] !== ls[1].id || ss[ls[1].id] !== 'current') errs.push('en orden: solo la lección actual está abierta (' + libres.join() + '; esperada ' + ls[1].id + ' ' + ss[ls[1].id] + ')');
+    // La lección de prueba de una ruta cerrada no abre la ruta ni las siguientes de su unidad.
+    st.done = {}; ss = T.statuses(); const tec = T.FLAT.filter(l => (l.unit.track || 'tecnico') === 'tecnico' && l.unit.n === 1 && l.kind === 'lesson'), pr = tec[0];
+    st.done = {[pr.id]: {acc: 1}}; ss = T.statuses(); if (tec[1].unit === pr.unit && ss[tec[1].id] !== 'locked') errs.push('la lección de prueba no debe abrir la ruta ni la siguiente (' + ss[tec[1].id] + ' ' + tec[1].id + ' ' + tec[0].id + ' ' + st.all + T.getState().all + ')');
+  } finally { st.done = d0; st.skipBasics = sk0; st.all = all0; }
 }
 
 const ident = ex => (ex.items || ex.pairs).map((_, i) => i);
