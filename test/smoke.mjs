@@ -37,6 +37,30 @@ for (const u of units) for (const l of u.lessons || []) for (const ex of l.ex) {
   if (!(l.ultimo >= +ex.id.slice(l.id.length + 1))) errs.push(`${ex.id}: supera «ultimo» de su lección (${l.ultimo}); usa tools/contenido.py o súbelo`);
   exIds.add(ex.id);
 }
+// Vídeos de unidad (src/videos.js): una unidad = un vídeo en videos.getrango.app (R2). Solo el mapeo: ningún MP4 en el repo ni en la precarga.
+{
+  const V = await import(pathToFileURL(path.join(root, 'src/videos.js')).href), CFG = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
+  const swTxt = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), pre = JSON.parse(swTxt.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
+  const CARPETA = {basico: 'basico', personal: 'finanzas-personales', pasiva: 'pasiva', materias: 'materias-primas', fundamental: 'fundamental', tecnico: 'tecnico', derivados: 'opciones', cripto: 'cripto'};  // ruta de la app → carpeta del bucket
+  const claves = Object.keys(V.VIDEOS), vals = Object.values(V.VIDEOS), ids = new Set(units.map(u => u.id));
+  for (const u of units) if (!V.VIDEOS[u.id]) errs.push('la unidad ' + u.id + ' no tiene vídeo en src/videos.js');
+  for (const k of claves) if (!ids.has(k)) errs.push('src/videos.js: la clave ' + k + ' no es una unidad');
+  if (new Set(vals).size !== vals.length) errs.push('src/videos.js: hay claves de vídeo repetidas');
+  if (claves.join() !== indice.join()) errs.push('src/videos.js debe ir en el orden de src/content/units/index.json');
+  for (const u of units) { const v = V.VIDEOS[u.id] || '', m = v.match(/^([a-z-]+)\/(\d{2})-[a-z0-9-]+\.mp4$/), r = u.track || 'tecnico';
+    if (!m) errs.push(u.id + ': la clave de vídeo «' + v + '» no tiene la forma carpeta/NN-nombre.mp4');
+    else if (CARPETA[r] !== m[1] || +m[2] !== u.n) errs.push(u.id + ': el vídeo «' + v + '» no corresponde a la ruta ' + r + ' ni al número ' + u.n); }
+  if (CFG.VIDEO_BASE !== 'https://videos.getrango.app/') errs.push('VIDEO_BASE debe ser https://videos.getrango.app/ (igual que media-src)');
+  if (pre.some(u => /\.(mp4|webm|mov|m4v)$/i.test(u) || /videos/.test(u) && u !== 'src/videos.js')) errs.push('sw.js: ningún vídeo en PRECACHE');
+  if (!pre.includes('src/videos.js')) errs.push('sw.js no precarga src/videos.js');
+  if (!/url\.origin !== location\.origin \|\| req\.headers\.has\('range'\)\) return;/.test(swTxt)) errs.push('sw.js: el fetch debe ignorar otros orígenes y las peticiones Range (vídeos)');
+  const hdApp = fs.readFileSync(path.join(root, '_headers'), 'utf8'), idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const media = s => (s.match(/media-src ([^;]*);/) || [])[1];
+  const cabApp = (hdApp.match(/^\s*Content-Security-Policy: (.*)$/m) || [])[1] || '';
+  if (media(idx) !== 'https://videos.getrango.app' || media(cabApp) !== media(idx)) errs.push('media-src debe coincidir en index.html y en la cabecera de _headers de la app');
+  // Todo el mapeo ocupa una sola idea: el guardián de tamaño evita que alguien pegue datos de vídeo en el repo.
+  for (const f of fs.readdirSync(root, {recursive: true})) if (!/node_modules|\.git[\\/]|graphify-out/.test(String(f)) && /\.(mp4|webm|mov|m4v)$/i.test(String(f))) errs.push('hay un vídeo en el repositorio: ' + f);
+}
 const casosPath = path.join(root, 'src/content/casos.json');
 const casos = fs.existsSync(casosPath) ? JSON.parse(fs.readFileSync(casosPath, 'utf8')) : null;
 
@@ -209,10 +233,12 @@ for (const f of ['index.html', 'bienvenida.html']) {
   // Único tercero admitido: Cloudflare Turnstile (CAPTCHA de las cuentas), solo en index.html (scripts y marcos).
   { const csp = (h.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/) || [])[1] || '';
     const ext = [...csp.matchAll(/https?:\/\/[^\s;]+/g)].map(m => m[0]).filter(u => u !== 'https://awzrpdiksgbzfpxszpso.supabase.co' && u !== 'https:');
-    const ok = f === 'index.html' ? ['https://challenges.cloudflare.com'] : [];
+    const ok = f === 'index.html' ? ['https://challenges.cloudflare.com', 'https://videos.getrango.app'] : [];
     for (const u of ext) if (!ok.includes(u)) errs.push(f + ': la política de seguridad admite un origen no previsto: ' + u);
     if (f === 'index.html' && !/script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(csp)) errs.push(f + ': script-src debe admitir challenges.cloudflare.com (Turnstile)');
     if (f === 'index.html' && !/frame-src https:\/\/challenges\.cloudflare\.com;/.test(csp)) errs.push(f + ': falta frame-src de Turnstile');
+    if (f === 'index.html' && !/media-src https:\/\/videos\.getrango\.app;/.test(csp)) errs.push(f + ': falta media-src de los vídeos de unidad (videos.getrango.app)');
+    if (f === 'bienvenida.html' && /media-src/.test(csp)) errs.push(f + ': bienvenida no carga vídeos: no debe llevar media-src');
     if (/'unsafe-eval'|script-src[^;]*'unsafe-inline'/.test(csp)) errs.push(f + ': la política permite scripts en línea o eval'); }
   // Los bloques de datos `application/ld+json` no se ejecutan: se admiten (futuro JSON-LD) si su contenido es JSON válido.
   for (const m of h.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
@@ -552,6 +578,9 @@ for (const L of T.FLAT) {
   if (sinUso.length) console.warn('AVISO: términos del glosario que no aparecen en el contenido: ' + sinUso.map(g => g.termino).join(', '));
 }
 
+// Botón «Vídeo explicativo» en la cabecera de la unidad (data-act=video) junto a «Guía».
+{ const s0 = T.getState(), tr0 = s0.track; s0.track = 'basico'; const hv = T.homeHTML(); s0.track = tr0;
+  if (!/data-act="guia" data-id="acciones"[^>]*>[^<]*<\/button>(?:<span class="leida">.*?<\/span>)?<button class="btn ghost unfold vid-btn" data-act="video" data-id="acciones"/.test(hv)) errs.push('la cabecera de la unidad no ofrece «Vídeo explicativo» a la derecha de «Guía»'); }
 // Medición anónima: solo en CUENTAS_HOST (en Node no hay location: no envía nada ni se ofrece en estadísticas).
 { const {medir, origenVisita} = await import(pathToFileURL(path.join(root, 'src/medicion.js'))); T.getState().medir = true;
   if (medir('visita', {o: 'tiktok'})) errs.push('la medición envía datos fuera de getrango.app y localhost');
@@ -559,6 +588,7 @@ for (const L of T.FLAT) {
   // Origen de la visita: canal de una lista cerrada (utm_source o dominio del referrer externo), con alias; lo demás, «otro».
   const SV = await import(pathToFileURL(path.join(root, 'supabase/functions/medir/logica.ts')).href), {canal, CANALES} = await import(pathToFileURL(path.join(root, 'src/medicion.js')));
   for (const v of ['TikTok', 'ig', 'l.instagram.com', 'youtu.be', 'twitter', 't.co', 'www.bing.com', 'ana.garcia', 'otro', 'constructor', 'a'.repeat(80), '', null]) if (canal(v) !== SV.canal(v)) errs.push('medición: el canal «' + v + '» se normaliza distinto en cliente y servidor');
+  { const {EVENTOS} = await import(pathToFileURL(path.join(root, 'src/medicion.js'))); if (EVENTOS.join() !== SV.EVENTOS.join()) errs.push('medición: los eventos de cliente y servidor difieren'); if (!/'video'/.test(fs.readFileSync(path.join(root, 'docs/supabase.sql'), 'utf8').match(/p_evento not in \(([^)]*)\)/)[1])) errs.push('sumar_metrica no admite el evento video'); }
   if (CANALES.join() !== SV.CANALES.join()) errs.push('medición: las listas de canales de cliente y servidor difieren');
   const ov = origenVisita;
   if (ov('?utm_source=TikTok', '', 'getrango.app') !== 'tiktok' || ov('?utm_source=ig', '', 'getrango.app') !== 'instagram' || ov('?utm_source=ana.garcia.42', '', 'getrango.app') !== 'otro' || ov('?utm_source=' + 'a'.repeat(50), '', 'getrango.app') !== 'otro') errs.push('medición: origen por utm_source mal normalizado');

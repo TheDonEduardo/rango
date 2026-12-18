@@ -1,13 +1,13 @@
 // Medición de uso propia y anónima: recuentos diarios agregados en nuestro servidor (Supabase, UE), sin cookies ni identificadores.
-// Solo se envían cuatro eventos: visita (con el canal de origen), leccion1 (primera lección de Básico terminada; puede contar repeticiones),
-// cuenta_creada y leccion (con su ruta). No se lee ni se guarda nada en el dispositivo para medir (ni ids ni marcas de «ya contado»; leccion1
+// Solo se envían cinco eventos: visita (con el canal de origen), leccion1 (primera lección de Básico terminada; puede contar repeticiones),
+// cuenta_creada, leccion y video (con su ruta; al abrir el vídeo de una unidad). No se lee ni se guarda nada en el dispositivo para medir (ni ids ni marcas de «ya contado»; leccion1
 // no mira el progreso). Solo en producción (CUENTAS_HOST, getrango.app), nunca en localhost ni en github.io, y solo si el usuario no la ha
 // desactivado (S.medir; por defecto activa salvo con Global Privacy Control o No Rastrear). El origen es un canal de una lista cerrada
 // (nunca texto libre). Se envía con sendBeacon (o fetch con keepalive), sin credenciales ni cabeceras propias.
 import {MEDICION_URL,CUENTAS_HOST} from './config.js';
 import {S} from './state.js';
 
-const EVENTOS=['visita','leccion1','cuenta_creada','leccion'];
+export const EVENTOS=['visita','leccion1','cuenta_creada','leccion','video'];
 const hostMedible=()=>typeof location!=='undefined'&&location.hostname===CUENTAS_HOST;
 export const medicionDisponible=()=>!!MEDICION_URL&&hostMedible();
 // Canales de origen: lista cerrada (igual en supabase/functions/medir/logica.ts y en sumar_metrica). Cada alias se busca entero y, si no, por
@@ -36,7 +36,7 @@ export function medir(evento,datos={}){
   if(!medicionDisponible()||S.medir!==true||!EVENTOS.includes(evento)||typeof navigator==='undefined')return false;
   const c={e:evento};
   if(evento==='visita'&&datos.o)c.o=canal(datos.o);
-  if(evento==='leccion'&&datos.r)c.r=datos.r;
+  if((evento==='leccion'||evento==='video')&&datos.r)c.r=datos.r;
   const cuerpo=JSON.stringify(c);
   try{
     if(!(navigator.sendBeacon&&navigator.sendBeacon(MEDICION_URL,cuerpo)))fetch(MEDICION_URL,{method:'POST',body:cuerpo,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});

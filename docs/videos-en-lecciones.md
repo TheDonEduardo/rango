@@ -1,195 +1,159 @@
 # Vídeos introductorios por unidad
 
-**Estado: plan aprobado por el propietario el 17 de diciembre de 2026;
-todavía no implementado.** Sustituye a la propuesta anterior de poner el
-vídeo dentro de una lección: la decisión es un vídeo introductorio al
-principio de cada **unidad**, con un piloto en la ruta Básico completa.
-Este documento es solo la especificación; no cambia código, contenido ni
-ids.
+**Estado: implementado (18 de diciembre de 2026).** Las 324 unidades de las
+8 rutas tienen su vídeo introductorio vertical. Cada cabecera de unidad
+lleva un botón «Vídeo explicativo» junto a «Guía». Este documento describe
+cómo funciona y cómo se mantiene.
 
-Última actualización: 17 de diciembre de 2026.
+Última actualización: 18 de diciembre de 2026.
 
 ## Decisión
 
-Cada unidad de Rango tendrá un vídeo corto vertical que la introduce:
-presenta la idea central de la unidad con un ejemplo y cifras, antes de
-practicar. No va dentro de una lección concreta ni entre ejercicios.
+Cada unidad de Rango tiene un vídeo corto vertical que la introduce:
+presenta la idea central con un ejemplo y cifras, antes de practicar. No va
+dentro de una lección concreta ni entre ejercicios.
 
-- Se ofrece al llegar a la unidad, antes de su primera lección, y queda
-  accesible para volver a verlo desde la propia unidad.
+- Se abre desde la cabecera de la propia unidad, a la derecha del botón
+  «Guía», con un botón secundario «Vídeo explicativo». Se puede volver a
+  verlo cuando se quiera.
 - Es siempre saltable y nunca bloquea el progreso: quien prefiera ir
-  directo a practicar, o no tenga conexión, sigue como hasta ahora.
-- Complementa a la guía de la unidad, no la sustituye: el vídeo da el
-  marco y el ejemplo; las tarjetas de la guía y los ejercicios siguen
-  haciendo el trabajo fino.
-- No cambia ejercicios, ids ni el progreso guardado de las lecciones.
+  directo a practicar, o no tenga conexión, sigue como siempre.
+- Complementa a la guía, no la sustituye: el vídeo da el marco y el
+  ejemplo; las tarjetas de la guía y los ejercicios hacen el trabajo fino.
+- No cambia ejercicios, ids ni el progreso guardado (no se guarda nada
+  sobre los vídeos vistos).
 
-## Catálogo objetivo e inventario
+## Inventario
 
-Objetivo: **324 unidades con vídeo, una por unidad**, en las 8 rutas.
+**324 vídeos, uno por unidad**: 88 adaptados de los publicados en redes
+sociales (ver `docs/redes-sociales.md`) y 236 nuevos, todos en versión
+web limpia (1080×1920).
 
-Ya hay **88 vídeos producidos** para redes sociales que nacieron de
-unidades concretas de Rango (ver `docs/redes-sociales.md`; el vídeo de
-presentación no cuenta). Esos 88 se reutilizan en versión limpia (ver
-abajo). **Faltan 236 vídeos por producir.**
-
-| Ruta | Con vídeo | Unidades | Faltan |
-| --- | ---: | ---: | ---: |
-| Básico | 12 | 42 | 30 |
-| Finanzas personales | 13 | 48 | 35 |
-| Inversión pasiva | 12 | 42 | 30 |
-| Materias primas | 10 | 23 | 13 |
-| Fundamental | 10 | 50 | 40 |
-| Técnico | 10 | 50 | 40 |
-| Opciones | 11 | 34 | 23 |
-| Cripto | 10 | 35 | 25 |
-| **Total** | **88** | **324** | **236** |
-
-## Piloto: ruta Básico completa
-
-El piloto no es una muestra suelta: es la ruta **Básico entera, sus 42
-unidades**, porque es la puerta de entrada y así la experiencia queda
-completa y medible de principio a fin.
-
-- 12 vídeos ya producidos, reexportados en versión limpia.
-- 30 vídeos nuevos, en producción con el mismo formato y la misma voz.
-- La interfaz (acceso desde la unidad y modal) se construye una sola
-  vez, pensando ya en las 324 unidades, no como apaño del piloto.
-- Al terminar el piloto se decide, con los criterios de abajo, si se
-  sigue con el resto: quedarían 282 unidades, de las que 76 ya tienen
-  vídeo por limpiar y 206 están por producir.
+| Ruta | Unidades con vídeo |
+| --- | ---: |
+| Básico | 42 |
+| Finanzas personales | 48 |
+| Inversión pasiva | 42 |
+| Materias primas | 23 |
+| Fundamental | 50 |
+| Técnico | 50 |
+| Opciones | 34 |
+| Cripto | 35 |
+| **Total** | **324** |
 
 ## Versión limpia del vídeo
 
 Ningún vídeo de redes se incrusta tal cual. La versión de la app:
 
 - Sin llamada a la acción de redes: nada de «vota en comentarios»,
-  palabra clave (p. ej. EMPEZAR) ni referencias a seguir la cuenta.
+  palabra clave ni referencias a seguir la cuenta.
 - Sin cierre «muy pronto» ni anuncios de apertura.
-- Cierre orientado a la app: «ahora a practicar», enlazando con la
-  primera lección de la unidad.
-- Se mantiene el resto del formato: gancho claro en los primeros
-  segundos, una sola idea, cifras concretas verificadas, subtítulos
-  karaoke quemados, fondo oscuro, sin cara ni avatar, ninguna marca de
-  terceros y ningún texto fuera del encuadre.
-- Los vídeos nuevos nacen ya en versión limpia; si además se publican
-  en redes, esa es otra exportación, no la de la app.
+- Cierre orientado a la app: «ahora a practicar».
+- Resto del formato: gancho claro en los primeros segundos, una sola idea,
+  cifras concretas verificadas, subtítulos karaoke quemados, fondo oscuro,
+  sin cara ni avatar, ninguna marca de terceros.
 - Es formación, nunca recomendación de inversión, como todo Rango.
 
-## Mapeo vídeo ↔ unidad
-
-- Cada vídeo se asigna a una unidad por su `id` existente. Nunca se
-  cambian ni se reutilizan ids de unidades, lecciones o ejercicios
-  (regla de `CLAUDE.md`).
-- El mapeo vive en un único sitio declarativo (p. ej. un JSON o un
-  módulo `src/videos.js` con `{idUnidad: url}`), no repartido por las
-  vistas. Una unidad sin entrada en el mapeo simplemente no muestra el
-  acceso al vídeo, así el catálogo puede crecer por tandas.
-- Si se añade un archivo a `src/`, entra en `PRECACHE` de `sw.js` y en
-  los `modulepreload` de `index.html`, como manda `CLAUDE.md`. Eso vale
-  para el código y el mapeo, nunca para los MP4.
-- El test debe validar el mapeo: cada id existe, sin duplicados y sin
-  entradas huérfanas. Retirar un vídeo (p. ej. si su unidad cambia) es
-  borrar su entrada, sin tocar la unidad.
-- Si se guarda qué vídeos se han visto, se siguen las reglas de estado
-  de `CLAUDE.md` (valor por defecto o migración, según el caso).
+Los vídeos nuevos nacen ya en versión limpia; si además se publican en
+redes, esa es otra exportación, no la de la app.
 
 ## Alojamiento y carga
 
-- Los MP4 se sirven en **streaming bajo demanda**: se descargan solo
-  cuando el usuario abre el vídeo, nunca al abrir la app ni al llegar a
-  la unidad, y sin precarga automática.
-- **Nunca en el precache de `sw.js`**: la PWA precarga la app entera
-  para funcionar sin conexión; los vídeos la dispararían y romperían
-  esa instalación.
-- Formato vertical 9:16 (1080×1920) tal cual se produjo; valorar una
-  versión más ligera (p. ej. 720×1280) para datos móviles, porque el
-  detalle visual es texto grande y cifras, no imagen fina.
-- Sin conexión o con error de red, el modal lo dice y la unidad sigue
-  jugable sin vídeo: el vídeo nunca bloquea el progreso.
-- Si el alojamiento es un dominio distinto del propio, hay que añadirlo
-  a la CSP (`media-src`/`connect-src` en las metas de `index.html` y en
-  `_headers`, en sincronía) y revisar la política de privacidad si el
-  tercero recibe la IP del usuario.
-- El acceso al vídeo sigue el mismo acceso que su unidad (demo, gratis
-  o de pago, según `src/acceso.js`); la URL del vídeo no debe ser una
-  vía para saltárselo. Esta especificación no toca pagos ni `ABIERTO`.
+- Los MP4 están en Cloudflare R2 (mismo proveedor que la web) y se sirven
+  en streaming desde `https://videos.getrango.app/<ruta>/<NN>-<ruta>-<id>-<título>.mp4`
+  (HTTP Range, `Content-Type: video/mp4`). Los originales se conservan
+  además fuera del repositorio como copia.
+- **Nunca en el repositorio ni en el precache de `sw.js`.** La app solo
+  lleva el mapeo `idUnidad → clave` (`src/videos.js`); la base de la URL es
+  `VIDEO_BASE` en `src/config.js`. No se pide nada al abrir la app ni al
+  llegar a la unidad: el `<video>` (`preload="none"`) solo recibe su `src`
+  al pulsar el botón, y al cerrar se quita el `src` y se llama a `load()`
+  para cortar la descarga.
+- El service worker no intercepta ni guarda estas peticiones: son de otro
+  origen y, además, ignora cualquier petición con cabecera `Range`.
+- CSP: `media-src https://videos.getrango.app` en la meta de `index.html`
+  y en el bloque de la app de `_headers`, iguales (el test lo comprueba).
+  `bienvenida.html` no lo necesita.
+- Privacidad: la política explica que el vídeo se pide a
+  `videos.getrango.app` (Cloudflare) solo al pulsar «Vídeo explicativo» y
+  que el proveedor registra la IP como en cualquier petición web.
+
+## Mapeo vídeo ↔ unidad
+
+- `src/videos.js` exporta `VIDEOS = {idUnidad: "carpeta/NN-ruta-id-titulo.mp4"}`
+  en el orden de `src/content/units/index.json`. La carpeta es la ruta
+  (`basico`, `finanzas-personales`, `pasiva`, `materias-primas`,
+  `fundamental`, `tecnico`, `opciones`, `cripto`) y `NN` el número de la
+  unidad en su ruta.
+- `npm test` valida que cada unidad tiene vídeo, que cada clave es una
+  unidad existente, que no hay duplicados, la forma de la clave y su
+  coherencia con la ruta y el número, que `media-src` coincide en las dos
+  cabeceras, que el service worker ignora otros orígenes y `Range`, y que
+  no hay MP4 en el repositorio ni en `PRECACHE`.
+- Una unidad sin entrada en el mapeo no muestra el botón. Retirar un
+  vídeo es borrar su entrada, sin tocar la unidad. Una unidad nueva
+  necesita su vídeo en el bucket y su entrada en `src/videos.js` (el test
+  falla si falta).
+- Nunca se cambian ni reutilizan ids de unidades, lecciones o ejercicios.
 
 ## Interfaz y accesibilidad
 
-- Móvil primero: modal a pantalla casi completa con el vídeo 9:16, en
-  la columna de 520 px de la app, respetando `safe-area-inset-*`.
-- Un solo botón principal por pantalla: abrir el vídeo es secundario
-  frente a empezar la lección, y cerrar/saltar es siempre visible.
-- Objetivos táctiles de al menos 44 px (abrir, cerrar, reproducir y
-  pausar, saltar).
-- Foco atrapado en el modal mientras está abierto y devuelto al botón
-  que lo abrió al cerrar; cierre con botón visible y con Escape;
-  respeta `prefers-reduced-motion`. Sin reproducción automática con
-  sonido.
-- Los subtítulos ya van quemados en el vídeo; además el modal lleva
-  título y descripción accesibles (qué idea introduce) y, si es viable,
-  la transcripción del guion.
-- Textos de interfaz en `src/textos.js`, como todo lo demás; sin emojis
-  como iconos ni degradados decorativos.
+- Cabecera de la unidad: «Guía» a la izquierda y «Vídeo explicativo» a la
+  derecha, en la misma fila (si no caben, el segundo baja). Objetivos de
+  44 px, sin emojis.
+- Modal (`src/videounidad.js`, fuera de `#app`, sin redibujar la vista):
+  `role="dialog"`, `aria-modal="true"`, título con el nombre de la unidad,
+  reproductor vertical 9:16 que cabe en pantalla (columna de 520 px),
+  botón «Cerrar» visible de 44 px, foco al abrir en «Cerrar», foco
+  atrapado, Escape cierra, el foco vuelve al botón y el fondo queda
+  inerte y sin scroll. Intenta `play()`; si el navegador lo bloquea quedan
+  los controles.
+- Error de carga o sin conexión (`navigator.onLine === false`): mensaje
+  «No se ha podido cargar el vídeo. Comprueba la conexión e inténtalo de
+  nuevo.» con «Reintentar». La unidad sigue jugable.
+- Movimiento solo con `prefers-reduced-motion: no-preference`. Textos en
+  `src/textos.js`.
+- Acceso: el mismo que la guía de la unidad (`bloqueado()` y
+  `puedeGuia()`). En la demo, una unidad no permitida muestra el botón y,
+  al pulsarlo, pide cuenta. Esta función no toca pagos ni `ABIERTO`. Las
+  URLs de los vídeos son públicas: el acceso es el de la interfaz.
+- Los subtítulos van quemados en el vídeo; el modal lleva título y
+  nombre accesible del reproductor.
 
 ## Medición
 
-Sin datos personales, con el mecanismo de medición que ya tenga la app,
-y siempre por unidad:
+Evento anónimo `video` con la ruta, una vez por apertura del modal y solo
+si el usuario no ha desactivado la medición (`S.medir`): recuento diario
+por ruta, sin unidad ni identificadores. Está en la lista blanca de
+`supabase/functions/medir/logica.ts`, en `src/medicion.js` y en
+`sumar_metrica` (`docs/supabase.sql`; hay que aplicar la función
+actualizada en Supabase para que el servidor acepte el evento). No se mide
+cuánto se ve ni los errores de carga.
 
-- Aperturas del vídeo y cuántas llegan al final (o porcentaje visto).
-- Cuántas veces se salta o se cierra antes de terminar.
-- Inicio y finalización de la primera lección y de la unidad, con
-  vídeo visto frente a sin ver.
-- Errores de carga del vídeo.
+## Criterios para revisar la función
 
-## Criterios de éxito del piloto
-
-Los umbrales exactos se fijan con el propietario antes de lanzar el
-piloto; la decisión de escalar al resto de rutas se apoya en:
-
-- Una parte apreciable de quien llega a una unidad de Básico abre su
-  vídeo, y buena parte de quien lo abre lo termina.
-- Quien ve el vídeo empieza y termina la unidad al menos igual de a
-  menudo que quien no lo ve; si lo viera menos, el vídeo estorba.
-- Sin quejas de peso o carga y sin degradar el arranque de la app ni
-  el funcionamiento sin conexión.
-- Producción sostenible: los 30 vídeos nuevos del piloto salen con la
-  misma calidad y a un ritmo que permita plantearse los 206 restantes.
-
-Si el piloto no cumple, se retira el acceso al vídeo sin haber tocado
-el contenido: el mapeo vacío apaga la función.
+- Una parte apreciable de quien llega a una unidad abre su vídeo (aperturas
+  por ruta frente a lecciones por ruta).
+- Sin quejas de peso o carga y sin degradar el arranque de la app ni el
+  funcionamiento sin conexión.
+- Si no funciona, se retira el acceso sin tocar el contenido: el mapeo
+  vacío apaga la función.
 
 ## Riesgos
 
-- **Peso y datos móviles**: mitigado con streaming bajo demanda,
-  versión ligera y nunca precache.
-- **Duplicación con la guía**: el vídeo introduce la idea; si repite
-  las tarjetas de la guía o da la respuesta del primer ejercicio tal
-  cual, sobra. Revisar cada emparejamiento vídeo-unidad.
+- **Duplicación con la guía**: si el vídeo repite las tarjetas o da la
+  respuesta del primer ejercicio tal cual, sobra.
 - **Desactualización**: si una unidad cambia cifras o normas (campo
-  `revisar`), su vídeo puede quedar viejo; el mapeo permite retirarlo
-  sin tocar la unidad, y la revisión de la unidad debe incluir su
-  vídeo.
-- **Volumen de producción**: 236 vídeos nuevos es el coste grande del
-  plan; el piloto sirve también para medir ritmo y calidad antes de
-  comprometerse con el resto.
-- **Consistencia**: misma voz, formato y cierre en los 324; un vídeo
-  con otro tono rompe la sensación de curso.
-- **Acceso y pago**: que la URL no salte el acceso de su unidad (ver
-  «Alojamiento y carga»).
-- **Terceros y privacidad**: un alojamiento externo recibe la IP del
-  usuario; exige CSP y revisión de la política de privacidad.
+  `revisar`), su vídeo puede quedar viejo; la revisión de la unidad debe
+  incluir su vídeo.
 - **Accesibilidad**: los subtítulos quemados no los lee un lector de
-  pantalla; título, descripción y transcripción lo compensan.
+  pantalla; título y nombre accesible lo compensan parcialmente. Queda
+  pendiente valorar una transcripción.
+- **Datos móviles**: los vídeos pesan unos 3 MB de media (1080×1920);
+  valorar una versión de 720×1280 si hiciera falta.
 
-## Preguntas abiertas para el propietario
+## Preguntas abiertas
 
-1. La primera vez que se llega a una unidad, ¿el vídeo se abre solo
-   (saltable) o solo se ofrece con un botón?
-2. ¿Ver el vídeo da XP o algún premio, o es solo ayuda?
-3. ¿Versión ligera 720×1280 o la original 1080×1920?
-4. ¿Dónde se alojan los MP4 (mismo dominio o CDN) y con qué acceso?
-5. ¿Qué umbrales exactos de medición deciden escalar o retirar?
-6. Tras el piloto, ¿en qué orden se completan las demás rutas?
+1. ¿Ver el vídeo debe dar XP o algún premio, o es solo ayuda?
+2. ¿Se ofrece una versión ligera de 720×1280?
+3. ¿Se añade transcripción accesible?

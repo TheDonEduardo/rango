@@ -13,6 +13,7 @@ import {itinActual} from '../itinerarios.js';
 import {ramaFilaHoy} from './rama.js';
 import {plusActivo,puede} from '../plus.js';
 import {guiaSinLeer,guiaLeida,LEER_XP} from './guia.js';
+import {tieneVideo} from '../videounidad.js';
 import {semanaHTML,semanaRetoHTML,retoAmigoHTML} from './semana.js';
 import {rangoDe,RANGOS} from '../rangos.js';
 import {misionesHTML} from './misiones.js';
@@ -25,6 +26,11 @@ export const DEV=typeof location!=='undefined'&&esLocal(location.hostname)&&/[?&
 // Ruta que se ve: la guardada (en demo también: todas las rutas abren su primera lección).
 const rutaVista=()=>S.track;
 
+// Botones de la cabecera de la unidad: «Guía» (sin cambios) y, a su derecha, «Vídeo explicativo» (el vídeo sigue el mismo acceso que la guía: en la demo se ve y al pulsarlo pasa por bloqueado()).
+const botonesUnidad=(u,bloqU)=>{
+  const g=u.guia&&!bloqU?`<button class="btn ghost unfold" data-act="guia" data-id="${u.id}" aria-label="${esc(t.verGuia(u.title))}">${t.guia}</button>`:'',v=tieneVideo(u)?`<button class="btn ghost unfold vid-btn" data-act="video" data-id="${u.id}" aria-label="${esc(t.verVideo(u.title))}">${ico('play')}<span>${t.videoBtn}</span></button>`:'',l=u.guia&&!bloqU&&guiaLeida(u)?`<span class="leida">${icoOk}${t.teoriaMarca}</span>`:'';
+  return g||v?`<div class="ban-btns">${g}${l}${v}</div>`:'';
+};
 export function homeHTML(){
   const st=statuses(),sk=streakNow(),dx=dayXpNow(),demo=enDemo();  // demo: sin cuenta (src/acceso.js): solo las dos primeras unidades de Básico
   // Movimiento al volver de una lección: la píldora de XP cuenta desde el valor anterior y late; la vela recién hecha crece y la actual rebota.
@@ -59,7 +65,7 @@ export function homeHTML(){
     const bloqU=demo&&!permitidoEnDemo(u),lejana=bloqU?!completa&&u!==primeraBloq:!completa&&curI>=0&&!S.all&&UTR.indexOf(u)>curI+1&&!doneN&&!(itiSig&&items.includes(itiSig));  // demo: la primera unidad con candado se ve abierta; las demás, plegadas
     const pliegue=completa||lejana?`<button class="btn ghost unfold" data-act="unfold" data-id="${u.id}" aria-expanded="${abierta}"${abierta?` aria-controls="camino-${u.id}"`:''}>${abierta?t.plegar:t.verLecciones}</button>`:'';
     const lig=lejana&&!abierta;  // lejana y plegada: fila ligera (sin descripción ni «Guía»), no otra cabecera navy
-    h+=`<section class="unit${completa?' hecha':''}${u.caso?' final':''}${lig?' lejos':''}" aria-label="${esc(t.unidadN(u.n)+': '+u.title)}"><div class="ban"><div><div class="u">${u.caso?`<span class="fin">${t.casoFinal}</span> · `:''}${t.unidadN(u.n)}</div><h2>${esc(u.title)}</h2>${lig?'':`<p>${esc(u.blurb)}</p>`}${u.guia&&!lig&&!bloqU?`<button class="btn ghost unfold" data-act="guia" data-id="${u.id}" aria-label="${esc(t.verGuia(u.title))}">${t.guia}</button>${guiaLeida(u)?`<span class="leida">${icoOk}${t.teoriaMarca}</span>`:''}`:''}${pliegue}</div><span class="cnt">${S.dominadas[u.id]?`<span class="dom">${ico('star')} ${t.dominada}</span>`:completa?t.completada:bloqU?`${icoLock}${t.demoSub}`:`${doneN} / ${items.length}`}</span>${completa||bloqU?'':`<i class="uprog" aria-hidden="true" style="--p:${Math.round(doneN/items.length*100)}%"></i>`}</div>`;
+    h+=`<section class="unit${completa?' hecha':''}${u.caso?' final':''}${lig?' lejos':''}" aria-label="${esc(t.unidadN(u.n)+': '+u.title)}"><div class="ban"><div><div class="u">${u.caso?`<span class="fin">${t.casoFinal}</span> · `:''}${t.unidadN(u.n)}</div><h2>${esc(u.title)}</h2>${lig?'':`<p>${esc(u.blurb)}</p>`}${lig?'':botonesUnidad(u,bloqU)}${pliegue}</div><span class="cnt">${S.dominadas[u.id]?`<span class="dom">${ico('star')} ${t.dominada}</span>`:completa?t.completada:bloqU?`${icoLock}${t.demoSub}`:`${doneN} / ${items.length}`}</span>${completa||bloqU?'':`<i class="uprog" aria-hidden="true" style="--p:${Math.round(doneN/items.length*100)}%"></i>`}</div>`;
     if((completa||lejana)&&!abierta){h+='</section>';return}
     h+=`<div id="camino-${u.id}" class="path${nueva===u.id?' abre':''}" style="--n:${items.length}"><svg class="route" viewBox="0 0 100 ${items.length*RH}" preserveAspectRatio="none" aria-hidden="true">`;
     for(let k=0;k<items.length-1;k++){

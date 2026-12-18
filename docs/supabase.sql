@@ -124,7 +124,7 @@ declare
   v_ruta text := coalesce(p_ruta, '');
   v_origen text := coalesce(p_origen, '');
 begin
-  if p_evento is null or p_evento not in ('visita', 'leccion1', 'cuenta_creada', 'leccion') then
+  if p_evento is null or p_evento not in ('visita', 'leccion1', 'cuenta_creada', 'leccion', 'video') then
     raise exception 'evento';
   end if;
   if v_ruta not in ('', 'basico', 'pasiva', 'fundamental', 'tecnico', 'derivados', 'personal', 'materias', 'cripto') then
