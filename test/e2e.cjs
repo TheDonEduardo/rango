@@ -1768,6 +1768,8 @@ async function videoUnidad(b, url, dir) {
       const lab = await dlg.getAttribute('aria-labelledby');
       if (!lab || !(await p.locator('#' + lab).innerText()).includes(U.title)) errs.push(nom + ': el diálogo debe llevar el nombre de la unidad como título');
       const vid = dlg.locator('video');
+      // El src se asigna tras el import() diferido de videos.js: se espera (hasta 5 s) a que sea el esperado y solo entonces se juzga el valor final.
+      await p.waitForFunction(v => document.querySelector('[role=dialog] video')?.getAttribute('src') === v, VID, {timeout: 5000}).catch(() => {});
       if (await vid.getAttribute('src') !== VID) errs.push(nom + ': el vídeo debe apuntar a ' + VID + ' y apunta a ' + await vid.getAttribute('src'));
       for (const a of ['controls', 'playsinline']) if (!(await vid.evaluate((e, a) => e.hasAttribute(a), a))) errs.push(nom + ': el vídeo debe llevar ' + a);
       if (await vid.getAttribute('preload') !== 'none') errs.push(nom + ': preload debe ser none');
@@ -1777,6 +1779,7 @@ async function videoUnidad(b, url, dir) {
       if (bxx.height < 44 || bxx.width < 44 || !(await x.isVisible())) errs.push(nom + ': «Cerrar» debe verse y medir 44 px');
       if (await p.evaluate(() => document.activeElement.dataset.vid) !== 'cerrar') errs.push(nom + ': al abrir, el foco debe ir al botón Cerrar');
       if (await p.evaluate(() => getComputedStyle(document.documentElement).overflow) !== 'hidden' || !(await p.evaluate(() => document.getElementById('app').inert))) errs.push(nom + ': el fondo debe quedar bloqueado (scroll e inert)');
+      for (let i = 0; i < 50 && !peticiones.some(u => u === VID); i++) await p.waitForTimeout(100);  // la petición llega tras asignar el src
       if (!peticiones.some(u => u === VID)) errs.push(nom + ': no se ha pedido el vídeo de la unidad: ' + JSON.stringify(peticiones));
       // Foco atrapado: Tab y Mayús+Tab dan la vuelta dentro del diálogo.
       for (let i = 0; i < 6; i++) { await p.keyboard.press('Tab'); if (!(await p.evaluate(() => !!document.activeElement.closest('[role=dialog]')))) { errs.push(nom + ': el foco se sale del diálogo con Tab'); break; } }
@@ -1805,7 +1808,7 @@ async function videoUnidad(b, url, dir) {
     if (await p.evaluate(() => document.activeElement.dataset.vid) !== 'reintentar') errs.push(nom + ': el foco debe ir a «Reintentar»');
     if (sd) { await p.waitForTimeout(350); await p.screenshot({path: `${sd}/modal-error-${nom}.png`}); }
     await p.emulateMedia({reducedMotion: 'reduce'}); await axeEn(p, nom + ' error de vídeo');
-    const n0 = peticiones.length; await r.click(); await p.waitForTimeout(400);
+    const n0 = peticiones.length; await r.click(); for (let i = 0; i < 50 && peticiones.length <= n0; i++) await p.waitForTimeout(100);
     if (peticiones.length <= n0) errs.push(nom + ': «Reintentar» no vuelve a pedir el vídeo');
     await p.keyboard.press('Escape');
     if (await p.locator('[role=dialog]').count()) errs.push(nom + ': Escape no cierra el diálogo de error');
