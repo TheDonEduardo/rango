@@ -1145,7 +1145,7 @@ async function tarjetasYVidas(b, url, dir) {
     await p.waitForSelector('.hoy'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
     return p;
   };
-  const base = {legal: 99, track: 'basico', xp: 50, done: {}, srs: {}, objetivo: 'basico', placement: {skipped: true}, misiones: mis};
+  const base = {legal: 99, track: 'basico', xp: 50, done: {zq1: {acc: 1}, zq2: {acc: 1}, 'porque-rev': {acc: 1}}, srs: {}, objetivo: 'basico', placement: {skipped: true}, misiones: mis};  // «porque» (complementaria) va primero: con ABIERTO=false, ba1 solo se abre con sus lecciones y su repaso hechos
   const valor = async (p, a) => +(await p.locator('.lesson .prog').getAttribute(a));
   for (const scheme of ['light', 'dark']) {
     const p = await abrir(scheme, {...base, tarjetas: {}});
@@ -1735,7 +1735,7 @@ async function videoUnidad(b, url, dir) {
   const sd = dir ? path.join(dir, 'video') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
   const U = units.find(u => u.id === 'acciones');  // la primera con vídeo (porque aún no lo tiene: SIN_VIDEO)
   const VID = 'https://videos.getrango.app/basico/01-basico-acciones-acciones-y-ordenes.mp4';
-  const estado = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 40, done: {}, srs: {}, tarjetas: {}};
+  const estado = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 40, done: {zq1: {acc: 1}, zq2: {acc: 1}, 'porque-rev': {acc: 1}}, srs: {}, tarjetas: {}};
   const axeEn = async (p, nom) => {
     if (!AXE) return;
     await p.addScriptTag({content: AXE});
