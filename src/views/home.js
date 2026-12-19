@@ -32,7 +32,7 @@ const botonesUnidad=(u,bloqU)=>{
   return g||v?`<div class="ban-btns">${g}${l}${v}</div>`:'';
 };
 export function homeHTML(){
-  const st=statuses(),sk=streakNow(),dx=dayXpNow(),demo=enDemo();  // demo: sin cuenta (src/acceso.js): solo las dos primeras unidades de Básico
+  const st=statuses(),sk=streakNow(),dx=dayXpNow(),demo=enDemo();  // demo: sin cuenta (src/acceso.js): solo las tres primeras unidades de Básico
   // Movimiento al volver de una lección: la píldora de XP cuenta desde el valor anterior y late; la vela recién hecha crece y la actual rebota.
   // Las velas entran escalonadas solo la primera vez que se pinta el inicio en la sesión. Sin movimiento (o con «reducir»), nada de esto.
   const A=ses.anim,mov=movimiento(),anima=mov&&A&&A.xpDe<S.xp,entra=mov&&!ses.inicioVisto,nueva=mov?ses.unidadNueva:null;

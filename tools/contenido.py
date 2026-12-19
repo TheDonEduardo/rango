@@ -95,7 +95,7 @@ def _renumerar(idx, track):
                 guardar(u)
 
 
-def nueva_unidad(u, despues_de):
+def nueva_unidad(u, despues_de):  # despues_de=None: la unidad pasa a ser la primera del índice
     idx = indice()
     assert u['id'] not in idx, 'id de unidad repetido: ' + u['id']
     usadas = {l['id'] for x in todas() for l in x.get('lessons') or []}
@@ -104,7 +104,7 @@ def nueva_unidad(u, despues_de):
         l['ex'] = _con_ids(l['id'], l['ex'], 1)
         l['ultimo'] = len(l['ex'])
     guardar(u)
-    idx.insert(idx.index(despues_de) + 1, u['id'])
+    idx.insert(0 if despues_de is None else idx.index(despues_de) + 1, u['id'])
     (DIR / 'index.json').write_text(json.dumps(idx, ensure_ascii=False).replace(', ', ',') + '\n', encoding='utf-8')
     _renumerar(idx, u.get('track') or 'tecnico')
     empaquetar()

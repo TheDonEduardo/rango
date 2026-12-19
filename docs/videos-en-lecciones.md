@@ -83,13 +83,23 @@ redes, esa es otra exportación, no la de la app.
 - `src/videos.js` exporta `VIDEOS = {idUnidad: "carpeta/NN-ruta-id-titulo.mp4"}`
   en el orden de `src/content/units/index.json`. La carpeta es la ruta
   (`basico`, `finanzas-personales`, `pasiva`, `materias-primas`,
-  `fundamental`, `tecnico`, `opciones`, `cripto`) y `NN` el número de la
-  unidad en su ruta.
+  `fundamental`, `tecnico`, `opciones`, `cripto`) y `NN` el orden con que
+  se publicó el vídeo en su ruta (no tiene por qué coincidir con el `n`
+  actual: al anteponer `porque` a Básico, los vídeos ya publicados
+  conservaron su NN).
 - `npm test` valida que cada unidad tiene vídeo, que cada clave es una
   unidad existente, que no hay duplicados, la forma de la clave y su
-  coherencia con la ruta y el número, que `media-src` coincide en las dos
+  coherencia con la ruta y que el NN no se repita, que `media-src` coincide en las dos
   cabeceras, que el service worker ignora otros orígenes y `Range`, y que
   no hay MP4 en el repositorio ni en `PRECACHE`.
+- **Pendiente: el vídeo de `porque`** («Por qué aprender a invertir», nueva
+  primera unidad de Básico, dic 2026). Mientras no exista está en
+  `SIN_VIDEO` (`src/videounidad.js`), lista explícita de unidades sin vídeo:
+  `tieneVideo` oculta el botón y `npm test` exige vídeo a todas las demás y
+  que las de `SIN_VIDEO` no estén en `src/videos.js`. Al subirlo (carpeta
+  `basico/`, con un NN libre, p. ej. `00-`, porque los NN de
+  Básico ya publicados no cambian), añade su entrada al principio de `src/videos.js` y quítala
+  de `SIN_VIDEO`.
 - Una unidad sin entrada en el mapeo no muestra el botón. Retirar un
   vídeo es borrar su entrada, sin tocar la unidad. Una unidad nueva
   necesita su vídeo en el bucket y su entrada en `src/videos.js` (el test

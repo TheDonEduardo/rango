@@ -1,0 +1,225 @@
+{
+  "n": 1,
+  "id": "porque",
+  "track": "basico",
+  "title": "Por qué aprender a invertir",
+  "blurb": "Lo que le pasa al dinero quieto y por qué entender antes de arriesgar.",
+  "gate": false,
+  "guia": [
+    {
+      "id": "g1",
+      "titulo": "El dinero quieto pierde valor",
+      "texto": "Los precios suben con los años: es la inflación. Con el dinero parado, cada año compras un poco menos. Invertir busca que crezca al menos tanto como los precios.",
+      "ejemplo": "Con un 3 % de inflación anual, 100 € de dentro de 10 años compran lo que hoy compran 74,41 € (100 ÷ 1,03^10). Con 10.000 € serían unos 7.441 €."
+    },
+    {
+      "id": "g2",
+      "titulo": "El interés compuesto",
+      "texto": "Si reinviertes lo que ganas, el año siguiente ganas también sobre las ganancias. El tiempo lo acelera: por eso empezar pronto pesa tanto.",
+      "ejemplo": "1.000 € al 5 %: 50 € el primer año y 52,50 € el segundo (ya tienes 1.050 €). 100 € al mes durante 30 años (36.000 € aportados) al 0,5 % al mes, cerca de un 6 % al año: unos 100.452 €."
+    },
+    {
+      "id": "g3",
+      "titulo": "Las caídas y las comisiones",
+      "texto": "Tras perder un 50 %, hay que ganar un 100 % para recuperarse. Un fondo junta el dinero de muchos inversores y cobra una comisión anual.",
+      "ejemplo": "100 € caen a 50 €: hay que subir un 100 %. 10.000 € a 30 años, 7 % bruto (antes de comisiones): con el 2 % de comisión (neta aproximada: 5 %), 43.219 €; con el 0,2 % (6,8 % neta), 71.968 €."
+    },
+    {
+      "id": "g4",
+      "titulo": "Invertir no es apostar",
+      "texto": "Apostar deja el resultado al azar; invertir usa un plan, datos y riesgo medido. Rango lo enseña por rutas; por ejemplo: Básico (bolsa, órdenes y riesgo), Finanzas (nómina, ahorro y deudas), Pasiva (fondos y carteras a largo plazo) y Técnico (velas y riesgo).",
+      "ejemplo": "Empiezas por Básico: lecciones cortas, siempre con cifras. Aprendes antes de arriesgar un euro."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "zq1",
+      "title": "El dinero que no se mueve",
+      "ex": [
+        {
+          "id": "zq1-1",
+          "t": "choice",
+          "q": "Guardas 1.000 € en un cajón y los precios suben cada año durante 10 años. ¿Qué pasará con lo que podrás comprar con ellos?",
+          "opts": [
+            "Lo mismo, porque siguen siendo 1.000 € dentro del cajón",
+            "Podrás comprar menos cosas que hoy con esos mismos 1.000 €",
+            "Más cosas, porque el tiempo hace crecer el dinero guardado",
+            "Menos, aunque depende de las comisiones que cobre el banco"
+          ],
+          "a": 1,
+          "why": "Los precios suben y los 1.000 € siguen siendo 1.000 €: con ellos se compra cada año un poco menos.",
+          "guia": "g1",
+          "porque": [
+            "Los precios suben, así que con 1.000 € se compra menos aunque la cifra no cambie.",
+            null,
+            "El dinero en un cajón no crece: sin rentabilidad solo pierde poder de compra.",
+            "La inflación le quita valor al dinero en el cajón, tenga o no comisiones."
+          ]
+        },
+        {
+          "id": "zq1-2",
+          "t": "num",
+          "q": "Los precios suben un 3 % cada año durante 10 años. ¿Cuántos euros de hoy equivalen a 100 € de dentro de 10 años? Dato: 1,03 elevado a 10 = 1,3439.",
+          "unit": "€",
+          "a": 74.4,
+          "why": "100 ÷ 1,3439 = 74,41 €: dentro de 10 años, 100 € compran lo que hoy compran unos 74 €. Con 10.000 € serían unos 7.441 €.",
+          "tol": 0.06,
+          "guia": "g1"
+        },
+        {
+          "id": "zq1-3",
+          "t": "num",
+          "q": "Inviertes 1.000 € al 5 % anual y reinviertes lo que ganas. El primer año ganas 50 €. ¿Cuántos euros ganas el segundo año?",
+          "unit": "€",
+          "a": 52.5,
+          "why": "Al empezar el segundo año tienes 1.050 € y el 5 % de 1.050 es 52,50 €: ganas intereses sobre los intereses.",
+          "tol": 0.01,
+          "guia": "g2"
+        },
+        {
+          "id": "zq1-4",
+          "t": "choice",
+          "q": "Ahorras 100 € al mes durante 30 años y reinviertes todo con una rentabilidad del 0,5 % al mes (cerca de un 6 % al año). ¿Cuánto tienes aproximadamente al final?",
+          "opts": [
+            "36.000 €",
+            "60.000 €",
+            "100.000 €",
+            "150.000 €"
+          ],
+          "a": 2,
+          "why": "Aportas 100 × 360 meses = 36.000 € y el interés compuesto los lleva a unos 100.452 €: dos tercios de esa cifra son ganancias.",
+          "guia": "g2",
+          "porque": [
+            "Eso es solo lo que aportas (100 × 360); falta la rentabilidad compuesta.",
+            "Se queda corto: no cuenta las ganancias que generan nuevas ganancias.",
+            null,
+            "Te pasas: con 36.000 € aportados y un 0,5 % al mes no se llega a tanto."
+          ]
+        },
+        {
+          "id": "zq1-5",
+          "t": "slide",
+          "q": "Cobras 1.500 € netos al mes y decides ahorrar el 10 % para invertir. ¿Cuántos euros ahorras al mes?",
+          "label": "Ahorro al mes",
+          "min": 0,
+          "max": 500,
+          "step": 10,
+          "start": 350,
+          "a": 150,
+          "unit": "€",
+          "why": "El 10 % de 1.500 € son 150 €. En 30 años aportas 150 × 360 = 54.000 € y, al 0,5 % al mes, llegarías a unos 150.677 €.",
+          "show": [
+            {
+              "label": "Parte de tu sueldo",
+              "k": 0.06666666666666667,
+              "unit": "%"
+            },
+            {
+              "label": "Aportado en 30 años",
+              "k": 360,
+              "unit": "€"
+            },
+            {
+              "label": "Valor a los 30 años (0,5 % al mes)",
+              "k": 1004.5150424526,
+              "unit": "€"
+            }
+          ],
+          "guia": "g2"
+        }
+      ],
+      "ultimo": 5
+    },
+    {
+      "id": "zq2",
+      "title": "Aprender antes de arriesgar",
+      "ex": [
+        {
+          "id": "zq2-1",
+          "t": "num",
+          "q": "Una inversión de 100 € cae un 50 % y pasa a valer 50 €. ¿Qué porcentaje tiene que subir desde 50 € para volver a valer 100 €?",
+          "unit": "%",
+          "a": 100,
+          "why": "De 50 € a 100 € hay que duplicar: un +100 %. Una caída del 50 % exige una subida del 100 % para recuperarse.",
+          "guia": "g3"
+        },
+        {
+          "id": "zq2-2",
+          "t": "choice",
+          "q": "¿Qué distingue a invertir de apostar?",
+          "opts": [
+            "Al invertir no puedes perder dinero y al apostar sí",
+            "Invertir mueve más dinero y apostar mueve menos",
+            "Invertir se hace en la bolsa y apostar se hace en los casinos",
+            "Invertir usa un plan y datos; apostar se deja al azar"
+          ],
+          "a": 3,
+          "why": "Quien invierte decide con un plan, datos y un riesgo medido; quien apuesta confía el resultado a la suerte.",
+          "guia": "g4",
+          "porque": [
+            "Invertir también puede perder dinero; nadie lo garantiza.",
+            "La cantidad de dinero no distingue una cosa de otra.",
+            "Se puede invertir fuera de la bolsa y apostar en cualquier mercado.",
+            null
+          ]
+        },
+        {
+          "id": "zq2-3",
+          "t": "num",
+          "q": "Inviertes 10.000 € durante 30 años con una rentabilidad bruta del 7 % anual (antes de comisiones). Un fondo cobra un 2 % anual (neto 5 %) y otro un 0,2 % (neto 6,8 %). Con 1,05^30 = 4,3219 y 1,068^30 = 7,1968, ¿cuántos miles de euros más tienes con el fondo barato?",
+          "unit": "mil €",
+          "a": 28.7,
+          "why": "Con el fondo caro: 10.000 × 4,3219 = 43.219 €. Con el barato: 10.000 × 7,1968 = 71.968 €. Diferencia: 28.749 € (unos 28,7 mil €).",
+          "tol": 0.06,
+          "guia": "g3"
+        },
+        {
+          "id": "zq2-4",
+          "t": "choice",
+          "q": "Un fondo cobra un 2 % anual y otro un 0,2 %. ¿Por qué esa diferencia pesa tanto en 30 años?",
+          "opts": [
+            "Se cobra una sola vez al empezar, así que apenas cambia nada",
+            "Se resta cada año del capital y lo restado deja de crecer",
+            "Pesa sobre todo en los fondos que se venden antes de diez años",
+            "Importa sobre todo en los años en que el fondo pierde dinero"
+          ],
+          "a": 1,
+          "why": "La comisión se descuenta todos los años y lo que se lleva ya no genera rentabilidad: 1,8 puntos al año son 28.749 € menos sobre 10.000 €.",
+          "guia": "g3",
+          "porque": [
+            "La comisión anual se cobra todos los años, no solo al empezar.",
+            null,
+            "Se cobra cada año aunque no vendas, y sobre todo el capital.",
+            "La comisión se cobra también en los años de ganancias."
+          ]
+        },
+        {
+          "id": "zq2-5",
+          "t": "match",
+          "q": "Empareja cada ruta de Rango con lo que aprenderás en ella.",
+          "pairs": [
+            [
+              "Básico",
+              "Bolsa, órdenes y riesgo desde cero"
+            ],
+            [
+              "Finanzas",
+              "Nómina, ahorro y deudas"
+            ],
+            [
+              "Pasiva",
+              "Fondos y carteras a largo plazo"
+            ],
+            [
+              "Técnico",
+              "Gráficos de velas y gestión del riesgo"
+            ]
+          ],
+          "why": "Cada ruta tiene su tema: empiezas por Básico y, cuando quieras, sigues por la que más te interese.",
+          "guia": "g4"
+        }
+      ],
+      "ultimo": 5
+    }
+  ]
+}
