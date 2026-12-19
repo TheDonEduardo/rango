@@ -239,7 +239,7 @@ export const t={
   privCapa1:'Lo esencial',
   privResumen:(titular,c,prov,cuentas=true)=>[
     `<b>Responsable:</b> ${titular}.`,
-    cuentas?'<b>Para qué:</b> darte el servicio de Rango; gestionar tu cuenta, necesaria para usar Rango salvo la demo (las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día), y sincronizar tu progreso; contar el uso de forma anónima (recuentos diarios, sin identificarte; puedes desactivarlo); atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.'
+    cuentas?'<b>Para qué:</b> darte el servicio de Rango; gestionar tu cuenta, necesaria para usar Rango salvo la demo (las tres primeras unidades de Básico, la primera lección de cada ruta y el reto del día), y sincronizar tu progreso; contar el uso de forma anónima (recuentos diarios, sin identificarte; puedes desactivarlo); atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.'
       :'<b>Para qué:</b> darte el servicio de Rango; sincronizar tu progreso si creas una cuenta; contar el uso de forma anónima (recuentos diarios, sin identificarte; puedes desactivarlo); atender los avisos de errores; y avisarte del lanzamiento si te apuntas a la lista de espera.',
     cuentas?'<b>Base jurídica:</b> la ejecución del contrato del servicio que solicitas, que exige la cuenta (art. 6.1.b del RGPD), tu consentimiento (lista de espera) y el interés legítimo en contar el uso de forma anónima y en corregir el contenido (avisos de errores).'
       :'<b>Base jurídica:</b> la ejecución del servicio que solicitas (la cuenta), tu consentimiento (lista de espera) y el interés legítimo en contar el uso de forma anónima y en corregir el contenido (avisos de errores).',
@@ -266,7 +266,7 @@ export const t={
   },
   privSecciones:[
     ['Sin cuenta (modo demo)',[
-      'La cuenta es necesaria para usar Rango, salvo la demo: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día. En la demo, tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies ni rastreadores, y la app solo contacta con un servidor propio para el recuento anónimo de uso (ver «Medición anónima»): hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
+      'La cuenta es necesaria para usar Rango, salvo la demo: las tres primeras unidades de Básico, la primera lección de cada ruta y el reto del día. En la demo, tu progreso, tu racha, tus estadísticas y lo que escribes en los simuladores y las operaciones del Diario de operaciones se guardan solo en este navegador. Rango no usa cookies ni rastreadores, y la app solo contacta con un servidor propio para el recuento anónimo de uso (ver «Medición anónima»): hasta las fuentes van incluidas. Puedes borrarlo cuando quieras desde los ajustes del navegador.',
       '<b>Retar a un amigo:</b> el enlace del reto solo lleva tus XP de la semana, tu racha y el número de la semana. No lleva tu nombre, tu correo ni ningún identificador y no se envía a ningún servidor de Rango: lo compartes tú, con quien quieras, y quien lo abre guarda esas tres cifras en su propio navegador.',
       '<b>Pregúntaselo a una IA:</b> el botón solo copia el texto de la pregunta o de la tarjeta al portapapeles de tu dispositivo. Rango no lo envía a ningún sitio; lo que pegues en otro servicio queda sujeto a las condiciones de ese servicio.',
     ]],
@@ -378,7 +378,7 @@ export const t={
   sinDebiles:'Aquí aparecen los ejercicios que fallas a la primera, y salen cuando los aciertas a la primera. Haz una lección para verlos.',
   medicionTitulo:'Estadísticas de uso', medicionEtiqueta:'Enviar estadísticas anónimas de uso', medicionNota:'Rango suma recuentos diarios (visitas, primeras lecciones, cuentas creadas, lecciones y vídeos explicativos por ruta). Sin cookies, sin identificadores y sin tu dirección IP: nada que te identifique.',
   cuentaTitulo:'Tu cuenta',
-  // Modo demo (sin cuenta: las dos primeras unidades de Básico, la primera lección de cada ruta y el reto del día; ver src/acceso.js)
+  // Modo demo (sin cuenta: las tres primeras unidades de Básico, la primera lección de cada ruta y el reto del día; ver src/acceso.js)
   demoAria:'Modo demo', demoTitulo:n=>`Estás en el modo demo: ${n} ${pl(n,'unidad','unidades')} y la primera lección de cada ruta`, demoTexto:'Crea tu cuenta gratis para seguir con todas las rutas.',
   demoBeta:'¿Venías de la beta?', demoBetaEnlace:'Recupera tu copia',
   demoRutaNota:r=>`Crea tu cuenta gratis para guardar tu progreso y seguir con ${r}.`, demoRutaSeguir:'Crear cuenta gratis y seguir',

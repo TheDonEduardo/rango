@@ -30,8 +30,8 @@ const units = unidades(ROOT), CASOS = casos(ROOT);
 const exs = units.flatMap(u => (u.lessons || []).flatMap(l => l.ex)).concat(Object.values(CASOS.ex || {}).flat());
 // Tarjetas de guía de todas las unidades ya vistas: las lecciones de los escenarios no intercalan teoría (salvo donde se prueba).
 const todasTarj = Object.fromEntries(units.filter(u => u.guia).map(u => [u.id, u.guia.map(c => c.id)]));
-// Modo demo: las dos primeras unidades de Básico (lecciones y repasos) y la primera lección de la unidad 3, que ya pide cuenta.
-const DEMO = (() => { const ub = units.filter(u => (u.track || 'tecnico') === 'basico'), ids = [ub[0], ub[1]].flatMap(u => u.lessons.map(l => l.id).concat(u.id + '-rev')); return {ids, l1: ub[0].lessons[0].id, l3: ub[2].lessons[0].id, rev2: ub[1].id + '-rev', u1: ub[0], u2: ub[1], u3: ub[2]}; })();
+// Modo demo: las tres primeras unidades de Básico (lecciones y repasos) y la primera lección de la unidad 4 (`rentriesgo`), que ya pide cuenta.
+const DEMO = (() => { const ub = units.filter(u => (u.track || 'tecnico') === 'basico'), ids = [ub[0], ub[1], ub[2]].flatMap(u => u.lessons.map(l => l.id).concat(u.id + '-rev')); return {ids, l1: ub[0].lessons[0].id, l3: ub[3].lessons[0].id, rev2: ub[2].id + '-rev', u1: ub[0], u2: ub[1], u3: ub[3]}; })();
 const lecciones = units.flatMap(u => (u.lessons || []).map(l => ({id: l.id, track: u.track || 'tecnico', tipos: new Set(l.ex.map(e => e.t))})));
 
 // Estadísticas con datos simulados: ids reales de cada tipo de ejercicio (fijos, con id) y puntos débiles en cálculo.
@@ -926,7 +926,7 @@ async function cuenta(b, url, dir) {
   return errs.length;
 }
 
-// Modo demo (sin cuenta): solo las dos primeras unidades de Básico. Quien empieza puede jugar la unidad 1; abrir la unidad 3, otra ruta, el reto,
+// Modo demo (sin cuenta): solo las tres primeras unidades de Básico. Quien empieza puede jugar la unidad 1; abrir la unidad 3, otra ruta, el reto,
 // el glosario o las herramientas lleva a la cuenta (con su motivo y «volver»); el paso del código avisa del spam; al entrar, el progreso de la demo
 // se conserva y todo se abre; al terminar la unidad 2, la pantalla invita a crear la cuenta. Capturas en `dir` (inicio, nodo bloqueado → cuenta, código, fin).
 async function demo(b, url, dir) {
@@ -949,7 +949,7 @@ async function demo(b, url, dir) {
     await poner(p, {legal: 99, intro: '2026-01-01', diasXp: {}});  // diasXp vacío: sigue siendo novato (si no, el e2e lo inyecta con tres días viejos)
     await p.waitForSelector('.demo');
     const dt = await p.locator('.demo').innerText();
-    if (!dt.includes('Estás en el modo demo: 2 unidades y la primera lección de cada ruta') || !dt.includes('Crea tu cuenta gratis para seguir')) err('el aviso de demo no dice lo esperado: ' + dt);
+    if (!dt.includes('Estás en el modo demo: 3 unidades y la primera lección de cada ruta') || !dt.includes('Crea tu cuenta gratis para seguir')) err('el aviso de demo no dice lo esperado: ' + dt);
     if (await p.locator('.objetivo').count() || await p.locator('.node.current').count() !== 1) err('antes de la primera lección no debe salir «¿Qué quieres aprender?» y debe haber una lección actual');
     if (await principales() !== 0 || await p.locator('.demo .btn.primary').count()) err('el inicio de quien aún no ha jugado no debe tener botón principal ámbar salvo la lección actual (' + await principales() + ')');
     if (await p.locator('.demo [data-act=cuenta]').first().evaluate(e => e.getBoundingClientRect().height) < 44) err('«Crear cuenta gratis» mide menos de 44 px');
@@ -957,7 +957,7 @@ async function demo(b, url, dir) {
     if (!dt.includes('¿Venías de la beta?') || await p.locator('.demo [data-act=stats]').evaluate(e => e.getBoundingClientRect().height) < 44) err('falta «¿Venías de la beta? Recupera tu copia» (o mide menos de 44 px)');
     await sinScrollH('inicio demo'); await cap('inicio-demo');
     // 1b. El botón «Vídeo explicativo» sigue el acceso de la guía: en una unidad bloqueada se ve y, al pulsarlo, pide cuenta (no abre el modal).
-    { const u3 = units.filter(u => (u.track || 'tecnico') === 'basico')[2], bt = p.locator(`[data-act=video][data-id="${u3.id}"]`);
+    { const u3 = units.filter(u => (u.track || 'tecnico') === 'basico')[3], bt = p.locator(`[data-act=video][data-id="${u3.id}"]`);
       if (await bt.count() !== 1) err('demo: la unidad bloqueada debe mostrar «Vídeo explicativo»');
       else { await bt.click(); await p.waitForSelector('#cuenta-email', {timeout: 3000}).catch(() => err('demo: «Vídeo explicativo» de una unidad bloqueada debe abrir la cuenta')); if (await p.locator('[role=dialog]').count()) err('demo: una unidad bloqueada no debe abrir el vídeo'); }
       await poner(p, {legal: 99, intro: '2026-01-01', diasXp: {}}); await p.waitForSelector('.demo'); }
@@ -1134,7 +1134,7 @@ async function guiaNavegacion(b, url) {
 // Teoría intercalada y «Sin vidas»: el paso tarjeta de la lección («Idea nueva», «Entendido» con botón y con Enter, barra con las tarjetas, sin
 // aviso en la lección), el premio de la guía en el resultado de la lección que completa las tarjetas y repetir solo lo que falta.
 async function tarjetasYVidas(b, url, dir) {
-  const errs = [], U = units.find(u => (u.track || 'tecnico') === 'basico' && u.guia), L1 = U.lessons[0].id, L2 = U.lessons[1].id, HOY = '2026-03-10';
+  const errs = [], U = units.find(u => u.id === 'acciones'), L1 = U.lessons[0].id, L2 = U.lessons[1].id, HOY = '2026-03-10';
   const sd = dir ? path.join(dir, 'tarjetas') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
   const mis = {fecha: HOY, ids: ['guia', 'reto', 'rapida'], prog: {lecciones: 0, racha: 0, repaso: 0, perfecta: 0, rapida: 0, xp0: 0}, cobradas: []};
   const abrir = async (scheme, estado) => {
@@ -1733,7 +1733,7 @@ async function videoUnidad(b, url, dir) {
   const errs = [];
   let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); }
   const sd = dir ? path.join(dir, 'video') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
-  const U = units.find(u => (u.track || 'tecnico') === 'basico' && u.n === 1);
+  const U = units.find(u => u.id === 'acciones');  // la primera con vídeo (porque aún no lo tiene: SIN_VIDEO)
   const VID = 'https://videos.getrango.app/basico/01-basico-acciones-acciones-y-ordenes.mp4';
   const estado = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 40, done: {}, srs: {}, tarjetas: {}};
   const axeEn = async (p, nom) => {
@@ -1817,6 +1817,7 @@ async function videoUnidad(b, url, dir) {
   // 3) Sin conexión (navigator.onLine=false): mensaje directo, sin pedir el vídeo.
   {
     const {p, peticiones} = await nueva('light', {width: 390, height: 844}, 'retiene');
+    if (await p.locator('[data-act=video][data-id=porque]').count()) errs.push('«porque» no tiene vídeo (SIN_VIDEO): no debe ofrecer «Vídeo explicativo»');
     await p.context().setOffline(true);
     await p.click(`[data-act=video][data-id="${U.id}"]`);
     await p.locator('.vid-err:not([hidden])').waitFor({timeout: 4000}).catch(() => errs.push('sin conexión: no aparece el mensaje de error'));
@@ -1993,7 +1994,7 @@ async function medicion(b, url, dir) {
   // Los escenarios que preparan un estado a mano prueban «Hoy» completo (misiones, reto, teoría…): salvo que fijen `diasXp`, salen de
   // modo novato con tres días con XP de hace más de un mes. Se inyecta antes de que arranque la app, solo si ya hay un estado guardado.
   const nuevaPagina = b.newPage.bind(b);
-  // Las cuentas están activas en localhost y, sin sesión, la app está en MODO DEMO (solo las dos primeras unidades de Básico; src/acceso.js).
+  // Las cuentas están activas en localhost y, sin sesión, la app está en MODO DEMO (solo las tres primeras unidades de Básico; src/acceso.js).
   // Para que los recorridos sigan probando todo, cada página entra con una sesión simulada (localStorage, solo si no hay) y con Supabase
   // simulado (sin red). Las pruebas del modo demo y de la cuenta piden `sinSesion: true`.
   const UID_E2E = '11111111-2222-3333-4444-555555555555';

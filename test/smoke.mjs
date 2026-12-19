@@ -43,13 +43,17 @@ for (const u of units) for (const l of u.lessons || []) for (const ex of l.ex) {
   const swTxt = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), pre = JSON.parse(swTxt.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
   const CARPETA = {basico: 'basico', personal: 'finanzas-personales', pasiva: 'pasiva', materias: 'materias-primas', fundamental: 'fundamental', tecnico: 'tecnico', derivados: 'opciones', cripto: 'cripto'};  // ruta de la app → carpeta del bucket
   const claves = Object.keys(V.VIDEOS), vals = Object.values(V.VIDEOS), ids = new Set(units.map(u => u.id));
-  for (const u of units) if (!V.VIDEOS[u.id]) errs.push('la unidad ' + u.id + ' no tiene vídeo en src/videos.js');
+  const SV = (await import(pathToFileURL(path.join(root, 'src/videounidad.js')))).SIN_VIDEO;
+  for (const u of units) if (!V.VIDEOS[u.id] && !SV.includes(u.id)) errs.push('la unidad ' + u.id + ' no tiene vídeo en src/videos.js (ni está en SIN_VIDEO)');
+  for (const k of SV) { if (!ids.has(k)) errs.push('SIN_VIDEO: ' + k + ' no es una unidad'); if (V.VIDEOS[k]) errs.push('SIN_VIDEO: ' + k + ' ya tiene vídeo en src/videos.js; quítala de la lista'); }
   for (const k of claves) if (!ids.has(k)) errs.push('src/videos.js: la clave ' + k + ' no es una unidad');
   if (new Set(vals).size !== vals.length) errs.push('src/videos.js: hay claves de vídeo repetidas');
-  if (claves.join() !== indice.join()) errs.push('src/videos.js debe ir en el orden de src/content/units/index.json');
-  for (const u of units) { const v = V.VIDEOS[u.id] || '', m = v.match(/^([a-z-]+)\/(\d{2})-[a-z0-9-]+\.mp4$/), r = u.track || 'tecnico';
+  if (claves.join() !== indice.filter(i => !SV.includes(i)).join()) errs.push('src/videos.js debe ir en el orden de src/content/units/index.json');
+  // El NN del nombre del vídeo es el orden con que se publicó, no el `n` de hoy (al anteponer «porque» a Básico los ya publicados no se renombraron): solo debe ser único dentro de su carpeta.
+  for (const u of units.filter(u => !SV.includes(u.id))) { const v = V.VIDEOS[u.id] || '', m = v.match(/^([a-z-]+)\/(\d{2})-[a-z0-9-]+\.mp4$/), r = u.track || 'tecnico';
     if (!m) errs.push(u.id + ': la clave de vídeo «' + v + '» no tiene la forma carpeta/NN-nombre.mp4');
-    else if (CARPETA[r] !== m[1] || +m[2] !== u.n) errs.push(u.id + ': el vídeo «' + v + '» no corresponde a la ruta ' + r + ' ni al número ' + u.n); }
+    else if (CARPETA[r] !== m[1]) errs.push(u.id + ': el vídeo «' + v + '» no corresponde a la ruta ' + r); }
+  { const nn = vals.map(v => v.match(/^[a-z-]+\/\d{2}/)?.[0]); if (new Set(nn).size !== nn.length) errs.push('src/videos.js: el orden NN de un vídeo se repite en su carpeta'); }
   if (CFG.VIDEO_BASE !== 'https://videos.getrango.app/') errs.push('VIDEO_BASE debe ser https://videos.getrango.app/ (igual que media-src)');
   if (pre.some(u => /\.(mp4|webm|mov|m4v)$/i.test(u) || /videos/.test(u) && u !== 'src/videos.js')) errs.push('sw.js: ningún vídeo en PRECACHE');
   if (!pre.includes('src/videos.js')) errs.push('sw.js no precarga src/videos.js');
@@ -557,7 +561,14 @@ T.setTrack('tecnico');
         ss = T.statuses(); if (ss[rv] === 'locked') errs.push('complementaria: con sus lecciones hechas el examen no debe quedar bloqueado'); }
       st.done = {}; for (const id of ids('acciones')) st.done[id] = {acc: 1};
       ss = T.statuses(); if (ss.qc1 !== 'current') errs.push('complementaria (ABIERTO=' + ab + '): un usuario nuevo debe tener qc1 como actual tras acciones (' + ss.qc1 + ')');
-      st.done = {}; ss = T.statuses(); if (ss.ba1 !== 'current') errs.push('complementaria: sin progreso, la actual es ba1');
+      st.done = {}; ss = T.statuses(); if (ss.zq1 !== 'current' || ss.ba1 === 'current') errs.push('complementaria: sin progreso, la actual es la primera lección de «porque» (zq1)');
+      // Quien ya avanzó en Básico no vuelve a «porque»: queda abierta, ni actual ni bloqueada; «Continuar» sigue donde iba.
+      { const rvP = T.FLAT.find(l => l.unit.id === 'porque' && l.kind !== 'lesson').id;
+        st.done = {}; for (const id of [...ids('acciones'), ...ids('rentriesgo'), ids('grafico')[0], 'zq1', 'zq2']) st.done[id] = {acc: 1}; ss = T.statuses();
+        if (ss[rvP] === 'current' || ss[sig] !== 'current') errs.push('porque (ABIERTO=' + ab + '): con progreso posterior y sus dos lecciones hechas, el examen no debe ser la actual y la siguiente lección real sí (' + ss[rvP] + ', ' + ss[sig] + ')'); }
+      for (const hechas of [['ba1'], ids('acciones'), [...ids('acciones'), ids('rentriesgo')[0]]]) { st.done = {}; for (const id of hechas) st.done[id] = {acc: 1}; ss = T.statuses();
+        if (ss.zq1 === 'current' || ss.zq1 === 'locked' || ss.zq2 === 'locked') errs.push('porque (ABIERTO=' + ab + '): con progreso posterior debe quedar abierta, no actual ni bloqueada (' + hechas.join() + ': ' + ss.zq1 + ')');
+        if (Object.values(ss).filter(v => v === 'current').length && B.find(l => ss[l.id] === 'current')?.unit.id === 'porque') errs.push('porque: «Continuar» no debe devolver a quien ya avanzó (' + hechas.join() + ')'); }
     }
   } finally { st.done = d0; st.skipBasics = sk0; T.abiertoParaTest(false); T.setTrack(tr0); }
 }
@@ -616,7 +627,8 @@ for (const L of T.FLAT) {
 
 // Botón «Vídeo explicativo» en la cabecera de la unidad (data-act=video) junto a «Guía».
 { const s0 = T.getState(), tr0 = s0.track; s0.track = 'basico'; const hv = T.homeHTML(); s0.track = tr0;
-  if (!/data-act="guia" data-id="acciones"[^>]*>[^<]*<\/button>(?:<span class="leida">.*?<\/span>)?<button class="btn ghost unfold vid-btn" data-act="video" data-id="acciones"/.test(hv)) errs.push('la cabecera de la unidad no ofrece «Vídeo explicativo» a la derecha de «Guía»'); }
+  if (!/data-act="guia" data-id="acciones"[^>]*>[^<]*<\/button>(?:<span class="leida">.*?<\/span>)?<button class="btn ghost unfold vid-btn" data-act="video" data-id="acciones"/.test(hv)) errs.push('la cabecera de la unidad no ofrece «Vídeo explicativo» a la derecha de «Guía»');
+  if (/data-act="video" data-id="porque"/.test(hv)) errs.push('«porque» está en SIN_VIDEO y no debe ofrecer «Vídeo explicativo»'); }
 // Medición anónima: solo en CUENTAS_HOST (en Node no hay location: no envía nada ni se ofrece en estadísticas).
 { const {medir, origenVisita} = await import(pathToFileURL(path.join(root, 'src/medicion.js'))); T.getState().medir = true;
   if (medir('visita', {o: 'tiktok'})) errs.push('la medición envía datos fuera de getrango.app y localhost');
@@ -4352,23 +4364,23 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   } finally { for (const k of Object.keys(st)) delete st[k]; Object.assign(st, copia); T.goHome(); }
 }
 
-// Modo demo (sin cuenta; src/acceso.js): solo las dos primeras unidades de Básico; el resto pide cuenta.
+// Modo demo (sin cuenta; src/acceso.js): solo las tres primeras unidades de Básico; el resto pide cuenta.
 {
   const A = await import(pathToFileURL(path.join(root, 'src/acceso.js')).href);
   const {t} = await import(pathToFileURL(path.join(root, 'src/textos.js')).href);
   const sm = await import(pathToFileURL(path.join(root, 'src/state.js')).href);
   const st = T.getState(), copia = JSON.parse(JSON.stringify(st)), vista0 = T.getView();
-  const dem = {cuentas: true, sesion: false}, enDemoU = l => (l.unit.track || 'tecnico') === 'basico' && l.unit.n <= 2;
-  // Además de las unidades 1 y 2 de Básico: la primera lección de cada ruta (y la guía de su primera unidad).
+  const dem = {cuentas: true, sesion: false}, enDemoU = l => (l.unit.track || 'tecnico') === 'basico' && l.unit.n <= 3;
+  // Además de las unidades 1 a 3 de Básico: la primera lección de cada ruta (y la guía de su primera unidad).
   const primerasRuta = [...new Set(T.FLAT.map(l => l.unit.track || 'tecnico'))].map(tr => T.FLAT.find(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === tr));
   const enDemoList = T.FLAT.filter(enDemoU), fuera = T.FLAT.filter(l => !enDemoU(l) && !primerasRuta.includes(l));
-  // Función pura: las unidades 1 y 2 de Básico (lecciones y repaso) sí; todo lo demás no.
-  if (A.DEMO_UNIDADES !== 2 || !enDemoList.length || enDemoList.some(l => !A.acceso(l, dem) || !A.acceso(l.id, dem))) errs.push('demo: las lecciones y el repaso de las unidades 1 y 2 de Básico deben estar permitidos');
-  if (fuera.some(l => A.acceso(l, dem) || A.acceso(l.id, dem))) errs.push('demo: alguna lección fuera de las unidades 1 y 2 de Básico y de las primeras lecciones de cada ruta está permitida');
+  // Función pura: las unidades 1 a 3 de Básico (lecciones y repaso) sí; todo lo demás no.
+  if (A.DEMO_UNIDADES !== 3 || !enDemoList.length || enDemoList.some(l => !A.acceso(l, dem) || !A.acceso(l.id, dem))) errs.push('demo: las lecciones y el repaso de las unidades 1 a 3 de Básico deben estar permitidos');
+  if (fuera.some(l => A.acceso(l, dem) || A.acceso(l.id, dem))) errs.push('demo: alguna lección fuera de las unidades 1 a 3 de Básico y de las primeras lecciones de cada ruta está permitida');
   if (primerasRuta.length !== 8 || primerasRuta.some(l => !A.acceso(l, dem) || !A.acceso(l.id, dem) || !A.acceso(l.unit, dem))) errs.push('demo: la primera lección de cada ruta (y su unidad, por la guía) debe estar permitida');
   if (primerasRuta.filter(l => (l.unit.track || 'tecnico') !== 'basico').some(l => A.acceso(l.unit.id + '-rev', dem) || (l.unit.lessons[1] && A.acceso(l.unit.lessons[1].id, dem)))) errs.push('demo: el repaso y la segunda lección de la primera unidad de una ruta avanzada deben pedir cuenta');
   const ub = T.FLAT.filter(l => l.kind === 'lesson' && (l.unit.track || 'tecnico') === 'basico').map(l => l.unit).filter((u, i, a) => a.indexOf(u) === i);
-  if (!A.acceso(ub[0], dem) || !A.acceso(ub[1], dem) || !A.acceso(ub[1].id, dem) || A.acceso(ub[2], dem) || A.acceso(ub[2].id, dem)) errs.push('demo: la unidad 3 de Básico no debe estar permitida y las 1 y 2, sí');
+  if (!A.acceso(ub[0], dem) || !A.acceso(ub[1], dem) || !A.acceso(ub[1].id, dem) || !A.acceso(ub[2], dem) || A.acceso(ub[3], dem) || A.acceso(ub[3].id, dem)) errs.push('demo: la unidad 4 de Básico no debe estar permitida y las 1 a 3, sí');
   if (T.FLAT.some(l => A.acceso(l, {cuentas: false, sesion: false}) !== true || A.acceso(l, {cuentas: true, sesion: true}) !== true) || A.acceso('reto', {cuentas: false}) !== true || A.acceso('glosario', {cuentas: true, sesion: true}) !== true) errs.push('demo: sin cuentas activas o con sesión todo debe estar permitido');
   for (const k of ['srs', 'glosario', 'herramientas', 'calc', 'sim', 'mercado', 'rama', 'diario', 'itinerarios', 'weak', 'ruta:inexistente', 'nada']) if (A.acceso(k, dem)) errs.push('demo: «' + k + '» debe pedir cuenta');
   for (const k of ['home', 'cuenta', 'stats', 'privacidad', 'legal', 'ruta:basico', 'ruta:tecnico', 'ruta:personal', 'reto', 'intro']) if (!A.acceso(k, dem)) errs.push('demo: «' + k + '» debe estar permitido');
@@ -4377,7 +4389,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
   // Cada clave de bloqueo tiene su texto, y claveBloqueo devuelve claves conocidas.
   for (const k of A.CLAVES_BLOQUEO) if (typeof t.demoAcciones[k] !== 'string') errs.push('demo: falta t.demoAcciones.' + k);
   for (const c of [fuera[0], fuera[0].id, fuera[0].unit, {kind: 'reto'}, 'ruta:tecnico', 'glosario', 'calc', null]) if (!A.CLAVES_BLOQUEO.includes(A.claveBloqueo(c))) errs.push('demo: claveBloqueo devuelve una clave sin texto: ' + A.claveBloqueo(c));
-  if (!/necesitas una cuenta gratis/i.test(t.demoMotivo(t.demoAcciones.reto)) || !t.demoTitulo(2).includes('modo demo') || !t.demoTitulo(2).includes('2 unidades') || !t.cuentaSpamAviso.includes('spam')) errs.push('demo: textos del modo demo');
+  if (!/necesitas una cuenta gratis/i.test(t.demoMotivo(t.demoAcciones.reto)) || !t.demoTitulo(3).includes('modo demo') || !t.demoTitulo(3).includes('3 unidades') || !t.cuentaSpamAviso.includes('spam')) errs.push('demo: textos del modo demo');
   // El modo real: cuentas activas (configuración) y sin sesión = demo; con sesión o sin cuentas, no (también sin conexión: cuenta la sesión guardada).
   T.demoParaTest(null); T.configurar({url: 'https://x.supabase.co/', anon: 'ANON'});
   if (!A.enDemo()) errs.push('demo: con las cuentas activas y sin sesión debe haber demo');
@@ -4405,9 +4417,9 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
       st.track = 'basico'; }
     if (/data-act="crearcuenta"|data-act="cuenta">Crear cuenta</.test(h)) errs.push('demo: sobra un botón muerto de crear cuenta');
     {const pr = T.privacidadHTML(true, false), pc = T.privacidadHTML(true, true);
-     if (pr.includes('modo demo') || pr.includes('dos primeras unidades')) errs.push('privacidad: sin cuentas (github.io) no debe hablar del modo demo');
-     if (!pc.includes('modo demo') || !pc.includes('dos primeras unidades')) errs.push('privacidad: con cuentas debe explicar el modo demo');}
-    if (!h.includes('class="demo"') || !h.includes('Estás en el modo demo: 2 unidades y la primera lección de cada ruta') || !h.includes('Crear cuenta gratis') || primarios(h) !== 0 || !h.includes('¿Venías de la beta?') || !/data-act="stats">Recupera tu copia</.test(h)) errs.push('demo: el inicio nuevo debe llevar el aviso de demo (con el enlace a recuperar la copia) y ningún botón principal salvo la lección actual (' + primarios(h) + ')');
+     if (pr.includes('modo demo') || pr.includes('tres primeras unidades')) errs.push('privacidad: sin cuentas (github.io) no debe hablar del modo demo');
+     if (!pc.includes('modo demo') || !pc.includes('tres primeras unidades')) errs.push('privacidad: con cuentas debe explicar el modo demo');}
+    if (!h.includes('class="demo"') || !h.includes('Estás en el modo demo: 3 unidades y la primera lección de cada ruta') || !h.includes('Crear cuenta gratis') || primarios(h) !== 0 || !h.includes('¿Venías de la beta?') || !/data-act="stats">Recupera tu copia</.test(h)) errs.push('demo: el inicio nuevo debe llevar el aviso de demo (con el enlace a recuperar la copia) y ningún botón principal salvo la lección actual (' + primarios(h) + ')');
     if (/class="btn primary"[^>]*data-act="cuenta"/.test(h) || /data-act="cuenta"[^>]*class="btn primary/.test(h)) errs.push('demo: con algo que jugar, «Crear cuenta gratis» no es el principal');
     if (!h.includes('data-track="tecnico"') || /data-track="tecnico"[^>]*>[^<]*<svg class="ico"/.test(h)) errs.push('demo: las rutas ya no llevan candado (cada una abre su primera lección)');
     // Con progreso: «Continuar» es el principal y el aviso de cuenta, secundario; las unidades 3+ se ven bloqueadas, sin guía ni «Continuar» hacia ellas.
@@ -4434,7 +4446,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (va('open', {id: L3.id}) !== 'cuenta' || !ses1().includes('abrir esta unidad') || UIses.cuentaDesde !== 'home') errs.push('demo: abrir una lección de la unidad 3 debe llevar a la cuenta con su motivo');
     if (!app.innerHTML.includes('Crea tu cuenta gratis') || !app.innerHTML.includes('Necesitas una cuenta gratis para abrir esta unidad') || !app.innerHTML.includes('id="cuenta-email"')) errs.push('demo: la cuenta debe mostrar el título nuevo y el motivo');
     T.act('cuentavolver'); if (T.getView() !== 'home' || UIses.cuentaMotivo) errs.push('demo: «volver» de la cuenta debe regresar al inicio y limpiar el motivo');
-    for (const [a, ds, k] of [['srs', {}, 'srs'], ['practica', {}, 'practica'], ['mercado', {}, 'mercado'], ['weak', {}, 'weak'], ['test', {}, 'test'], ['nivel', {track: 'basico'}, 'nivel'], ['glosario', {}, 'glosario'], ['herramientas', {}, 'herramientas'], ['calc', {}, 'calc'], ['sim', {}, 'sim'], ['tamano', {}, 'tamano'], ['pago', {}, 'pago'], ['dcf', {}, 'dcf'], ['itinerarios', {}, 'itinerarios'], ['diario', {}, 'diario'], ['rama', {id: 'basico-primera-01'}, 'rama'], ['rapida', {id: 'caida'}, 'calcrapida'], ['skipbasics', {}, 'skipbasics'], ['guia', {id: ub[2].id}, 'unidad'], ['unidadsig', {id: L3.id}, 'unidad']]) {
+    for (const [a, ds, k] of [['srs', {}, 'srs'], ['practica', {}, 'practica'], ['mercado', {}, 'mercado'], ['weak', {}, 'weak'], ['test', {}, 'test'], ['nivel', {track: 'basico'}, 'nivel'], ['glosario', {}, 'glosario'], ['herramientas', {}, 'herramientas'], ['calc', {}, 'calc'], ['sim', {}, 'sim'], ['tamano', {}, 'tamano'], ['pago', {}, 'pago'], ['dcf', {}, 'dcf'], ['itinerarios', {}, 'itinerarios'], ['diario', {}, 'diario'], ['rama', {id: 'basico-primera-01'}, 'rama'], ['rapida', {id: 'caida'}, 'calcrapida'], ['skipbasics', {}, 'skipbasics'], ['guia', {id: ub[3].id}, 'unidad'], ['unidadsig', {id: L3.id}, 'unidad']]) {
       const v = va(a, ds);
       if (v !== 'cuenta' || !ses1()) errs.push('demo: «' + a + '» debe llevar a la cuenta (vista: ' + v + ')');
       if (a === 'track' && st.track !== 'basico') errs.push('demo: cambiar de ruta no debe cambiar la ruta guardada');
@@ -4477,7 +4489,7 @@ if (caducados.length) console.warn('AVISO: contenido pendiente de revisar (norma
     if (!/id="cuenta-spam-aviso"[^>]*>\s*<b>Revisa tu bandeja de entrada y también la carpeta de spam: el código puede llegar ahí\./.test(app.innerHTML) || app.innerHTML.indexOf('cuenta-spam-aviso') > app.innerHTML.indexOf('id="cuenta-codigo"')) errs.push('demo: el paso del código debe llevar el aviso de spam antes del campo');
     UIses.cuenta = null;
     // Fin de la unidad 2 en demo: crear cuenta es la acción principal, y no hay «siguiente unidad».
-    reset(hechas(enDemoList)); st.xp = 600; UIses.lastRes = {unidadHecha: true, unidad: ub[1].id, title: 'x'}; UIses.view = 'unidadfin'; T.render();
+    reset(hechas(enDemoList)); st.xp = 600; UIses.lastRes = {unidadHecha: true, unidad: ub[2].id, title: 'x'}; UIses.view = 'unidadfin'; T.render();
     if (!app.innerHTML.includes('<button class="btn primary" data-act="cuenta">Crear cuenta gratis') || app.innerHTML.includes('data-act="unidadsig"') || primarios(app.innerHTML) !== 1 || !app.innerHTML.includes('Has completado el modo demo')) errs.push('demo: el fin de la unidad 2 debe invitar a crear la cuenta como acción principal');
     reset(hechas(enDemoList.filter(l => l.unit === ub[0]))); UIses.lastRes = {unidadHecha: true, unidad: ub[0].id, title: 'x'}; UIses.view = 'unidadfin'; T.render();
     if (!app.innerHTML.includes('data-act="unidadsig"') || app.innerHTML.includes('Crear cuenta gratis')) errs.push('demo: el fin de la unidad 1 debe seguir con la unidad 2');
