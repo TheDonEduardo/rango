@@ -1,6 +1,6 @@
 # Vídeos introductorios por unidad
 
-**Estado: implementado (18 de diciembre de 2026).** Las 324 unidades de las
+**Estado: implementado (18 de diciembre de 2026).** Las 325 unidades de las
 8 rutas tienen su vídeo introductorio vertical. Cada cabecera de unidad
 lleva un botón «Vídeo explicativo» junto a «Guía». Este documento describe
 cómo funciona y cómo se mantiene.
@@ -25,13 +25,13 @@ dentro de una lección concreta ni entre ejercicios.
 
 ## Inventario
 
-**324 vídeos, uno por unidad**: 88 adaptados de los publicados en redes
+**325 vídeos, uno por unidad**: 88 adaptados de los publicados en redes
 sociales (ver `docs/redes-sociales.md`) y 236 nuevos, todos en versión
 web limpia (1080×1920).
 
 | Ruta | Unidades con vídeo |
 | --- | ---: |
-| Básico | 42 |
+| Básico | 43 |
 | Finanzas personales | 48 |
 | Inversión pasiva | 42 |
 | Materias primas | 23 |
@@ -39,7 +39,7 @@ web limpia (1080×1920).
 | Técnico | 50 |
 | Opciones | 34 |
 | Cripto | 35 |
-| **Total** | **324** |
+| **Total** | **325** |
 
 ## Versión limpia del vídeo
 
@@ -92,14 +92,7 @@ redes, esa es otra exportación, no la de la app.
   coherencia con la ruta y que el NN no se repita, que `media-src` coincide en las dos
   cabeceras, que el service worker ignora otros orígenes y `Range`, y que
   no hay MP4 en el repositorio ni en `PRECACHE`.
-- **Pendiente: el vídeo de `porque`** («Por qué aprender a invertir», nueva
-  primera unidad de Básico, dic 2026). Mientras no exista está en
-  `SIN_VIDEO` (`src/videounidad.js`), lista explícita de unidades sin vídeo:
-  `tieneVideo` oculta el botón y `npm test` exige vídeo a todas las demás y
-  que las de `SIN_VIDEO` no estén en `src/videos.js`. Al subirlo (carpeta
-  `basico/`, con un NN libre, p. ej. `00-`, porque los NN de
-  Básico ya publicados no cambian), añade su entrada al principio de `src/videos.js` y quítala
-  de `SIN_VIDEO`.
+- El vídeo de `porque` (`basico/00-basico-porque-por-que-aprender-a-invertir.mp4`, dic 2026) ya está publicado: no falta ninguno. `SIN_VIDEO` (`src/videounidad.js`) queda como lista vacía para futuras unidades sin vídeo.
 - Una unidad sin entrada en el mapeo no muestra el botón. Retirar un
   vídeo es borrar su entrada, sin tocar la unidad. Una unidad nueva
   necesita su vídeo en el bucket y su entrada en `src/videos.js` (el test

@@ -1,6 +1,7 @@
 // Vídeo introductorio de cada unidad: idUnidad → clave en videos.getrango.app (Cloudflare R2, streaming bajo demanda).
 // Solo el mapeo: los MP4 no están en el repositorio ni en la precarga del service worker (ver docs/videos-en-lecciones.md).
 export const VIDEOS={
+  "porque": "basico/00-basico-porque-por-que-aprender-a-invertir.mp4",
   "acciones": "basico/01-basico-acciones-acciones-y-ordenes.mp4",
   "cuentas": "basico/02-basico-cuentas-las-cuentas-que-vas-a-usar.mp4",
   "rentriesgo": "basico/03-basico-rentriesgo-rentabilidad-y-riesgo.mp4",

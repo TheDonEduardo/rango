@@ -592,7 +592,8 @@ for (const L of T.FLAT) {
 // Botón «Vídeo explicativo» en la cabecera de la unidad (data-act=video) junto a «Guía».
 { const s0 = T.getState(), tr0 = s0.track; s0.track = 'basico'; const hv = T.homeHTML(); s0.track = tr0;
   if (!/data-act="guia" data-id="acciones"[^>]*>[^<]*<\/button>(?:<span class="leida">.*?<\/span>)?<button class="btn ghost unfold vid-btn" data-act="video" data-id="acciones"/.test(hv)) errs.push('la cabecera de la unidad no ofrece «Vídeo explicativo» a la derecha de «Guía»');
-  if (/data-act="video" data-id="porque"/.test(hv)) errs.push('«porque» está en SIN_VIDEO y no debe ofrecer «Vídeo explicativo»'); }
+  if (!/data-act="video" data-id="porque"/.test(hv)) errs.push('«porque» tiene vídeo y debe ofrecer «Vídeo explicativo»');
+  { const V = await import(pathToFileURL(path.join(root, 'src/videos.js'))); if (V.VIDEOS.porque !== 'basico/00-basico-porque-por-que-aprender-a-invertir.mp4') errs.push('«porque»: clave de vídeo incorrecta'); } }
 // Medición anónima: solo en CUENTAS_HOST (en Node no hay location: no envía nada ni se ofrece en estadísticas).
 { const {medir, origenVisita} = await import(pathToFileURL(path.join(root, 'src/medicion.js'))); T.getState().medir = true;
   if (medir('visita', {o: 'tiktok'})) errs.push('la medición envía datos fuera de getrango.app y localhost');

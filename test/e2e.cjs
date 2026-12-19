@@ -1731,7 +1731,7 @@ async function videoUnidad(b, url, dir) {
   const errs = [];
   let AXE = null; try { AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'); } catch (e) { console.log('  axe-core no instalado: se omite la auditoría'); }
   const sd = dir ? path.join(dir, 'video') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
-  const U = units.find(u => u.id === 'acciones');  // la primera con vídeo (porque aún no lo tiene: SIN_VIDEO)
+  const U = units.find(u => u.id === 'acciones');  
   const VID = 'https://videos.getrango.app/basico/01-basico-acciones-acciones-y-ordenes.mp4';
   const estado = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 40, done: {}, srs: {}, tarjetas: {}};
   const axeEn = async (p, nom) => {
@@ -1818,7 +1818,7 @@ async function videoUnidad(b, url, dir) {
   // 3) Sin conexión (navigator.onLine=false): mensaje directo, sin pedir el vídeo.
   {
     const {p, peticiones} = await nueva('light', {width: 390, height: 844}, 'retiene');
-    if (await p.locator('[data-act=video][data-id=porque]').count()) errs.push('«porque» no tiene vídeo (SIN_VIDEO): no debe ofrecer «Vídeo explicativo»');
+    if (!await p.locator('[data-act=video][data-id=porque]').count()) errs.push('«porque» tiene vídeo: debe ofrecer «Vídeo explicativo»');
     await p.context().setOffline(true);
     await p.click(`[data-act=video][data-id="${U.id}"]`);
     await p.locator('.vid-err:not([hidden])').waitFor({timeout: 4000}).catch(() => errs.push('sin conexión: no aparece el mensaje de error'));
