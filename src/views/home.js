@@ -1,6 +1,6 @@
 // Inicio: cabecera, selector de ruta, un aviso como mucho, «Hoy» (meta, siguiente lección y repaso), la herramienta de la ruta y el camino.
 import {RH,OFFS,esc,fmt,opinionEnlace,reloj} from '../util.js';
-import {CONTACTO,OPINION,esLocal,esBeta,DESTINO_URL} from '../config.js';
+import {CONTACTO,OPINION,esLocal} from '../config.js';
 import {ico,LOGO,icoOk,icoLock,icoMenu} from '../icons.js';
 import {glyph} from '../charts.js';
 import {UNITS,FLAT,CASOS,SEMANA,MERCADO,TRACKS,PLACEMENT,trackOf,exCount,libre} from '../content.js';
@@ -38,7 +38,7 @@ export function homeHTML(){
   const A=ses.anim,mov=movimiento(),anima=mov&&A&&A.xpDe<S.xp,entra=mov&&!ses.inicioVisto,nueva=mov?ses.unidadNueva:null;
   ses.anim=null;ses.unidadNueva=null;ses.inicioVisto=true;
   let h=`<header class="top"><h1 class="brand">${LOGO}<span>Rango</span></h1><div class="stats">${sk||S.xp?`<span class="chip fire" role="img" aria-label="${t.racha(sk)}">${ico('flame')}<b>${esc(sk)}</b></span><span class="chip xp${anima?' sube':''}" role="img" aria-label="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}" title="${t.xpRango(S.xp,t.rangos[RANGOS[Math.max(S.rango||0,rangoDe(S.xp).i)].id])}">${ico('bolt')}<b${anima?` data-de="${A.xpDe}" data-hasta="${S.xp}"`:''}>${fmt(anima?A.xpDe:S.xp,0)}</b></span>`:''}<button class="chip vstat" data-act="stats" aria-label="${t.verProgreso}">${ico('bars')}</button><button class="chip vstat" id="menu-b" data-act="menu" aria-expanded="false" aria-label="${t.menu}">${icoMenu}</button></div></header><div class="home"><div class="lado">`;
-  const TF=FLAT.filter(l=>trackOf(l.unit)===rutaVista()),beta=typeof location!=='undefined'&&esBeta(location.hostname),eligiendo=eligeObjetivo()&&!beta;  // en github.io el aviso de mudanza ocupa el hueco: entonces se ve el selector, no la tarjeta
+  const TF=FLAT.filter(l=>trackOf(l.unit)===rutaVista()),eligiendo=eligeObjetivo();
   // Quien acaba su primera lección y aún no ha elegido objetivo ve solo la tarjeta de objetivo: el selector de ruta aparece después.
   if(!eligiendo)h+=`<nav class="tracks" aria-label="${t.ruta}">${TRACKS.map(r=>`<button data-act="track" data-track="${r.id}" aria-pressed="${rutaVista()===r.id}">${r.title}</button>`).join('')}</nav>`;
   // Orden fijo: como mucho un aviso (objetivo, ruta cerrada, test o prueba de nivel), después «Hoy» y la herramienta de la ruta.
@@ -102,8 +102,6 @@ export function menuHTML(){
 
 // Decisiones de quien empieza: solo la primera que aplique, para no apilar tarjetas.
 function avisoHTML(TF,hoyPrimary,demo){
-  // Mudanza desde GitHub Pages: sustituye a los demás avisos (como mucho uno). Descargar el progreso es la acción principal si «Hoy» no lleva la suya.
-  if(typeof location!=='undefined'&&esBeta(location.hostname))return `<section class="demo mudanza" aria-label="${t.mudanzaAria}"><b>${t.mudanzaTitulo}</b><p>${t.mudanzaTexto}</p><div class="row"><button class="btn ${hoyPrimary?'line':'primary'}" data-act="exportar">${t.mudanzaDescargar}</button><a class="btn line" href="${DESTINO_URL}" rel="noopener">${t.mudanzaIr}</a></div></section>`;
   if(eligeObjetivo()){
     // Las demás rutas van plegadas tras «Ya sé algo» (en el DOM, ocultas, como «Más para hoy»): la tarjeta mide poco y deja ver el camino.
     const O=TRACKS.map(r=>r.id),opc=r=>`<button class="btn line" data-act="objetivo" data-track="${r}" title="${esc(t.objetivos[r][1])}">${t.objetivos[r][0]}</button>`,ab=!!ses.objMas;

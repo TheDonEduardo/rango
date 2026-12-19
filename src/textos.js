@@ -112,7 +112,7 @@ export const t={
   // Bienvenida y guía de primer uso (vista «intro»: 4 tarjetas; opcional: desde la tarjeta «¿Qué quieres aprender?», tras la primera lección, y en Herramientas)
   introFila:'Cómo funciona Rango', introFilaDesc:'Una guía de cuatro tarjetas para empezar.', introPos:(i,n)=>`${i} de ${n}`, introProgreso:'Progreso de la guía de bienvenida',
   introOpcion:'¿Cómo funciona Rango?',
-  mudanzaTitulo:'Rango se muda a getrango.app', mudanzaTexto:'Esta dirección dejará de actualizarse. Descarga tu progreso aquí y, en la nueva, recupéralo desde Tu progreso (Recuperar copia).', mudanzaDescargar:'Descargar mi progreso', mudanzaIr:'Ir a getrango.app', mudanzaAria:'Mudanza de Rango',
+  mudanzaTitulo:'Rango está ahora en getrango.app', mudanzaProgreso:'Tu progreso está guardado en este navegador, no en la nueva dirección. Descárgalo para llevártelo.', mudanzaDescargar:'Descargar mi progreso', mudanzaIr:'Ir a getrango.app', mudanzaRecuperar:'Allí, en Tu progreso → Recuperar copia, súbelo y seguirás donde lo dejaste.', mudanzaNota:'Te llevamos a la nueva dirección…', mudanzaAria:'Mudanza de Rango',
   introSaltar:'Saltar', introEmpezar:'Empezar', introCerrar:'Volver a Herramientas',
   introTarjetas:[
     {titulo:'Qué es Rango', texto:'Rango te enseña a invertir con lecciones de cinco minutos. Hay ocho rutas, de Básico a Cripto. Si empiezas de cero, empieza por Básico. El camino es una línea de precio y cada lección es una vela: al completarla se vuelve verde.', alt:'Una línea de precio con velas verdes y rojas; la última, en ámbar, es la lección que te toca.'},

@@ -385,7 +385,8 @@ export function statuses(){
     else if(l.unit.gate===false&&i<(ult[t]??-1)&&(libre(t)||adv))st[l.id]=l.kind==='lesson'||todoAbierto()||FLAT.filter(x=>x.unit===l.unit&&x.kind==='lesson').every(x=>S.done[x.id])?'open':'locked';  // el examen de esa unidad nunca pasa a «actual» por detrás del progreso: abierto con sus lecciones hechas, bloqueado sin ellas
     // La lección actual es la primera no hecha que se puede abrir: con Plus activo y sin acceso, las de pago se saltan (siguen con candado).
     else if(!cur[t]&&puede(l,S)){cur[t]=1;st[l.id]=(libre(t)||adv||esPrimeraDeRuta(l))?'current':'locked'}  // la primera lección de cada ruta se puede probar sin abrirla
-    else st[l.id]=todoAbierto()?'open':'locked';
+    // Quien avanzó fuera de orden (p. ej. tras el modo pruebas) sigue: la lección cuya anterior, de su misma unidad, está hecha se puede jugar aunque queden otras antes. No abre unidades enteras, repasos ni exámenes, ni la ruta cerrada.
+    else st[l.id]=todoAbierto()||(l.kind==='lesson'&&i>0&&FLAT[i-1].unit===l.unit&&FLAT[i-1].kind==='lesson'&&S.done[FLAT[i-1].id]&&(libre(t)||adv)&&puede(l,S))?'open':'locked';
   });
   return st;
 }

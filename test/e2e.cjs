@@ -375,7 +375,7 @@ async function auditar(b, url) {
     ['calculadora de tamaño con ATR y aviso', {...base, track: 'tecnico', tamano: {usarAtr: true, tope: 5}}, async p => { await p.click('[data-act=tamano]'); }],
     ['inicio con menú abierto', {...base, track: 'tecnico'}, async p => { await p.click('#menu-b'); await p.waitForSelector('#menu-p'); }],
     ['inicio con unidades plegadas', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { if (!(await p.locator('.unit [data-act=unfold]').count())) throw new Error('no hay unidades plegadas'); }],
-    ['inicio con unidad plegada abierta', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { await p.locator('.unit:not(.hecha) [data-act=unfold]').first().click(); await p.waitForSelector('.unit .node.abierta, .unit .node.open'); }],
+    ['inicio con unidad plegada abierta', {...base, all: false, track: 'tecnico', done: {v1: {acc: 1}}}, async p => { await p.locator('.unit:not(.hecha) [data-act=unfold]').first().click(); await p.waitForSelector('.unit:not(.hecha) .node');  /* ABIERTO=false: las lecciones desplegadas pueden ser actual o bloqueada */ }],
     ['herramientas', {...base, track: 'tecnico'}, async p => { await p.click('[data-act=herramientas]'); }],
     ['inicio técnico con caso ramificado', {...base, track: 'tecnico', xp: 50}, async p => { if (!(await p.locator('.rama-fila').count())) throw new Error('no sale la fila del caso ramificado'); }],
     ['caso ramificado: decisión', {...base, track: 'tecnico', xp: 50}, async p => { await p.click('.rama-fila [data-act=rama]'); }],
@@ -517,7 +517,8 @@ async function avisoBase(b, url, dir) {
   for (const [nom, vp, esq] of [['m-light', {width: 390, height: 844}, 'light'], ['m-dark', {width: 390, height: 844}, 'dark'], ['d-light', {width: 1280, height: 900}, 'light'], ['d-dark', {width: 1280, height: 900}, 'dark']]) {
     const p = await b.newPage({viewport: vp, colorScheme: esq, reducedMotion: 'reduce', bypassCSP: true});
     p.on('pageerror', e => errs.push(nom + ': error de página: ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(nom + ': ' + m.text()));
-    await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'tecnico', track: 'tecnico'}))); await p.reload();
+    // all: true (Desbloquear todo): con ABIERTO=false la ruta cerrada muestra el aviso de ruta cerrada en vez del de base.
+    await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'tecnico', track: 'tecnico', all: true}))); await p.reload();
     await p.waitForSelector('.test.base'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
     const botones = await p.locator('.test.base [data-act=baseunidad]').evaluateAll(l => l.map(e => ({t: e.textContent.trim(), c: e.className, h: e.getBoundingClientRect().height})));
     if (botones.length !== 3 || !botones.every(x => /btn line/.test(x.c) && !/primary/.test(x.c) && x.h >= 44)) errs.push(nom + ': tres enlaces secundarios de 44 px: ' + JSON.stringify(botones));
@@ -545,7 +546,7 @@ async function avisoBase(b, url, dir) {
 }
 
 // Entrada rápida (visitas de vídeos cortos): primera pantalla con un solo «Empezar» (acepta el aviso legal) que abre ya la primera lección; «¿Qué quieres
-// aprender?» tras la primera lección; enlaces ?ruta=; aviso de mudanza en github.io (host simulado reescribiendo BETA_HOST al servir config.js) y recuperar
+// aprender?» tras la primera lección; enlaces ?ruta=; pantalla de mudanza en github.io (host simulado reescribiendo BETA_HOST al servir config.js) y recuperar
 // la copia en la demo y al crear la cuenta. Capturas en dir/… (390 claro y oscuro y escritorio), axe en cada pantalla nueva.
 async function entrada(b, url, dir) {
   const errs = [];
@@ -623,26 +624,30 @@ async function entrada(b, url, dir) {
     { const st = await estado(p); if (st.track !== 'cripto' || st.objetivo !== 'basico') errs.push('?ruta (con progreso): fija la ruta pero no cambia el objetivo ya elegido'); }
     await p.goto(url + '?ruta=inventada&utm_source=x'); await p.waitForSelector('.home'); if (await p.evaluate(() => location.search) !== '' || await p.locator('[data-act=quit]').count()) errs.push('?ruta desconocida: debe ignorarse, limpiar la dirección y mostrar el inicio');
     await p.close(); }
-  // 5. Mudanza desde github.io: el host se simula reescribiendo BETA_HOST al servir config.js (sin cuentas, como allí).
+  // 5. Mudanza desde github.io: el host se simula reescribiendo BETA_HOST al servir config.js. La app no arranca: pantalla de mudanza
+  // (con progreso: descarga + enlace) o redirección a getrango.app con la query y el fragmento (la navegación se intercepta, sin red).
   for (const [tag, vp, esq] of MODOS_E) {
-    const p = await nuevo(vp, esq, {acceptDownloads: true}); const err = m => errs.push(tag + ' (mudanza): ' + m);
+    const p = await nuevo(vp, esq, {acceptDownloads: true}); const err = m => errs.push(tag + ' (mudanza): ' + m), destinos = [];
     await p.route('**/src/config.js', async r => { const resp = await r.fetch(); await r.fulfill({response: resp, body: (await resp.text()).replace(/export const BETA_HOST='[^']*';/, "export const BETA_HOST='127.0.0.1';").replace(/export const SUPABASE_URL='[^']*';/, "export const SUPABASE_URL='';")}); });
-    await p.goto(url); await p.evaluate(l1 => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 60, tarjetas: {}, done: {[l1]: {acc: 1}}})), DEMO.l1); await p.reload();
-    await p.waitForSelector('.mudanza'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
-    const mt = await p.locator('.mudanza').innerText();
-    if (!mt.includes('Rango se muda a getrango.app') || !mt.includes('Descargar mi progreso') || !mt.includes('Ir a getrango.app')) err('texto del aviso: ' + mt);
-    if (await p.locator('.demo, .test, .gate, .objetivo, .respaldo-fila').evaluateAll(l => l.filter(e => !e.classList.contains('mudanza')).length)) err('debe ser el único aviso del inicio');
-    const a = p.locator('.mudanza a[href="https://getrango.app/"]');
-    if (await a.count() !== 1 || !/noopener/.test(await a.getAttribute('rel') || '') || await alto(p, '.mudanza a') < 44 || await alto(p, '.mudanza [data-act=exportar]') < 44) err('el enlace a getrango.app debe llevar rel=noopener y las dos acciones medir 44 px');
-    if (await p.locator('.btn.primary:visible').count() > 1) err('más de un botón principal en el inicio con el aviso');
+    await p.route('https://getrango.app/**', r => { destinos.push(r.request().url()); return r.fulfill({status: 200, contentType: 'text/html', body: '<!doctype html><title>destino</title>'}); });
+    await p.goto(url + 'manifest.webmanifest'); await p.evaluate(l1 => localStorage.setItem('rango.v1', JSON.stringify({v: 1, legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 60, tarjetas: {}, done: {[l1]: {acc: 1}}})), DEMO.l1); await p.goto(url + '?ruta=cripto&utm_source=x'); await p.waitForSelector('.mudanza-p');
+    const mt = await p.locator('.mudanza-p').innerText();
+    if (!mt.includes('Rango está ahora en getrango.app') || !mt.includes('Descargar mi progreso') || !mt.includes('Ir a getrango.app') || !mt.includes('Tu progreso → Recuperar copia')) err('texto de la pantalla: ' + mt);
+    if (await p.locator('h1').count() !== 1 || await p.locator('.home, .arranque, .brand').count() || destinos.length) err('con progreso no debe arrancar la app ni redirigir');
+    const a = p.locator('.mudanza-p a'); if (await a.count() !== 1 || !/noopener/.test(await a.getAttribute('rel') || '') || await a.getAttribute('href') !== 'https://getrango.app/?ruta=cripto&utm_source=x' || await alto(p, '.mudanza-p a') < 44 || await alto(p, '#descargar') < 44) err('el enlace a getrango.app debe conservar la query, llevar rel=noopener y las dos acciones medir 44 px');
+    if (await p.locator('.btn.primary:visible').count() !== 1) err('debe haber un solo botón principal');
     if (await sinDesborde(p)) err('scroll horizontal');
-    const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 4000}).catch(() => null), p.click('.mudanza [data-act=exportar]')]);
+    const [dl] = await Promise.all([p.waitForEvent('download', {timeout: 4000}).catch(() => null), p.click('#descargar')]);
     if (!dl || !/^rango-progreso-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename())) err('«Descargar mi progreso» no descarga la copia');
-    if (dir) { await p.waitForTimeout(250); await p.screenshot({path: `${dir}/mudanza-${tag}.png`}); } await axe(p, tag, 'el aviso de mudanza');
+    else { const j = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8')); if (j.app !== 'rango' || j.estado.xp !== 60 || !j.estado.done[DEMO.l1]) err('la copia descargada no es válida'); }
+    if (dir) { await p.waitForTimeout(250); await p.screenshot({path: `${dir}/mudanza-${tag}.png`}); } await axe(p, tag, 'la pantalla de mudanza');
+    // Sin progreso: redirección inmediata conservando query y fragmento.
+    await p.evaluate(() => localStorage.clear()); await p.goto('about:blank'); await p.goto(url + '?ruta=cripto&utm_source=x#f').catch(() => {}); await p.waitForURL(/getrango\.app/, {timeout: 4000}).catch(() => {});
+    if (p.url() !== 'https://getrango.app/?ruta=cripto&utm_source=x#f') err('sin progreso debe redirigir a getrango.app con la query y el fragmento (' + p.url() + ')');
     await p.close(); }
   { // En el host normal no hay aviso de mudanza.
     const p = await b.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'reduce'}); await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01', objetivo: 'basico', track: 'basico', xp: 60}))); await p.reload(); await p.waitForSelector('.home');
-    if (await p.locator('.mudanza').count()) errs.push('el aviso de mudanza sale fuera de github.io'); await p.close(); }
+    if (await p.locator(".mudanza-p").count()) errs.push("la pantalla de mudanza sale fuera de github.io"); await p.close(); }
   // 6. Recuperar la copia de la beta en getrango.app: se puede usar sin cuenta (demo, sin candado) y se conserva al crear la cuenta.
   { const p = await b.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'reduce', acceptDownloads: true, bypassCSP: true, sinSesion: true}), otp = [];
     await p.route('https://*.supabase.co/**', r => r.request().method() === 'GET' ? r.fulfill({status: 200, contentType: 'application/json', body: '[]'}) : r.fulfill({status: 204, body: ''}));
@@ -680,10 +685,6 @@ async function entrada(b, url, dir) {
       if (!(await p.locator('.hoy-row.cont .btn.primary').count()) && !(await p.locator('.objetivo .btn.primary').count())) err(nom + ': no hay acción principal');
       if (vp.width < 600) { const r = await p.locator('.hoy-row.cont .btn').evaluate(e => e.getBoundingClientRect().bottom).catch(() => null); if (r !== null && r > vp.height) console.log(`  aviso: ${tag} ${nom}: «Continuar» queda a ${Math.round(r)} px (pantalla de ${vp.height})`); }
       await cap(p, 'inicio-tras-primera-' + nom); if (nom === 'demo') await axe(p, tag, 'el inicio tras la primera lección'); await p.close(); }
-    { const p = await nuevo(vp, esq); await p.route('**/src/config.js', async r => { const resp = await r.fetch(); await r.fulfill({response: resp, body: (await resp.text()).replace(/export const BETA_HOST='[^']*';/, "export const BETA_HOST='127.0.0.1';").replace(/export const SUPABASE_URL='[^']*';/, "export const SUPABASE_URL='';")}); });
-      await p.goto(url); await p.evaluate(st => localStorage.setItem('rango.v1', JSON.stringify(st)), post); await p.reload(); await p.waitForSelector('.mudanza');
-      if (!(await p.locator('.tracks button').count()) || await p.locator('.objetivo').count()) err('mudanza: con el aviso debe verse el selector de rutas y no la tarjeta de objetivo');
-      await cap(p, 'mudanza-tras-primera'); await axe(p, tag, 'la mudanza tras la primera lección'); await p.close(); }
     { const p = await nuevo(vp, esq); await p.goto(url); await p.evaluate(() => localStorage.setItem('rango.v1', JSON.stringify({legal: 99, intro: '2026-01-01'}))); await p.reload(); await p.waitForSelector('.demo'); await p.click('.demo [data-act=cuenta]'); await p.waitForSelector('#cuenta-email');
       const orden = await p.evaluate(() => { const i = [...document.querySelectorAll('#cuenta-email,#cuenta-edad,[data-act=cuentaenviar]')].map(e => e.id || e.dataset.act); return i.join(); });
       if (orden !== 'cuenta-email,cuenta-edad,cuentaenviar') err('la casilla de edad debe ir tras el correo y antes de «Enviar código»: ' + orden);
@@ -1038,7 +1039,8 @@ async function demo(b, url, dir) {
     if (!(await p.evaluate(() => !!localStorage.getItem('rango.sesion') && !!JSON.parse(localStorage.getItem('rango.v1')).done))) err('tras entrar no queda la sesión o el progreso');
     if (!(await p.evaluate(id => JSON.parse(localStorage.getItem('rango.v1')).done[id], DEMO.l1))) err('el progreso de la demo se pierde al entrar con la cuenta');
     await p.click('[data-act=cuentavolver]'); await p.waitForSelector('.home');
-    if (await p.locator('.demo').count() || await p.locator('.node.locked').count() || await p.locator('.tracks button .ico').count()) err('con sesión no debe verse el aviso de demo ni candados');
+    if (await p.locator('.demo').count() || (await p.locator('#app').innerText()).includes('Con cuenta') || (await p.locator('.sr-only').allInnerTexts()).some(x => x.includes('requiere cuenta'))) err('con sesión no debe verse el aviso de demo ni candados de cuenta');  // ABIERTO=false: puede haber lecciones bloqueadas por orden, no por la demo
+    await p.evaluate(async ids => { const st = await import('./src/state.js'); ids.forEach(i => { st.S.done[i] = st.S.done[i] || {acc: 1}; }); }, DEMO.ids);  // ABIERTO=false: la unidad 3 se abre por orden, no por el modo pruebas
     await p.evaluate(async id => (await import('./src/app.js')).api.act('open', {id}), DEMO.l3); await p.waitForSelector('#app h1.q'); if (!(await p.locator('[data-act=quit]').count())) err('con sesión no se abre la unidad 3');
     // Cerrar sesión: vuelve la demo y el progreso sigue.
     await p.click('[data-act=quit]'); await p.waitForSelector('.home'); await p.click('#menu-b'); await p.click('#menu-p [data-act=cuenta]'); await p.click('[data-act=cuentacerrar]'); await p.waitForSelector('#cuenta-email');
@@ -1143,7 +1145,7 @@ async function tarjetasYVidas(b, url, dir) {
     await p.waitForSelector('.hoy'); await p.waitForSelector('html[data-extras]', {state: 'attached'});
     return p;
   };
-  const base = {legal: 99, track: 'basico', xp: 50, done: {}, srs: {}, objetivo: 'basico', placement: {skipped: true}, misiones: mis};
+  const base = {legal: 99, track: 'basico', xp: 50, done: {zq1: {acc: 1}, zq2: {acc: 1}, 'porque-rev': {acc: 1}}, srs: {}, objetivo: 'basico', placement: {skipped: true}, misiones: mis};  // «porque» (complementaria) va primero: con ABIERTO=false, ba1 solo se abre con sus lecciones y su repaso hechos
   const valor = async (p, a) => +(await p.locator('.lesson .prog').getAttribute(a));
   for (const scheme of ['light', 'dark']) {
     const p = await abrir(scheme, {...base, tarjetas: {}});
@@ -1733,7 +1735,7 @@ async function videoUnidad(b, url, dir) {
   const sd = dir ? path.join(dir, 'video') : null; if (sd) fs.mkdirSync(sd, {recursive: true});
   const U = units.find(u => u.id === 'acciones');  
   const VID = 'https://videos.getrango.app/basico/01-basico-acciones-acciones-y-ordenes.mp4';
-  const estado = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 40, done: {}, srs: {}, tarjetas: {}};
+  const estado = {legal: 99, track: 'basico', objetivo: 'basico', placement: {skipped: true}, xp: 40, done: {zq1: {acc: 1}, zq2: {acc: 1}, 'porque-rev': {acc: 1}}, srs: {}, tarjetas: {}};
   const axeEn = async (p, nom) => {
     if (!AXE) return;
     await p.addScriptTag({content: AXE});

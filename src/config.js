@@ -29,7 +29,7 @@ export const TURNSTILE_SITEKEY='0x4AAAAAAGvFN49UvVtGliwq';
 export const CUENTAS_HOST='getrango.app';
 export const esLocal=h=>h==='localhost'||h==='127.0.0.1';
 export const hostPermitido=h=>h===CUENTAS_HOST||esLocal(h);
-// Mudanza desde GitHub Pages (la beta): en BETA_HOST el inicio avisa de que Rango ya vive en DESTINO_URL (ver home.js). Los tests de
+// Mudanza desde GitHub Pages (la beta): en BETA_HOST la app no arranca: main.js muestra la pantalla de mudanza a DESTINO_URL (mudanza.js). Los tests de
 // navegador simulan ese host reescribiendo esta constante al servir config.js; en producción no hay ningún interruptor.
 export const BETA_HOST='thedoneduardo.github.io';
 export const DESTINO_URL='https://getrango.app/';
@@ -41,9 +41,9 @@ export const TITULAR={nombre:'Eduardo Lumbreras Jadraque', nif:'', domicilio:'',
 // PLUS: interruptor de la división gratis/de pago (ver src/plus.js). false = todo abierto, como siempre.
 // Pon true solo cuando haya cuentas y cobro (y el acceso se verifique en el servidor).
 export const PLUS=false;
-// ABIERTO: modo pruebas: todo desbloqueado (cualquier lección de cualquier ruta, sin tocar el progreso guardado);
-// poner false al lanzar.
-export const ABIERTO=true;
+// ABIERTO: modo pruebas: todo desbloqueado (cualquier lección de cualquier ruta, sin tocar el progreso guardado).
+// false desde el estreno (1 ene 2027); ponlo a true solo para probar.
+export const ABIERTO=false;
 // PAGOS: muestra los pagos de Rango Plus (planes, «Gestionar suscripción», pantalla de vuelta de Stripe). Stripe está en MODO PRUEBA
 // (docs/pagos.md): false en producción, así que en getrango.app no se ve nada de pago. Con `pagosVisibles` también salen en
 // localhost/127.0.0.1 para poder probarlos. El acceso real no depende de esto, sino de la fila `suscripciones` del servidor.
