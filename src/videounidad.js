@@ -10,7 +10,7 @@ import {t} from './textos.js';
 // Toda unidad con lecciones tiene vídeo (lo garantiza npm test) salvo las de SIN_VIDEO, que aún esperan el suyo: se decide sin leer el
 // mapa, que no se evalúa antes del primer pintado. El mapa (videos.js) se importa al abrir el modal. Al subir el vídeo de una de ellas,
 // quítala de SIN_VIDEO y añádela al mapa (npm test lo exige en ambos lados).
-export const SIN_VIDEO=['porque'];
+export const SIN_VIDEO=[];
 export const tieneVideo=u=>!!(u&&u.lessons&&!SIN_VIDEO.includes(u.id));
 let mapa=null;
 const cargarMapa=()=>mapa||(mapa=import('./videos.js').then(m=>m.VIDEOS,e=>{mapa=null;throw e}));
